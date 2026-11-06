@@ -27,7 +27,8 @@
 @property --pt-x { syntax: "<number>"; inherits: false; initial-value: 0.5; }
 @property --pt-y { syntax: "<number>"; inherits: false; initial-value: 0.5; }
 
-.pt-layer {
+.pt-layer,
+pt-layer {
   /* Internal, inheritable copies so the inner element and the spacer
      pseudo-elements can read them. Re-declared on every layer, so nested
      layers never see a parent's values. */
@@ -65,7 +66,8 @@
    the breakpoint is fixed here; copy this block with your own width if you
    need a different one. */
 @media (max-width: 900px) {
-  .pt-layer {
+  .pt-layer,
+  pt-layer {
     --_pt-cs: var(--pt-m-col-start, var(--pt-col-start));
     --_pt-ce: var(--pt-m-col-end, var(--pt-col-end));
   }
@@ -74,16 +76,20 @@
 /* Vertical alignment: spacers above and below share the free space y : 1-y. */
 .pt-layer::before,
 .pt-layer::after,
+pt-layer::before,
+pt-layer::after,
 .pt-layer__inner::before,
 .pt-layer__inner::after {
   content: "";
   flex-shrink: 1;
   flex-basis: 0px;
 }
-.pt-layer::before {
+.pt-layer::before,
+pt-layer::before {
   flex-grow: var(--_pt-y);
 }
-.pt-layer::after {
+.pt-layer::after,
+pt-layer::after {
   flex-grow: calc(1 - var(--_pt-y));
 }
 
@@ -105,7 +111,8 @@
 
 /* Fill the nearest positioned ancestor (e.g. a .pt-group) so several
    layers can stack on top of each other. */
-.pt-layer--overlap {
+.pt-layer--overlap,
+pt-layer[overlap] {
   position: absolute;
   inset: 0;
 }
@@ -116,7 +123,8 @@
      never moves through the viewport itself;
    - --pt-parallax means "move at this fraction of scroll speed", and
      defaults to 0. This is the smooth way to do slower-than-page parallax. */
-.pt-layer--fixed {
+.pt-layer--fixed,
+pt-layer[fixed] {
   position: fixed;
   top: 0;
   left: 0;

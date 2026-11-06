@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: custom elements</title>
+    <link rel="stylesheet" href="./scene.css" />
+    <script type="module" src="../../src/elements.js"></script>
+  </head>
+  <body>
+    <nav>
+      <a href="./classes.html">classes</a>
+      <a href="./elements.html" aria-current="page">elements</a>
+      <a href="./svelte.html">svelte</a>
+      <a href="./react.html">react</a>
+    </nav>
+
+    <pt-section fade-distance="20dvh" style="min-height: 150lvh">
+      <pt-layer fixed col-start="2" col-end="13" x="0" y="0.4">
+        <h1 class="pt-anim" data-t="title" style="--pt-parallax: 0.4">portamento</h1>
+      </pt-layer>
+      <pt-layer overlap col-start="7" col-end="13" m-col-start="3" x="1" y="0.7">
+        <p class="card pt-anim" data-t="card" style="--pt-parallax: 1.4">Same scene, four ways.</p>
+      </pt-layer>
+    </pt-section>
+
+    <pt-group style="min-height: 80lvh">
+      <pt-layer col-start="2" col-end="9" x="0.2" y="0.6" style="min-height: 80lvh">
+        <p class="card pt-anim" data-t="slide" style="--pt-x-start: -30vw; --pt-opacity-start: 0; --pt-range: entry">
+          Slides and fades in.
+        </p>
+      </pt-layer>
+      <pt-layer overlap col-start="4" col-end="11" x="0.8" y="0.2">
+        <span class="tag" data-t="tag">x .8 / y .2</span>
+      </pt-layer>
+    </pt-group>
+    <div style="height: 100lvh"></div>
+  </body>
+</html>

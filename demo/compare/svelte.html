@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: svelte</title>
+    <link rel="stylesheet" href="./scene.css" />
+  </head>
+  <body>
+    <nav>
+      <a href="./classes.html">classes</a>
+      <a href="./elements.html">elements</a>
+      <a href="./svelte.html" aria-current="page">svelte</a>
+      <a href="./react.html">react</a>
+    </nav>
+    <div id="app"></div>
+    <script type="module">
+      import { mount } from "svelte";
+      import Scene from "./Scene.svelte";
+      mount(Scene, { target: document.getElementById("app") });
+    </script>
+  </body>
+</html>

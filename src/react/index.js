@@ -1,0 +1,82 @@
+/**
+ * Optional React components. Plain JS with createElement, no build step.
+ *
+ *   <Section>
+ *     <Layer fixed colStart={2} colEnd={9} x={0.2}>
+ *       <Anim as="h1" parallax={0.4}>…</Anim>
+ *     </Layer>
+ *   </Section>
+ *
+ * Refs pass through to the DOM element (React 19 passes `ref` as a prop).
+ */
+import { createElement } from "react";
+import {
+  ANIM_KEYS,
+  LAYER_KEYS,
+  SECTION_KEYS,
+  pick,
+  toVars,
+} from "../props.js";
+
+const cx = (...names) => names.filter(Boolean).join(" ");
+
+export function Layer({
+  as = "div",
+  fixed = false,
+  overlap = false,
+  className,
+  style,
+  children,
+  ...props
+}) {
+  const [options, rest] = pick(props, LAYER_KEYS);
+  return createElement(
+    as,
+    {
+      ...rest,
+      className: cx(
+        "pt-layer",
+        fixed && "pt-layer--fixed",
+        overlap && "pt-layer--overlap",
+        className,
+      ),
+      style: { ...toVars(options, LAYER_KEYS), ...style },
+    },
+    createElement("div", { className: "pt-layer__inner" }, children),
+  );
+}
+
+export function Section({ as = "section", className, style, ...props }) {
+  const [options, rest] = pick(props, SECTION_KEYS);
+  return createElement(as, {
+    ...rest,
+    className: cx("pt-section", className),
+    style: { ...toVars(options, SECTION_KEYS), ...style },
+  });
+}
+
+export function Group({ as = "div", className, ...rest }) {
+  return createElement(as, { ...rest, className: cx("pt-group", className) });
+}
+
+/**
+ * Any element with scroll animation:
+ * `<Anim as="p" xStart="-30vw" opacityStart={0} range="entry">`
+ */
+export function Anim({ as = "div", className, style, ...props }) {
+  const [options, rest] = pick(props, ANIM_KEYS);
+  return createElement(as, {
+    ...rest,
+    className: cx("pt-anim", className),
+    style: { ...toVars(options, ANIM_KEYS), ...style },
+  });
+}
+
+/**
+ * For when you'd rather not add a wrapper component:
+ * `<img {...anim({ parallax: 1.3 })} />`. Merge your own className and style
+ * yourself if you have them.
+ */
+export function anim(options) {
+  return { className: "pt-anim", style: toVars(options, ANIM_KEYS) };
+}

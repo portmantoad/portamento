@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: classes</title>
+    <link rel="stylesheet" href="./scene.css" />
+  </head>
+  <body>
+    <nav>
+      <a href="./classes.html" aria-current="page">classes</a>
+      <a href="./elements.html">elements</a>
+      <a href="./svelte.html">svelte</a>
+      <a href="./react.html">react</a>
+    </nav>
+
+    <section class="pt-section" style="--pt-fade-distance: 20dvh; min-height: 150lvh">
+      <div class="pt-layer pt-layer--fixed" style="--pt-col-start: 2; --pt-col-end: 13; --pt-x: 0; --pt-y: 0.4">
+        <div class="pt-layer__inner">
+          <h1 class="pt-anim" data-t="title" style="--pt-parallax: 0.4">portamento</h1>
+        </div>
+      </div>
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 7; --pt-col-end: 13; --pt-m-col-start: 3; --pt-x: 1; --pt-y: 0.7">
+        <div class="pt-layer__inner">
+          <p class="card pt-anim" data-t="card" style="--pt-parallax: 1.4">Same scene, four ways.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="pt-group" style="min-height: 80lvh">
+      <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 9; --pt-x: 0.2; --pt-y: 0.6; min-height: 80lvh">
+        <div class="pt-layer__inner">
+          <p class="card pt-anim" data-t="slide" style="--pt-x-start: -30vw; --pt-opacity-start: 0; --pt-range: entry">
+            Slides and fades in.
+          </p>
+        </div>
+      </div>
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 4; --pt-col-end: 11; --pt-x: 0.8; --pt-y: 0.2">
+        <div class="pt-layer__inner">
+          <span class="tag" data-t="tag">x .8 / y .2</span>
+        </div>
+      </div>
+    </div>
+    <div style="height: 100lvh"></div>
+  </body>
+</html>

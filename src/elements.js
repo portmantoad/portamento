@@ -1,0 +1,108 @@
+/**
+ * Optional custom elements: nicer markup for plain HTML.
+ *
+ *   <pt-section>
+ *     <pt-layer fixed col-start="2" col-end="9" x="0.2">
+ *       <p>…</p>
+ *     </pt-layer>
+ *   </pt-section>
+ *
+ * Importing this module defines <pt-section>, <pt-group> and <pt-layer>.
+ * They use light DOM (no shadow root), so scroll timelines and your own CSS
+ * reach inside, and the CSS styles the tags exactly like the classes.
+ *
+ * What the script adds on top of the CSS:
+ *   - attributes become custom properties (`col-start` → `--pt-col-start`)
+ *   - <pt-layer> wraps its children in the `.pt-layer__inner` element that
+ *     horizontal alignment needs
+ *
+ * Don't let Svelte/React render children into <pt-layer> directly. Moving
+ * them into the inner wrapper confuses the framework. Use the portamento/svelte
+ * or portamento/react components instead.
+ */
+import { LAYER_KEYS, SECTION_KEYS, toVarName } from "./props.js";
+
+const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+
+function syncVars(el, keys) {
+  for (const key of keys) {
+    const value = el.getAttribute(toAttr(key));
+    if (value == null) el.style.removeProperty(toVarName(key));
+    else el.style.setProperty(toVarName(key), value);
+  }
+}
+
+const isBlankText = (node) =>
+  node.nodeType === Node.TEXT_NODE && !node.textContent.trim();
+
+export function defineElements() {
+  if (typeof customElements === "undefined") return;
+
+  class PtSection extends HTMLElement {
+    static observedAttributes = SECTION_KEYS.map(toAttr);
+    connectedCallback() {
+      syncVars(this, SECTION_KEYS);
+    }
+    attributeChangedCallback() {
+      syncVars(this, SECTION_KEYS);
+    }
+  }
+
+  class PtGroup extends HTMLElement {}
+
+  class PtLayer extends HTMLElement {
+    static observedAttributes = LAYER_KEYS.map(toAttr);
+    #observer = null;
+
+    connectedCallback() {
+      syncVars(this, LAYER_KEYS);
+      // While the parser is still running, a layer's children may not exist
+      // yet when it connects, so wait for the document to finish parsing.
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => this.#wrap(), {
+          once: true,
+        });
+      } else {
+        this.#wrap();
+      }
+      // Keep children added later inside the wrapper too.
+      this.#observer = new MutationObserver(() => this.#wrap());
+      this.#observer.observe(this, { childList: true });
+    }
+
+    disconnectedCallback() {
+      this.#observer?.disconnect();
+      this.#observer = null;
+    }
+
+    attributeChangedCallback() {
+      syncVars(this, LAYER_KEYS);
+    }
+
+    #wrap() {
+      let inner = Array.from(this.children).find((child) =>
+        child.classList.contains("pt-layer__inner"),
+      );
+      const strays = Array.from(this.childNodes).filter(
+        (node) => node !== inner && !isBlankText(node),
+      );
+      if (inner && strays.length === 0) return;
+      if (!inner) {
+        inner = document.createElement("div");
+        inner.className = "pt-layer__inner";
+      }
+      inner.append(...strays);
+      if (inner.parentNode !== this) this.append(inner);
+    }
+  }
+
+  for (const [name, ctor] of [
+    ["pt-section", PtSection],
+    ["pt-group", PtGroup],
+    ["pt-layer", PtLayer],
+  ]) {
+    if (!customElements.get(name)) customElements.define(name, ctor);
+  }
+}
+
+defineElements();

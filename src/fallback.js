@@ -1,7 +1,7 @@
 /**
  * Optional fallback for browsers without CSS scroll-driven animations.
  *
- * Toggles `data-pt-in-view="true|false"` on every `.pt-section`, so
+ * Toggles `data-pt-in-view="true|false"` on every `.pt-section` or `<pt-section>`, so
  * `--pt-in-view` (and the opacity of `.pt-layer--fixed`) still works.
  * Animations on `.pt-anim` are not polyfilled: those elements just stay in
  * their resting state.
@@ -36,7 +36,7 @@ export function initScrollFallback({
     { rootMargin },
   );
 
-  for (const section of root.querySelectorAll(".pt-section")) {
+  for (const section of root.querySelectorAll(".pt-section, pt-section")) {
     observer.observe(section);
   }
 

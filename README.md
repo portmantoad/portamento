@@ -18,11 +18,15 @@ browsers everything renders in its resting state, and an optional
 </p>
 ```
 
-Run the demo locally:
+Run the demos locally:
 
 ```bash
-cd packages/core && npm run demo   # then open http://localhost:4321/demo/
+npm install && npm run demo   # then open http://localhost:4321/demo/
 ```
+
+`demo/index.html` is the showcase. `demo/compare/` builds the same scene
+four ways (classes, custom elements, Svelte, React) and they render
+identically.
 
 ## The three pieces
 
@@ -178,6 +182,64 @@ middle of the viewport, and it fades over `--pt-fade-distance` (default
 
 Don't put `.pt-anim` on a `.pt-section` element itself, because both set
 `animation`. Wrap it instead.
+
+## Nicer markup (optional)
+
+The CSS above is the whole library. These wrappers only write that class
+markup for you, so pick whichever fits. All three map props to the same
+custom properties: `colStart` or `col-start` becomes `--pt-col-start`.
+
+**Custom elements** for plain HTML:
+
+```html
+<script type="module" src="portamento/src/elements.js"></script>
+
+<pt-section fade-distance="20dvh">
+  <pt-layer fixed col-start="2" col-end="9" x="0.2">
+    <h1 class="pt-anim" style="--pt-parallax: 0.4">…</h1>
+  </pt-layer>
+</pt-section>
+```
+
+`<pt-section>`, `<pt-group>` and `<pt-layer>` (with `fixed` and `overlap`
+attributes) use light DOM, so your CSS and the scroll timelines reach
+inside. The script turns attributes into custom properties and wraps a
+layer's children in the `.pt-layer__inner` element. Until it runs,
+horizontal alignment can be briefly off, so load it early. Don't render
+framework children into `<pt-layer>`, because moving them into the wrapper
+confuses the framework. Use the components below instead.
+
+**Svelte** (written in Svelte 4 syntax so it also works in 5):
+
+```svelte
+<script>
+  import { Section, Layer, anim } from "portamento/svelte";
+</script>
+
+<Section>
+  <Layer fixed colStart={2} colEnd={9} x={0.2}>
+    <h1 use:anim={{ parallax: 0.4 }}>…</h1>
+  </Layer>
+</Section>
+```
+
+**React**:
+
+```jsx
+import { Section, Layer, Anim, anim } from "portamento/react";
+
+<Section>
+  <Layer fixed colStart={2} colEnd={9} x={0.2}>
+    <Anim as="h1" parallax={0.4}>…</Anim>
+    {/* or, without a wrapper: <img {...anim({ parallax: 1.3 })} /> */}
+  </Layer>
+</Section>;
+```
+
+`Layer`, `Section` and `Group` take an `as` prop for the element type, and
+pass `className`, `style` and any other props through. `Anim` takes the
+`.pt-anim` options as camelCase props (`xStart`, `opacityStart`, `range`, and
+so on).
 
 ## Older browsers
 

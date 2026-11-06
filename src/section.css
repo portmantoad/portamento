@@ -23,13 +23,17 @@
 @property --_pt-leave { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 .pt-group,
-.pt-section {
+.pt-section,
+pt-group,
+pt-section {
+  display: block;
   position: relative;
   view-timeline: --pt-section block;
 }
 
 @supports (animation-timeline: view()) {
-  .pt-section {
+  .pt-section,
+  pt-section {
     --_pt-half-fade: calc(var(--pt-fade-distance, 15dvh) / 2);
     --pt-in-view: calc(var(--_pt-enter) - var(--_pt-leave));
 
@@ -67,10 +71,12 @@
 
 /* Fallback path, driven by fallback.js setting data-pt-in-view. */
 @supports not (animation-timeline: view()) {
-  .pt-section[data-pt-in-view="false"] {
+  .pt-section[data-pt-in-view="false"],
+  pt-section[data-pt-in-view="false"] {
     --pt-in-view: 0;
   }
-  .pt-layer--fixed {
+  .pt-layer--fixed,
+  pt-layer[fixed] {
     transition: opacity var(--pt-fade-duration, 500ms);
   }
 }
