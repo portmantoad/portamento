@@ -1,6 +1,7 @@
 <!--
-  <Layer fixed colStart={2} colEnd={9} x={0.2} mY={0} minHeight="80lvh" blend="multiply">…</Layer>
+  <Layer pinned colStart={2} colEnd={9} alignX={0.2} alignYMobile={0} minHeight="80lvh" blend="multiply">…</Layer>
   overlap: true, or "desktop" / "mobile" to overlap on one side of 900px only.
+  fade: follow the section's in-view state (like .pt-fade).
 
   Written in Svelte 4 syntax on purpose, so it works in Svelte 4 and 5.
 -->
@@ -11,24 +12,29 @@
   export let as = "div";
   export let colStart = undefined;
   export let colEnd = undefined;
-  export let mColStart = undefined;
-  export let mColEnd = undefined;
-  export let x = undefined;
-  export let y = undefined;
-  export let mX = undefined;
-  export let mY = undefined;
+  export let colStartMobile = undefined;
+  export let colEndMobile = undefined;
+  export let alignX = undefined;
+  export let alignY = undefined;
+  export let alignXMobile = undefined;
+  export let alignYMobile = undefined;
   export let minHeight = undefined;
   /** mix-blend-mode, e.g. "multiply" */
   export let blend = undefined;
-  export let fixed = false;
+  export let pinned = false;
   /** @type {boolean | "desktop" | "mobile"} */
   export let overlap = false;
+  export let fade = false;
   let className = "";
   export { className as class };
   export let style = "";
 
   $: vars = toStyle(
-    { colStart, colEnd, mColStart, mColEnd, x, y, mX, mY, minHeight, blend },
+    {
+      colStart, colEnd, colStartMobile, colEndMobile,
+      alignX, alignY, alignXMobile, alignYMobile,
+      minHeight, blend,
+    },
     LAYER_KEYS,
   );
 </script>
@@ -36,7 +42,8 @@
 <svelte:element
   this={as}
   class="pt-layer {overlapClass(overlap)} {className}"
-  class:pt-layer--fixed={fixed}
+  class:pt-layer--pinned={pinned}
+  class:pt-fade={fade}
   style="{vars} {style}"
   {...$$restProps}
 >

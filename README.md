@@ -7,8 +7,8 @@ CSS. No scroll listeners, no framework, no JS required.
 
 Built on CSS scroll-driven animations (`animation-timeline: view()`), which
 are Baseline in Chrome/Edge 115+, Safari 26+ and Firefox 159+. In older
-browsers everything renders in its resting state, and an optional
-~30-line script keeps the section fades working.
+browsers everything renders in its resting state, and an optional small
+script keeps the section fades working.
 
 ```html
 <link rel="stylesheet" href="portamento/src/index.css" />
@@ -25,240 +25,58 @@ npm install && npm run demo   # then open http://localhost:4321/demo/
 ```
 
 `demo/index.html` is the showcase. `demo/compare/` builds the same scene
-four ways (classes, custom elements, Svelte, React) and they render
-identically.
+four ways (classes, custom elements, Svelte, React), and they render
+identically. Every option and its default is listed in the
+[reference](#reference) at the end.
 
-## The three pieces
+## 1. Setup in your stack
 
-| File          | Classes                         | What it does                                       |
-| ------------- | ------------------------------- | -------------------------------------------------- |
-| `anim.css`    | `.pt-anim`                      | Scroll-linked transform, filter, parallax, extras  |
-| `layout.css`  | `.pt-layer`, `.pt-layer__inner` | 12-column placement and x/y alignment, no grid parent |
-| `section.css` | `.pt-group`, `.pt-section`      | Shared timelines; pinned layers that fade with their section |
+The CSS is the whole library. Pick whichever way of writing the markup suits
+you; they all produce the same classes and custom properties.
 
-`index.css` imports all three. Each also works on its own.
-
-## `.pt-anim`
-
-Describe the start and end states with custom properties. Anything you leave
-out stays at its identity value.
-
-| Property                                | Type        | Default |
-| --------------------------------------- | ----------- | ------- |
-| `--pt-x-start` / `--pt-x-end`           | length or % | `0px`   |
-| `--pt-y-start` / `--pt-y-end`           | length or % | `0px`   |
-| `--pt-scale-start` / `--pt-scale-end`   | number      | `1`     |
-| `--pt-rotate-start` / `--pt-rotate-end` | angle       | `0deg`  |
-| `--pt-skew-start` / `--pt-skew-end`     | angle       | `0deg`  |
-| `--pt-filter-start` / `--pt-filter-end` | filter list | `none`  |
-| `--pt-opacity-start` / `--pt-opacity-end` | number or % | `1`   |
-| `--pt-parallax`                         | number      | `1` in flow, `0` pinned |
-
-`--pt-parallax` is the element's apparent speed relative to the page:
-1 = scrolls normally, 2 = twice as fast, 0.4 = 40% of the speed, 0 = stays
-put. How it gets there depends on where the element is:
-
-- **In normal flow, use values of 1 or more.** The page already moves the
-  element, and the animation adds the extra distance on top.
-- **For values below 1, put the element in a `.pt-layer--fixed`.** There the
-  page doesn't move it at all. The animation alone moves it, at exactly
-  `--pt-parallax` × scroll speed, and the default is 0. Slow parallax in
-  normal flow has to pull the element *back* against the scroll every
-  frame, and any frame where the two disagree shows up as a jump. Pinning
-  avoids that entirely.
+**Plain HTML with classes.** Options are custom properties in `style`:
 
 ```html
 <section class="pt-section">
-  <div class="pt-layer pt-layer--fixed">
+  <div class="pt-layer pt-layer--pinned" style="--pt-col-start: 2; --pt-col-end: 9; --pt-align-x: 0.2">
     <div class="pt-layer__inner">
-      <h1 class="pt-anim" style="--pt-parallax: 0.4">drifts up slowly</h1>
+      <h1 class="pt-anim" style="--pt-parallax: 0.4">…</h1>
     </div>
   </div>
-  …
 </section>
 ```
 
-A pinned element sits at its laid-out position when its section's top
-reaches the top of the viewport. It keeps moving at that speed for
-`--pt-pin-distance` of scrolling (default `1000lvh`).
-
-Timing, shared by every channel:
-
-| Property        | Default  | Example                    |
-| --------------- | -------- | -------------------------- |
-| `--pt-range`    | `cover`  | `entry 0% cover 60%`       |
-| `--pt-ease`     | `linear` | `ease-out`                 |
-| `--pt-timeline` | `view()` | `--pt-section`             |
-
-Each channel can override them: `--pt-transform-range`, `--pt-filter-ease`,
-`--pt-parallax-timeline`, and so on.
-
-**Extra slot.** For anything the built-in channels don't cover, pass a
-normal animation shorthand with your own `@keyframes`:
-
-```css
-.hero {
-  --pt-extra: ease-out shrink both;
-  --pt-extra-range: contain 0% cover 50%;
-  /* --pt-extra-timeline, --pt-extra-composition (default: replace) */
-}
-```
-
-**Composition.** The transform, filter and parallax channels use
-`animation-composition: add`, so they stack on top of the element's own
-`transform`, `filter` and `translate`. If you don't need that,
-`--pt-composition: replace` (or `--pt-transform-composition` and so on)
-lets the browser run the animation on the compositor, which tracks the
-scroll a little more tightly.
-
-**Opacity multiplies.** The opacity channel animates `filter: opacity()`,
-not the `opacity` property. CSS composition can only *sum* opacity values,
-so animating `opacity` directly would fight any opacity the element already
-has, such as the in-view fade on `.pt-layer--fixed`. Filter functions
-multiply instead: an element with `opacity: 0.8` and
-`--pt-opacity-start: 0` fades from 0 up to 0.8. It also combines with
-`--pt-filter-*`, and with any static `filter`, because that channel always
-composites with `add`. Like any filter, it creates a stacking context.
-
-All of these properties are registered with `inherits: false`, so a nested
-`.pt-anim` never picks up its parent's values.
-
-`.pt-anim` respects `prefers-reduced-motion: reduce` by not animating at all.
-
-## `.pt-layer`
-
-Places content on a 12-column grid, sized from the viewport. You don't need
-a grid container.
-
-```html
-<div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 7; --pt-x: 0">
-  <div class="pt-layer__inner">
-    <p>Left-aligned in columns 2 to 7</p>
-  </div>
-</div>
-```
-
-There are 14 tracks: 1 is the left gutter, 2 to 13 are the body columns,
-14 is the right gutter. Start and end are inclusive.
-
-| Property                                    | Default  |
-| ------------------------------------------- | -------- |
-| `--pt-col-start` / `--pt-col-end`           | `1` / `14` (full bleed) |
-| `--pt-m-col-start` / `--pt-m-col-end`       | desktop values (applies at 900px and below) |
-| `--pt-x` / `--pt-y`                         | `0.5` (0 = left/top, 1 = right/bottom) |
-| `--pt-m-x` / `--pt-m-y`                     | desktop values (applies at 900px and below) |
-| `--pt-body-width` (inherits, set on `:root`) | `min(50rem, 100vw)` |
-| `--pt-col-gap` (inherits)                   | `min(1rem, 3.5vw)` |
-
-Give the layer a `min-height` for `--pt-y` to have room to work.
-`.pt-layer__inner` lays its children out in a row, so wrap multiple elements
-in one container.
-
-Modifiers:
-
-- **`.pt-layer--overlap`** fills its nearest positioned ancestor (such as a
-  `.pt-group`), so layers can stack. **`.pt-layer--overlap-desktop`** and
-  **`.pt-layer--overlap-mobile`** only overlap on one side of the 900px
-  breakpoint and stay in normal flow on the other. For example, use them for
-  an image that sits behind text on desktop but stacks above it on a phone.
-- **`.pt-blend-*`** (`multiply`, `screen`, `overlay`, `color-burn`,
-  `hard-light`, `difference`, `exclusion`, `luminosity`, `plus-lighter`, and
-  the rest) set `mix-blend-mode`. Stacked, blended layers are most of the
-  look on the sites this came from. An element blends with whatever is
-  behind it *inside its stacking context*. Pinned layers and `.pt-anim`
-  elements each create one, so to blend a whole pinned layer with the page,
-  put the blend on the layer, not on its child.
-- **`.pt-layer--fixed`** pins the layer to the viewport. Its opacity follows
-  `--pt-in-view`, so put it inside a `.pt-section`. Every `.pt-anim` on or
-  inside the layer animates against the section's timeline by default. A
-  fixed element never moves through the viewport, so `view()` wouldn't do
-  anything there. Inside the layer, `--pt-parallax` switches to its pinned
-  meaning (see above).
-
-## `.pt-group` and `.pt-section`
-
-**`.pt-group`** sets `position: relative` and creates a named view timeline,
-`--pt-section`, that its descendants can animate against.
-
-**`.pt-section`** is a group that also sets `--pt-in-view` for everything
-inside it. That's a number from 0 to 1, and it's 1 while the section is in
-view. Pinned layers use it as their opacity, and so does anything with the
-**`.pt-fade`** class. You can use it for anything else too:
-`opacity: var(--pt-in-view)`.
-
-**When it counts as "in view"**: `--pt-trigger-inset` is how far into the
-viewport the section's edge has to reach.
-
-| `--pt-trigger-inset` | In view while the section… |
-| -------------------- | -------------------------- |
-| `50dvh` (default)    | crosses the middle line |
-| `25dvh`              | overlaps the middle half of the screen |
-| `0dvh`               | is visible at all |
-| `-20dvh`             | is within 20dvh of the screen |
-
-**How it fades.** There are two modes:
-
-- **Scroll-linked (the default).** It fades over `--pt-fade-distance`
-  (default `15dvh`) of scrolling, so the fade tracks the scrollbar.
-- **Timed: `.pt-section--timed`.** It switches at the trigger line and
-  fades over `--pt-fade-duration` (default `1s`), so the fade plays out even
-  if the reader stops scrolling.
-
-```html
-<section class="pt-section pt-section--timed"
-         style="--pt-trigger-inset: 0dvh; --pt-fade-duration: 1.5s">
-```
-
-Timed mode is still pure CSS. A scroll animation flips a flag on the
-section, a container style query turns that into `--pt-in-view: 1` on its
-children, and because that change comes from a selector rather than an
-animation, it runs a normal CSS transition. Browsers without container
-style queries need `fallback.js` (below) for timed sections.
-
-Don't put `.pt-anim` on a `.pt-section` element itself, because both set
-`animation`. Wrap it instead.
-
-## Nicer markup (optional)
-
-The CSS above is the whole library. These wrappers only write that class
-markup for you, so pick whichever fits. All three map props to the same
-custom properties: `colStart` or `col-start` becomes `--pt-col-start`.
-They also take two shortcuts for plain CSS you'd otherwise write in
-`style`. `minHeight` / `min-height` sets `min-height` (a bare number means
-px), and `blend="multiply"` sets `mix-blend-mode`. Both work on layers,
-sections and groups, and `blend` also works on `Anim` and `use:anim`.
-
-**Custom elements** for plain HTML:
+**Custom elements.** Options are attributes, and the inner wrapper is added
+for you:
 
 ```html
 <script type="module" src="portamento/src/elements.js"></script>
 
-<pt-section fade-distance="20dvh">
-  <pt-layer fixed col-start="2" col-end="9" x="0.2">
+<pt-section>
+  <pt-layer pinned col-start="2" col-end="9" align-x="0.2">
     <h1 class="pt-anim" style="--pt-parallax: 0.4">…</h1>
   </pt-layer>
 </pt-section>
 ```
 
-`<pt-section>` (with `timed`, `fade-duration`, `fade-distance` and
-`trigger-inset`), `<pt-group>`, and `<pt-layer>` (with `fixed`, and
-`overlap`, `overlap="desktop"` or `overlap="mobile"`) use light DOM, so your CSS and the scroll timelines reach
-inside. The script turns attributes into custom properties and wraps a
-layer's children in the `.pt-layer__inner` element. Until it runs,
-horizontal alignment can be briefly off, so load it early. Don't render
-framework children into `<pt-layer>`, because moving them into the wrapper
-confuses the framework. Use the components below instead.
+They use light DOM, so your CSS and the scroll timelines reach inside. Until
+the script runs, horizontal alignment can be briefly off, so load it early.
+Don't render Svelte or React children into `<pt-layer>`, because moving them
+into the wrapper confuses the framework. Use the components below instead.
+There's no custom element for `.pt-anim`: it goes on any element, so keep
+using the class.
 
-**Svelte** (written in Svelte 4 syntax so it also works in 5):
+**Svelte** (written in Svelte 4 syntax, so it works in 4 and 5):
 
 ```svelte
 <script>
-  import { Section, Layer, anim } from "portamento/svelte";
+  import { Section, Layer, Anim, anim } from "portamento/svelte";
 </script>
 
 <Section>
-  <Layer fixed colStart={2} colEnd={9} x={0.2}>
+  <Layer pinned colStart={2} colEnd={9} alignX={0.2}>
     <h1 use:anim={{ parallax: 0.4 }}>…</h1>
+    <!-- or: <Anim as="h1" parallax={0.4}>…</Anim> -->
   </Layer>
 </Section>
 ```
@@ -269,38 +87,288 @@ confuses the framework. Use the components below instead.
 import { Section, Layer, Anim, anim } from "portamento/react";
 
 <Section>
-  <Layer fixed colStart={2} colEnd={9} x={0.2}>
+  <Layer pinned colStart={2} colEnd={9} alignX={0.2}>
     <Anim as="h1" parallax={0.4}>…</Anim>
     {/* or, without a wrapper: <img {...anim({ parallax: 1.3 })} /> */}
   </Layer>
 </Section>;
 ```
 
-`Layer`, `Section` and `Group` take an `as` prop for the element type, and
-pass `className`, `style` and any other props through. `Section` takes
-`timed`, `fadeDuration`, `fadeDistance` and `triggerInset`. `Layer` takes
-`fixed`, plus `overlap` set to `true`, `"desktop"` or `"mobile"`, along with
-the layout options (`colStart`, `x`, `mY`, …). `Anim` takes the
-`.pt-anim` options as camelCase props (`xStart`, `opacityStart`, `range`, and
-so on).
+How the names map: `colStart` (prop) = `col-start` (attribute) =
+`--pt-col-start` (CSS). Components take an `as` prop for the element type
+and pass `class`/`className`, `style` and any other props through. Both
+packages ship TypeScript types.
 
-## Older browsers
+**Shortcuts** on layers, sections and groups, in every wrapper:
+
+- `minHeight` / `min-height` sets `min-height` (a bare number means px).
+- `blend="multiply"` sets `mix-blend-mode`. It also works on `Anim`,
+  `use:anim` and `anim()`. With classes, use `.pt-blend-multiply` and so on.
+- `fade` follows the section's in-view state (see [Fades](#5-fades)). With
+  classes, use `.pt-fade`.
+
+## 2. Sections and layers
+
+A page is a stack of **sections**. Inside each one, **layers** hold the
+content and can scroll normally, overlap each other, or pin to the screen.
+
+**`.pt-group`** sets `position: relative` and creates a named view timeline,
+`--pt-group`, that anything inside it can animate against
+(`--pt-timeline: --pt-group`).
+
+**`.pt-section`** is a group that also tracks whether it's on screen, as
+`--pt-in-view` (0 to 1). Pinned layers fade with it.
+
+**`.pt-layer`** places content on the grid (next section). Its one required
+child, `.pt-layer__inner`, lays its children out in a row, so wrap several
+elements in one container. Modifiers:
+
+- **`.pt-layer--overlap`** fills its nearest positioned ancestor (a group or
+  section) instead of taking up space, so layers can stack.
+  **`--overlap-desktop`** / **`--overlap-mobile`** only overlap on one side of
+  the 900px breakpoint and stay in normal flow on the other. Use them for, say,
+  an image that sits behind the text on desktop but above it on a phone.
+- **`.pt-layer--pinned`** fixes the layer to the screen while its section is
+  in view, and fades it in and out with the section. Anything animated on
+  or inside a pinned layer uses the section's timeline by default, because a
+  pinned element never moves through the viewport, so `view()` wouldn't do
+  anything.
+
+**Pinned parallax.** Inside a pinned layer, `--pt-parallax` is an exact
+speed: 0.4 moves at 40% of the scroll speed, driven only by the animation.
+The default there is 0 (stays put). A pinned element sits at its laid-out
+position when its section's top reaches the top of the screen, and it keeps
+moving for `--pt-pin-distance` of scrolling (default `1000lvh`).
+
+**Use pinning for anything slower than the page.** Slow parallax in normal
+flow has to pull the element *back* against the scroll every frame, and
+any frame where the two disagree shows up as a jump. A pinned element isn't
+moved by the page at all, so there's nothing to disagree with.
+
+```html
+<section class="pt-section">
+  <div class="pt-layer pt-layer--pinned">
+    <div class="pt-layer__inner">
+      <h1 class="pt-anim" style="--pt-parallax: 0.4">drifts up slowly</h1>
+    </div>
+  </div>
+  …
+</section>
+```
+
+Don't put `.pt-anim` on a `.pt-section` element itself, because both set
+`animation`. Wrap it instead.
+
+## 3. Layout grid
+
+`.pt-layer` places content on a 12-column grid sized from the viewport. You
+don't need a grid container.
+
+```html
+<div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 7; --pt-align-x: 0">
+  <div class="pt-layer__inner"><p>Left-aligned in columns 2 to 7</p></div>
+</div>
+```
+
+There are 14 tracks: 1 is the left gutter, 2 to 13 are the body columns,
+14 is the right gutter. Start and end are inclusive, so the default (1 to
+14) is full bleed, 2 to 13 is body width, and 5 to 5 is one column.
+
+`--pt-align-x` / `--pt-align-y` place the content inside the layer:
+0 = left/top, 0.5 = centred (default), 1 = right/bottom. Give the layer a
+`min-height` so vertical alignment has room to work.
+
+**Mobile.** Every column and alignment option has a `-mobile` version that
+applies at 900px and below (`--pt-col-start-mobile`,
+`--pt-align-y-mobile`, …). The breakpoint is fixed in `layout.css`, because
+media queries can't read custom properties. Copy that block to use your own.
+
+**Width.** Set `--pt-body-width` (default `min(50rem, 100vw)`) and
+`--pt-col-gap` (default `min(1rem, 3.5vw)`) on `:root`.
+
+## 4. Motion and effects
+
+Put `.pt-anim` on any element and describe where it starts and ends. Anything
+you leave out stays put. The channels run at the same time:
+
+- **Transform:** `--pt-x-start`/`-end`, `--pt-y-*`, `--pt-scale-*`,
+  `--pt-rotate-*`, `--pt-skew-*`
+- **Filter:** `--pt-filter-start`/`-end`, e.g. `blur(20px)`
+- **Opacity:** `--pt-opacity-start`/`-end` (see [Fades](#5-fades))
+- **Parallax:** `--pt-parallax`
+- **Extra:** `--pt-extra`, any animation shorthand with your own `@keyframes`:
+
+```css
+.hero {
+  --pt-extra: ease-out shrink both;
+  --pt-extra-range: contain 0% cover 50%;
+}
+```
+
+**Parallax** is the element's apparent speed relative to the page:
+1 = normal, 2 = twice as fast. In normal flow, use values of 1 or more. For
+slower ones, pin the element ([Sections and layers](#2-sections-and-layers)).
+
+**Stacking with the element's own styles.** The transform, filter and
+parallax channels add on top of the element's own `transform`, `filter` and
+`translate` (`animation-composition: add`). Set `--pt-composition: replace`
+if you don't need that. The browser can then run the animation off the main
+thread, which tracks the scroll a little more tightly.
+
+**Blend modes.** `.pt-blend-multiply`, `-screen`, `-overlay`, `-color-burn`,
+`-hard-light`, `-difference`, `-exclusion`, `-luminosity`, `-plus-lighter`,
+and the rest set `mix-blend-mode`. An element only blends with what's behind
+it *inside its stacking context*, and pinned layers and `.pt-anim` elements
+each create one. To blend a whole pinned layer with the page, put the blend
+on the layer, not on its child.
+
+Animation options never leak: a `.pt-anim` inside another doesn't pick up
+its parent's values.
+
+## 5. Fades
+
+There are two kinds of fade.
+
+**An element fading as it moves:** `--pt-opacity-start` / `-end` on
+`.pt-anim`. It animates `filter: opacity()` rather than the `opacity`
+property. CSS can only *add* opacity values together, so animating `opacity`
+directly would fight any opacity the element already has. Filters multiply
+instead: an element with `opacity: 0.8` and `--pt-opacity-start: 0` fades
+from 0 up to 0.8.
+
+**Things fading with their section:** `--pt-in-view`. Every section sets it
+from 0 to 1 for everything inside. Pinned layers and anything with
+`.pt-fade` (or the `fade` prop/attribute) use it as their opacity. You can
+also use it yourself, e.g. `opacity: var(--pt-in-view)`.
+
+A section fades one of two ways:
+
+- **Scroll-linked (default).** It fades over `--pt-fade-distance` (default
+  `15dvh`) of scrolling, so the fade tracks the scrollbar.
+- **Timed: `.pt-section--timed`** (`timed` prop/attribute). It switches at
+  the trigger line and fades over `--pt-fade-duration` (default `1s`), so
+  the fade plays out even if the reader stops scrolling.
+
+Timed mode is still pure CSS. A scroll animation flips a flag on the
+section, a container style query turns that into `--pt-in-view: 1` on its
+children, and because that change comes from a selector rather than an
+animation, it runs an ordinary CSS transition.
+
+## 6. Timing and triggers
+
+**When a section counts as in view.** `--pt-trigger-inset` is how far into
+the screen the section's edge has to reach:
+
+| `--pt-trigger-inset` | In view while the section… |
+| -------------------- | -------------------------- |
+| `50dvh` (default)    | crosses the middle line |
+| `25dvh`              | overlaps the middle half of the screen |
+| `0dvh`               | is visible at all |
+| `-20dvh`             | is within 20dvh of the screen |
+
+```html
+<section class="pt-section pt-section--timed"
+         style="--pt-trigger-inset: 0dvh; --pt-fade-duration: 1.5s">
+```
+
+**When an animation runs.** These apply to every channel of a `.pt-anim`:
+
+| Property        | Default | Example |
+| --------------- | ------- | ------- |
+| `--pt-range`    | `cover` | `entry 0% cover 60%` |
+| `--pt-ease`     | `linear` | `ease-out` |
+| `--pt-timeline` | `view()` (pinned: `--pt-group`) | `scroll()` |
+
+Each channel can override them, e.g. `--pt-transform-range`,
+`--pt-filter-ease`, `--pt-opacity-timeline`.
+
+## 7. Accessibility and browser support
+
+**Reduced motion.** With `prefers-reduced-motion: reduce`, `.pt-anim` doesn't
+animate at all, and elements stay in their resting state. Section fades
+still happen, because they're opacity changes, not motion.
+
+**Older browsers.** Without scroll-driven animations, everything renders in
+its resting state. Timed fades also need container style queries. This
+optional script covers both cases:
 
 ```js
 import { initScrollFallback } from "portamento/fallback";
 const stop = initScrollFallback(); // no-op where the CSS path works
 ```
 
-This uses IntersectionObserver to toggle `data-pt-in-view` on every section
-in browsers without scroll-driven animations, and on timed sections in
-browsers without container style queries. Each section's trigger line comes
-from its own `--pt-trigger-inset`, so it matches the CSS. Pinned layers fade
-with a CSS transition (`--pt-fade-duration`, default `1s`). Call it again
-after you add sections to the page. Without the script, `--pt-in-view`
-stays 1, so everything shows.
+It uses IntersectionObserver to toggle `data-pt-in-view` on each section that
+needs it, reading each section's own `--pt-trigger-inset` so it flips at the
+same place as the CSS. Call it again after you add sections. Without it,
+`--pt-in-view` stays 1, so everything shows.
+
+## Reference
+
+Every option, its default, and the prop name in the wrappers. Layout and
+section options apply to the element they're set on and don't inherit,
+except where noted.
+
+**Classes:** `.pt-anim`, `.pt-group`, `.pt-section`, `.pt-section--timed`,
+`.pt-layer`, `.pt-layer__inner`, `.pt-layer--pinned`, `.pt-layer--overlap`,
+`.pt-layer--overlap-desktop`, `.pt-layer--overlap-mobile`, `.pt-fade`,
+`.pt-blend-<mode>`.
+
+**Layers** (`.pt-layer`, `<pt-layer>`, `Layer`)
+
+| CSS | Prop | Default |
+| --- | ---- | ------- |
+| `--pt-col-start` / `--pt-col-end` | `colStart` / `colEnd` | `1` / `14` |
+| `--pt-col-start-mobile` / `--pt-col-end-mobile` | `colStartMobile` / `colEndMobile` | desktop values |
+| `--pt-align-x` / `--pt-align-y` | `alignX` / `alignY` | `0.5` |
+| `--pt-align-x-mobile` / `--pt-align-y-mobile` | `alignXMobile` / `alignYMobile` | desktop values |
+| `.pt-layer--pinned` | `pinned` | off |
+| `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
+| `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
+| `--pt-col-gap` (inherits) | n/a | `min(1rem, 3.5vw)` |
+
+**Sections** (`.pt-section`, `<pt-section>`, `Section`)
+
+| CSS | Prop | Default |
+| --- | ---- | ------- |
+| `.pt-section--timed` | `timed` | off (scroll-linked) |
+| `--pt-trigger-inset` | `triggerInset` | `50dvh` |
+| `--pt-fade-distance` | `fadeDistance` | `15dvh` |
+| `--pt-fade-duration` | `fadeDuration` | `1s` |
+| `--pt-in-view` (output, inherits) | n/a | `1` outside any section |
+
+**Animation** (`.pt-anim`, `Anim`, `use:anim`, `anim()`)
+
+| CSS | Prop | Default |
+| --- | ---- | ------- |
+| `--pt-x-start` / `--pt-x-end` | `xStart` / `xEnd` | `0px` |
+| `--pt-y-start` / `--pt-y-end` | `yStart` / `yEnd` | `0px` |
+| `--pt-scale-start` / `--pt-scale-end` | `scaleStart` / `scaleEnd` | `1` |
+| `--pt-rotate-start` / `--pt-rotate-end` | `rotateStart` / `rotateEnd` | `0deg` |
+| `--pt-skew-start` / `--pt-skew-end` | `skewStart` / `skewEnd` | `0deg` |
+| `--pt-filter-start` / `--pt-filter-end` | `filterStart` / `filterEnd` | `none` |
+| `--pt-opacity-start` / `--pt-opacity-end` | `opacityStart` / `opacityEnd` | `1` |
+| `--pt-parallax` | `parallax` | `1` (pinned: `0`) |
+| `--pt-pin-distance` | `pinDistance` | `1000lvh` |
+| `--pt-range` | `range` | `cover` |
+| `--pt-ease` | `ease` | `linear` |
+| `--pt-timeline` | `timeline` | `view()` (pinned: `--pt-group`) |
+| `--pt-composition` | `composition` | `add` |
+| `--pt-{transform,filter,opacity}-{range,ease,timeline}` | e.g. `filterEase` | the shared value |
+| `--pt-{transform,filter,parallax}-composition` | e.g. `transformComposition` | the shared value |
+| `--pt-parallax-range`, `--pt-parallax-timeline` | `parallaxRange`, `parallaxTimeline` | `cover` (pinned: a fixed distance) / shared timeline |
+| `--pt-extra` | `extra` | `none` |
+| `--pt-extra-range` / `-timeline` / `-composition` | `extraRange` / … | shared / shared / `replace` |
+
+**Shortcuts** (layers, sections, groups; `blend` also on animation)
+
+| CSS | Prop / attribute | Default |
+| --- | ---------------- | ------- |
+| `min-height` | `minHeight` / `min-height` | n/a |
+| `mix-blend-mode` (`.pt-blend-<mode>`) | `blend` | n/a |
+| `.pt-fade` | `fade` | off |
 
 ## Status
 
-`0.1.0`. This is a scaffold pulled out of
-[Rooster King](https://roosterking.drewschorno.com). The license hasn't been
-chosen yet.
+`0.1.0`, pulled out of
+[Rooster King](https://roosterking.drewschorno.com) and the sites built on
+the same components. The license hasn't been chosen yet.

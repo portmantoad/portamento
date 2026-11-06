@@ -9,13 +9,23 @@
     "./anim.css": "./src/anim.css",
     "./layout.css": "./src/layout.css",
     "./section.css": "./src/section.css",
-    "./fallback": "./src/fallback.js",
-    "./elements": "./src/elements.js",
+    "./fallback": {
+      "types": "./src/fallback.d.ts",
+      "default": "./src/fallback.js"
+    },
+    "./elements": {
+      "types": "./src/elements.d.ts",
+      "default": "./src/elements.js"
+    },
     "./svelte": {
+      "types": "./src/svelte/index.d.ts",
       "svelte": "./src/svelte/index.js",
       "default": "./src/svelte/index.js"
     },
-    "./react": "./src/react/index.js",
+    "./react": {
+      "types": "./src/react/index.d.ts",
+      "default": "./src/react/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -26,7 +36,8 @@
     "./src/elements.js"
   ],
   "scripts": {
-    "demo": "vite"
+    "demo": "vite",
+    "typecheck": "tsc -p test"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -42,9 +53,11 @@
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@types/react": "^19.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "svelte": "^5.57.3",
+    "typescript": "^7.0.2",
     "vite": "^8.3.6"
   },
   "keywords": [

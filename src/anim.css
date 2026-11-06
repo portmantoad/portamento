@@ -19,7 +19,7 @@
  * Opacity is animated as `filter: opacity()`, not the `opacity` property.
  * Composition can only *sum* `opacity` (0.5 + 0.5 = 1), so animating it
  * directly would fight any opacity the element already has, like the
- * in-view fade on `.pt-layer--fixed`. Filter functions multiply, so
+ * in-view fade on `.pt-layer--pinned`. Filter functions multiply, so
  * `opacity: 0.5` plus an animated `opacity(0.5)` renders at 0.25, as you'd
  * expect. That channel always composites with `add`, so it never wipes out
  * the filter channel.
@@ -56,7 +56,7 @@
  * In normal flow, use values >= 1. The element already moves with the page,
  * and the animation adds the extra distance on top.
  *
- * For values < 1, put the element in a `.pt-layer--fixed`. There the native
+ * For values < 1, put the element in a `.pt-layer--pinned`. There the native
  * scroll doesn't move it at all, and the animation alone moves it at exactly
  * `--pt-parallax` × scroll speed (default 0, i.e. pinned). An in-flow element
  * would have to be pulled *back* against the scroll every frame, and any
@@ -97,7 +97,7 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .pt-anim {
-      /* Context set by .pt-layer--fixed (layout.css): 1 when pinned, and
+      /* Context set by .pt-layer--pinned (layout.css): 1 when pinned, and
          the timeline to use by default. */
       --_pt-p: var(--_pt-pinned, 0);
       --_pt-tl: var(--_pt-ctx-timeline, view());

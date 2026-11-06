@@ -2,7 +2,7 @@
  * Optional React components. Plain JS with createElement, no build step.
  *
  *   <Section>
- *     <Layer fixed colStart={2} colEnd={9} x={0.2}>
+ *     <Layer pinned colStart={2} colEnd={9} alignX={0.2}>
  *       <Anim as="h1" parallax={0.4}>…</Anim>
  *     </Layer>
  *   </Section>
@@ -24,8 +24,9 @@ const cx = (...names) => names.filter(Boolean).join(" ");
 
 export function Layer({
   as = "div",
-  fixed = false,
+  pinned = false,
   overlap = false,
+  fade = false,
   className,
   style,
   children,
@@ -38,8 +39,9 @@ export function Layer({
       ...rest,
       className: cx(
         "pt-layer",
-        fixed && "pt-layer--fixed",
+        pinned && "pt-layer--pinned",
         overlapClass(overlap),
+        fade && "pt-fade",
         className,
       ),
       style: { ...toReactStyle(options, LAYER_KEYS), ...style },
@@ -51,6 +53,7 @@ export function Layer({
 export function Section({
   as = "section",
   timed = false,
+  fade = false,
   className,
   style,
   ...props
@@ -58,16 +61,21 @@ export function Section({
   const [options, rest] = pick(props, SECTION_KEYS);
   return createElement(as, {
     ...rest,
-    className: cx("pt-section", timed && "pt-section--timed", className),
+    className: cx(
+      "pt-section",
+      timed && "pt-section--timed",
+      fade && "pt-fade",
+      className,
+    ),
     style: { ...toReactStyle(options, SECTION_KEYS), ...style },
   });
 }
 
-export function Group({ as = "div", className, style, ...props }) {
+export function Group({ as = "div", fade = false, className, style, ...props }) {
   const [options, rest] = pick(props, GROUP_KEYS);
   return createElement(as, {
     ...rest,
-    className: cx("pt-group", className),
+    className: cx("pt-group", fade && "pt-fade", className),
     style: { ...toReactStyle(options, GROUP_KEYS), ...style },
   });
 }
@@ -76,11 +84,11 @@ export function Group({ as = "div", className, style, ...props }) {
  * Any element with scroll animation:
  * `<Anim as="p" xStart="-30vw" opacityStart={0} range="entry">`
  */
-export function Anim({ as = "div", className, style, ...props }) {
+export function Anim({ as = "div", fade = false, className, style, ...props }) {
   const [options, rest] = pick(props, ANIM_KEYS);
   return createElement(as, {
     ...rest,
-    className: cx("pt-anim", className),
+    className: cx("pt-anim", fade && "pt-fade", className),
     style: { ...toReactStyle(options, ANIM_KEYS), ...style },
   });
 }

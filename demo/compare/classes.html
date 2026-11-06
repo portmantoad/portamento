@@ -8,6 +8,7 @@
   </head>
   <body>
     <nav>
+      <a href="../index.html">showcase</a>
       <a href="./classes.html" aria-current="page">classes</a>
       <a href="./elements.html">elements</a>
       <a href="./svelte.html">svelte</a>
@@ -15,12 +16,12 @@
     </nav>
 
     <section class="pt-section" style="--pt-fade-distance: 20dvh; min-height: 150lvh">
-      <div class="pt-layer pt-layer--fixed" style="--pt-col-start: 2; --pt-col-end: 13; --pt-x: 0; --pt-y: 0.4">
+      <div class="pt-layer pt-layer--pinned" style="--pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0; --pt-align-y: 0.4">
         <div class="pt-layer__inner">
           <h1 class="pt-anim" data-t="title" style="--pt-parallax: 0.4">portamento</h1>
         </div>
       </div>
-      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 7; --pt-col-end: 13; --pt-m-col-start: 3; --pt-x: 1; --pt-y: 0.7">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 7; --pt-col-end: 13; --pt-col-start-mobile: 3; --pt-align-x: 1; --pt-align-y: 0.7">
         <div class="pt-layer__inner">
           <p class="card pt-anim" data-t="card" style="--pt-parallax: 1.4">Same scene, four ways.</p>
         </div>
@@ -28,27 +29,27 @@
     </section>
 
     <div class="pt-group" style="min-height: 80lvh">
-      <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 9; --pt-x: 0.2; --pt-y: 0.6; min-height: 80lvh">
+      <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 9; --pt-align-x: 0.2; --pt-align-y: 0.6; min-height: 80lvh">
         <div class="pt-layer__inner">
           <p class="card pt-anim" data-t="slide" style="--pt-x-start: -30vw; --pt-opacity-start: 0; --pt-range: entry">
             Slides and fades in.
           </p>
         </div>
       </div>
-      <div class="pt-layer pt-layer--overlap pt-blend-difference" style="--pt-col-start: 4; --pt-col-end: 11; --pt-x: 0.8; --pt-y: 0.2">
+      <div class="pt-layer pt-layer--overlap pt-blend-difference" style="--pt-col-start: 4; --pt-col-end: 11; --pt-align-x: 0.8; --pt-align-y: 0.2">
         <div class="pt-layer__inner">
           <span class="tag" data-t="tag">x .8 / y .2</span>
         </div>
       </div>
     </div>
     <section class="pt-section pt-section--timed" style="--pt-fade-duration: 1.2s; --pt-trigger-inset: 25dvh; min-height: 120lvh">
-      <div class="pt-layer pt-layer--fixed" style="--pt-x: 0.8; --pt-y: 0.3; --pt-m-y: 0.8">
+      <div class="pt-layer pt-layer--pinned" style="--pt-align-x: 0.8; --pt-align-y: 0.3; --pt-align-y-mobile: 0.8">
         <div class="pt-layer__inner"><span class="tag" data-t="timed">timed fade</span></div>
       </div>
-      <div class="pt-layer pt-layer--overlap-desktop" style="--pt-col-start: 8; --pt-col-end: 13; --pt-y: 0.2">
+      <div class="pt-layer pt-layer--overlap-desktop" style="--pt-col-start: 8; --pt-col-end: 13; --pt-align-y: 0.2">
         <div class="pt-layer__inner"><p class="card" data-t="ovl">Overlaps on desktop only.</p></div>
       </div>
-      <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 7; --pt-x: 0; min-height: 100lvh">
+      <div class="pt-layer pt-fade" style="--pt-col-start: 2; --pt-col-end: 7; --pt-align-x: 0; min-height: 100lvh">
         <div class="pt-layer__inner"><p class="card" data-t="flow">In flow.</p></div>
       </div>
     </section>

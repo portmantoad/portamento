@@ -11,6 +11,8 @@
   export let minHeight = undefined;
   /** mix-blend-mode, e.g. "multiply" */
   export let blend = undefined;
+  /** follow the in-view state (like .pt-fade) */
+  export let fade = false;
   let className = "";
   export { className as class };
   export let style = "";
@@ -21,6 +23,7 @@
 <svelte:element
   this={as}
   class="pt-group {className}"
+  class:pt-fade={fade}
   style="{vars} {style}"
   {...$$restProps}
 >

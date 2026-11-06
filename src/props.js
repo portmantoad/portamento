@@ -16,7 +16,8 @@ const STYLE_KEYS = Object.keys(STYLE_PROPS);
 
 /** Options that `.pt-layer` reads. */
 export const LAYER_KEYS = [
-  "colStart", "colEnd", "mColStart", "mColEnd", "x", "y", "mX", "mY",
+  "colStart", "colEnd", "colStartMobile", "colEndMobile",
+  "alignX", "alignY", "alignXMobile", "alignYMobile",
   ...STYLE_KEYS,
 ];
 
@@ -87,7 +88,7 @@ export function toReactStyle(options, keys) {
   return style;
 }
 
-/** Same as toVars, as an inline style string: `--pt-x: 0.2; …` */
+/** Same as toVars, as an inline style string: `--pt-align-x: 0.2; …` */
 export function toStyle(options, keys) {
   return Object.entries(toVars(options, keys))
     .map(([name, value]) => `${name}: ${value};`)

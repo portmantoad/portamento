@@ -1,0 +1,118 @@
+/**
+ * Option types shared by the React and Svelte wrappers. Every option maps
+ * to a CSS custom property: `colStart` → `--pt-col-start`, `xStart` →
+ * `--pt-x-start`, and so on. The exceptions are `minHeight` and `blend`,
+ * which set `min-height` and `mix-blend-mode` directly.
+ */
+
+/** A CSS value. Numbers are written as-is (`0.4`), except for `minHeight`, where a number means px. */
+export type CssValue = string | number;
+
+export type BlendMode =
+  | "normal" | "multiply" | "screen" | "overlay" | "darken" | "lighten"
+  | "color-dodge" | "color-burn" | "hard-light" | "soft-light"
+  | "difference" | "exclusion" | "hue" | "saturation" | "color"
+  | "luminosity" | "plus-lighter";
+
+/** Shortcuts for plain CSS you'd otherwise write in `style`. */
+export interface StyleShortcuts {
+  /** Sets `min-height`. A number means px. */
+  minHeight?: CssValue;
+  /** Sets `mix-blend-mode`. */
+  blend?: BlendMode;
+}
+
+/** `true` overlaps always; `"desktop"` / `"mobile"` only on that side of 900px. */
+export type Overlap = boolean | "desktop" | "mobile";
+
+export interface LayerOptions extends StyleShortcuts {
+  /** First track the layer covers. 1 = left gutter, 2–13 = body columns, 14 = right gutter. Default 1. */
+  colStart?: number;
+  /** Last track the layer covers (inclusive). Default 14. */
+  colEnd?: number;
+  /** colStart at 900px and below. */
+  colStartMobile?: number;
+  /** colEnd at 900px and below. */
+  colEndMobile?: number;
+  /** Horizontal alignment of the content: 0 = left, 0.5 = centre, 1 = right. Default 0.5. */
+  alignX?: number;
+  /** Vertical alignment of the content: 0 = top, 0.5 = middle, 1 = bottom. Default 0.5. */
+  alignY?: number;
+  /** alignX at 900px and below. */
+  alignXMobile?: number;
+  /** alignY at 900px and below. */
+  alignYMobile?: number;
+}
+
+export interface SectionOptions extends StyleShortcuts {
+  /** Scroll distance the scroll-linked fade takes at each edge. Default `15dvh`. */
+  fadeDistance?: string;
+  /** Duration of a timed fade. Default `1s`. */
+  fadeDuration?: string;
+  /** How far into the viewport the section must reach to count as in view. Default `50dvh` (the middle line). */
+  triggerInset?: string;
+}
+
+export type GroupOptions = StyleShortcuts;
+
+export interface AnimOptions {
+  /** Horizontal offset at the start / end of the range, e.g. `"-30vw"`. Default `0px`. */
+  xStart?: CssValue;
+  xEnd?: CssValue;
+  /** Vertical offset at the start / end. Default `0px`. */
+  yStart?: CssValue;
+  yEnd?: CssValue;
+  /** Scale at the start / end. Default 1. */
+  scaleStart?: CssValue;
+  scaleEnd?: CssValue;
+  /** Rotation, e.g. `"-40deg"`. Default `0deg`. */
+  rotateStart?: CssValue;
+  rotateEnd?: CssValue;
+  /** Skew, e.g. `"20deg"`. Default `0deg`. */
+  skewStart?: CssValue;
+  skewEnd?: CssValue;
+  /** Filter list, e.g. `"blur(20px) hue-rotate(0deg)"`. Default `none`. */
+  filterStart?: string;
+  filterEnd?: string;
+  /** Opacity, multiplied with the element's own. Default 1. */
+  opacityStart?: CssValue;
+  opacityEnd?: CssValue;
+  /**
+   * Apparent speed relative to the page. 1 = normal, 2 = twice as fast,
+   * 0.4 = 40%. Use values below 1 only inside a pinned layer. Default 1 in
+   * normal flow, 0 when pinned.
+   */
+  parallax?: CssValue;
+  /** How long pinned parallax keeps moving. Default `1000lvh`. */
+  pinDistance?: string;
+  /** Animation range for every channel, e.g. `"entry"` or `"contain 0% cover 50%"`. Default `cover`. */
+  range?: string;
+  /** Easing for every channel. Default `linear`. */
+  ease?: string;
+  /** Timeline for every channel, e.g. `"--pt-group"` or `"scroll()"`. Default `view()`, or the section's timeline when pinned. */
+  timeline?: string;
+  /** `add` (default) stacks on the element's own transform/filter/translate; `replace` lets the browser run it on the compositor. */
+  composition?: "add" | "replace" | "accumulate";
+  transformRange?: string;
+  transformEase?: string;
+  transformTimeline?: string;
+  transformComposition?: "add" | "replace" | "accumulate";
+  filterRange?: string;
+  filterEase?: string;
+  filterTimeline?: string;
+  filterComposition?: "add" | "replace" | "accumulate";
+  opacityRange?: string;
+  opacityEase?: string;
+  opacityTimeline?: string;
+  parallaxRange?: string;
+  parallaxTimeline?: string;
+  parallaxComposition?: "add" | "replace" | "accumulate";
+  /** Any extra animation shorthand with your own @keyframes, e.g. `"ease-out shrink both"`. */
+  extra?: string;
+  extraRange?: string;
+  extraTimeline?: string;
+  /** Default `replace`. */
+  extraComposition?: "add" | "replace" | "accumulate";
+  /** Sets `mix-blend-mode`. */
+  blend?: BlendMode;
+}

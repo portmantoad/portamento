@@ -2,7 +2,7 @@
  * Optional custom elements: nicer markup for plain HTML.
  *
  *   <pt-section>
- *     <pt-layer fixed col-start="2" col-end="9" x="0.2">
+ *     <pt-layer pinned col-start="2" col-end="9" align-x="0.2">
  *       <p>…</p>
  *     </pt-layer>
  *   </pt-section>

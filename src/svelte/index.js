@@ -3,6 +3,7 @@ import { ANIM_KEYS, toVars } from "../props.js";
 export { default as Layer } from "./Layer.svelte";
 export { default as Section } from "./Section.svelte";
 export { default as Group } from "./Group.svelte";
+export { default as Anim } from "./Anim.svelte";
 
 /**
  * Svelte action: `<h1 use:anim={{ parallax: 0.4, xStart: "-30vw" }}>`

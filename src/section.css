@@ -2,13 +2,13 @@
  * pt-group / pt-section: containers that give their children a shared
  * scroll timeline.
  *
- * .pt-group    position: relative + a named view timeline, `--pt-section`.
+ * .pt-group    position: relative + a named view timeline, `--pt-group`.
  *              Use it to stack `.pt-layer--overlap` layers, or to drive
  *              several animations off one element's progress through the
- *              viewport (`--pt-timeline: --pt-section`).
+ *              viewport (`--pt-timeline: --pt-group`).
  *
  * .pt-section  A group that also exposes `--pt-in-view` (0-1) to everything
- *              inside it. `.pt-layer--fixed` and `.pt-fade` use it as their
+ *              inside it. `.pt-layer--pinned` and `.pt-fade` use it as their
  *              opacity, so pinned layers only show while their section is on
  *              screen. Two ways to fade:
  *
@@ -42,7 +42,7 @@ pt-group,
 pt-section {
   display: block;
   position: relative;
-  view-timeline: --pt-section block;
+  view-timeline: --pt-group block;
 }
 
 .pt-section,
@@ -50,8 +50,10 @@ pt-section {
   --_pt-inset: var(--pt-trigger-inset, 50dvh);
 }
 
-/* Any element can follow its section's in-view state. */
-.pt-fade {
+/* Any element can follow its section's in-view state (`fade` attribute on
+   the custom elements). */
+.pt-fade,
+:is(pt-layer, pt-group, pt-section)[fade] {
   opacity: var(--pt-in-view);
 }
 
@@ -103,7 +105,7 @@ pt-section {
 }
 
 :is(.pt-section--timed, pt-section[timed])
-  :is(.pt-layer--fixed, pt-layer[fixed], .pt-fade) {
+  :is(.pt-layer--pinned, pt-layer[pinned], .pt-fade, [fade]) {
   transition: opacity var(--pt-fade-duration, 1s);
 }
 
@@ -139,7 +141,7 @@ pt-section {
 }
 
 @supports not (animation-timeline: view()) {
-  :is(.pt-layer--fixed, pt-layer[fixed], .pt-fade) {
+  :is(.pt-layer--pinned, pt-layer[pinned], .pt-fade, [fade]) {
     transition: opacity var(--pt-fade-duration, 1s);
   }
 }

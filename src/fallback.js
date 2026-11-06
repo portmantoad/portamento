@@ -2,7 +2,7 @@
  * Optional fallback for browsers that can't run the CSS-only path.
  *
  * Toggles `data-pt-in-view="true|false"` on sections, so `--pt-in-view`
- * (and the opacity of `.pt-layer--fixed` / `.pt-fade`) still works:
+ * (and the opacity of `.pt-layer--pinned` / `.pt-fade`) still works:
  *   - every section, in browsers without scroll-driven animations;
  *   - timed sections (`.pt-section--timed`, `<pt-section timed>`), in
  *     browsers that have scroll-driven animations but not container style

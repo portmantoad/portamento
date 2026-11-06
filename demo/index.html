@@ -59,6 +59,21 @@
         outline: 1px dashed rgb(255 0 0 / 0.5);
         background: rgb(255 0 0 / 0.06);
       }
+      .demo-nav {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: 10000;
+        font: 12px ui-monospace, monospace;
+      }
+      .demo-nav a {
+        color: #fff;
+        background: #222;
+        border: 1px solid #555;
+        padding: 0.4rem 0.6rem;
+        text-decoration: none;
+        display: inline-block;
+      }
       .toggle {
         position: fixed;
         top: 0.75rem;
@@ -74,33 +89,36 @@
     </style>
   </head>
   <body>
+    <nav class="demo-nav">
+      <a href="./compare/classes.html">same scene, four ways →</a>
+    </nav>
     <button class="toggle" type="button" aria-pressed="false">show columns</button>
     <div class="cols" aria-hidden="true"></div>
 
     <!-- Intro: slow parallax (pinned) and fast parallax (in flow) -->
     <section class="pt-section" style="min-height: 140lvh">
-      <div class="pt-layer pt-layer--fixed" style="--pt-col-start: 2; --pt-col-end: 13; --pt-x: 0; --pt-y: 0.4">
+      <div class="pt-layer pt-layer--pinned" style="--pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0; --pt-align-y: 0.4">
         <div class="pt-layer__inner">
           <h1 class="pt-anim" style="font-size: clamp(2.5rem, 9vw, 7rem); line-height: 1; margin: 0; --pt-parallax: 0.4">
             portamento
           </h1>
         </div>
       </div>
-      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 7; --pt-col-end: 13; --pt-x: 1; --pt-y: 0.7">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 7; --pt-col-end: 13; --pt-align-x: 1; --pt-align-y: 0.7">
         <div class="pt-layer__inner">
           <p class="card pt-anim" style="--pt-parallax: 1.4">
             CSS-only scroll animation. This card is in normal flow with
             <code>--pt-parallax: 1.4</code>. The title sits in a
-            <code>.pt-layer--fixed</code> with <code>0.4</code>, so the
+            <code>.pt-layer--pinned</code> with <code>0.4</code>, so the
             animation alone moves it, at exactly 40% of scroll speed.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- Section 1: fixed background fades with the section, content scrolls over it -->
+    <!-- Section 1: pinned background fades with the section, content scrolls over it -->
     <section class="pt-section" style="min-height: 220lvh">
-      <div class="pt-layer pt-layer--fixed" style="z-index: -1">
+      <div class="pt-layer pt-layer--pinned" style="z-index: -1">
         <div class="pt-layer__inner">
           <div
             class="bg pt-anim"
@@ -114,17 +132,17 @@
         </div>
       </div>
 
-      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 2; --pt-col-end: 9; --pt-x: 0.2; --pt-y: 0.6">
+      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 2; --pt-col-end: 9; --pt-align-x: 0.2; --pt-align-y: 0.6">
         <div class="pt-layer__inner">
           <p class="card">
             This section is a <code>.pt-section</code>. The gradient behind it is a
-            <code>.pt-layer--fixed</code>: it fades in when the section reaches
+            <code>.pt-layer--pinned</code>: it fades in when the section reaches
             the middle of the screen and fades out when it leaves.
           </p>
         </div>
       </div>
 
-      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 6; --pt-col-end: 14; --pt-m-col-start: 2; --pt-x: 0.5">
+      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 6; --pt-col-end: 14; --pt-col-start-mobile: 2; --pt-align-x: 0.5">
         <div class="pt-layer__inner">
           <div
             class="box pt-anim"
@@ -143,9 +161,9 @@
       </div>
     </section>
 
-    <!-- Section 2: filter animation on a fixed layer, text on the right -->
+    <!-- Section 2: filter animation on a pinned layer, text on the right -->
     <section class="pt-section" style="min-height: 220lvh">
-      <div class="pt-layer pt-layer--fixed" style="z-index: -1; --pt-col-start: 4; --pt-col-end: 11; --pt-m-col-start: 2; --pt-m-col-end: 13">
+      <div class="pt-layer pt-layer--pinned" style="z-index: -1; --pt-col-start: 4; --pt-col-end: 11; --pt-col-start-mobile: 2; --pt-col-end-mobile: 13">
         <div class="pt-layer__inner">
           <div
             class="box pt-anim"
@@ -163,7 +181,7 @@
         </div>
       </div>
 
-      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 8; --pt-col-end: 13; --pt-m-col-start: 3; --pt-x: 1; --pt-y: 0.3">
+      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 8; --pt-col-end: 13; --pt-col-start-mobile: 3; --pt-align-x: 1; --pt-align-y: 0.3">
         <div class="pt-layer__inner">
           <p class="card">
             Anything inside a pinned layer animates against the section's
@@ -173,7 +191,7 @@
         </div>
       </div>
 
-      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 2; --pt-col-end: 7; --pt-x: 0">
+      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 2; --pt-col-end: 7; --pt-align-x: 0">
         <div class="pt-layer__inner">
           <p class="card pt-anim" style="--pt-x-start: -30vw; --pt-opacity-start: 0; --pt-ease: ease-out; --pt-range: entry 0% entry 100%; opacity: 0.8">
             Slides in from the left with <code>--pt-x-start: -30vw</code> and
@@ -192,13 +210,13 @@
           <span class="tag">x .5 / y .5</span>
         </div>
       </div>
-      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 2; --pt-col-end: 13; --pt-x: 0; --pt-y: 0; margin-block: 20lvh">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0; --pt-align-y: 0; margin-block: 20lvh">
         <div class="pt-layer__inner"><span class="tag">x 0 / y 0</span></div>
       </div>
-      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 2; --pt-col-end: 13; --pt-x: 1; --pt-y: 1; margin-block: 20lvh">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 1; --pt-align-y: 1; margin-block: 20lvh">
         <div class="pt-layer__inner"><span class="tag">x 1 / y 1</span></div>
       </div>
-      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 2; --pt-col-end: 13; --pt-x: 0.8; --pt-y: 0.2; margin-block: 20lvh">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0.8; --pt-align-y: 0.2; margin-block: 20lvh">
         <div class="pt-layer__inner"><span class="tag">x .8 / y .2</span></div>
       </div>
     </div>
@@ -212,7 +230,7 @@
       for (let i = 2; i <= 13; i++) {
         const col = document.createElement("div");
         col.className = "pt-layer";
-        col.style.cssText = `--pt-col-start:${i};--pt-col-end:${i};--pt-m-col-start:${i};--pt-m-col-end:${i}`;
+        col.style.cssText = `--pt-col-start:${i};--pt-col-end:${i};--pt-col-start-mobile:${i};--pt-col-end-mobile:${i}`;
         cols.append(col);
       }
       const toggle = document.querySelector(".toggle");
