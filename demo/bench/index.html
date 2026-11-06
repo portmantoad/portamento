@@ -28,7 +28,7 @@
       // the case `add` exists for. "Block 2s" busy-loops the main thread so you can
       // scroll and see which animations keep moving without it.
       const q = new URLSearchParams(location.search);
-      const mode = q.get("mode") ?? "add";
+      const mode = q.get("mode") ?? "replace";
       const n = Number(q.get("n") ?? 300);
       const own = q.get("own") === "1";
 

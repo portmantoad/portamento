@@ -209,11 +209,16 @@ you leave out stays put. The channels run at the same time:
 1 = normal, 2 = twice as fast. In normal flow, use values of 1 or more. For
 slower ones, pin the element ([Sections and layers](#2-sections-and-layers)).
 
-**Stacking with the element's own styles.** The transform, filter and
-parallax channels add on top of the element's own `transform`, `filter` and
-`translate` (`animation-composition: add`). Set `--pt-composition: replace`
-if you don't need that. The browser can then run the animation off the main
-thread, which tracks the scroll a little more tightly.
+**Stacking with the element's own styles.** By default the transform,
+filter and parallax channels *replace* the element's own `transform`,
+`filter` and `translate` (`animation-composition: replace`). That lets the
+browser run transform and parallax off the main thread, so they keep
+tracking the scroll when the page is busy. If an element is positioned with
+its own transform or translate (say `translate: -50% -50%` to centre it),
+set `--pt-composition: add` on it and the animation stacks on top instead,
+at the cost of running on the main thread. The opacity and filter channels
+always run on the main thread. [`demo/bench`](demo/bench/index.html)
+measures the difference.
 
 **Blend modes.** `.pt-blend-multiply`, `-screen`, `-overlay`, `-color-burn`,
 `-hard-light`, `-difference`, `-exclusion`, `-luminosity`, `-plus-lighter`,
@@ -352,7 +357,7 @@ except where noted.
 | `--pt-range` | `range` | `cover` |
 | `--pt-ease` | `ease` | `linear` |
 | `--pt-timeline` | `timeline` | `view()` (pinned: `--pt-group`) |
-| `--pt-composition` | `composition` | `add` |
+| `--pt-composition` | `composition` | `replace` |
 | `--pt-{transform,filter,opacity}-{range,ease,timeline}` | e.g. `filterEase` | the shared value |
 | `--pt-{transform,filter,parallax}-composition` | e.g. `transformComposition` | the shared value |
 | `--pt-parallax-range`, `--pt-parallax-timeline` | `parallaxRange`, `parallaxTimeline` | `cover` (pinned: a fixed distance) / shared timeline |

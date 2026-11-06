@@ -91,7 +91,7 @@ export interface AnimOptions {
   ease?: string;
   /** Timeline for every channel, e.g. `"--pt-group"` or `"scroll()"`. Default `view()`, or the section's timeline when pinned. */
   timeline?: string;
-  /** `add` (default) stacks on the element's own transform/filter/translate; `replace` lets the browser run it on the compositor. */
+  /** `replace` (default) lets the browser run transform and parallax on the compositor; `add` stacks on the element's own transform/filter/translate instead, on the main thread. */
   composition?: "add" | "replace" | "accumulate";
   transformRange?: string;
   transformEase?: string;

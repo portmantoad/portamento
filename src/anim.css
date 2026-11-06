@@ -10,11 +10,14 @@
  *   4. parallax   (--pt-parallax)
  *   5. extra      (--pt-extra: any animation shorthand you like)
  *
- * The channels use `animation-composition: add`, so they stack on top of
- * the element's own `transform`, `filter` and `translate` instead of
- * replacing them. If you don't need that, `--pt-composition: replace` (or a
- * per-channel `--pt-*-composition`) lets the browser run the animation on
- * the compositor, which tracks the scroll a little more tightly.
+ * The channels use `animation-composition: replace`, so Chrome can run the
+ * transform and parallax channels on the compositor: they keep tracking the
+ * scroll when the main thread is busy, and don't drift behind it on pages
+ * with many animated elements (see demo/bench). The catch is that they
+ * replace the element's own `transform`, `filter` and `translate`. If an
+ * element is positioned with one of those, set `--pt-composition: add` on
+ * it (or a per-channel `--pt-*-composition`) and the animation stacks on
+ * top instead, at the cost of running on the main thread.
  *
  * Opacity is animated as `filter: opacity()`, not the `opacity` property.
  * Composition can only *sum* `opacity` (0.5 + 0.5 = 1), so animating it
@@ -22,7 +25,9 @@
  * in-view fade on `.pt-layer--pinned`. Filter functions multiply, so
  * `opacity: 0.5` plus an animated `opacity(0.5)` renders at 0.25, as you'd
  * expect. That channel always composites with `add`, so it never wipes out
- * the filter channel.
+ * the filter channel. Chrome can't composite `add`, and it composites the
+ * animations on one property together or not at all, so the filter and
+ * opacity channels always run on the main thread.
  *
  * Every property is registered with `inherits: false`, so values set on one
  * `.pt-anim` never leak into a nested `.pt-anim`.
@@ -135,10 +140,10 @@
         var(--pt-extra-timeline, var(--pt-timeline, var(--_pt-tl)));
 
       animation-composition:
-        var(--pt-transform-composition, var(--pt-composition, add)),
-        var(--pt-filter-composition, var(--pt-composition, add)),
+        var(--pt-transform-composition, var(--pt-composition, replace)),
+        var(--pt-filter-composition, var(--pt-composition, replace)),
         add,
-        var(--pt-parallax-composition, var(--pt-composition, add)),
+        var(--pt-parallax-composition, var(--pt-composition, replace)),
         var(--pt-extra-composition, replace);
     }
   }
