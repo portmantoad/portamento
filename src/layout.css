@@ -26,6 +26,8 @@
 @property --pt-m-col-end { syntax: "*"; inherits: false; }
 @property --pt-x { syntax: "<number>"; inherits: false; initial-value: 0.5; }
 @property --pt-y { syntax: "<number>"; inherits: false; initial-value: 0.5; }
+@property --pt-m-x { syntax: "*"; inherits: false; }
+@property --pt-m-y { syntax: "*"; inherits: false; }
 
 .pt-layer,
 pt-layer {
@@ -62,14 +64,16 @@ pt-layer {
   );
 }
 
-/* Mobile column overrides. Media queries can't read custom properties, so
-   the breakpoint is fixed here; copy this block with your own width if you
-   need a different one. */
+/* Mobile overrides for columns and alignment (--pt-m-*). Media queries
+   can't read custom properties, so the breakpoint is fixed here; copy this
+   block with your own width if you need a different one. */
 @media (max-width: 900px) {
   .pt-layer,
   pt-layer {
     --_pt-cs: var(--pt-m-col-start, var(--pt-col-start));
     --_pt-ce: var(--pt-m-col-end, var(--pt-col-end));
+    --_pt-x: var(--pt-m-x, var(--pt-x));
+    --_pt-y: var(--pt-m-y, var(--pt-y));
   }
 }
 
@@ -110,11 +114,27 @@ pt-layer::after {
 }
 
 /* Fill the nearest positioned ancestor (e.g. a .pt-group) so several
-   layers can stack on top of each other. */
+   layers can stack on top of each other. The -desktop / -mobile variants
+   (overlap="desktop" | "mobile" on <pt-layer>) only overlap on one side of
+   the 900px breakpoint and stay in normal flow on the other. */
 .pt-layer--overlap,
-pt-layer[overlap] {
+pt-layer[overlap]:not([overlap="desktop"], [overlap="mobile"]) {
   position: absolute;
   inset: 0;
+}
+@media not (max-width: 900px) {
+  .pt-layer--overlap-desktop,
+  pt-layer[overlap="desktop"] {
+    position: absolute;
+    inset: 0;
+  }
+}
+@media (max-width: 900px) {
+  .pt-layer--overlap-mobile,
+  pt-layer[overlap="mobile"] {
+    position: absolute;
+    inset: 0;
+  }
 }
 
 /* Pinned to the viewport while its .pt-section is in view.

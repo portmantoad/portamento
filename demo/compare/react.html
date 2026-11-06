@@ -34,6 +34,13 @@
               "Slides and fades in.")),
           h(Layer, { overlap: true, colStart: 4, colEnd: 11, x: 0.8, y: 0.2 },
             h("span", { className: "tag", "data-t": "tag" }, "x .8 / y .2"))),
+        h(Section, { key: "t", timed: true, fadeDuration: "1.2s", triggerInset: "25dvh", style: { minHeight: "120lvh" } },
+          h(Layer, { fixed: true, x: 0.8, y: 0.3, mY: 0.8 },
+            h("span", { className: "tag", "data-t": "timed" }, "timed fade")),
+          h(Layer, { overlap: "desktop", colStart: 8, colEnd: 13, y: 0.2 },
+            h("p", { className: "card", "data-t": "ovl" }, "Overlaps on desktop only.")),
+          h(Layer, { colStart: 2, colEnd: 7, x: 0, style: { minHeight: "100lvh" } },
+            h("p", { className: "card", "data-t": "flow" }, "In flow."))),
         h("div", { key: "d", style: { height: "100lvh" } }),
       ];
 

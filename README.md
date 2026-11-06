@@ -146,6 +146,7 @@ There are 14 tracks: 1 is the left gutter, 2 to 13 are the body columns,
 | `--pt-col-start` / `--pt-col-end`           | `1` / `14` (full bleed) |
 | `--pt-m-col-start` / `--pt-m-col-end`       | desktop values (applies at 900px and below) |
 | `--pt-x` / `--pt-y`                         | `0.5` (0 = left/top, 1 = right/bottom) |
+| `--pt-m-x` / `--pt-m-y`                     | desktop values (applies at 900px and below) |
 | `--pt-body-width` (inherits, set on `:root`) | `min(50rem, 100vw)` |
 | `--pt-col-gap` (inherits)                   | `min(1rem, 3.5vw)` |
 
@@ -156,7 +157,10 @@ in one container.
 Modifiers:
 
 - **`.pt-layer--overlap`** fills its nearest positioned ancestor (such as a
-  `.pt-group`), so layers can stack.
+  `.pt-group`), so layers can stack. **`.pt-layer--overlap-desktop`** and
+  **`.pt-layer--overlap-mobile`** only overlap on one side of the 900px
+  breakpoint and stay in normal flow on the other. For example, use them for
+  an image that sits behind text on desktop but stacks above it on a phone.
 - **`.pt-layer--fixed`** pins the layer to the viewport. Its opacity follows
   `--pt-in-view`, so put it inside a `.pt-section`. Every `.pt-anim` on or
   inside the layer animates against the section's timeline by default. A
@@ -170,15 +174,39 @@ Modifiers:
 `--pt-section`, that its descendants can animate against.
 
 **`.pt-section`** is a group that also sets `--pt-in-view` for everything
-inside it. That's a number from 0 to 1: it's 1 while the section spans the
-middle of the viewport, and it fades over `--pt-fade-distance` (default
-`15dvh`) at each edge. Use it for anything you like:
+inside it. That's a number from 0 to 1, and it's 1 while the section is in
+view. Pinned layers use it as their opacity, and so does anything with the
+**`.pt-fade`** class. You can use it for anything else too:
+`opacity: var(--pt-in-view)`.
 
-```css
-.caption {
-  opacity: var(--pt-in-view);
-}
+**When it counts as "in view"**: `--pt-trigger-inset` is how far into the
+viewport the section's edge has to reach.
+
+| `--pt-trigger-inset` | In view while the section… |
+| -------------------- | -------------------------- |
+| `50dvh` (default)    | crosses the middle line |
+| `25dvh`              | overlaps the middle half of the screen |
+| `0dvh`               | is visible at all |
+| `-20dvh`             | is within 20dvh of the screen |
+
+**How it fades.** There are two modes:
+
+- **Scroll-linked (the default).** It fades over `--pt-fade-distance`
+  (default `15dvh`) of scrolling, so the fade tracks the scrollbar.
+- **Timed: `.pt-section--timed`.** It switches at the trigger line and
+  fades over `--pt-fade-duration` (default `1s`), so the fade plays out even
+  if the reader stops scrolling.
+
+```html
+<section class="pt-section pt-section--timed"
+         style="--pt-trigger-inset: 0dvh; --pt-fade-duration: 1.5s">
 ```
+
+Timed mode is still pure CSS. A scroll animation flips a flag on the
+section, a container style query turns that into `--pt-in-view: 1` on its
+children, and because that change comes from a selector rather than an
+animation, it runs a normal CSS transition. Browsers without container
+style queries need `fallback.js` (below) for timed sections.
 
 Don't put `.pt-anim` on a `.pt-section` element itself, because both set
 `animation`. Wrap it instead.
@@ -201,8 +229,9 @@ custom properties: `colStart` or `col-start` becomes `--pt-col-start`.
 </pt-section>
 ```
 
-`<pt-section>`, `<pt-group>` and `<pt-layer>` (with `fixed` and `overlap`
-attributes) use light DOM, so your CSS and the scroll timelines reach
+`<pt-section>` (with `timed`, `fade-duration`, `fade-distance` and
+`trigger-inset`), `<pt-group>`, and `<pt-layer>` (with `fixed`, and
+`overlap`, `overlap="desktop"` or `overlap="mobile"`) use light DOM, so your CSS and the scroll timelines reach
 inside. The script turns attributes into custom properties and wraps a
 layer's children in the `.pt-layer__inner` element. Until it runs,
 horizontal alignment can be briefly off, so load it early. Don't render
@@ -237,7 +266,10 @@ import { Section, Layer, Anim, anim } from "portamento/react";
 ```
 
 `Layer`, `Section` and `Group` take an `as` prop for the element type, and
-pass `className`, `style` and any other props through. `Anim` takes the
+pass `className`, `style` and any other props through. `Section` takes
+`timed`, `fadeDuration`, `fadeDistance` and `triggerInset`. `Layer` takes
+`fixed`, plus `overlap` set to `true`, `"desktop"` or `"mobile"`, along with
+the layout options (`colStart`, `x`, `mY`, …). `Anim` takes the
 `.pt-anim` options as camelCase props (`xStart`, `opacityStart`, `range`, and
 so on).
 
@@ -245,13 +277,16 @@ so on).
 
 ```js
 import { initScrollFallback } from "portamento/fallback";
-const stop = initScrollFallback(); // no-op where scroll timelines are supported
+const stop = initScrollFallback(); // no-op where the CSS path works
 ```
 
-This uses IntersectionObserver to toggle `data-pt-in-view` on each section,
-and fixed layers fade with a CSS transition (`--pt-fade-duration`, default
-`500ms`). Call it again after you add sections to the page. Without the
-script, `--pt-in-view` stays 1 and every fixed layer shows.
+This uses IntersectionObserver to toggle `data-pt-in-view` on every section
+in browsers without scroll-driven animations, and on timed sections in
+browsers without container style queries. Each section's trigger line comes
+from its own `--pt-trigger-inset`, so it matches the CSS. Pinned layers fade
+with a CSS transition (`--pt-fade-duration`, default `1s`). Call it again
+after you add sections to the page. Without the script, `--pt-in-view`
+stays 1, so everything shows.
 
 ## Status
 

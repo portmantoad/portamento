@@ -8,19 +8,33 @@
  *              viewport (`--pt-timeline: --pt-section`).
  *
  * .pt-section  A group that also exposes `--pt-in-view` (0-1) to everything
- *              inside it. It's 1 while the section spans the middle of the
- *              viewport and fades over --pt-fade-distance at each edge.
- *              `.pt-layer--fixed` uses it as its opacity, so pinned layers
- *              only show while their section is on screen.
+ *              inside it. `.pt-layer--fixed` and `.pt-fade` use it as their
+ *              opacity, so pinned layers only show while their section is on
+ *              screen. Two ways to fade:
  *
- * Done entirely in CSS where scroll-driven animations are supported. For
- * older browsers, load fallback.js (IntersectionObserver), or `--pt-in-view`
- * just stays 1.
+ *              scroll-linked (default)  fades over --pt-fade-distance of
+ *                                       scrolling, so it tracks the scrollbar.
+ *              timed (.pt-section--timed)
+ *                                       flips on/off at the trigger line and
+ *                                       fades over --pt-fade-duration, so the
+ *                                       fade finishes even if you stop
+ *                                       scrolling.
+ *
+ *              --pt-trigger-inset sets where "in view" starts: how far into
+ *              the viewport the section's edge must reach. 50dvh (default)
+ *              is the middle line, 0dvh means as soon as any of it shows,
+ *              25dvh is the middle half. Negative values reach beyond the
+ *              viewport. (Like IntersectionObserver's rootMargin, flipped.)
+ *
+ * Done entirely in CSS where scroll-driven animations (and, for timed fades,
+ * container style queries) are supported. For other browsers, load
+ * fallback.js. Without it, `--pt-in-view` stays 1 and everything shows.
  */
 
 @property --pt-in-view { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --_pt-enter { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --_pt-leave { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --_pt-on { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 .pt-group,
 .pt-section,
@@ -31,24 +45,66 @@ pt-section {
   view-timeline: --pt-section block;
 }
 
+.pt-section,
+pt-section {
+  --_pt-inset: var(--pt-trigger-inset, 50dvh);
+}
+
+/* Any element can follow its section's in-view state. */
+.pt-fade {
+  opacity: var(--pt-in-view);
+}
+
 @supports (animation-timeline: view()) {
-  .pt-section,
-  pt-section {
+  /* ---- scroll-linked ---------------------------------------------------- */
+  :is(.pt-section, pt-section):not(.pt-section--timed, [timed]) {
     --_pt-half-fade: calc(var(--pt-fade-distance, 15dvh) / 2);
     --pt-in-view: calc(var(--_pt-enter) - var(--_pt-leave));
 
-    /* "cover 50dvh" is where the section's top edge crosses the middle of
-       the viewport; "cover 100% - 50dvh" is where its bottom edge does. */
+    /* "cover <inset>" is where the section's top edge crosses the trigger
+       line near the bottom of the viewport; "cover 100% - <inset>" is where
+       its bottom edge crosses the one near the top. */
     animation:
       linear pt-enter both,
       linear pt-leave both;
     animation-timeline: view(), view();
     animation-range:
-      cover calc(50dvh - var(--_pt-half-fade))
-        cover calc(50dvh + var(--_pt-half-fade)),
-      cover calc(100% - 50dvh - var(--_pt-half-fade))
-        cover calc(100% - 50dvh + var(--_pt-half-fade));
+      cover calc(var(--_pt-inset) - var(--_pt-half-fade))
+        cover calc(var(--_pt-inset) + var(--_pt-half-fade)),
+      cover calc(100% - var(--_pt-inset) - var(--_pt-half-fade))
+        cover calc(100% - var(--_pt-inset) + var(--_pt-half-fade));
   }
+
+  /* ---- timed ------------------------------------------------------------ */
+  /* A scroll animation sets --_pt-on to 1 between the trigger lines (and
+     it's 0 outside them, because fill-mode is none). A style query turns
+     that into --pt-in-view on the section's children. Because that change
+     comes from a selector matching, not from an animation, it fires the
+     opacity transition below. */
+  :is(.pt-section--timed, pt-section[timed]) {
+    animation-name: pt-on;
+    animation-timing-function: linear;
+    animation-fill-mode: none;
+    animation-timeline: view();
+    animation-range: cover var(--_pt-inset) cover
+      calc(100% - var(--_pt-inset));
+  }
+
+  @container style(--_pt-on: 1) {
+    :is(.pt-section--timed, pt-section[timed]) > * {
+      --pt-in-view: 1;
+    }
+  }
+  @container style(--_pt-on: 0) {
+    :is(.pt-section--timed, pt-section[timed]) > * {
+      --pt-in-view: 0;
+    }
+  }
+}
+
+:is(.pt-section--timed, pt-section[timed])
+  :is(.pt-layer--fixed, pt-layer[fixed], .pt-fade) {
+  transition: opacity var(--pt-fade-duration, 1s);
 }
 
 @keyframes pt-enter {
@@ -69,14 +125,21 @@ pt-section {
   }
 }
 
-/* Fallback path, driven by fallback.js setting data-pt-in-view. */
-@supports not (animation-timeline: view()) {
-  .pt-section[data-pt-in-view="false"],
-  pt-section[data-pt-in-view="false"] {
-    --pt-in-view: 0;
+@keyframes pt-on {
+  from,
+  to {
+    --_pt-on: 1;
   }
-  .pt-layer--fixed,
-  pt-layer[fixed] {
-    transition: opacity var(--pt-fade-duration, 500ms);
+}
+
+/* Fallback path, driven by fallback.js setting data-pt-in-view. Where the
+   CSS path works, its rules on the section's children take precedence. */
+:is(.pt-section, pt-section)[data-pt-in-view="false"] {
+  --pt-in-view: 0;
+}
+
+@supports not (animation-timeline: view()) {
+  :is(.pt-layer--fixed, pt-layer[fixed], .pt-fade) {
+    transition: opacity var(--pt-fade-duration, 1s);
   }
 }

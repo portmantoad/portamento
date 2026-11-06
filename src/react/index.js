@@ -14,6 +14,7 @@ import {
   ANIM_KEYS,
   LAYER_KEYS,
   SECTION_KEYS,
+  overlapClass,
   pick,
   toVars,
 } from "../props.js";
@@ -37,7 +38,7 @@ export function Layer({
       className: cx(
         "pt-layer",
         fixed && "pt-layer--fixed",
-        overlap && "pt-layer--overlap",
+        overlapClass(overlap),
         className,
       ),
       style: { ...toVars(options, LAYER_KEYS), ...style },
@@ -46,11 +47,17 @@ export function Layer({
   );
 }
 
-export function Section({ as = "section", className, style, ...props }) {
+export function Section({
+  as = "section",
+  timed = false,
+  className,
+  style,
+  ...props
+}) {
   const [options, rest] = pick(props, SECTION_KEYS);
   return createElement(as, {
     ...rest,
-    className: cx("pt-section", className),
+    className: cx("pt-section", timed && "pt-section--timed", className),
     style: { ...toVars(options, SECTION_KEYS), ...style },
   });
 }

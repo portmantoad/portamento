@@ -25,4 +25,15 @@
     <span class="tag" data-t="tag">x .8 / y .2</span>
   </Layer>
 </Group>
+<Section timed fadeDuration="1.2s" triggerInset="25dvh" style="min-height: 120lvh">
+  <Layer fixed x={0.8} y={0.3} mY={0.8}>
+    <span class="tag" data-t="timed">timed fade</span>
+  </Layer>
+  <Layer overlap="desktop" colStart={8} colEnd={13} y={0.2}>
+    <p class="card" data-t="ovl">Overlaps on desktop only.</p>
+  </Layer>
+  <Layer colStart={2} colEnd={7} x={0} style="min-height: 100lvh">
+    <p class="card" data-t="flow">In flow.</p>
+  </Layer>
+</Section>
 <div style="height: 100lvh"></div>

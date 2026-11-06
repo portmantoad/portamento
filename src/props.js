@@ -6,10 +6,12 @@
  */
 
 /** Options that `.pt-layer` reads. */
-export const LAYER_KEYS = ["colStart", "colEnd", "mColStart", "mColEnd", "x", "y"];
+export const LAYER_KEYS = [
+  "colStart", "colEnd", "mColStart", "mColEnd", "x", "y", "mX", "mY",
+];
 
 /** Options that `.pt-section` reads. */
-export const SECTION_KEYS = ["fadeDistance"];
+export const SECTION_KEYS = ["fadeDistance", "fadeDuration", "triggerInset"];
 
 /** Options that `.pt-anim` reads. */
 export const ANIM_KEYS = [
@@ -64,4 +66,15 @@ export function pick(props, keys) {
     (keys.includes(key) ? picked : rest)[key] = value;
   }
   return [picked, rest];
+}
+
+/**
+ * The modifier class for a layer's `overlap` option:
+ * true → always, "desktop" / "mobile" → only on that side of 900px.
+ */
+export function overlapClass(overlap) {
+  if (overlap === "desktop" || overlap === "mobile") {
+    return `pt-layer--overlap-${overlap}`;
+  }
+  return overlap ? "pt-layer--overlap" : "";
 }
