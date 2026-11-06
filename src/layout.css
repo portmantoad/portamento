@@ -1,0 +1,129 @@
+/*
+ * pt-layer: place content on a 12-column grid without a grid parent.
+ *
+ *   <div class="pt-layer" style="--pt-col-start: 4; --pt-col-end: 9; --pt-x: .2">
+ *     <div class="pt-layer__inner">
+ *       <p>content</p>
+ *     </div>
+ *   </div>
+ *
+ * There are 14 tracks: 1 is the left gutter, 2-13 are the 12 body columns,
+ * 14 is the right gutter. --pt-col-start / --pt-col-end are inclusive track
+ * numbers, so the defaults (1 / 14) are full bleed, 2 / 13 is body width,
+ * and 5 / 5 is exactly one column.
+ *
+ * --pt-x / --pt-y (0-1) align the content inside the layer:
+ * 0 = left/top, 0.5 = centered, 1 = right/bottom.
+ *
+ * Global knobs (set on :root or any ancestor; these inherit on purpose):
+ *   --pt-body-width   default min(50rem, 100vw)
+ *   --pt-col-gap      default min(1rem, 3.5vw)
+ */
+
+@property --pt-col-start { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --pt-col-end { syntax: "<number>"; inherits: false; initial-value: 14; }
+@property --pt-m-col-start { syntax: "*"; inherits: false; }
+@property --pt-m-col-end { syntax: "*"; inherits: false; }
+@property --pt-x { syntax: "<number>"; inherits: false; initial-value: 0.5; }
+@property --pt-y { syntax: "<number>"; inherits: false; initial-value: 0.5; }
+
+.pt-layer {
+  /* Internal, inheritable copies so the inner element and the spacer
+     pseudo-elements can read them. Re-declared on every layer, so nested
+     layers never see a parent's values. */
+  --_pt-x: var(--pt-x);
+  --_pt-y: var(--pt-y);
+  --_pt-cs: var(--pt-col-start);
+  --_pt-ce: var(--pt-col-end);
+
+  --_pt-body: var(--pt-body-width, min(50rem, 100vw));
+  --_pt-gap: var(--pt-col-gap, min(1rem, 3.5vw));
+  --_pt-gutter: calc((100vw - var(--_pt-body)) / 2);
+  --_pt-colw: calc((var(--_pt-body) - var(--_pt-gap) * 13) / 12);
+
+  --_pt-cs-clean: clamp(1, var(--_pt-cs), 14);
+  --_pt-ce-clean: clamp(1, calc(15 - var(--_pt-ce)), 14);
+
+  display: flex;
+  flex-direction: column;
+  margin-block: auto;
+  margin-left: calc(
+    var(--_pt-gutter) *
+      (min(var(--_pt-cs-clean) - 1, 1) + clamp(0, var(--_pt-cs-clean) - 14, 1)) +
+      var(--_pt-colw) * max(var(--_pt-cs-clean) - 2, 0) +
+      var(--_pt-gap) * (var(--_pt-cs-clean) - 1)
+  );
+  margin-right: calc(
+    var(--_pt-gutter) *
+      (min(var(--_pt-ce-clean) - 1, 1) + clamp(0, var(--_pt-ce-clean) - 14, 1)) +
+      var(--_pt-colw) * max(var(--_pt-ce-clean) - 2, 0) +
+      var(--_pt-gap) * (var(--_pt-ce-clean) - 1)
+  );
+}
+
+/* Mobile column overrides. Media queries can't read custom properties, so
+   the breakpoint is fixed here; copy this block with your own width if you
+   need a different one. */
+@media (max-width: 900px) {
+  .pt-layer {
+    --_pt-cs: var(--pt-m-col-start, var(--pt-col-start));
+    --_pt-ce: var(--pt-m-col-end, var(--pt-col-end));
+  }
+}
+
+/* Vertical alignment: spacers above and below share the free space y : 1-y. */
+.pt-layer::before,
+.pt-layer::after,
+.pt-layer__inner::before,
+.pt-layer__inner::after {
+  content: "";
+  flex-shrink: 1;
+  flex-basis: 0px;
+}
+.pt-layer::before {
+  flex-grow: var(--_pt-y);
+}
+.pt-layer::after {
+  flex-grow: calc(1 - var(--_pt-y));
+}
+
+/* Horizontal alignment: same trick, left and right. */
+.pt-layer__inner {
+  display: flex;
+  flex: none;
+}
+.pt-layer__inner::before {
+  flex-grow: var(--_pt-x);
+}
+.pt-layer__inner::after {
+  flex-grow: calc(1 - var(--_pt-x));
+}
+.pt-layer__inner > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Fill the nearest positioned ancestor (e.g. a .pt-group) so several
+   layers can stack on top of each other. */
+.pt-layer--overlap {
+  position: absolute;
+  inset: 0;
+}
+
+/* Pinned to the viewport while its .pt-section is in view.
+   Everything inside (and the layer itself) is "pinned context":
+   - .pt-anim defaults to the section's timeline, since a fixed element
+     never moves through the viewport itself;
+   - --pt-parallax means "move at this fraction of scroll speed", and
+     defaults to 0. This is the smooth way to do slower-than-page parallax. */
+.pt-layer--fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100lvh;
+  pointer-events: none;
+  opacity: var(--pt-in-view);
+  --_pt-pinned: 1;
+  --_pt-ctx-timeline: --pt-section;
+}

@@ -1,0 +1,76 @@
+/*
+ * pt-group / pt-section: containers that give their children a shared
+ * scroll timeline.
+ *
+ * .pt-group    position: relative + a named view timeline, `--pt-section`.
+ *              Use it to stack `.pt-layer--overlap` layers, or to drive
+ *              several animations off one element's progress through the
+ *              viewport (`--pt-timeline: --pt-section`).
+ *
+ * .pt-section  A group that also exposes `--pt-in-view` (0-1) to everything
+ *              inside it. It's 1 while the section spans the middle of the
+ *              viewport and fades over --pt-fade-distance at each edge.
+ *              `.pt-layer--fixed` uses it as its opacity, so pinned layers
+ *              only show while their section is on screen.
+ *
+ * Done entirely in CSS where scroll-driven animations are supported. For
+ * older browsers, load fallback.js (IntersectionObserver), or `--pt-in-view`
+ * just stays 1.
+ */
+
+@property --pt-in-view { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --_pt-enter { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --_pt-leave { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+.pt-group,
+.pt-section {
+  position: relative;
+  view-timeline: --pt-section block;
+}
+
+@supports (animation-timeline: view()) {
+  .pt-section {
+    --_pt-half-fade: calc(var(--pt-fade-distance, 15dvh) / 2);
+    --pt-in-view: calc(var(--_pt-enter) - var(--_pt-leave));
+
+    /* "cover 50dvh" is where the section's top edge crosses the middle of
+       the viewport; "cover 100% - 50dvh" is where its bottom edge does. */
+    animation:
+      linear pt-enter both,
+      linear pt-leave both;
+    animation-timeline: view(), view();
+    animation-range:
+      cover calc(50dvh - var(--_pt-half-fade))
+        cover calc(50dvh + var(--_pt-half-fade)),
+      cover calc(100% - 50dvh - var(--_pt-half-fade))
+        cover calc(100% - 50dvh + var(--_pt-half-fade));
+  }
+}
+
+@keyframes pt-enter {
+  from {
+    --_pt-enter: 0;
+  }
+  to {
+    --_pt-enter: 1;
+  }
+}
+
+@keyframes pt-leave {
+  from {
+    --_pt-leave: 0;
+  }
+  to {
+    --_pt-leave: 1;
+  }
+}
+
+/* Fallback path, driven by fallback.js setting data-pt-in-view. */
+@supports not (animation-timeline: view()) {
+  .pt-section[data-pt-in-view="false"] {
+    --pt-in-view: 0;
+  }
+  .pt-layer--fixed {
+    transition: opacity var(--pt-fade-duration, 500ms);
+  }
+}

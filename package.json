@@ -1,0 +1,31 @@
+{
+  "name": "portamento",
+  "version": "0.1.0",
+  "description": "Declarative, CSS-native scroll-driven animations and layout for scrollytelling. No scroll listeners.",
+  "type": "module",
+  "style": "./src/index.css",
+  "exports": {
+    ".": "./src/index.css",
+    "./anim.css": "./src/anim.css",
+    "./layout.css": "./src/layout.css",
+    "./section.css": "./src/section.css",
+    "./fallback": "./src/fallback.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "demo": "python3 -m http.server 4321"
+  },
+  "keywords": [
+    "scrollytelling",
+    "scroll-driven-animations",
+    "animation-timeline",
+    "parallax",
+    "css"
+  ]
+}
