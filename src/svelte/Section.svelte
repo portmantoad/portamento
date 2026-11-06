@@ -12,11 +12,17 @@
   export let fadeDistance = undefined;
   export let fadeDuration = undefined;
   export let triggerInset = undefined;
+  export let minHeight = undefined;
+  /** mix-blend-mode, e.g. "multiply" */
+  export let blend = undefined;
   let className = "";
   export { className as class };
   export let style = "";
 
-  $: vars = toStyle({ fadeDistance, fadeDuration, triggerInset }, SECTION_KEYS);
+  $: vars = toStyle(
+    { fadeDistance, fadeDuration, triggerInset, minHeight, blend },
+    SECTION_KEYS,
+  );
 </script>
 
 <svelte:element

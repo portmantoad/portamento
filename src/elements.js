@@ -12,7 +12,8 @@
  * reach inside, and the CSS styles the tags exactly like the classes.
  *
  * What the script adds on top of the CSS:
- *   - attributes become custom properties (`col-start` → `--pt-col-start`)
+ *   - attributes become custom properties (`col-start` → `--pt-col-start`),
+ *     and `min-height` / `blend` set min-height / mix-blend-mode
  *   - <pt-layer> wraps its children in the `.pt-layer__inner` element that
  *     horizontal alignment needs
  *
@@ -20,15 +21,27 @@
  * them into the inner wrapper confuses the framework. Use the portamento/svelte
  * or portamento/react components instead.
  */
-import { LAYER_KEYS, SECTION_KEYS, toVarName } from "./props.js";
+import { GROUP_KEYS, LAYER_KEYS, SECTION_KEYS, toCssName } from "./props.js";
 
 const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
+// Properties each element set from its attributes, so removing an attribute
+// only clears what we set, never something written in the element's style.
+const applied = new WeakMap();
+
 function syncVars(el, keys) {
+  const mine = applied.get(el) ?? new Set();
+  applied.set(el, mine);
   for (const key of keys) {
+    const name = toCssName(key);
     const value = el.getAttribute(toAttr(key));
-    if (value == null) el.style.removeProperty(toVarName(key));
-    else el.style.setProperty(toVarName(key), value);
+    if (value != null) {
+      el.style.setProperty(name, value);
+      mine.add(name);
+    } else if (mine.has(name)) {
+      el.style.removeProperty(name);
+      mine.delete(name);
+    }
   }
 }
 
@@ -48,7 +61,15 @@ export function defineElements() {
     }
   }
 
-  class PtGroup extends HTMLElement {}
+  class PtGroup extends HTMLElement {
+    static observedAttributes = GROUP_KEYS.map(toAttr);
+    connectedCallback() {
+      syncVars(this, GROUP_KEYS);
+    }
+    attributeChangedCallback() {
+      syncVars(this, GROUP_KEYS);
+    }
+  }
 
   class PtLayer extends HTMLElement {
     static observedAttributes = LAYER_KEYS.map(toAttr);

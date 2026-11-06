@@ -2,7 +2,7 @@
   import { Layer, Section, Group, anim } from "../../src/svelte/index.js";
 </script>
 
-<Section fadeDistance="20dvh" style="min-height: 150lvh">
+<Section fadeDistance="20dvh" minHeight="150lvh">
   <Layer fixed colStart={2} colEnd={13} x={0} y={0.4}>
     <h1 data-t="title" use:anim={{ parallax: 0.4 }}>portamento</h1>
   </Layer>
@@ -11,8 +11,8 @@
   </Layer>
 </Section>
 
-<Group style="min-height: 80lvh">
-  <Layer colStart={2} colEnd={9} x={0.2} y={0.6} style="min-height: 80lvh">
+<Group minHeight="80lvh">
+  <Layer colStart={2} colEnd={9} x={0.2} y={0.6} minHeight="80lvh">
     <p
       class="card"
       data-t="slide"
@@ -21,7 +21,7 @@
       Slides and fades in.
     </p>
   </Layer>
-  <Layer overlap colStart={4} colEnd={11} x={0.8} y={0.2}>
+  <Layer overlap colStart={4} colEnd={11} x={0.8} y={0.2} blend="difference">
     <span class="tag" data-t="tag">x .8 / y .2</span>
   </Layer>
 </Group>

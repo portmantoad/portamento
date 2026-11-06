@@ -161,6 +161,13 @@ Modifiers:
   **`.pt-layer--overlap-mobile`** only overlap on one side of the 900px
   breakpoint and stay in normal flow on the other. For example, use them for
   an image that sits behind text on desktop but stacks above it on a phone.
+- **`.pt-blend-*`** (`multiply`, `screen`, `overlay`, `color-burn`,
+  `hard-light`, `difference`, `exclusion`, `luminosity`, `plus-lighter`, and
+  the rest) set `mix-blend-mode`. Stacked, blended layers are most of the
+  look on the sites this came from. An element blends with whatever is
+  behind it *inside its stacking context*. Pinned layers and `.pt-anim`
+  elements each create one, so to blend a whole pinned layer with the page,
+  put the blend on the layer, not on its child.
 - **`.pt-layer--fixed`** pins the layer to the viewport. Its opacity follows
   `--pt-in-view`, so put it inside a `.pt-section`. Every `.pt-anim` on or
   inside the layer animates against the section's timeline by default. A
@@ -216,6 +223,10 @@ Don't put `.pt-anim` on a `.pt-section` element itself, because both set
 The CSS above is the whole library. These wrappers only write that class
 markup for you, so pick whichever fits. All three map props to the same
 custom properties: `colStart` or `col-start` becomes `--pt-col-start`.
+They also take two shortcuts for plain CSS you'd otherwise write in
+`style`. `minHeight` / `min-height` sets `min-height` (a bare number means
+px), and `blend="multiply"` sets `mix-blend-mode`. Both work on layers,
+sections and groups, and `blend` also works on `Anim` and `use:anim`.
 
 **Custom elements** for plain HTML:
 

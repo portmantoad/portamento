@@ -22,17 +22,17 @@
       import { Layer, Section, Group, Anim } from "../../src/react/index.js";
 
       const Scene = () => [
-        h(Section, { key: "s", fadeDistance: "20dvh", style: { minHeight: "150lvh" } },
+        h(Section, { key: "s", fadeDistance: "20dvh", minHeight: "150lvh" },
           h(Layer, { fixed: true, colStart: 2, colEnd: 13, x: 0, y: 0.4 },
             h(Anim, { as: "h1", "data-t": "title", parallax: 0.4 }, "portamento")),
           h(Layer, { overlap: true, colStart: 7, colEnd: 13, mColStart: 3, x: 1, y: 0.7 },
             h(Anim, { as: "p", className: "card", "data-t": "card", parallax: 1.4 },
               "Same scene, four ways."))),
-        h(Group, { key: "g", style: { minHeight: "80lvh" } },
-          h(Layer, { colStart: 2, colEnd: 9, x: 0.2, y: 0.6, style: { minHeight: "80lvh" } },
+        h(Group, { key: "g", minHeight: "80lvh" },
+          h(Layer, { colStart: 2, colEnd: 9, x: 0.2, y: 0.6, minHeight: "80lvh" },
             h(Anim, { as: "p", className: "card", "data-t": "slide", xStart: "-30vw", opacityStart: 0, range: "entry" },
               "Slides and fades in.")),
-          h(Layer, { overlap: true, colStart: 4, colEnd: 11, x: 0.8, y: 0.2 },
+          h(Layer, { overlap: true, colStart: 4, colEnd: 11, x: 0.8, y: 0.2, blend: "difference" },
             h("span", { className: "tag", "data-t": "tag" }, "x .8 / y .2"))),
         h(Section, { key: "t", timed: true, fadeDuration: "1.2s", triggerInset: "25dvh", style: { minHeight: "120lvh" } },
           h(Layer, { fixed: true, x: 0.8, y: 0.3, mY: 0.8 },

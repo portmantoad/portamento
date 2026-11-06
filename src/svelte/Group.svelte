@@ -1,15 +1,28 @@
 <!--
-  <Group>…</Group>
+  <Group minHeight="80lvh">…</Group>
 
   Written in Svelte 4 syntax on purpose, so it works in Svelte 4 and 5.
 -->
 <script>
+  import { GROUP_KEYS, toStyle } from "../props.js";
+
   /** @type {keyof HTMLElementTagNameMap} */
   export let as = "div";
+  export let minHeight = undefined;
+  /** mix-blend-mode, e.g. "multiply" */
+  export let blend = undefined;
   let className = "";
   export { className as class };
+  export let style = "";
+
+  $: vars = toStyle({ minHeight, blend }, GROUP_KEYS);
 </script>
 
-<svelte:element this={as} class="pt-group {className}" {...$$restProps}>
+<svelte:element
+  this={as}
+  class="pt-group {className}"
+  style="{vars} {style}"
+  {...$$restProps}
+>
   <slot />
 </svelte:element>

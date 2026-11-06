@@ -155,3 +155,25 @@ pt-layer[fixed] {
   --_pt-pinned: 1;
   --_pt-ctx-timeline: --pt-section;
 }
+
+/* Blend modes: `.pt-blend-multiply` and friends set mix-blend-mode. The
+   wrappers and custom elements take `blend="multiply"` instead. Blending
+   happens against whatever is behind the element inside its stacking
+   context; .pt-anim and pinned layers create one, so a blended child of an
+   animated element only blends with that element's other contents. */
+.pt-blend-multiply { mix-blend-mode: multiply; }
+.pt-blend-screen { mix-blend-mode: screen; }
+.pt-blend-overlay { mix-blend-mode: overlay; }
+.pt-blend-darken { mix-blend-mode: darken; }
+.pt-blend-lighten { mix-blend-mode: lighten; }
+.pt-blend-color-dodge { mix-blend-mode: color-dodge; }
+.pt-blend-color-burn { mix-blend-mode: color-burn; }
+.pt-blend-hard-light { mix-blend-mode: hard-light; }
+.pt-blend-soft-light { mix-blend-mode: soft-light; }
+.pt-blend-difference { mix-blend-mode: difference; }
+.pt-blend-exclusion { mix-blend-mode: exclusion; }
+.pt-blend-hue { mix-blend-mode: hue; }
+.pt-blend-saturation { mix-blend-mode: saturation; }
+.pt-blend-color { mix-blend-mode: color; }
+.pt-blend-luminosity { mix-blend-mode: luminosity; }
+.pt-blend-plus-lighter { mix-blend-mode: plus-lighter; }

@@ -12,11 +12,12 @@
 import { createElement } from "react";
 import {
   ANIM_KEYS,
+  GROUP_KEYS,
   LAYER_KEYS,
   SECTION_KEYS,
   overlapClass,
   pick,
-  toVars,
+  toReactStyle,
 } from "../props.js";
 
 const cx = (...names) => names.filter(Boolean).join(" ");
@@ -41,7 +42,7 @@ export function Layer({
         overlapClass(overlap),
         className,
       ),
-      style: { ...toVars(options, LAYER_KEYS), ...style },
+      style: { ...toReactStyle(options, LAYER_KEYS), ...style },
     },
     createElement("div", { className: "pt-layer__inner" }, children),
   );
@@ -58,12 +59,17 @@ export function Section({
   return createElement(as, {
     ...rest,
     className: cx("pt-section", timed && "pt-section--timed", className),
-    style: { ...toVars(options, SECTION_KEYS), ...style },
+    style: { ...toReactStyle(options, SECTION_KEYS), ...style },
   });
 }
 
-export function Group({ as = "div", className, ...rest }) {
-  return createElement(as, { ...rest, className: cx("pt-group", className) });
+export function Group({ as = "div", className, style, ...props }) {
+  const [options, rest] = pick(props, GROUP_KEYS);
+  return createElement(as, {
+    ...rest,
+    className: cx("pt-group", className),
+    style: { ...toReactStyle(options, GROUP_KEYS), ...style },
+  });
 }
 
 /**
@@ -75,7 +81,7 @@ export function Anim({ as = "div", className, style, ...props }) {
   return createElement(as, {
     ...rest,
     className: cx("pt-anim", className),
-    style: { ...toVars(options, ANIM_KEYS), ...style },
+    style: { ...toReactStyle(options, ANIM_KEYS), ...style },
   });
 }
 
@@ -85,5 +91,5 @@ export function Anim({ as = "div", className, style, ...props }) {
  * yourself if you have them.
  */
 export function anim(options) {
-  return { className: "pt-anim", style: toVars(options, ANIM_KEYS) };
+  return { className: "pt-anim", style: toReactStyle(options, ANIM_KEYS) };
 }
