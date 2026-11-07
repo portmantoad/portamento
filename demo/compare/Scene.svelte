@@ -1,5 +1,5 @@
 <script>
-  import { Layer, Section, Group, Anim, anim } from "../../src/svelte/index.js";
+  import { Layer, Section, Group, Row, Anim, anim } from "../../src/svelte/index.js";
 </script>
 
 <Section fadeDistance="20dvh" minHeight="150lvh">
@@ -36,4 +36,12 @@
     <p class="card" data-t="flow">In flow.</p>
   </Layer>
 </Section>
+<Row rowGap="1.5rem">
+  <Layer colStart={8} colEnd={13} alignY={0}>
+    <div class="figure" data-t="fig"></div>
+  </Layer>
+  <Layer colStart={2} colEnd={7} alignX={0}>
+    <p class="card" data-t="beside">Beside the image on desktop, below it on mobile.</p>
+  </Layer>
+</Row>
 <div style="height: 100lvh"></div>

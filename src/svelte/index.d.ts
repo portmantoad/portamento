@@ -6,10 +6,11 @@ import type {
   GroupOptions,
   LayerOptions,
   Overlap,
+  RowOptions,
   SectionOptions,
 } from "../types.js";
 
-export type { AnimOptions, GroupOptions, LayerOptions, Overlap, SectionOptions };
+export type { AnimOptions, GroupOptions, LayerOptions, Overlap, RowOptions, SectionOptions };
 
 type Base<Options> = Options &
   Omit<HTMLAttributes<HTMLElement>, keyof Options | "class" | "style"> & {
@@ -33,11 +34,14 @@ export type SectionProps = Base<SectionOptions> & {
 };
 
 export type GroupProps = Base<GroupOptions>;
+/** Children side by side on desktop (at their columns), stacked in source order on mobile. */
+export type RowProps = Base<RowOptions>;
 export type AnimProps = Base<AnimOptions>;
 
 export class Layer extends SvelteComponent<LayerProps> {}
 export class Section extends SvelteComponent<SectionProps> {}
 export class Group extends SvelteComponent<GroupProps> {}
+export class Row extends SvelteComponent<RowProps> {}
 export class Anim extends SvelteComponent<AnimProps> {}
 
 /** `<h1 use:anim={{ parallax: 0.4 }}>`: adds `.pt-anim` and its options to any element. */

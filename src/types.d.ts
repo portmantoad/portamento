@@ -55,6 +55,11 @@ export interface SectionOptions extends StyleShortcuts {
 
 export type GroupOptions = StyleShortcuts;
 
+export interface RowOptions extends StyleShortcuts {
+  /** Space between children when they stack on mobile. Default `2rem`. */
+  rowGap?: string;
+}
+
 export interface AnimOptions {
   /** Horizontal offset at the start / end of the range, e.g. `"-30vw"`. Default `0px`. */
   xStart?: CssValue;

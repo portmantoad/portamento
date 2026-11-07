@@ -30,6 +30,9 @@ export const SECTION_KEYS = [
 /** Options that `.pt-group` reads. */
 export const GROUP_KEYS = [...STYLE_KEYS];
 
+/** Options that `.pt-row` reads. */
+export const ROW_KEYS = ["rowGap", ...STYLE_KEYS];
+
 /** Options that `.pt-anim` reads. */
 export const ANIM_KEYS = [
   "xStart", "xEnd", "yStart", "yEnd",

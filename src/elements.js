@@ -7,7 +7,8 @@
  *     </pt-layer>
  *   </pt-section>
  *
- * Importing this module defines <pt-section>, <pt-group> and <pt-layer>.
+ * Importing this module defines <pt-section>, <pt-group>, <pt-row> and
+ * <pt-layer>.
  * They use light DOM (no shadow root), so scroll timelines and your own CSS
  * reach inside, and the CSS styles the tags exactly like the classes.
  *
@@ -21,7 +22,7 @@
  * them into the inner wrapper confuses the framework. Use the portamento/svelte
  * or portamento/react components instead.
  */
-import { GROUP_KEYS, LAYER_KEYS, SECTION_KEYS, toCssName } from "./props.js";
+import { GROUP_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS, toCssName } from "./props.js";
 
 const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
@@ -68,6 +69,16 @@ export function defineElements() {
     }
     attributeChangedCallback() {
       syncVars(this, GROUP_KEYS);
+    }
+  }
+
+  class PtRow extends HTMLElement {
+    static observedAttributes = ROW_KEYS.map(toAttr);
+    connectedCallback() {
+      syncVars(this, ROW_KEYS);
+    }
+    attributeChangedCallback() {
+      syncVars(this, ROW_KEYS);
     }
   }
 
@@ -120,6 +131,7 @@ export function defineElements() {
   for (const [name, ctor] of [
     ["pt-section", PtSection],
     ["pt-group", PtGroup],
+    ["pt-row", PtRow],
     ["pt-layer", PtLayer],
   ]) {
     if (!customElements.get(name)) customElements.define(name, ctor);

@@ -1,6 +1,6 @@
 // Type-checked with `npm run typecheck`. Valid usage must compile, and every
 // line marked as an expected error must really be one, or tsc fails.
-import { Layer, Section, Group, Anim, anim } from "portamento/react";
+import { Layer, Section, Group, Row, Anim, anim } from "portamento/react";
 import * as Svelte from "portamento/svelte";
 import { initScrollFallback } from "portamento/fallback";
 import "portamento/elements";
@@ -14,6 +14,10 @@ export const ok = (
       <img alt="" {...anim({ parallax: 1.3, filterEnd: "blur(2px)" })} />
     </Layer>
     <Group fade minHeight="80lvh" />
+    <Row rowGap="3rem" minHeight={300}>
+      <Layer colStart={8} colEnd={13} alignY={0} />
+      <Layer colStart={2} colEnd={7} colStartMobile={3} />
+    </Row>
   </Section>
 );
 
@@ -25,9 +29,12 @@ export const bad2 = <Layer overlap="tablet" />;
 export const bad3 = <Layer x={0.2} />;
 // @ts-expect-error not a blend mode
 export const bad4 = <Group blend="sparkly" />;
+// @ts-expect-error rowGap is a CSS length string
+export const bad6 = <Row rowGap={false} />;
 // @ts-expect-error composition only takes add/replace/accumulate
 export const bad5 = anim({ composition: "multiply" });
 
+const rowProps: Svelte.RowProps = { rowGap: "1rem", fade: true };
 const layerProps: Svelte.LayerProps = { pinned: true, colStartMobile: 3, alignX: 0, blend: "screen", fade: true };
 // @ts-expect-error old name: fixed was renamed to pinned
 const badSvelte: Svelte.LayerProps = { fixed: true };
@@ -36,4 +43,5 @@ Svelte.anim(node, { parallax: 0.4, opacityStart: 0 });
 
 const stop: () => void = initScrollFallback({ rootMargin: "-25% 0px" });
 const el: HTMLElement = document.createElement("pt-layer");
-export { layerProps, badSvelte, stop, el };
+const row: HTMLElement = document.createElement("pt-row");
+export { rowProps, layerProps, badSvelte, stop, el, row };

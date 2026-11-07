@@ -99,7 +99,7 @@ How the names map: `colStart` (prop) = `col-start` (attribute) =
 and pass `class`/`className`, `style` and any other props through. Both
 packages ship TypeScript types.
 
-**Shortcuts** on layers, sections and groups, in every wrapper:
+**Shortcuts** on layers, sections, groups and rows, in every wrapper:
 
 - `minHeight` / `min-height` sets `min-height` (a bare number means px).
 - `blend="multiply"` sets `mix-blend-mode`. It also works on `Anim`,
@@ -127,7 +127,8 @@ elements in one container. Modifiers:
   section) instead of taking up space, so layers can stack.
   **`--overlap-desktop`** / **`--overlap-mobile`** only overlap on one side of
   the 900px breakpoint and stay in normal flow on the other. Use them for, say,
-  an image that sits behind the text on desktop but above it on a phone.
+  an image that sits behind the text on desktop but above it on a phone. For
+  an image *beside* the text, use a [row](#rows).
 - **`.pt-layer--pinned`** fixes the layer to the screen while its section is
   in view, and fades it in and out with the section. Anything animated on
   or inside a pinned layer uses the section's timeline by default, because a
@@ -185,6 +186,43 @@ media queries can't read custom properties. Copy that block to use your own.
 
 **Width.** Set `--pt-body-width` (default `min(50rem, 100vw)`) and
 `--pt-col-gap` (default `min(1rem, 3.5vw)`) on `:root`.
+
+### Rows
+
+Layers on their own stack top to bottom, and `overlap` takes them out of the
+flow. **`.pt-row`** (`<pt-row>`, `Row`) puts its children side by side at
+their columns on desktop and stacks them on mobile, with the page flowing
+around it either way:
+
+```html
+<div class="pt-row">
+  <div class="pt-layer" style="--pt-col-start: 8; --pt-col-end: 13">
+    <div class="pt-layer__inner"><img src="…" alt="…" /></div>
+  </div>
+  <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 7; --pt-align-x: 0">
+    <div class="pt-layer__inner"><p>Text on the left, image on the right.</p></div>
+  </div>
+</div>
+```
+
+- **Desktop:** every child sits in one grid row at its columns. The row is as
+  tall as its tallest child, and `--pt-align-y` places the others within that
+  height. Columns that overlap overlap on purpose, without leaving the flow.
+- **Mobile (900px and below):** children stack in **source order**, so write
+  them in the order they should read on a phone, which is also the order
+  screen readers use. Columns decide desktop placement on their own. The
+  example above has the image on the right on desktop and above the text on
+  mobile. To put it below, put it second.
+- On mobile each child spans the body width (2 to 13), or bleeds to an edge
+  if its desktop columns do, unless it sets `--pt-col-*-mobile`. Children
+  whose mobile columns fit side by side stay side by side.
+- `--pt-row-gap` (default `2rem`) spaces the stacked children.
+- A row is positioned, so an `overlap` layer inside it covers the row, which
+  makes a background that follows the row's height.
+
+Children don't have to be layers: any element with `--pt-col-start` /
+`--pt-col-end` is placed the same way. Use a layer when you want the
+alignment options.
 
 ## 4. Motion and effects
 
@@ -315,8 +353,8 @@ except where noted.
 
 **Classes:** `.pt-anim`, `.pt-group`, `.pt-section`, `.pt-section--timed`,
 `.pt-layer`, `.pt-layer__inner`, `.pt-layer--pinned`, `.pt-layer--overlap`,
-`.pt-layer--overlap-desktop`, `.pt-layer--overlap-mobile`, `.pt-fade`,
-`.pt-blend-<mode>`.
+`.pt-layer--overlap-desktop`, `.pt-layer--overlap-mobile`, `.pt-row`,
+`.pt-fade`, `.pt-blend-<mode>`.
 
 **Layers** (`.pt-layer`, `<pt-layer>`, `Layer`)
 
@@ -330,6 +368,13 @@ except where noted.
 | `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
 | `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
 | `--pt-col-gap` (inherits) | n/a | `min(1rem, 3.5vw)` |
+
+**Rows** (`.pt-row`, `<pt-row>`, `Row`)
+
+| CSS | Prop | Default |
+| --- | ---- | ------- |
+| `--pt-row-gap` | `rowGap` | `2rem` (only used when stacked) |
+| children's `--pt-col-start-mobile` / `-end-mobile` | `colStartMobile` / … | body width, or full bleed if the desktop columns bleed |
 
 **Sections** (`.pt-section`, `<pt-section>`, `Section`)
 
@@ -364,7 +409,7 @@ except where noted.
 | `--pt-extra` | `extra` | `none` |
 | `--pt-extra-range` / `-timeline` / `-composition` | `extraRange` / … | shared / shared / `replace` |
 
-**Shortcuts** (layers, sections, groups; `blend` also on animation)
+**Shortcuts** (layers, sections, groups, rows; `blend` also on animation)
 
 | CSS | Prop / attribute | Default |
 | --- | ---------------- | ------- |

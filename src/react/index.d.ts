@@ -4,10 +4,11 @@ import type {
   GroupOptions,
   LayerOptions,
   Overlap,
+  RowOptions,
   SectionOptions,
 } from "../types.js";
 
-export type { AnimOptions, GroupOptions, LayerOptions, Overlap, SectionOptions };
+export type { AnimOptions, GroupOptions, LayerOptions, Overlap, RowOptions, SectionOptions };
 
 type Base<Options> = Options &
   Omit<HTMLAttributes<HTMLElement>, keyof Options | "style"> & {
@@ -32,11 +33,14 @@ export type SectionProps = Base<SectionOptions> & {
 };
 
 export type GroupProps = Base<GroupOptions>;
+/** Children side by side on desktop (at their columns), stacked in source order on mobile. */
+export type RowProps = Base<RowOptions>;
 export type AnimProps = Base<AnimOptions>;
 
 export function Layer(props: LayerProps): ReactElement;
 export function Section(props: SectionProps): ReactElement;
 export function Group(props: GroupProps): ReactElement;
+export function Row(props: RowProps): ReactElement;
 export function Anim(props: AnimProps): ReactElement;
 
 /** Props to spread onto any element: `<img {...anim({ parallax: 1.3 })} />`. */

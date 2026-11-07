@@ -14,6 +14,7 @@ import {
   ANIM_KEYS,
   GROUP_KEYS,
   LAYER_KEYS,
+  ROW_KEYS,
   SECTION_KEYS,
   overlapClass,
   pick,
@@ -77,6 +78,15 @@ export function Group({ as = "div", fade = false, className, style, ...props }) 
     ...rest,
     className: cx("pt-group", fade && "pt-fade", className),
     style: { ...toReactStyle(options, GROUP_KEYS), ...style },
+  });
+}
+
+export function Row({ as = "div", fade = false, className, style, ...props }) {
+  const [options, rest] = pick(props, ROW_KEYS);
+  return createElement(as, {
+    ...rest,
+    className: cx("pt-row", fade && "pt-fade", className),
+    style: { ...toReactStyle(options, ROW_KEYS), ...style },
   });
 }
 

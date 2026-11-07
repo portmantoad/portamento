@@ -113,6 +113,66 @@ pt-layer::after {
   min-width: 0;
 }
 
+/*
+ * pt-row: children side by side on desktop, stacked on mobile, in normal flow.
+ *
+ *   <div class="pt-row">
+ *     <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 6">…image…</div>
+ *     <div class="pt-layer" style="--pt-col-start: 7; --pt-col-end: 13">…text…</div>
+ *   </div>
+ *
+ * The row is the same 14-track grid the layers use. Above 900px every child
+ * sits in one grid row at its columns, so the row is as tall as its tallest
+ * child, --pt-align-y places a child within that height, and overlapping
+ * columns overlap on purpose without leaving the flow.
+ *
+ * At 900px and below the children stack in source order. So write them in
+ * the order they should read on mobile (which is also the order screen
+ * readers use); desktop placement comes from the columns alone. To put an
+ * image on the right on desktop but above the text on mobile, put it first
+ * and give it columns 8-13.
+ *
+ * On mobile a child spans the body (2-13), or bleeds to an edge if its
+ * desktop columns do, unless it sets --pt-col-start-mobile / -end-mobile.
+ * Children whose mobile columns fit side by side stay side by side.
+ *
+ * The row is positioned, so an overlap layer inside it covers the row.
+ *   --pt-row-gap   space between stacked children, default 2rem
+ */
+@property --pt-row-gap { syntax: "*"; inherits: false; }
+
+.pt-row,
+pt-row {
+  --_pt-body: var(--pt-body-width, min(50rem, 100vw));
+  --_pt-gap: var(--pt-col-gap, min(1rem, 3.5vw));
+  --_pt-colw: calc((var(--_pt-body) - var(--_pt-gap) * 13) / 12);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(12, var(--_pt-colw)) minmax(0, 1fr);
+  column-gap: var(--_pt-gap);
+  row-gap: var(--pt-row-gap, 2rem);
+  position: relative;
+}
+:is(.pt-row, pt-row) > * {
+  --_pt-cs: var(--pt-col-start);
+  --_pt-ce: var(--pt-col-end);
+  grid-column: var(--_pt-cs) / calc(var(--_pt-ce) + 1);
+  grid-row: 1;
+  min-width: 0;
+}
+/* The grid places layers, so their column margins go (pinned layers are
+   fixed to the viewport and keep theirs). */
+:is(.pt-row, pt-row) > :is(.pt-layer, pt-layer):not(.pt-layer--pinned, [pinned]) {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  :is(.pt-row, pt-row) > * {
+    --_pt-cs: var(--pt-col-start-mobile, min(var(--pt-col-start), 2));
+    --_pt-ce: var(--pt-col-end-mobile, max(var(--pt-col-end), 13));
+    grid-row: auto;
+  }
+}
+
 /* Fill the nearest positioned ancestor (e.g. a .pt-group) so several
    layers can stack on top of each other. The -desktop / -mobile variants
    (overlap="desktop" | "mobile" on <pt-layer>) only overlap on one side of

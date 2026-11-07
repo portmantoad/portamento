@@ -53,6 +53,16 @@
         <div class="pt-layer__inner"><p class="card" data-t="flow">In flow.</p></div>
       </div>
     </section>
+    <!-- Image first in the source, so it stacks above the text on mobile;
+         on desktop the columns put it on the right. -->
+    <div class="pt-row" style="--pt-row-gap: 1.5rem">
+      <div class="pt-layer" style="--pt-col-start: 8; --pt-col-end: 13; --pt-align-y: 0">
+        <div class="pt-layer__inner"><div class="figure" data-t="fig"></div></div>
+      </div>
+      <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 7; --pt-align-x: 0">
+        <div class="pt-layer__inner"><p class="card" data-t="beside">Beside the image on desktop, below it on mobile.</p></div>
+      </div>
+    </div>
     <div style="height: 100lvh"></div>
   </body>
 </html>
