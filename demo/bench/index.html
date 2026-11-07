@@ -25,12 +25,13 @@
     <main id="root"></main>
     <script type="module">
       // ?mode=add|replace  ?n=<cards>  ?own=1 gives every card its own translate,
-      // the case `add` exists for. "Block 2s" busy-loops the main thread so you can
+      // the case `add` exists for. ?mid=1 uses in-hold-out (-mid) keyframes. "Block 2s" busy-loops the main thread so you can
       // scroll and see which animations keep moving without it.
       const q = new URLSearchParams(location.search);
       const mode = q.get("mode") ?? "replace";
       const n = Number(q.get("n") ?? 300);
       const own = q.get("own") === "1";
+      const mid = q.get("mid") === "1";
 
       const root = document.getElementById("root");
       // ?probe=1: a fixed white bar that only moves because of the scroll animation,
@@ -54,13 +55,14 @@
           "--pt-rotate-end: 8deg",
           "--pt-opacity-start: 0.3",
           own ? "translate: 0.5rem 0.5rem" : "",
+          mid ? "--pt-x-start: -3rem; --pt-x-mid: 0px; --pt-x-end: 3rem; --pt-opacity-mid: 1; --pt-opacity-end: 0.3" : "",
         ].filter(Boolean).join("; ");
         root.append(el);
       }
 
-      const link = (m) => `?mode=${m}&n=${n}${own ? "&own=1" : ""}`;
+      const link = (m) => `?mode=${m}&n=${n}${own ? "&own=1" : ""}${mid ? "&mid=1" : ""}`;
       document.getElementById("hud").innerHTML = `
-        ${n} cards, composition <b>${mode}</b>${own ? ", own translate" : ""}<br>
+        ${n} cards, composition <b>${mode}</b>${own ? ", own translate" : ""}${mid ? ", in-hold-out" : ""}<br>
         <a href="${link("add")}">add</a> · <a href="${link("replace")}">replace</a> ·
         <button id="block">block 2s</button>`;
       document.getElementById("block").onclick = () => {

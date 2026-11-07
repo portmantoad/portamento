@@ -12,6 +12,7 @@ export const ok = (
         hi
       </Anim>
       <img alt="" {...anim({ parallax: 1.3, filterEnd: "blur(2px)" })} />
+      <Anim opacityStart={0} opacityMid={1} opacityEnd={0} xMid="0px" filterMid="none" />
     </Layer>
     <Group fade minHeight="80lvh" stackBelow="700px" />
     <Row rowGap="3rem" minHeight={300}>

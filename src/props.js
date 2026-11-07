@@ -35,9 +35,10 @@ export const ROW_KEYS = ["rowGap", ...STYLE_KEYS];
 
 /** Options that `.pt-anim` reads. */
 export const ANIM_KEYS = [
-  "xStart", "xEnd", "yStart", "yEnd",
-  "scaleStart", "scaleEnd", "rotateStart", "rotateEnd", "skewStart", "skewEnd",
-  "filterStart", "filterEnd", "opacityStart", "opacityEnd",
+  "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",
+  "scaleStart", "scaleMid", "scaleEnd", "rotateStart", "rotateMid", "rotateEnd",
+  "skewStart", "skewMid", "skewEnd",
+  "filterStart", "filterMid", "filterEnd", "opacityStart", "opacityMid", "opacityEnd",
   "parallax", "pinDistance",
   "range", "ease", "timeline", "composition",
   "transformRange", "transformEase", "transformTimeline", "transformComposition",

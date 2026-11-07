@@ -25,6 +25,12 @@
     <span class="tag" data-t="tag">x .8 / y .2</span>
   </Layer>
 </Group>
+<Layer colStart={2} colEnd={13} minHeight="60lvh">
+  <Anim as="p" class="card" data-t="inout" xStart="-20vw" xMid="0px" xEnd="20vw" opacityStart={0} opacityMid={1} opacityEnd={0}>
+    In, hold, out.
+  </Anim>
+</Layer>
+
 <Section timed fadeDuration="1.2s" triggerInset="25dvh" style="min-height: 120lvh">
   <Layer pinned alignX={0.8} alignY={0.3} alignYMobile={0.8}>
     <span class="tag" data-t="timed">timed fade</span>

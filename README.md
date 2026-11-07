@@ -260,6 +260,8 @@ you leave out stays put. The channels run at the same time:
   `--pt-rotate-*`, `--pt-skew-*`
 - **Filter:** `--pt-filter-start`/`-end`, e.g. `blur(20px)`
 - **Opacity:** `--pt-opacity-start`/`-end` (see [Fades](#5-fades))
+
+Each of those also takes an optional `-mid` (see below).
 - **Parallax:** `--pt-parallax`
 - **Extra:** `--pt-extra`, any animation shorthand with your own `@keyframes`:
 
@@ -269,6 +271,39 @@ you leave out stays put. The channels run at the same time:
   --pt-extra-range: contain 0% cover 50%;
 }
 ```
+
+**In, hold, out.** Give a channel a middle value and it animates in as the
+element enters the viewport, holds while it's in view, and animates out as
+it leaves:
+
+```html
+<p class="pt-anim" style="--pt-opacity-start: 0; --pt-opacity-mid: 1; --pt-opacity-end: 0">
+```
+
+```svelte
+<Anim as="p" xStart="-20vw" xMid="0px" xEnd="20vw" opacityStart={0} opacityMid={1} opacityEnd={0}>
+```
+
+Every transform part, the filter and the opacity take a mid
+(`--pt-x-mid`, `--pt-filter-mid`, `--pt-opacity-mid`, …). Channels without
+one keep going straight from start to end. A few details:
+
+- CSS can't add a keyframe only when a variable is set, so a mid switches its
+  channel to a second set of keyframes. A mid in the element's inline style
+  does this automatically, and that covers the components, `use:anim`,
+  `anim()` and inline `style="…"`. A mid set from a stylesheet also needs the
+  channel's class: `.pt-anim--transform-mid`, `.pt-anim--filter-mid` or
+  `.pt-anim--opacity-mid`.
+- The in and the out are the timeline's `entry` and `exit`, so mids need a
+  view timeline (the default, or the section's when pinned), not `scroll()`.
+  To change where they happen, inset the timeline:
+  `--pt-timeline: view(block 0% 30%)` finishes entering 30% above the bottom
+  of the screen. The channel's range still clips them; at `contain` you'd
+  only see the hold.
+- The easing applies to the in and the out separately, so `ease-in-out`
+  eases into the hold and out of it.
+- In the transform channel, parts without a mid hold halfway between their
+  start and end.
 
 **Parallax** is the element's apparent speed relative to the page:
 1 = normal, 2 = twice as fast. In normal flow, use values of 1 or more. For
@@ -304,7 +339,8 @@ There are two kinds of fade.
 property. CSS can only *add* opacity values together, so animating `opacity`
 directly would fight any opacity the element already has. Filters multiply
 instead: an element with `opacity: 0.8` and `--pt-opacity-start: 0` fades
-from 0 up to 0.8.
+from 0 up to 0.8. To fade in, stay, and fade out again, add
+`--pt-opacity-mid: 1` ([In, hold, out](#4-motion-and-effects)).
 
 **Things fading with their section:** `--pt-in-view`. Every section sets it
 from 0 to 1 for everything inside. Pinned layers and anything with
@@ -427,6 +463,7 @@ except where noted.
 | `--pt-skew-start` / `--pt-skew-end` | `skewStart` / `skewEnd` | `0deg` |
 | `--pt-filter-start` / `--pt-filter-end` | `filterStart` / `filterEnd` | `none` |
 | `--pt-opacity-start` / `--pt-opacity-end` | `opacityStart` / `opacityEnd` | `1` |
+| `--pt-{x,y,scale,rotate,skew,filter,opacity}-mid` | e.g. `xMid`, `opacityMid` | none: start → end without a hold |
 | `--pt-parallax` | `parallax` | `1` (pinned: `0`) |
 | `--pt-pin-distance` | `pinDistance` | `1000lvh` |
 | `--pt-range` | `range` | `cover` |

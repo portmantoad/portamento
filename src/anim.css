@@ -31,6 +31,31 @@
  *
  * Every property is registered with `inherits: false`, so values set on one
  * `.pt-anim` never leak into a nested `.pt-anim`.
+ *
+ * In, hold, out: the transform, filter and opacity channels take an
+ * optional middle value (--pt-x-mid, --pt-filter-mid, --pt-opacity-mid, …).
+ * A channel with one goes from start to mid while the element enters the
+ * viewport (the `entry` range), holds mid while it's fully in view, and
+ * goes from mid to end while it leaves (`exit`):
+ *
+ *   --pt-opacity-start: 0; --pt-opacity-mid: 1; --pt-opacity-end: 0;
+ *
+ * CSS can't add a keyframe only when a variable is set, so a mid switches
+ * the channel to a second set of keyframes. A mid written in the element's
+ * inline style (which is what the wrappers and custom elements produce)
+ * switches it automatically. A mid set from a stylesheet needs the
+ * channel's class too: .pt-anim--transform-mid, .pt-anim--filter-mid or
+ * .pt-anim--opacity-mid. In the transform channel, the parts without a mid
+ * (say, scale when only --pt-x-mid is set) hold halfway between their start
+ * and end. The channel's easing applies to the in and the out separately.
+ *
+ * The phases are placed on the timeline's entry and exit ranges, so mids
+ * need a view timeline (the default, and the section's timeline when
+ * pinned), not scroll(). The channel's range still clips them: at the
+ * default `cover` you see all three phases, at `contain` only the hold.
+ * To move where the in and out happen, inset the timeline instead, e.g.
+ * `--pt-timeline: view(block 0% 30%)` to finish entering 30% above the
+ * bottom of the screen.
  */
 
 /* ---- transform ---------------------------------------------------------- */
@@ -45,13 +70,21 @@
 @property --pt-skew-start { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @property --pt-skew-end { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
+@property --pt-x-mid { syntax: "*"; inherits: false; }
+@property --pt-y-mid { syntax: "*"; inherits: false; }
+@property --pt-scale-mid { syntax: "*"; inherits: false; }
+@property --pt-rotate-mid { syntax: "*"; inherits: false; }
+@property --pt-skew-mid { syntax: "*"; inherits: false; }
+
 /* ---- filter ------------------------------------------------------------- */
 @property --pt-filter-start { syntax: "*"; inherits: false; }
 @property --pt-filter-end { syntax: "*"; inherits: false; }
+@property --pt-filter-mid { syntax: "*"; inherits: false; }
 
 /* ---- opacity (multiplies with the element's own opacity) ---------------- */
 @property --pt-opacity-start { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
 @property --pt-opacity-end { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
+@property --pt-opacity-mid { syntax: "*"; inherits: false; }
 
 /* ---- parallax ----------------------------------------------------------- */
 /*
@@ -110,11 +143,15 @@
          0 (stay put) when pinned. */
       --_pt-s: var(--pt-parallax, calc(1 - var(--_pt-p)));
       --_pt-d: var(--pt-pin-distance, 1000lvh);
+      /* Keyframes per channel; the -mid rules below swap them. */
+      --_pt-tk: pt-transform;
+      --_pt-fk: pt-filter;
+      --_pt-ok: pt-opacity;
 
       animation:
-        var(--pt-transform-ease, var(--pt-ease, linear)) pt-transform both,
-        var(--pt-filter-ease, var(--pt-ease, linear)) pt-filter both,
-        var(--pt-opacity-ease, var(--pt-ease, linear)) pt-opacity both,
+        var(--pt-transform-ease, var(--pt-ease, linear)) var(--_pt-tk) both,
+        var(--pt-filter-ease, var(--pt-ease, linear)) var(--_pt-fk) both,
+        var(--pt-opacity-ease, var(--pt-ease, linear)) var(--_pt-ok) both,
         linear pt-parallax both,
         var(--pt-extra, none);
 
@@ -146,6 +183,25 @@
         var(--pt-parallax-composition, var(--pt-composition, replace)),
         var(--pt-extra-composition, replace);
     }
+
+    /* A mid in the inline style, or the channel's class, switches that
+       channel to its in-hold-out keyframes. */
+    .pt-anim:is(
+        .pt-anim--transform-mid,
+        [style*="--pt-x-mid"],
+        [style*="--pt-y-mid"],
+        [style*="--pt-scale-mid"],
+        [style*="--pt-rotate-mid"],
+        [style*="--pt-skew-mid"]
+      ) {
+      --_pt-tk: pt-transform-mid;
+    }
+    .pt-anim:is(.pt-anim--filter-mid, [style*="--pt-filter-mid"]) {
+      --_pt-fk: pt-filter-mid;
+    }
+    .pt-anim:is(.pt-anim--opacity-mid, [style*="--pt-opacity-mid"]) {
+      --_pt-ok: pt-opacity-mid;
+    }
   }
 }
 
@@ -162,6 +218,29 @@
   }
 }
 
+/* In, hold, out. An unset transform mid holds halfway between start and
+   end; an unset filter or opacity mid (class without a value) holds none / 1. */
+@keyframes pt-transform-mid {
+  entry 0% {
+    transform: skew(var(--pt-skew-start)) translateX(var(--pt-x-start))
+      translateY(var(--pt-y-start)) scale(var(--pt-scale-start))
+      rotate(var(--pt-rotate-start));
+  }
+  entry 100%,
+  exit 0% {
+    transform: skew(var(--pt-skew-mid, calc((var(--pt-skew-start) + var(--pt-skew-end)) / 2)))
+      translateX(var(--pt-x-mid, calc((var(--pt-x-start) + var(--pt-x-end)) / 2)))
+      translateY(var(--pt-y-mid, calc((var(--pt-y-start) + var(--pt-y-end)) / 2)))
+      scale(var(--pt-scale-mid, calc((var(--pt-scale-start) + var(--pt-scale-end)) / 2)))
+      rotate(var(--pt-rotate-mid, calc((var(--pt-rotate-start) + var(--pt-rotate-end)) / 2)));
+  }
+  exit 100% {
+    transform: skew(var(--pt-skew-end)) translateX(var(--pt-x-end))
+      translateY(var(--pt-y-end)) scale(var(--pt-scale-end))
+      rotate(var(--pt-rotate-end));
+  }
+}
+
 @keyframes pt-filter {
   from {
     filter: var(--pt-filter-start, none);
@@ -171,11 +250,37 @@
   }
 }
 
+@keyframes pt-filter-mid {
+  entry 0% {
+    filter: var(--pt-filter-start, none);
+  }
+  entry 100%,
+  exit 0% {
+    filter: var(--pt-filter-mid, none);
+  }
+  exit 100% {
+    filter: var(--pt-filter-end, none);
+  }
+}
+
 @keyframes pt-opacity {
   from {
     filter: opacity(var(--pt-opacity-start));
   }
   to {
+    filter: opacity(var(--pt-opacity-end));
+  }
+}
+
+@keyframes pt-opacity-mid {
+  entry 0% {
+    filter: opacity(var(--pt-opacity-start));
+  }
+  entry 100%,
+  exit 0% {
+    filter: opacity(var(--pt-opacity-mid, 1));
+  }
+  exit 100% {
     filter: opacity(var(--pt-opacity-end));
   }
 }

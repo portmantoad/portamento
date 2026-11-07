@@ -79,6 +79,27 @@
         };
       }
 
+      // The in-hold-out card (x -20vw → 0 → 20vw, opacity 0 → 1 → 0), scrolled
+      // to halfway through its entry, the middle of the hold, and halfway
+      // through its exit.
+      async function inOut(win) {
+        const el = win.document.querySelector("[data-t=inout]");
+        const r = el.getBoundingClientRect();
+        const top = r.top + win.scrollY, h = r.height, H = win.innerHeight;
+        const out = {};
+        for (const [name, y] of [["entry", top - H + h / 2], ["hold", top - H / 2 + h / 2], ["exit", top + h / 2]]) {
+          win.scrollTo(0, y);
+          await new Promise((res) => win.requestAnimationFrame(() => win.requestAnimationFrame(res)));
+          const cs = win.getComputedStyle(el);
+          out[name] = {
+            x: Math.round(new win.DOMMatrix(cs.transform).m41),
+            opacity: +(/opacity\(([\d.]+)\)/.exec(cs.filter)?.[1] ?? 1),
+          };
+        }
+        win.scrollTo(0, 0);
+        return out;
+      }
+
       async function load(page, width) {
         frame.style.width = `${width}px`;
         frame.style.transform = `scale(${640 / width})`;
@@ -86,10 +107,12 @@
         frame.src = `./${page}.html?check=${Date.now()}`;
         await loaded;
         await sleep(900); // let Svelte/React mount and custom elements upgrade
+        inouts[`${width}/${page}`] = await inOut(frame.contentWindow);
         return measure(frame.contentWindow);
       }
 
       const results = {};
+      const inouts = {};
       for (const w of WIDTHS) for (const p of PAGES) results[`${w}/${p}`] = await load(p, w);
 
       const checks = [];
@@ -108,6 +131,12 @@
           mobile ? base.rowText.top >= base.rowFig.top + base.rowFig.height : base.rowFig.left > base.rowText.left + base.rowText.width - 1 && base.rowFig.top === 0,
           `fig ${JSON.stringify(base.rowFig)}, text ${JSON.stringify(base.rowText)}`);
         check(`${w}px: no horizontal overflow`, base.overflowX <= 0, `${base.overflowX}px`);
+        const v = w / 10; // 10vw
+        const want = { entry: [-v, 0.5], hold: [0, 1], exit: [v, 0.5] };
+        const wrong = PAGES.filter((p) => Object.entries(want).some(([k, [x, o]]) =>
+          Math.abs(inouts[`${w}/${p}`][k].x - x) > v * 0.1 || Math.abs(inouts[`${w}/${p}`][k].opacity - o) > 0.05));
+        check(`${w}px: -mid card goes in, holds, goes out`, wrong.length === 0,
+          `${wrong.join(", ") || "all pages"}: ${JSON.stringify(inouts[`${w}/${wrong[0] ?? "classes"}`])}`);
       }
 
       const passed = checks.filter((c) => c.ok).length;
@@ -117,7 +146,7 @@
         .map((c) => `<tr><td class="${c.ok ? "pass" : "fail"}">${c.ok ? "PASS" : "FAIL"}</td><td>${c.name}</td><td>${c.detail}</td></tr>`)
         .join("");
 
-      fetch("/__pt-check", { method: "POST", body: JSON.stringify({ browser, ua, supports, passed, total: checks.length, checks, results }) }).catch(() => {});
+      fetch("/__pt-check", { method: "POST", body: JSON.stringify({ browser, ua, supports, passed, total: checks.length, checks, results, inouts }) }).catch(() => {});
     </script>
   </body>
 </html>

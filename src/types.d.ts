@@ -67,26 +67,40 @@ export interface RowOptions extends StyleShortcuts {
 }
 
 export interface AnimOptions {
+  /*
+   * Each channel animates start → end across its range. Give a channel a
+   * mid (xMid, opacityMid, …) and it goes start → mid while the element
+   * enters the viewport, holds mid while it's in view, and goes mid → end
+   * while it leaves. Mids need a view timeline (the default), not scroll().
+   * In the transform channel, parts without a mid hold halfway.
+   */
   /** Horizontal offset at the start / end of the range, e.g. `"-30vw"`. Default `0px`. */
   xStart?: CssValue;
+  xMid?: CssValue;
   xEnd?: CssValue;
   /** Vertical offset at the start / end. Default `0px`. */
   yStart?: CssValue;
+  yMid?: CssValue;
   yEnd?: CssValue;
   /** Scale at the start / end. Default 1. */
   scaleStart?: CssValue;
+  scaleMid?: CssValue;
   scaleEnd?: CssValue;
   /** Rotation, e.g. `"-40deg"`. Default `0deg`. */
   rotateStart?: CssValue;
+  rotateMid?: CssValue;
   rotateEnd?: CssValue;
   /** Skew, e.g. `"20deg"`. Default `0deg`. */
   skewStart?: CssValue;
+  skewMid?: CssValue;
   skewEnd?: CssValue;
   /** Filter list, e.g. `"blur(20px) hue-rotate(0deg)"`. Default `none`. */
   filterStart?: string;
+  filterMid?: string;
   filterEnd?: string;
   /** Opacity, multiplied with the element's own. Default 1. */
   opacityStart?: CssValue;
+  opacityMid?: CssValue;
   opacityEnd?: CssValue;
   /**
    * Apparent speed relative to the page. 1 = normal, 2 = twice as fast,
