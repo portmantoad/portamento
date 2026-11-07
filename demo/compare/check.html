@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: layout check</title>
+    <style>
+      body { margin: 0; padding: 1rem; background: #111; color: #eee; font: 14px/1.5 system-ui, sans-serif; }
+      h1 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+      table { border-collapse: collapse; margin: 1rem 0; font: 12px/1.4 ui-monospace, monospace; }
+      td, th { border: 1px solid #333; padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
+      .pass { color: #6f6; } .fail { color: #f66; }
+      #frame-box { width: 640px; height: 400px; overflow: hidden; border: 1px solid #333; }
+      iframe { border: 0; height: 800px; transform-origin: 0 0; background: #000; }
+    </style>
+  </head>
+  <body>
+    <h1>Layout check: the four compare scenes, at three viewport widths</h1>
+    <p id="env"></p>
+    <p id="status">running…</p>
+    <div id="frame-box"><iframe id="frame" title="scene under test"></iframe></div>
+    <table id="results"></table>
+    <script type="module">
+      // Loads each compare page into an iframe whose width is the viewport width
+      // under test, measures the row and the stack-below collage, and checks that
+      // all four ways of writing the scene agree and behave as documented.
+      // In the dev server, the report is also saved to .pt-check/<browser>.json.
+      const PAGES = ["classes", "elements", "svelte", "react"];
+      const WIDTHS = [1280, 1000, 375];
+      const frame = document.getElementById("frame");
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      const ua = navigator.userAgent;
+      const browser =
+        (/Firefox\/([\d.]+)/.exec(ua) && `firefox-${RegExp.$1}`) ||
+        (/Edg\/([\d.]+)/.exec(ua) && `edge-${RegExp.$1}`) ||
+        (/Chrome\/([\d.]+)/.exec(ua) && `chrome-${RegExp.$1}`) ||
+        (/Version\/([\d.]+).*Safari/.exec(ua) && `safari-${RegExp.$1}`) ||
+        "unknown";
+      const supports = {
+        scrollTimelines: CSS.supports("animation-timeline: view()"),
+        trig: CSS.supports("width: calc(tan(atan2(1px, 1px)) * 1px)"),
+        styleQueries: supportsStyleQueries(),
+      };
+      document.getElementById("env").textContent = `${browser} · ${JSON.stringify(supports)}`;
+
+      function supportsStyleQueries() {
+        const style = document.createElement("style");
+        style.textContent = "@container style(--probe: 1) { .probe { --probe-ok: 1; } }";
+        const parent = document.createElement("div");
+        parent.style.setProperty("--probe", "1");
+        const child = parent.appendChild(document.createElement("div"));
+        child.className = "probe";
+        document.head.append(style);
+        document.body.append(parent);
+        const ok = getComputedStyle(child).getPropertyValue("--probe-ok").trim() === "1";
+        parent.remove(); style.remove();
+        return ok;
+      }
+
+      function measure(win) {
+        const doc = win.document;
+        const $ = (t) => doc.querySelector(`[data-t=${t}]`);
+        const box = (el, origin) => {
+          const r = el.getBoundingClientRect();
+          return { left: Math.round(r.left), top: Math.round(r.top - origin.top), width: Math.round(r.width), height: Math.round(r.height) };
+        };
+        const group = $("cimg").closest(".pt-group, pt-group");
+        const g = group.getBoundingClientRect();
+        const row = $("fig").closest(".pt-row, pt-row").getBoundingClientRect();
+        return {
+          collageImgLayer: win.getComputedStyle($("cimg").closest(".pt-layer, pt-layer")).position,
+          collageHeight: Math.round(g.height),
+          collageImg: box($("cimg"), g),
+          collageText: box($("ctxt"), g),
+          rowFig: box($("fig"), row),
+          rowText: box($("beside"), row),
+          overflowX: doc.documentElement.scrollWidth - win.innerWidth,
+        };
+      }
+
+      async function load(page, width) {
+        frame.style.width = `${width}px`;
+        frame.style.transform = `scale(${640 / width})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `./${page}.html?check=${Date.now()}`;
+        await loaded;
+        await sleep(900); // let Svelte/React mount and custom elements upgrade
+        return measure(frame.contentWindow);
+      }
+
+      const results = {};
+      for (const w of WIDTHS) for (const p of PAGES) results[`${w}/${p}`] = await load(p, w);
+
+      const checks = [];
+      const check = (name, ok, detail = "") => checks.push({ name, ok, detail });
+      for (const w of WIDTHS) {
+        const base = results[`${w}/classes`];
+        const differing = PAGES.filter((p) => JSON.stringify(results[`${w}/${p}`]) !== JSON.stringify(base));
+        check(`${w}px: classes, elements, svelte, react identical`, differing.length === 0, differing.join(", "));
+        const stacked = w < 1100;
+        check(`${w}px: collage ${stacked ? "stacked (below 1100px)" : "overlapping"}`,
+          base.collageImgLayer === (stacked ? "relative" : "absolute") &&
+            (stacked ? base.collageText.top >= base.collageImg.top + base.collageImg.height : base.collageText.top < base.collageImg.height),
+          `img layer ${base.collageImgLayer}, img ${JSON.stringify(base.collageImg)}, text ${JSON.stringify(base.collageText)}`);
+        const mobile = w <= 900;
+        check(`${w}px: row ${mobile ? "stacks image above text" : "puts image right of text"}`,
+          mobile ? base.rowText.top >= base.rowFig.top + base.rowFig.height : base.rowFig.left > base.rowText.left + base.rowText.width - 1 && base.rowFig.top === 0,
+          `fig ${JSON.stringify(base.rowFig)}, text ${JSON.stringify(base.rowText)}`);
+        check(`${w}px: no horizontal overflow`, base.overflowX <= 0, `${base.overflowX}px`);
+      }
+
+      const passed = checks.filter((c) => c.ok).length;
+      document.getElementById("status").innerHTML =
+        `<b class="${passed === checks.length ? "pass" : "fail"}">${passed}/${checks.length} checks passed</b>`;
+      document.getElementById("results").innerHTML = checks
+        .map((c) => `<tr><td class="${c.ok ? "pass" : "fail"}">${c.ok ? "PASS" : "FAIL"}</td><td>${c.name}</td><td>${c.detail}</td></tr>`)
+        .join("");
+
+      fetch("/__pt-check", { method: "POST", body: JSON.stringify({ browser, ua, supports, passed, total: checks.length, checks, results }) }).catch(() => {});
+    </script>
+  </body>
+</html>
