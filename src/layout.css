@@ -197,6 +197,40 @@ pt-layer[overlap]:not([overlap="desktop"], [overlap="mobile"]) {
   }
 }
 
+/*
+ * Per-group stacking width. Below --pt-stack-below (on a .pt-group or
+ * .pt-section), the overlap layers that are its direct children drop into
+ * normal flow, in source order, so a collage that stops reading on narrow
+ * screens stacks at the width that suits it instead of a global breakpoint.
+ *
+ *   <section class="pt-section" style="--pt-stack-below: 700px">
+ *
+ * Media queries can't read custom properties, so the group turns its width
+ * into a 0/1 flag (tan(atan2()) makes a length into a number; the * 1e5 and
+ * clamp() snap it to 0 or 1 without round(), which Chrome only got in 125),
+ * and a container style query on that flag restyles its children. Browsers
+ * without style queries need initScrollFallback(), which sets
+ * data-pt-stacked instead.
+ */
+@property --pt-stack-below { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --_pt-stacked { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+:is(.pt-group, .pt-section, pt-group, pt-section) {
+  --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below) - 100vw, 1px)) * 1e5, 1);
+}
+@container style(--_pt-stacked: 1) {
+  :is(.pt-group, .pt-section, pt-group, pt-section)
+    > :is(.pt-layer--overlap, .pt-layer--overlap-desktop, .pt-layer--overlap-mobile, pt-layer[overlap]) {
+    position: relative;
+    inset: auto;
+  }
+}
+:is(.pt-group, .pt-section, pt-group, pt-section)[data-pt-stacked]
+  > :is(.pt-layer--overlap, .pt-layer--overlap-desktop, .pt-layer--overlap-mobile, pt-layer[overlap]) {
+  position: relative;
+  inset: auto;
+}
+
 /* Pinned to the viewport while its .pt-section is in view.
    Everything inside (and the layer itself) is "pinned context":
    - .pt-anim defaults to the section's timeline, since a fixed element

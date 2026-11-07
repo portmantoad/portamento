@@ -63,6 +63,16 @@
         <div class="pt-layer__inner"><p class="card" data-t="beside">Beside the image on desktop, below it on mobile.</p></div>
       </div>
     </div>
+    <!-- Rooster King-style collage: the image overlaps the text, until the
+         viewport is narrower than 1100px, then it stacks above it. -->
+    <div class="pt-group" style="--pt-stack-below: 1100px">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 7; --pt-col-end: 13; --pt-align-y: 0">
+        <div class="pt-layer__inner"><div class="figure" data-t="cimg"></div></div>
+      </div>
+      <div class="pt-layer" style="--pt-align-x: 0.25; min-height: 60lvh">
+        <div class="pt-layer__inner"><p class="card" data-t="ctxt">Overlaps the image on wide screens, stacks below 1100px.</p></div>
+      </div>
+    </div>
     <div style="height: 100lvh"></div>
   </body>
 </html>

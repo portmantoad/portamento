@@ -23,12 +23,12 @@ export const LAYER_KEYS = [
 
 /** Options that `.pt-section` reads. */
 export const SECTION_KEYS = [
-  "fadeDistance", "fadeDuration", "triggerInset",
+  "fadeDistance", "fadeDuration", "triggerInset", "stackBelow",
   ...STYLE_KEYS,
 ];
 
 /** Options that `.pt-group` reads. */
-export const GROUP_KEYS = [...STYLE_KEYS];
+export const GROUP_KEYS = ["stackBelow", ...STYLE_KEYS];
 
 /** Options that `.pt-row` reads. */
 export const ROW_KEYS = ["rowGap", ...STYLE_KEYS];

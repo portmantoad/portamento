@@ -44,7 +44,7 @@ export interface LayerOptions extends StyleShortcuts {
   alignYMobile?: number;
 }
 
-export interface SectionOptions extends StyleShortcuts {
+export interface SectionOptions extends GroupOptions {
   /** Scroll distance the scroll-linked fade takes at each edge. Default `15dvh`. */
   fadeDistance?: string;
   /** Duration of a timed fade. Default `1s`. */
@@ -53,7 +53,13 @@ export interface SectionOptions extends StyleShortcuts {
   triggerInset?: string;
 }
 
-export type GroupOptions = StyleShortcuts;
+export interface GroupOptions extends StyleShortcuts {
+  /**
+   * Below this viewport width, the group's overlap layers drop into normal
+   * flow, in source order, e.g. `"700px"`. Default: never.
+   */
+  stackBelow?: string;
+}
 
 export interface RowOptions extends StyleShortcuts {
   /** Space between children when they stack on mobile. Default `2rem`. */

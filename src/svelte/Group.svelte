@@ -8,6 +8,8 @@
 
   /** @type {keyof HTMLElementTagNameMap} */
   export let as = "div";
+  /** below this viewport width, overlap layers drop into the flow, e.g. "700px" */
+  export let stackBelow = undefined;
   export let minHeight = undefined;
   /** mix-blend-mode, e.g. "multiply" */
   export let blend = undefined;
@@ -17,7 +19,7 @@
   export { className as class };
   export let style = "";
 
-  $: vars = toStyle({ minHeight, blend }, GROUP_KEYS);
+  $: vars = toStyle({ stackBelow, minHeight, blend }, GROUP_KEYS);
 </script>
 
 <svelte:element

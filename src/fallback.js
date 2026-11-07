@@ -7,6 +7,8 @@
  *   - timed sections (`.pt-section--timed`, `<pt-section timed>`), in
  *     browsers that have scroll-driven animations but not container style
  *     queries.
+ * And, in browsers without container style queries, toggles
+ * `data-pt-stacked` on groups and sections that set `--pt-stack-below`.
  * Where the CSS path works, this does nothing.
  *
  * Each section's trigger line comes from its `--pt-trigger-inset`, so it
@@ -25,13 +27,21 @@ export function initScrollFallback({ root = document, rootMargin } = {}) {
   }
 
   const hasTimelines = CSS.supports("animation-timeline: view()");
-  const hasStyleQueries = hasTimelines && supportsStyleQueries();
-  if (hasTimelines && hasStyleQueries) return () => {};
+  const hasStyleQueries = supportsStyleQueries();
+  const cleanups = [];
 
-  const selector = hasTimelines
-    ? ".pt-section--timed, pt-section[timed]"
-    : ".pt-section, pt-section";
+  if (!hasStyleQueries) cleanups.push(stackFallback(root));
+  if (!(hasTimelines && hasStyleQueries)) {
+    const selector = hasTimelines
+      ? ".pt-section--timed, pt-section[timed]"
+      : ".pt-section, pt-section";
+    cleanups.push(inViewFallback(root, selector, rootMargin));
+  }
 
+  return () => cleanups.forEach((stop) => stop());
+}
+
+function inViewFallback(root, selector, rootMargin) {
   const observers = new Map();
   const observerFor = (margin) => {
     if (!observers.has(margin)) {
@@ -57,6 +67,41 @@ export function initScrollFallback({ root = document, rootMargin } = {}) {
   return () => {
     for (const observer of observers.values()) observer.disconnect();
   };
+}
+
+/**
+ * --pt-stack-below without style queries: one matchMedia per group, which
+ * sets data-pt-stacked while the viewport is narrower than the group's width.
+ */
+function stackFallback(root) {
+  const stops = [];
+  const groups = root.querySelectorAll(".pt-group, .pt-section, pt-group, pt-section");
+  for (const group of groups) {
+    const width = lengthToPx(getComputedStyle(group).getPropertyValue("--pt-stack-below"));
+    if (!(width > 0)) continue;
+    const query = matchMedia(`(max-width: ${width - 0.02}px)`);
+    const sync = () => group.toggleAttribute("data-pt-stacked", query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    stops.push(() => {
+      query.removeEventListener("change", sync);
+      group.removeAttribute("data-pt-stacked");
+    });
+  }
+  return () => stops.forEach((stop) => stop());
+}
+
+/** Any CSS length (px, rem, em…) → px, by measuring it. Without @property
+ *  the computed value is just the text you wrote, so it has to be resolved. */
+function lengthToPx(value) {
+  value = value.trim();
+  if (!value) return 0;
+  const probe = document.createElement("div");
+  probe.style.cssText = `position:absolute;visibility:hidden;height:0;width:${value}`;
+  document.body.append(probe);
+  const px = probe.getBoundingClientRect().width;
+  probe.remove();
+  return px;
 }
 
 /**

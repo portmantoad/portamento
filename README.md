@@ -224,6 +224,33 @@ Children don't have to be layers: any element with `--pt-col-start` /
 `--pt-col-end` is placed the same way. Use a layer when you want the
 alignment options.
 
+### Stacking a collage
+
+A row is for things that sit *beside* each other. A collage, where images
+overlap the text on purpose, never "runs out of room" in that sense, so
+nothing tells it when to stack. Each one stops reading at a different
+width, so give it its own:
+
+```html
+<section class="pt-section" style="--pt-stack-below: 700px">
+  <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 8; --pt-col-end: 13">…image…</div>
+  <div class="pt-layer" style="--pt-align-x: 0.3; min-height: 50lvh">…text…</div>
+</section>
+```
+
+Below `--pt-stack-below` (`stackBelow`, `stack-below`), the overlap layers
+that are direct children of that group or section drop into normal flow, in
+source order, so here the image ends up above the text. It's like
+`overlap="desktop"`, with a width per composition instead of the fixed
+900px. Columns and alignment still follow the layer's own desktop and
+`-mobile` settings.
+
+It works in CSS alone wherever container style queries do (Chrome 111+,
+Safari 18+, Firefox 151+). Media queries can't read custom properties, so
+the group turns its width into a 0/1 flag that a style query reads. In
+older browsers, `initScrollFallback()` covers it with `matchMedia`
+([Accessibility and browser support](#7-accessibility-and-browser-support)).
+
 ## 4. Motion and effects
 
 Put `.pt-anim` on any element and describe where it starts and ends. Anything
@@ -342,8 +369,10 @@ const stop = initScrollFallback(); // no-op where the CSS path works
 
 It uses IntersectionObserver to toggle `data-pt-in-view` on each section that
 needs it, reading each section's own `--pt-trigger-inset` so it flips at the
-same place as the CSS. Call it again after you add sections. Without it,
-`--pt-in-view` stays 1, so everything shows.
+same place as the CSS. Without container style queries, it also sets
+`data-pt-stacked` on groups below their `--pt-stack-below`. Call it again
+after you add sections. Without it, `--pt-in-view` stays 1, so everything
+shows, and collages stay overlapped at every width.
 
 ## Reference
 
@@ -384,6 +413,7 @@ except where noted.
 | `--pt-trigger-inset` | `triggerInset` | `50dvh` |
 | `--pt-fade-distance` | `fadeDistance` | `15dvh` |
 | `--pt-fade-duration` | `fadeDuration` | `1s` |
+| `--pt-stack-below` (also on groups) | `stackBelow` | never |
 | `--pt-in-view` (output, inherits) | n/a | `1` outside any section |
 
 **Animation** (`.pt-anim`, `Anim`, `use:anim`, `anim()`)

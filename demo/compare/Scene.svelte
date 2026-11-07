@@ -44,4 +44,12 @@
     <p class="card" data-t="beside">Beside the image on desktop, below it on mobile.</p>
   </Layer>
 </Row>
+<Group stackBelow="1100px">
+  <Layer overlap colStart={7} colEnd={13} alignY={0}>
+    <div class="figure" data-t="cimg"></div>
+  </Layer>
+  <Layer alignX={0.25} minHeight="60lvh">
+    <p class="card" data-t="ctxt">Overlaps the image on wide screens, stacks below 1100px.</p>
+  </Layer>
+</Group>
 <div style="height: 100lvh"></div>

@@ -13,7 +13,7 @@ export const ok = (
       </Anim>
       <img alt="" {...anim({ parallax: 1.3, filterEnd: "blur(2px)" })} />
     </Layer>
-    <Group fade minHeight="80lvh" />
+    <Group fade minHeight="80lvh" stackBelow="700px" />
     <Row rowGap="3rem" minHeight={300}>
       <Layer colStart={8} colEnd={13} alignY={0} />
       <Layer colStart={2} colEnd={7} colStartMobile={3} />
@@ -29,6 +29,8 @@ export const bad2 = <Layer overlap="tablet" />;
 export const bad3 = <Layer x={0.2} />;
 // @ts-expect-error not a blend mode
 export const bad4 = <Group blend="sparkly" />;
+// @ts-expect-error stackBelow is a CSS length string
+export const bad7 = <Section stackBelow={700} />;
 // @ts-expect-error rowGap is a CSS length string
 export const bad6 = <Row rowGap={false} />;
 // @ts-expect-error composition only takes add/replace/accumulate

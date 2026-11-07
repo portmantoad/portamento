@@ -47,6 +47,11 @@
             h("div", { className: "figure", "data-t": "fig" })),
           h(Layer, { colStart: 2, colEnd: 7, alignX: 0 },
             h("p", { className: "card", "data-t": "beside" }, "Beside the image on desktop, below it on mobile."))),
+        h(Group, { key: "c", stackBelow: "1100px" },
+          h(Layer, { overlap: true, colStart: 7, colEnd: 13, alignY: 0 },
+            h("div", { className: "figure", "data-t": "cimg" })),
+          h(Layer, { alignX: 0.25, minHeight: "60lvh" },
+            h("p", { className: "card", "data-t": "ctxt" }, "Overlaps the image on wide screens, stacks below 1100px."))),
         h("div", { key: "d", style: { height: "100lvh" } }),
       ];
 

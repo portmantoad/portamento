@@ -12,6 +12,8 @@
   export let fadeDistance = undefined;
   export let fadeDuration = undefined;
   export let triggerInset = undefined;
+  /** below this viewport width, overlap layers drop into the flow, e.g. "700px" */
+  export let stackBelow = undefined;
   export let minHeight = undefined;
   /** mix-blend-mode, e.g. "multiply" */
   export let blend = undefined;
@@ -22,7 +24,7 @@
   export let style = "";
 
   $: vars = toStyle(
-    { fadeDistance, fadeDuration, triggerInset, minHeight, blend },
+    { fadeDistance, fadeDuration, triggerInset, stackBelow, minHeight, blend },
     SECTION_KEYS,
   );
 </script>
