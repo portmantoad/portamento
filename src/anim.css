@@ -49,13 +49,32 @@
  * (say, scale when only --pt-x-mid is set) hold halfway between their start
  * and end. The channel's easing applies to the in and the out separately.
  *
- * The phases are placed on the timeline's entry and exit ranges, so mids
- * need a view timeline (the default, and the section's timeline when
- * pinned), not scroll(). The channel's range still clips them: at the
- * default `cover` you see all three phases, at `contain` only the hold.
- * To move where the in and out happen, inset the timeline instead, e.g.
- * `--pt-timeline: view(block 0% 30%)` to finish entering 30% above the
- * bottom of the screen.
+ * By default the phases are keyframes placed on the timeline's entry and
+ * exit ranges, inside one animation per channel. That keeps the transform
+ * on the compositor and works for any values, but it needs a view timeline
+ * (the default, and the section's timeline when pinned), and the channel's
+ * range clips it: at `cover` you see all three phases, at `contain` only
+ * the hold.
+ *
+ * Custom in and out: set --pt-in-range / --pt-out-range (default `entry` /
+ * `exit`) or --pt-in-ease / --pt-out-ease (default the channel's easing),
+ * and the channels that have mids run the in and the out as two separate
+ * animations instead, on any ranges and any timeline:
+ *
+ *   --pt-in-range: cover 0% cover 15%; --pt-out-range: cover 35% cover 50%;
+ *   --pt-in-ease: ease-out; --pt-out-ease: ease-in;
+ *
+ * Those replace the channel's own range for mid channels. Inline, they
+ * switch the mode automatically; from a stylesheet, add .pt-anim--in-out.
+ * The costs, all from how two animations on one property combine:
+ *   - Chrome won't composite two transform animations on one element, so
+ *     an element with a transform mid runs its transform on the main
+ *     thread (opacity and filter already do);
+ *   - the opacity channel multiplies, so its out works as a fraction of
+ *     the mid: --pt-opacity-mid must be a number above 0, and
+ *     --pt-opacity-end can't be higher than it;
+ *   - with `add` composition the out stacks on the mid, which is only
+ *     right when the mid is the resting value (0px, 1, 0deg, none).
  */
 
 /* ---- transform ---------------------------------------------------------- */
@@ -121,6 +140,10 @@
 @property --pt-opacity-timeline { syntax: "*"; inherits: false; }
 @property --pt-parallax-timeline { syntax: "*"; inherits: false; }
 @property --pt-parallax-range { syntax: "*"; inherits: false; }
+@property --pt-in-range { syntax: "*"; inherits: false; }
+@property --pt-out-range { syntax: "*"; inherits: false; }
+@property --pt-in-ease { syntax: "*"; inherits: false; }
+@property --pt-out-ease { syntax: "*"; inherits: false; }
 @property --pt-composition { syntax: "*"; inherits: false; }
 @property --pt-transform-composition { syntax: "*"; inherits: false; }
 @property --pt-filter-composition { syntax: "*"; inherits: false; }
@@ -143,15 +166,35 @@
          0 (stay put) when pinned. */
       --_pt-s: var(--pt-parallax, calc(1 - var(--_pt-p)));
       --_pt-d: var(--pt-pin-distance, 1000lvh);
-      /* Keyframes per channel; the -mid rules below swap them. */
+      /* Each channel has two slots: its animation, and a second one that
+         only the custom in/out mode uses (for the out). The -mid and
+         in/out rules below swap the keyframes, ranges and easings. */
+      --_pt-te: var(--pt-transform-ease, var(--pt-ease, linear));
+      --_pt-fe: var(--pt-filter-ease, var(--pt-ease, linear));
+      --_pt-oe: var(--pt-opacity-ease, var(--pt-ease, linear));
+      --_pt-tr: var(--pt-transform-range, var(--pt-range, cover));
+      --_pt-fr: var(--pt-filter-range, var(--pt-range, cover));
+      --_pt-or: var(--pt-opacity-range, var(--pt-range, cover));
       --_pt-tk: pt-transform;
       --_pt-fk: pt-filter;
       --_pt-ok: pt-opacity;
+      --_pt-tk2: none;
+      --_pt-fk2: none;
+      --_pt-ok2: none;
+      /* The transform at the mid; parts without one sit halfway. */
+      --_pt-tmid: skew(var(--pt-skew-mid, calc((var(--pt-skew-start) + var(--pt-skew-end)) / 2)))
+        translateX(var(--pt-x-mid, calc((var(--pt-x-start) + var(--pt-x-end)) / 2)))
+        translateY(var(--pt-y-mid, calc((var(--pt-y-start) + var(--pt-y-end)) / 2)))
+        scale(var(--pt-scale-mid, calc((var(--pt-scale-start) + var(--pt-scale-end)) / 2)))
+        rotate(var(--pt-rotate-mid, calc((var(--pt-rotate-start) + var(--pt-rotate-end)) / 2)));
 
       animation:
-        var(--pt-transform-ease, var(--pt-ease, linear)) var(--_pt-tk) both,
-        var(--pt-filter-ease, var(--pt-ease, linear)) var(--_pt-fk) both,
-        var(--pt-opacity-ease, var(--pt-ease, linear)) var(--_pt-ok) both,
+        var(--_pt-te) var(--_pt-tk) both,
+        var(--pt-out-ease, var(--pt-transform-ease, var(--pt-ease, linear))) var(--_pt-tk2) forwards,
+        var(--_pt-fe) var(--_pt-fk) both,
+        var(--pt-out-ease, var(--pt-filter-ease, var(--pt-ease, linear))) var(--_pt-fk2) forwards,
+        var(--_pt-oe) var(--_pt-ok) both,
+        var(--pt-out-ease, var(--pt-opacity-ease, var(--pt-ease, linear))) var(--_pt-ok2) forwards,
         linear pt-parallax both,
         var(--pt-extra, none);
 
@@ -159,9 +202,12 @@
          spans a fixed scroll distance, so the speed is exact whatever the
          section's height. */
       animation-range:
-        var(--pt-transform-range, var(--pt-range, cover)),
-        var(--pt-filter-range, var(--pt-range, cover)),
-        var(--pt-opacity-range, var(--pt-range, cover)),
+        var(--_pt-tr),
+        var(--pt-out-range, exit),
+        var(--_pt-fr),
+        var(--pt-out-range, exit),
+        var(--_pt-or),
+        var(--pt-out-range, exit),
         var(
           --pt-parallax-range,
           cover 0% cover
@@ -171,14 +217,20 @@
 
       animation-timeline:
         var(--pt-transform-timeline, var(--pt-timeline, var(--_pt-tl))),
+        var(--pt-transform-timeline, var(--pt-timeline, var(--_pt-tl))),
         var(--pt-filter-timeline, var(--pt-timeline, var(--_pt-tl))),
+        var(--pt-filter-timeline, var(--pt-timeline, var(--_pt-tl))),
+        var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
         var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
         var(--pt-parallax-timeline, var(--pt-timeline, var(--_pt-tl))),
         var(--pt-extra-timeline, var(--pt-timeline, var(--_pt-tl)));
 
       animation-composition:
         var(--pt-transform-composition, var(--pt-composition, replace)),
+        var(--pt-transform-composition, var(--pt-composition, replace)),
         var(--pt-filter-composition, var(--pt-composition, replace)),
+        var(--pt-filter-composition, var(--pt-composition, replace)),
+        add,
         add,
         var(--pt-parallax-composition, var(--pt-composition, replace)),
         var(--pt-extra-composition, replace);
@@ -201,6 +253,53 @@
     }
     .pt-anim:is(.pt-anim--opacity-mid, [style*="--pt-opacity-mid"]) {
       --_pt-ok: pt-opacity-mid;
+    }
+
+    /* Custom in/out ranges or easings: mid channels run the in and the
+       out as two animations, so each gets its own range and easing. The
+       out fills forwards only, so before its range the in shows through. */
+    .pt-anim:is(
+        .pt-anim--transform-mid,
+        [style*="--pt-x-mid"],
+        [style*="--pt-y-mid"],
+        [style*="--pt-scale-mid"],
+        [style*="--pt-rotate-mid"],
+        [style*="--pt-skew-mid"]
+      ):is(
+        .pt-anim--in-out,
+        [style*="--pt-in-range"],
+        [style*="--pt-out-range"],
+        [style*="--pt-in-ease"],
+        [style*="--pt-out-ease"]
+      ) {
+      --_pt-tk: pt-transform-in;
+      --_pt-tk2: pt-transform-out;
+      --_pt-tr: var(--pt-in-range, entry);
+      --_pt-te: var(--pt-in-ease, var(--pt-transform-ease, var(--pt-ease, linear)));
+    }
+    .pt-anim:is(.pt-anim--filter-mid, [style*="--pt-filter-mid"]):is(
+        .pt-anim--in-out,
+        [style*="--pt-in-range"],
+        [style*="--pt-out-range"],
+        [style*="--pt-in-ease"],
+        [style*="--pt-out-ease"]
+      ) {
+      --_pt-fk: pt-filter-in;
+      --_pt-fk2: pt-filter-out;
+      --_pt-fr: var(--pt-in-range, entry);
+      --_pt-fe: var(--pt-in-ease, var(--pt-filter-ease, var(--pt-ease, linear)));
+    }
+    .pt-anim:is(.pt-anim--opacity-mid, [style*="--pt-opacity-mid"]):is(
+        .pt-anim--in-out,
+        [style*="--pt-in-range"],
+        [style*="--pt-out-range"],
+        [style*="--pt-in-ease"],
+        [style*="--pt-out-ease"]
+      ) {
+      --_pt-ok: pt-opacity-in;
+      --_pt-ok2: pt-opacity-out;
+      --_pt-or: var(--pt-in-range, entry);
+      --_pt-oe: var(--pt-in-ease, var(--pt-opacity-ease, var(--pt-ease, linear)));
     }
   }
 }
@@ -228,13 +327,31 @@
   }
   entry 100%,
   exit 0% {
-    transform: skew(var(--pt-skew-mid, calc((var(--pt-skew-start) + var(--pt-skew-end)) / 2)))
-      translateX(var(--pt-x-mid, calc((var(--pt-x-start) + var(--pt-x-end)) / 2)))
-      translateY(var(--pt-y-mid, calc((var(--pt-y-start) + var(--pt-y-end)) / 2)))
-      scale(var(--pt-scale-mid, calc((var(--pt-scale-start) + var(--pt-scale-end)) / 2)))
-      rotate(var(--pt-rotate-mid, calc((var(--pt-rotate-start) + var(--pt-rotate-end)) / 2)));
+    transform: var(--_pt-tmid);
   }
   exit 100% {
+    transform: skew(var(--pt-skew-end)) translateX(var(--pt-x-end))
+      translateY(var(--pt-y-end)) scale(var(--pt-scale-end))
+      rotate(var(--pt-rotate-end));
+  }
+}
+
+/* Custom in/out: the in and the out as separate animations. */
+@keyframes pt-transform-in {
+  from {
+    transform: skew(var(--pt-skew-start)) translateX(var(--pt-x-start))
+      translateY(var(--pt-y-start)) scale(var(--pt-scale-start))
+      rotate(var(--pt-rotate-start));
+  }
+  to {
+    transform: var(--_pt-tmid);
+  }
+}
+@keyframes pt-transform-out {
+  from {
+    transform: var(--_pt-tmid);
+  }
+  to {
     transform: skew(var(--pt-skew-end)) translateX(var(--pt-x-end))
       translateY(var(--pt-y-end)) scale(var(--pt-scale-end))
       rotate(var(--pt-rotate-end));
@@ -263,6 +380,23 @@
   }
 }
 
+@keyframes pt-filter-in {
+  from {
+    filter: var(--pt-filter-start, none);
+  }
+  to {
+    filter: var(--pt-filter-mid, none);
+  }
+}
+@keyframes pt-filter-out {
+  from {
+    filter: var(--pt-filter-mid, none);
+  }
+  to {
+    filter: var(--pt-filter-end, none);
+  }
+}
+
 @keyframes pt-opacity {
   from {
     filter: opacity(var(--pt-opacity-start));
@@ -282,6 +416,25 @@
   }
   exit 100% {
     filter: opacity(var(--pt-opacity-end));
+  }
+}
+
+/* The in holds the mid once it's done, and the out multiplies with that,
+   so the out runs from 1 to end / mid. */
+@keyframes pt-opacity-in {
+  from {
+    filter: opacity(var(--pt-opacity-start));
+  }
+  to {
+    filter: opacity(var(--pt-opacity-mid, 1));
+  }
+}
+@keyframes pt-opacity-out {
+  from {
+    filter: opacity(1);
+  }
+  to {
+    filter: opacity(calc(var(--pt-opacity-end) / var(--pt-opacity-mid, 1)));
   }
 }
 

@@ -114,6 +114,19 @@ export interface AnimOptions {
   range?: string;
   /** Easing for every channel. Default `linear`. */
   ease?: string;
+  /**
+   * Where the in of the mid channels happens, e.g. `"cover 0% cover 15%"`.
+   * Default `entry`. Setting this, outRange, inEase or outEase runs the in and
+   * the out as separate animations, which takes a transform mid off the
+   * compositor and needs opacityMid > 0 and opacityEnd <= opacityMid.
+   */
+  inRange?: string;
+  /** Where the out of the mid channels happens. Default `exit`. */
+  outRange?: string;
+  /** Easing of the in. Default the channel's easing. */
+  inEase?: string;
+  /** Easing of the out. Default the channel's easing. */
+  outEase?: string;
   /** Timeline for every channel, e.g. `"--pt-group"` or `"scroll()"`. Default `view()`, or the section's timeline when pinned. */
   timeline?: string;
   /** `replace` (default) lets the browser run transform and parallax on the compositor; `add` stacks on the element's own transform/filter/translate instead, on the main thread. */

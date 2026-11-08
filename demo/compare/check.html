@@ -79,24 +79,33 @@
         };
       }
 
-      // The in-hold-out card (x -20vw → 0 → 20vw, opacity 0 → 1 → 0), scrolled
-      // to halfway through its entry, the middle of the hold, and halfway
-      // through its exit.
-      async function inOut(win) {
-        const el = win.document.querySelector("[data-t=inout]");
+      // The -mid cards, scrolled to a few points and read back. "inout" (x
+      // -20vw → 0 → 20vw, opacity 0 → 1 → 0) at halfway through its entry,
+      // the middle of the hold, and halfway through its exit. "inout2" (x the
+      // same, opacity 0 → 0.8 → 0.2, in over cover 0-20%, out over cover
+      // 30-50%) at 10%, 25%, 40% and 70% of cover.
+      async function inOut(win, t) {
+        const el = win.document.querySelector(`[data-t=${t}]`);
         const r = el.getBoundingClientRect();
         const top = r.top + win.scrollY, h = r.height, H = win.innerHeight;
+        const at = (p) => top - H + p * (H + h);
+        const points = t === "inout"
+          ? [["entry", top - H + h / 2], ["hold", top - H / 2 + h / 2], ["exit", top + h / 2]]
+          : [["in", at(0.1)], ["hold", at(0.25)], ["out", at(0.4)], ["after", at(0.7)]];
         const out = {};
-        for (const [name, y] of [["entry", top - H + h / 2], ["hold", top - H / 2 + h / 2], ["exit", top + h / 2]]) {
+        for (const [name, y] of points) {
           win.scrollTo(0, y);
           await new Promise((res) => win.requestAnimationFrame(() => win.requestAnimationFrame(res)));
           const cs = win.getComputedStyle(el);
           out[name] = {
             x: Math.round(new win.DOMMatrix(cs.transform).m41),
-            opacity: +(/opacity\(([\d.]+)\)/.exec(cs.filter)?.[1] ?? 1),
+            // every opacity() in the filter list multiplies
+            opacity: +[...cs.filter.matchAll(/opacity\(([\d.e-]+)\)/g)].reduce((a, m) => a * m[1], 1).toFixed(3),
           };
         }
         win.scrollTo(0, 0);
+        // let the scroll timelines catch up before anything else is measured
+        await new Promise((res) => win.requestAnimationFrame(() => win.requestAnimationFrame(res)));
         return out;
       }
 
@@ -107,12 +116,14 @@
         frame.src = `./${page}.html?check=${Date.now()}`;
         await loaded;
         await sleep(900); // let Svelte/React mount and custom elements upgrade
-        inouts[`${width}/${page}`] = await inOut(frame.contentWindow);
+        inouts[`${width}/${page}`] = await inOut(frame.contentWindow, "inout");
+        inouts2[`${width}/${page}`] = await inOut(frame.contentWindow, "inout2");
         return measure(frame.contentWindow);
       }
 
       const results = {};
       const inouts = {};
+      const inouts2 = {};
       for (const w of WIDTHS) for (const p of PAGES) results[`${w}/${p}`] = await load(p, w);
 
       const checks = [];
@@ -137,6 +148,11 @@
           Math.abs(inouts[`${w}/${p}`][k].x - x) > v * 0.1 || Math.abs(inouts[`${w}/${p}`][k].opacity - o) > 0.05));
         check(`${w}px: -mid card goes in, holds, goes out`, wrong.length === 0,
           `${wrong.join(", ") || "all pages"}: ${JSON.stringify(inouts[`${w}/${wrong[0] ?? "classes"}`])}`);
+        const want2 = { in: [-v, 0.4], hold: [0, 0.8], out: [v, 0.5], after: [2 * v, 0.2] };
+        const wrong2 = PAGES.filter((p) => Object.entries(want2).some(([k, [x, o]]) =>
+          Math.abs(inouts2[`${w}/${p}`][k].x - x) > v * 0.1 || Math.abs(inouts2[`${w}/${p}`][k].opacity - o) > 0.05));
+        check(`${w}px: custom in/out ranges`, wrong2.length === 0,
+          `${wrong2.join(", ") || "all pages"}: ${JSON.stringify(inouts2[`${w}/${wrong2[0] ?? "classes"}`])}`);
       }
 
       const passed = checks.filter((c) => c.ok).length;
@@ -146,7 +162,7 @@
         .map((c) => `<tr><td class="${c.ok ? "pass" : "fail"}">${c.ok ? "PASS" : "FAIL"}</td><td>${c.name}</td><td>${c.detail}</td></tr>`)
         .join("");
 
-      fetch("/__pt-check", { method: "POST", body: JSON.stringify({ browser, ua, supports, passed, total: checks.length, checks, results, inouts }) }).catch(() => {});
+      fetch("/__pt-check", { method: "POST", body: JSON.stringify({ browser, ua, supports, passed, total: checks.length, checks, results, inouts, inouts2 }) }).catch(() => {});
     </script>
   </body>
 </html>

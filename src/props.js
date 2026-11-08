@@ -41,6 +41,7 @@ export const ANIM_KEYS = [
   "filterStart", "filterMid", "filterEnd", "opacityStart", "opacityMid", "opacityEnd",
   "parallax", "pinDistance",
   "range", "ease", "timeline", "composition",
+  "inRange", "outRange", "inEase", "outEase",
   "transformRange", "transformEase", "transformTimeline", "transformComposition",
   "filterRange", "filterEase", "filterTimeline", "filterComposition",
   "opacityRange", "opacityEase", "opacityTimeline",

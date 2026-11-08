@@ -294,16 +294,43 @@ one keep going straight from start to end. A few details:
   `anim()` and inline `style="…"`. A mid set from a stylesheet also needs the
   channel's class: `.pt-anim--transform-mid`, `.pt-anim--filter-mid` or
   `.pt-anim--opacity-mid`.
-- The in and the out are the timeline's `entry` and `exit`, so mids need a
-  view timeline (the default, or the section's when pinned), not `scroll()`.
-  To change where they happen, inset the timeline:
-  `--pt-timeline: view(block 0% 30%)` finishes entering 30% above the bottom
-  of the screen. The channel's range still clips them; at `contain` you'd
-  only see the hold.
-- The easing applies to the in and the out separately, so `ease-in-out`
-  eases into the hold and out of it.
+- By default the in and the out are the timeline's `entry` and `exit`, so
+  mids need a view timeline (the default, or the section's when pinned). The
+  channel's range clips them: at `contain` you'd only see the hold.
+- The channel's easing applies to the in and the out separately, so
+  `ease-in-out` eases into the hold and out of it.
 - In the transform channel, parts without a mid hold halfway between their
   start and end.
+
+**Custom in and out.** To put the in and the out anywhere, or ease them
+differently, set `inRange` / `outRange` (`--pt-in-range` / `--pt-out-range`)
+or `inEase` / `outEase`:
+
+```svelte
+<Anim xStart="-30vw" xMid="0px" xEnd="30vw" opacityStart={0} opacityMid={1} opacityEnd={0}
+      inRange="cover 0% cover 15%" outRange="cover 35% cover 50%"
+      inEase="ease-out" outEase="ease-in">
+```
+
+The unset ones default to `entry`, `exit` and the channel's easing. Any
+timeline works, e.g. `timeline="scroll()" inRange="0% 10%" outRange="90% 100%"`.
+These apply to every channel on the element that has a mid, replacing its
+range; channels without a mid keep theirs. Inline they switch on by
+themselves; from a stylesheet, add `.pt-anim--in-out`.
+
+They run the in and the out as two separate animations, and two animations
+on one property have costs:
+
+- Chrome won't composite two transform animations on one element, so an
+  element with a transform mid runs its transform on the main thread, like
+  `add` composition does. Fades lose nothing; they're on the main thread
+  anyway.
+- Opacity multiplies, so the out works as a fraction of the mid:
+  `opacityMid` must be a number above 0 and `opacityEnd` can't be above it.
+  Fading in, holding and fading out (0 → 1 → 0) is fine; dimming while in
+  view and brightening after (1 → 0.5 → 1) isn't.
+- With `add` composition the out stacks on the mid, which is only right when
+  the mid is the resting value (`0px`, `1`, `0deg`, `none`).
 
 **Parallax** is the element's apparent speed relative to the page:
 1 = normal, 2 = twice as fast. In normal flow, use values of 1 or more. For
@@ -464,6 +491,8 @@ except where noted.
 | `--pt-filter-start` / `--pt-filter-end` | `filterStart` / `filterEnd` | `none` |
 | `--pt-opacity-start` / `--pt-opacity-end` | `opacityStart` / `opacityEnd` | `1` |
 | `--pt-{x,y,scale,rotate,skew,filter,opacity}-mid` | e.g. `xMid`, `opacityMid` | none: start → end without a hold |
+| `--pt-in-range` / `--pt-out-range` | `inRange` / `outRange` | `entry` / `exit` (setting either: separate in/out animations) |
+| `--pt-in-ease` / `--pt-out-ease` | `inEase` / `outEase` | the channel's easing (likewise) |
 | `--pt-parallax` | `parallax` | `1` (pinned: `0`) |
 | `--pt-pin-distance` | `pinDistance` | `1000lvh` |
 | `--pt-range` | `range` | `cover` |
