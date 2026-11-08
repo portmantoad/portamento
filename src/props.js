@@ -18,6 +18,7 @@ const STYLE_KEYS = Object.keys(STYLE_PROPS);
 export const LAYER_KEYS = [
   "colStart", "colEnd", "colStartMobile", "colEndMobile",
   "alignX", "alignY", "alignXMobile", "alignYMobile",
+  "fluid", "fluidFrom", "fluidTo",
   ...STYLE_KEYS,
 ];
 

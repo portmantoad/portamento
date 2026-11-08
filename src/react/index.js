@@ -28,6 +28,7 @@ export function Layer({
   pinned = false,
   overlap = false,
   fade = false,
+  snap = false,
   className,
   style,
   children,
@@ -41,6 +42,7 @@ export function Layer({
       className: cx(
         "pt-layer",
         pinned && "pt-layer--pinned",
+        snap && "pt-layer--snap",
         overlapClass(overlap),
         fade && "pt-fade",
         className,

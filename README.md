@@ -187,6 +187,46 @@ media queries can't read custom properties. Copy that block to use your own.
 **Width.** Set `--pt-body-width` (default `min(50rem, 100vw)`) and
 `--pt-col-gap` (default `min(1rem, 3.5vw)`) on `:root`.
 
+### Fluid layouts
+
+Instead of one breakpoint, a layer can slide between layouts you set at any
+number of widths. Write them as keyframes, one stop per width, and name them
+in `--pt-fluid` (`fluid` prop or attribute):
+
+```css
+@keyframes hero-fluid {
+  0%     { --pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0.5; } /*  375px */
+  42.86% { --pt-col-start: 3; --pt-col-end: 10; --pt-align-x: 0; }   /*  900px */
+  100%   { --pt-col-start: 5; --pt-col-end: 9;  --pt-align-x: 1; }   /* 1600px */
+}
+```
+
+```html
+<div class="pt-layer" style="--pt-fluid: hero-fluid">…</div>
+```
+
+0% is `--pt-fluid-from` (default `375px`) and 100% is `--pt-fluid-to`
+(default `1600px`), so a stop for width *w* goes at
+(*w* − from) / (to − from). Below and above that, the layout holds. Between
+stops, columns and alignment slide; give a stop an
+`animation-timing-function` to ease that segment, or put two stops close
+together to make a quick switch. Values that can't slide (a keyword, say)
+switch halfway between their stops. The browser does the blending, since
+the keyframes run as a paused animation whose position the viewport width
+sets, and it only recalculates on resize. [`demo/fluid`](demo/fluid/index.html)
+shows it.
+
+It sets `animation` on the element, so don't make a fluid layer a
+`.pt-anim` too; animate something inside it. Any element can use it (add
+`.pt-fluid` if `--pt-fluid` comes from a stylesheet), e.g. a row child with
+its own columns.
+
+**Snapping.** Fractional columns are fine (4.5 starts halfway across column
+4), which is what lets them slide. To keep a fluid layer on whole grid
+lines, add `.pt-layer--snap` (`snap`): it jumps to the nearest line as the
+width changes. Row children always snap, because grid lines are whole
+numbers.
+
 ### Rows
 
 Layers on their own stack top to bottom, and `overlap` takes them out of the
@@ -458,6 +498,9 @@ except where noted.
 | `--pt-align-x-mobile` / `--pt-align-y-mobile` | `alignXMobile` / `alignYMobile` | desktop values |
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
+| `.pt-layer--snap` | `snap` | off |
+| `--pt-fluid` (`.pt-fluid` from a stylesheet; any element) | `fluid` | none |
+| `--pt-fluid-from` / `--pt-fluid-to` | `fluidFrom` / `fluidTo` | `375px` / `1600px` |
 | `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
 | `--pt-col-gap` (inherits) | n/a | `min(1rem, 3.5vw)` |
 

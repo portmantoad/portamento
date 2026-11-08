@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: fluid</title>
+    <link rel="stylesheet" href="../../src/index.css" />
+    <style>
+      body { margin: 0; background: #111; color: #eee; font: 15px/1.4 system-ui, sans-serif; }
+      main { padding: 2rem 0 50vh; display: grid; gap: 1.5rem; }
+      .bar { background: #f60; color: #111; padding: 0.6rem 0.8rem; }
+      .bar.snap { background: #6cf; }
+      .note { padding: 0 1rem; color: #aaa; }
+      #w { position: fixed; right: 8px; top: 8px; font: 12px ui-monospace, monospace; background: #000c; padding: 4px 6px; }
+
+      /* Three layouts: 375px, 900px, 1600px. 900 sits at (900 - 375) / (1600 - 375). */
+      @keyframes demo-fluid {
+        0% { --pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0.5; }
+        42.857% { --pt-col-start: 3; --pt-col-end: 10; --pt-align-x: 0; }
+        100% { --pt-col-start: 5; --pt-col-end: 9; --pt-align-x: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="w"></div>
+    <main>
+      <p class="note">Resize the window. Orange slides between three layouts (375, 900, 1600px). Blue is the same with snapping. The row below snaps because grid lines are whole numbers.</p>
+      <div class="pt-layer" data-t="fluid" style="--pt-fluid: demo-fluid">
+        <div class="pt-layer__inner"><span class="bar">fluid</span></div>
+      </div>
+      <div class="pt-layer pt-layer--snap" data-t="snap" style="--pt-fluid: demo-fluid">
+        <div class="pt-layer__inner"><span class="bar snap">fluid, snapped</span></div>
+      </div>
+      <div class="pt-row">
+        <div class="bar" data-t="rowfluid" style="--pt-fluid: demo-fluid">row child, fluid</div>
+      </div>
+    </main>
+    <script>
+      const w = document.getElementById("w");
+      const show = () => (w.textContent = `${innerWidth}px`);
+      addEventListener("resize", show); show();
+    </script>
+  </body>
+</html>

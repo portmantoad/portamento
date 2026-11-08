@@ -42,6 +42,15 @@ export interface LayerOptions extends StyleShortcuts {
   alignXMobile?: number;
   /** alignY at 900px and below. */
   alignYMobile?: number;
+  /**
+   * Name of @keyframes that set the layer's options by viewport width: 0% is
+   * fluidFrom, 100% is fluidTo, and values slide between the stops.
+   */
+  fluid?: string;
+  /** Width at 0% of the fluid keyframes. Default `375px`. */
+  fluidFrom?: string;
+  /** Width at 100% of the fluid keyframes. Default `1600px`. */
+  fluidTo?: string;
 }
 
 export interface SectionOptions extends GroupOptions {

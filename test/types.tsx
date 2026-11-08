@@ -13,6 +13,7 @@ export const ok = (
       </Anim>
       <img alt="" {...anim({ parallax: 1.3, filterEnd: "blur(2px)" })} />
       <Anim opacityStart={0} opacityMid={1} opacityEnd={0} xMid="0px" filterMid="none" />
+      <Layer snap fluid="hero-fluid" fluidFrom="320px" fluidTo="1440px" />
       <Anim opacityMid={0.8} inRange="cover 0% cover 20%" outRange="cover 30% cover 50%" inEase="ease-out" outEase="ease-in" />
     </Layer>
     <Group fade minHeight="80lvh" stackBelow="700px" />

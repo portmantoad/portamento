@@ -26,6 +26,8 @@ export type LayerProps = Base<LayerOptions> & {
   /** Pin to the viewport while the section is in view. */
   pinned?: boolean;
   overlap?: Overlap;
+  /** Round the columns to whole grid lines (adds `.pt-layer--snap`). */
+  snap?: boolean;
 };
 
 export type SectionProps = Base<SectionOptions> & {

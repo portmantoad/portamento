@@ -155,6 +155,59 @@
           `${wrong2.join(", ") || "all pages"}: ${JSON.stringify(inouts2[`${w}/${wrong2[0] ?? "classes"}`])}`);
       }
 
+      // Fluid (demo/fluid): columns slide between layouts at 375, 900 and
+      // 1600px; .pt-layer--snap rounds them; a row child always snaps. The
+      // expected edges come from the layer's own margin formula.
+      const FLUID_WIDTHS = [375, 640, 1000, 1280, 1600, 1900];
+      const lerpStops = (stops, w) => {
+        if (w <= stops[0][0]) return stops[0][1];
+        for (let i = 1; i < stops.length; i++) {
+          const [w0, v0] = stops[i - 1], [w1, v1] = stops[i];
+          if (w <= w1) return v0 + ((w - w0) / (w1 - w0)) * (v1 - v0);
+        }
+        return stops.at(-1)[1];
+      };
+      const CS = [[375, 2], [900, 3], [1600, 5]], CE = [[375, 13], [900, 10], [1600, 9]];
+      const marginFor = (c, W) => {
+        const body = Math.min(800, W), gap = Math.min(16, 0.035 * W);
+        const colw = (body - gap * 13) / 12, gutter = (W - body) / 2;
+        c = Math.min(14, Math.max(1, c));
+        return gutter * (Math.min(c - 1, 1) + Math.min(1, Math.max(0, c - 14))) + colw * Math.max(c - 2, 0) + gap * (c - 1);
+      };
+      const edges = (cs, ce, W, inner) => [marginFor(cs, W), inner - marginFor(15 - ce, W)];
+      const fluids = {};
+      const fluidBoxes = (win) => {
+        const box = (t) => { const r = win.document.querySelector(`[data-t=${t}]`).getBoundingClientRect(); return [r.left, r.right]; };
+        return { fluid: box("fluid"), snap: box("snap"), row: box("rowfluid"), inner: win.document.documentElement.clientWidth };
+      };
+      for (const W of FLUID_WIDTHS) {
+        frame.style.width = `${W}px`;
+        frame.style.transform = `scale(${640 / W})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `../fluid/index.html?check=${Date.now()}`;
+        await loaded;
+        await sleep(300);
+        fluids[W] = fluidBoxes(frame.contentWindow);
+      }
+      // and once more without reloading, to check a live resize updates it
+      for (const W of [1000, 640, 1280]) {
+        frame.style.width = `${W}px`;
+        frame.style.transform = `scale(${640 / W})`;
+        await sleep(300);
+        fluids[`live ${W}`] = fluidBoxes(frame.contentWindow);
+      }
+      for (const [key, got] of Object.entries(fluids)) {
+        const W = parseInt(key.replace("live ", ""));
+        const cs = lerpStops(CS, W), ce = lerpStops(CE, W);
+        const near = (a, b) => Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1;
+        const want = { fluid: edges(cs, ce, W, got.inner), snap: edges(Math.round(cs), Math.round(ce), W, got.inner) };
+        if (W > 900) want.row = edges(Math.round(cs), Math.round(ce + 1) - 1, W, got.inner);
+        const bad = Object.keys(want).filter((k) => !near(got[k], want[k]));
+        const fmt = (o) => Object.entries(o).map(([k, v]) => `${k} ${v.map((x) => x.toFixed(1)).join("–")}`).join(", ");
+        check(`fluid ${key}px: columns ${cs.toFixed(2)} / ${ce.toFixed(2)}`, bad.length === 0,
+          bad.length ? `got ${fmt(Object.fromEntries(bad.map((k) => [k, got[k]])))}; want ${fmt(Object.fromEntries(bad.map((k) => [k, want[k]])))}` : "fluid, snapped and row edges match");
+      }
+
       const passed = checks.filter((c) => c.ok).length;
       document.getElementById("status").innerHTML =
         `<b class="${passed === checks.length ? "pass" : "fail"}">${passed}/${checks.length} checks passed</b>`;
@@ -162,7 +215,7 @@
         .map((c) => `<tr><td class="${c.ok ? "pass" : "fail"}">${c.ok ? "PASS" : "FAIL"}</td><td>${c.name}</td><td>${c.detail}</td></tr>`)
         .join("");
 
-      fetch("/__pt-check", { method: "POST", body: JSON.stringify({ browser, ua, supports, passed, total: checks.length, checks, results, inouts, inouts2 }) }).catch(() => {});
+      fetch("/__pt-check", { method: "POST", body: JSON.stringify({ browser, ua, supports, passed, total: checks.length, checks, results, inouts, inouts2, fluids }) }).catch(() => {});
     </script>
   </body>
 </html>

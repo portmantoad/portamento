@@ -15,6 +15,10 @@
  * --pt-align-x / --pt-align-y (0-1) align the content inside the layer:
  * 0 = left/top, 0.5 = centered, 1 = right/bottom.
  *
+ * Columns can be fractional (4.5 starts halfway across column 4), which is
+ * what lets a fluid layout slide them. .pt-layer--snap (or <pt-layer snap>)
+ * rounds them to the nearest grid line instead.
+ *
  * Global knobs (set on :root or any ancestor; these inherit on purpose):
  *   --pt-body-width   default min(50rem, 100vw)
  *   --pt-col-gap      default min(1rem, 3.5vw)
@@ -44,8 +48,11 @@ pt-layer {
   --_pt-gutter: calc((100vw - var(--_pt-body)) / 2);
   --_pt-colw: calc((var(--_pt-body) - var(--_pt-gap) * 13) / 12);
 
-  --_pt-cs-clean: clamp(1, var(--_pt-cs), 14);
-  --_pt-ce-clean: clamp(1, calc(15 - var(--_pt-ce)), 14);
+  /* Snapping rounds to whole columns. Off, the step is so small that
+     rounding changes nothing (a step of 0 would give NaN). */
+  --_pt-snap: 0.0000000001;
+  --_pt-cs-clean: clamp(1, round(var(--_pt-cs), var(--_pt-snap)), 14);
+  --_pt-ce-clean: clamp(1, calc(15 - round(var(--_pt-ce), var(--_pt-snap))), 14);
 
   display: flex;
   flex-direction: column;
@@ -62,6 +69,11 @@ pt-layer {
       var(--_pt-colw) * max(var(--_pt-ce-clean) - 2, 0) +
       var(--_pt-gap) * (var(--_pt-ce-clean) - 1)
   );
+}
+
+.pt-layer--snap,
+pt-layer[snap] {
+  --_pt-snap: 1;
 }
 
 /* Mobile overrides for columns and alignment (--pt-*-mobile). Media queries
@@ -132,6 +144,9 @@ pt-layer::after {
  * image on the right on desktop but above the text on mobile, put it first
  * and give it columns 8-13.
  *
+ * Grid lines are whole numbers, so in a row fractional or fluid columns
+ * always snap to the nearest line.
+ *
  * On mobile a child spans the body (2-13), or bleeds to an edge if its
  * desktop columns do, unless it sets --pt-col-start-mobile / -end-mobile.
  * Children whose mobile columns fit side by side stay side by side.
@@ -156,7 +171,8 @@ pt-row {
 :is(.pt-row, pt-row) > * {
   --_pt-cs: var(--pt-col-start);
   --_pt-ce: var(--pt-col-end);
-  grid-column: var(--_pt-cs) / calc(var(--_pt-ce) + 1);
+  /* Grid lines are whole numbers, so fluid columns snap here. */
+  grid-column: round(var(--_pt-cs)) / round(var(--_pt-ce) + 1);
   grid-row: 1;
   min-width: 0;
 }
@@ -171,6 +187,50 @@ pt-row {
     --_pt-ce: var(--pt-col-end-mobile, max(var(--pt-col-end), 13));
     grid-row: auto;
   }
+}
+
+/*
+ * Fluid: values that slide with the viewport width, between layouts you
+ * set at any number of widths. Write the layouts as keyframes, one stop
+ * per width, and name them in --pt-fluid:
+ *
+ *   @keyframes hero-fluid {
+ *     0%     { --pt-col-start: 2; --pt-col-end: 13; }   375px
+ *     42.86% { --pt-col-start: 3; --pt-col-end: 10; }   900px
+ *     100%   { --pt-col-start: 5; --pt-col-end: 9; }    1600px
+ *   }
+ *   <div class="pt-layer" style="--pt-fluid: hero-fluid">
+ *
+ * 0% is --pt-fluid-from (default 375px) and 100% is --pt-fluid-to (default
+ * 1600px); a stop at width w goes at (w - from) / (to - from). Narrower or
+ * wider than that, the values hold. Between stops they slide, with each
+ * stop's animation-timing-function if you give one. Anything a keyframe
+ * can set works: registered numbers and lengths (columns, alignment) slide,
+ * other values switch halfway between two stops.
+ *
+ * How: the keyframes run as a paused animation, and the viewport width
+ * sets its delay, so the width picks the point in it. It only recalculates
+ * on resize. It sets `animation`, so don't put .pt-anim on the same element;
+ * animate a child instead. Inline --pt-fluid switches it on; from a
+ * stylesheet, add .pt-fluid.
+ */
+@property --pt-fluid { syntax: "*"; inherits: false; }
+@property --pt-fluid-from { syntax: "<length>"; inherits: false; initial-value: 375px; }
+@property --pt-fluid-to { syntax: "<length>"; inherits: false; initial-value: 1600px; }
+
+:is(.pt-fluid, [style*="--pt-fluid:"]) {
+  animation: var(--pt-fluid, none) 1s linear both paused;
+  animation-timeline: auto;
+  /* tan(atan2(a, b)) is a / b as a plain number, here how far the width
+     is from `from` towards `to`. */
+  animation-delay: calc(
+    -1s *
+      clamp(
+        0,
+        tan(atan2(100vw - var(--pt-fluid-from), var(--pt-fluid-to) - var(--pt-fluid-from))),
+        1
+      )
+  );
 }
 
 /* Fill the nearest positioned ancestor (e.g. a .pt-group) so several
