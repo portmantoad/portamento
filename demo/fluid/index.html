@@ -5,40 +5,84 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>portamento: fluid</title>
     <link rel="stylesheet" href="../../src/index.css" />
+    <script type="module" src="../../src/elements.js"></script>
     <style>
       body { margin: 0; background: #111; color: #eee; font: 15px/1.4 system-ui, sans-serif; }
-      main { padding: 2rem 0 50vh; display: grid; gap: 1.5rem; }
-      .bar { background: #f60; color: #111; padding: 0.6rem 0.8rem; }
-      .bar.snap { background: #6cf; }
-      .note { padding: 0 1rem; color: #aaa; }
-      #w { position: fixed; right: 8px; top: 8px; font: 12px ui-monospace, monospace; background: #000c; padding: 4px 6px; }
+      main { padding: 3rem 0 50vh; display: grid; gap: 1.5rem; }
+      h1 { font-size: 1rem; margin: 0; }
+      .note { color: #aaa; margin: 0; }
+      .bar { background: #f60; color: #111; padding: 0.6rem 0.8rem; font: 13px/1.3 ui-monospace, monospace; }
+      [snap] .bar { background: #6cf; }
+      pt-row .bar { background: #9f6; }
+      /* show each layer's extent, so you can see the columns move and the
+         bar align inside them */
+      pt-layer[fluid] { outline: 1px dashed #666; outline-offset: 3px; }
+      #width { position: fixed; right: 8px; top: 8px; z-index: 1; font: 12px ui-monospace, monospace; background: #000c; padding: 4px 6px; }
 
-      /* Three layouts: 375px, 900px, 1600px. 900 sits at (900 - 375) / (1600 - 375). */
+      /*
+       * The layouts, one stop per width. 0% is fluid-from (375px) and 100% is
+       * fluid-to (1600px), so the 900px stop goes at
+       * (900 - 375) / (1600 - 375) = 42.857%.
+       */
       @keyframes demo-fluid {
-        0% { --pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0.5; }
-        42.857% { --pt-col-start: 3; --pt-col-end: 10; --pt-align-x: 0; }
-        100% { --pt-col-start: 5; --pt-col-end: 9; --pt-align-x: 1; }
+        0%      { --pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0.5; } /*  375px: body width, centred */
+        42.857% { --pt-col-start: 3; --pt-col-end: 10; --pt-align-x: 0; }   /*  900px: left side */
+        100%    { --pt-col-start: 5; --pt-col-end: 9;  --pt-align-x: 1; }   /* 1600px: narrow, right-aligned */
       }
     </style>
   </head>
   <body>
-    <div id="w"></div>
+    <div id="width"></div>
     <main>
-      <p class="note">Resize the window. Orange slides between three layouts (375, 900, 1600px). Blue is the same with snapping. The row below snaps because grid lines are whole numbers.</p>
-      <div class="pt-layer" data-t="fluid" style="--pt-fluid: demo-fluid">
-        <div class="pt-layer__inner"><span class="bar">fluid</span></div>
-      </div>
-      <div class="pt-layer pt-layer--snap" data-t="snap" style="--pt-fluid: demo-fluid">
-        <div class="pt-layer__inner"><span class="bar snap">fluid, snapped</span></div>
-      </div>
-      <div class="pt-row">
-        <div class="bar" data-t="rowfluid" style="--pt-fluid: demo-fluid">row child, fluid</div>
-      </div>
+      <pt-layer col-start="2" col-end="13" align-x="0">
+        <div>
+          <h1>Fluid layouts</h1>
+          <p class="note">
+            Resize the window. Each bar slides between three layouts: 375px, 900px and 1600px.
+            Orange is fluid, blue snaps to whole grid lines, and green is a row child,
+            which always snaps because grid lines are whole numbers.
+          </p>
+        </div>
+      </pt-layer>
+
+      <!-- fluid: the name of the @keyframes above -->
+      <pt-layer fluid="demo-fluid" data-t="fluid">
+        <span class="bar" data-show>fluid</span>
+      </pt-layer>
+
+      <!-- snap: round the columns to the nearest grid line -->
+      <pt-layer fluid="demo-fluid" snap data-t="snap">
+        <span class="bar" data-show>fluid, snap</span>
+      </pt-layer>
+
+      <!-- In a row, the grid places the child, so its columns snap. -->
+      <pt-row>
+        <pt-layer fluid="demo-fluid" data-t="rowfluid">
+          <span class="bar" data-show>row child</span>
+        </pt-layer>
+      </pt-row>
     </main>
+
     <script>
-      const w = document.getElementById("w");
-      const show = () => (w.textContent = `${innerWidth}px`);
-      addEventListener("resize", show); show();
+      // Label each bar with the columns it's at right now (rounded where
+      // it snaps, as the layout does).
+      const width = document.getElementById("width");
+      function show() {
+        width.textContent = `${innerWidth}px`;
+        for (const bar of document.querySelectorAll("[data-show]")) {
+          const layer = bar.closest("pt-layer");
+          const snaps = layer.hasAttribute("snap") || layer.parentElement.localName === "pt-row";
+          const cs = getComputedStyle(layer);
+          const col = (name) => {
+            const v = +cs.getPropertyValue(name);
+            return snaps ? String(Math.round(v)) : v.toFixed(2);
+          };
+          bar.dataset.label ??= bar.textContent;
+          bar.textContent = `${bar.dataset.label}: columns ${col("--pt-col-start")} to ${col("--pt-col-end")}`;
+        }
+      }
+      addEventListener("resize", show);
+      customElements.whenDefined("pt-layer").then(() => requestAnimationFrame(show));
     </script>
   </body>
 </html>
