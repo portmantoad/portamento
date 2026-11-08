@@ -6,6 +6,13 @@
     <title>portamento demo</title>
     <link rel="stylesheet" href="../src/index.css" />
     <style>
+      /* Columns that move with the screen width, from 375px (0%) to 1280px
+         (100%, set by --pt-fluid-to on each layer), snapping to grid lines.
+         The components and <pt-layer> write these for you from width maps
+         like col-start="m:2 d:6"; plain HTML writes them out. */
+      @keyframes hero-cols { 0% { --pt-col-start: 2; } 100% { --pt-col-start: 6; } }
+      @keyframes filter-cols { 0% { --pt-col-start: 2; --pt-col-end: 13; } 100% { --pt-col-start: 4; --pt-col-end: 11; } }
+      @keyframes text-cols { 0% { --pt-col-start: 3; } 100% { --pt-col-start: 8; } }
       html {
         background: #0b0b0d;
         color: #eee;
@@ -142,7 +149,7 @@
         </div>
       </div>
 
-      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 6; --pt-col-end: 14; --pt-col-start-mobile: 2; --pt-align-x: 0.5">
+      <div class="pt-layer" style="min-height: 100lvh; --pt-col-end: 14; --pt-align-x: 0.5; --pt-fluid: hero-cols; --pt-fluid-to: 1280px">
         <div class="pt-layer__inner">
           <div
             class="box pt-anim"
@@ -163,7 +170,7 @@
 
     <!-- Section 2: filter animation on a pinned layer, text on the right -->
     <section class="pt-section" style="min-height: 220lvh">
-      <div class="pt-layer pt-layer--pinned" style="z-index: -1; --pt-col-start: 4; --pt-col-end: 11; --pt-col-start-mobile: 2; --pt-col-end-mobile: 13">
+      <div class="pt-layer pt-layer--pinned" style="z-index: -1; --pt-fluid: filter-cols; --pt-fluid-to: 1280px">
         <div class="pt-layer__inner">
           <div
             class="box pt-anim"
@@ -181,7 +188,7 @@
         </div>
       </div>
 
-      <div class="pt-layer" style="min-height: 100lvh; --pt-col-start: 8; --pt-col-end: 13; --pt-col-start-mobile: 3; --pt-align-x: 1; --pt-align-y: 0.3">
+      <div class="pt-layer" style="min-height: 100lvh; --pt-col-end: 13; --pt-align-x: 1; --pt-align-y: 0.3; --pt-fluid: text-cols; --pt-fluid-to: 1280px">
         <div class="pt-layer__inner">
           <p class="card">
             Anything inside a pinned layer animates against the section's
@@ -230,7 +237,7 @@
       for (let i = 2; i <= 13; i++) {
         const col = document.createElement("div");
         col.className = "pt-layer";
-        col.style.cssText = `--pt-col-start:${i};--pt-col-end:${i};--pt-col-start-mobile:${i};--pt-col-end-mobile:${i}`;
+        col.style.cssText = `--pt-col-start:${i};--pt-col-end:${i}`;
         cols.append(col);
       }
       const toggle = document.querySelector(".toggle");

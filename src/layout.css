@@ -26,12 +26,8 @@
 
 @property --pt-col-start { syntax: "<number>"; inherits: false; initial-value: 1; }
 @property --pt-col-end { syntax: "<number>"; inherits: false; initial-value: 14; }
-@property --pt-col-start-mobile { syntax: "*"; inherits: false; }
-@property --pt-col-end-mobile { syntax: "*"; inherits: false; }
 @property --pt-align-x { syntax: "<number>"; inherits: false; initial-value: 0.5; }
 @property --pt-align-y { syntax: "<number>"; inherits: false; initial-value: 0.5; }
-@property --pt-align-x-mobile { syntax: "*"; inherits: false; }
-@property --pt-align-y-mobile { syntax: "*"; inherits: false; }
 
 .pt-layer,
 pt-layer {
@@ -77,19 +73,6 @@ pt-layer {
   pt-layer {
     --_pt-cs-clean: clamp(1, round(var(--_pt-cs)), 14);
     --_pt-ce-clean: clamp(1, calc(15 - round(var(--_pt-ce))), 14);
-  }
-}
-
-/* Mobile overrides for columns and alignment (--pt-*-mobile). Media queries
-   can't read custom properties, so the breakpoint is fixed here; copy this
-   block with your own width if you need a different one. */
-@media (max-width: 900px) {
-  .pt-layer,
-  pt-layer {
-    --_pt-cs: var(--pt-col-start-mobile, var(--pt-col-start));
-    --_pt-ce: var(--pt-col-end-mobile, var(--pt-col-end));
-    --_pt-x: var(--pt-align-x-mobile, var(--pt-align-x));
-    --_pt-y: var(--pt-align-y-mobile, var(--pt-align-y));
   }
 }
 
@@ -149,8 +132,8 @@ pt-layer::after {
  * and give it columns 8-13.
  *
  * On mobile a child spans the body (2-13), or bleeds to an edge if its
- * desktop columns do, unless it sets --pt-col-start-mobile / -end-mobile
- * or is fluid (then it keeps following its fluid columns).
+ * desktop columns do, unless it's fluid (then it keeps following its
+ * fluid columns, which is how to give it its own mobile columns).
  * Children whose mobile columns fit side by side stay side by side.
  *
  * The row is positioned, so an overlap layer inside it covers the row.
@@ -194,15 +177,19 @@ pt-row {
   }
   /* A fluid child already says where it goes at every width. */
   :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"]) {
-    --_pt-cs: var(--pt-col-start-mobile, min(var(--pt-col-start), 2));
-    --_pt-ce: var(--pt-col-end-mobile, max(var(--pt-col-end), 13));
+    --_pt-cs: min(var(--pt-col-start), 2);
+    --_pt-ce: max(var(--pt-col-end), 13);
   }
 }
 
 /*
  * Fluid: values that slide with the viewport width, between layouts you
- * set at any number of widths. Write the layouts as keyframes, one stop
- * per width, and name them in --pt-fluid:
+ * set at any number of widths. The components and custom elements write
+ * this for you from width maps (col-start="m:2 900:3 d:5"); this is the
+ * mechanism underneath, for anything they don't cover.
+ *
+ * Write the layouts as keyframes, one stop per width, and name them in
+ * --pt-fluid:
  *
  *   @keyframes hero-fluid {
  *     0%     { --pt-col-start: 2; --pt-col-end: 13; }   375px

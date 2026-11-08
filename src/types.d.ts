@@ -14,6 +14,20 @@ export type BlendMode =
   | "difference" | "exclusion" | "hue" | "saturation" | "color"
   | "luminosity" | "plus-lighter";
 
+/** Named widths: `m` 375px, `t` 768px, `d` 1280px, `w` 1600px. */
+export type WidthPreset = "m" | "t" | "d" | "w";
+
+/**
+ * A value per viewport width, sliding between them (columns snap to grid
+ * lines). Widths are px numbers or presets: `{ 375: 2, 900: 3, d: 5 }`, or
+ * the same as a string, `"375:2 900:3 d:5"`. Below the narrowest and above
+ * the widest width, the value holds.
+ */
+export type WidthMap<T> = { [width: number]: T } & { [P in WidthPreset]?: T };
+
+/** A plain value, or one per viewport width (see WidthMap). */
+export type Responsive<T> = T | WidthMap<T> | `${string}:${string}`;
+
 /** Shortcuts for plain CSS you'd otherwise write in `style`. */
 export interface StyleShortcuts {
   /** Sets `min-height`. A number means px. */
@@ -22,30 +36,17 @@ export interface StyleShortcuts {
   blend?: BlendMode;
 }
 
-/** `true` overlaps always; `"desktop"` / `"mobile"` only on that side of 900px. */
-export type Overlap = boolean | "desktop" | "mobile";
+/** Like StyleShortcuts, with a min-height that can change with width. */
+export interface ResponsiveShortcuts {
+  /** Sets `min-height`. A number means px. Takes a width map. */
+  minHeight?: Responsive<CssValue>;
+  /** Sets `mix-blend-mode`. */
+  blend?: BlendMode;
+}
 
-export interface LayerOptions extends StyleShortcuts {
-  /** First track the layer covers. 1 = left gutter, 2–13 = body columns, 14 = right gutter. Default 1. */
-  colStart?: number;
-  /** Last track the layer covers (inclusive). Default 14. */
-  colEnd?: number;
-  /** colStart at 900px and below. */
-  colStartMobile?: number;
-  /** colEnd at 900px and below. */
-  colEndMobile?: number;
-  /** Horizontal alignment of the content: 0 = left, 0.5 = centre, 1 = right. Default 0.5. */
-  alignX?: number;
-  /** Vertical alignment of the content: 0 = top, 0.5 = middle, 1 = bottom. Default 0.5. */
-  alignY?: number;
-  /** alignX at 900px and below. */
-  alignXMobile?: number;
-  /** alignY at 900px and below. */
-  alignYMobile?: number;
-  /**
-   * Name of @keyframes that set the layer's options by viewport width: 0% is
-   * fluidFrom, 100% is fluidTo, and values slide between the stops.
-   */
+/** Your own fluid keyframes, for what width maps don't cover. */
+export interface FluidOptions {
+  /** Name of @keyframes run by viewport width: 0% at fluidFrom, 100% at fluidTo. Width maps set this for you. */
   fluid?: string;
   /** Width at 0% of the fluid keyframes. Default `375px`. */
   fluidFrom?: string;
@@ -53,7 +54,26 @@ export interface LayerOptions extends StyleShortcuts {
   fluidTo?: string;
 }
 
-export interface SectionOptions extends GroupOptions {
+/** `true` overlaps always; `"desktop"` / `"mobile"` only on that side of 900px. */
+export type Overlap = boolean | "desktop" | "mobile";
+
+export interface LayerOptions extends ResponsiveShortcuts, FluidOptions {
+  /** First track the layer covers. 1 = left gutter, 2–13 = body columns, 14 = right gutter. Default 1. Takes a width map. */
+  colStart?: Responsive<number>;
+  /** Last track the layer covers (inclusive). Default 14. Takes a width map. */
+  colEnd?: Responsive<number>;
+  /** Horizontal alignment of the content: 0 = left, 0.5 = centre, 1 = right. Default 0.5. Takes a width map. */
+  alignX?: Responsive<number>;
+  /** Vertical alignment of the content: 0 = top, 0.5 = middle, 1 = bottom. Default 0.5. Takes a width map. */
+  alignY?: Responsive<number>;
+}
+
+export interface SectionOptions extends StyleShortcuts {
+  /**
+   * Below this viewport width, the section's overlap layers drop into normal
+   * flow, in source order, e.g. `"700px"`. Default: never.
+   */
+  stackBelow?: string;
   /** Scroll distance the scroll-linked fade takes at each edge. Default `15dvh`. */
   fadeDistance?: string;
   /** Duration of a timed fade. Default `1s`. */
@@ -62,7 +82,7 @@ export interface SectionOptions extends GroupOptions {
   triggerInset?: string;
 }
 
-export interface GroupOptions extends StyleShortcuts {
+export interface GroupOptions extends ResponsiveShortcuts, FluidOptions {
   /**
    * Below this viewport width, the group's overlap layers drop into normal
    * flow, in source order, e.g. `"700px"`. Default: never.
@@ -70,9 +90,9 @@ export interface GroupOptions extends StyleShortcuts {
   stackBelow?: string;
 }
 
-export interface RowOptions extends StyleShortcuts {
-  /** Space between children when they stack on mobile. Default `2rem`. */
-  rowGap?: string;
+export interface RowOptions extends ResponsiveShortcuts, FluidOptions {
+  /** Space between children when they stack on mobile. Default `2rem`. Takes a width map. */
+  rowGap?: Responsive<string>;
 }
 
 export interface AnimOptions {

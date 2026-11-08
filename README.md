@@ -179,54 +179,71 @@ There are 14 tracks: 1 is the left gutter, 2 to 13 are the body columns,
 0 = left/top, 0.5 = centred (default), 1 = right/bottom. Give the layer a
 `min-height` so vertical alignment has room to work.
 
-**Mobile.** Every column and alignment option has a `-mobile` version that
-applies at 900px and below (`--pt-col-start-mobile`,
-`--pt-align-y-mobile`, …). The breakpoint is fixed in `layout.css`, because
-media queries can't read custom properties. Copy that block to use your own.
+**Phones and wide screens.** Columns and alignment take a value per screen
+width, a *width map*; see [Fluid layouts](#fluid-layouts).
 
 **Width.** Set `--pt-body-width` (default `min(50rem, 100vw)`) and
 `--pt-col-gap` (default `min(1rem, 3.5vw)`) on `:root`.
 
 ### Fluid layouts
 
-Instead of one breakpoint, a layer can slide between layouts you set at any
-number of widths. Write them as keyframes, one stop per width, and name them
-in `--pt-fluid` (`fluid` prop or attribute):
+Columns, alignment and `minHeight` (and a row's `rowGap`) can take a value
+per screen width instead of one value. In between those widths the layout
+slides from one to the next; below the narrowest and above the widest, it
+holds.
+
+```svelte
+<Layer colStart={{ m: 2, 900: 3, w: 5 }} colEnd={{ m: 13, 900: 10, w: 9 }} alignX={{ m: 0.5, 900: 0, w: 1 }}>
+```
+
+```html
+<pt-layer col-start="m:2 900:3 w:5" col-end="m:13 900:10 w:9" align-x="m:.5 900:0 w:1">
+```
+
+Widths are px numbers or presets: `m` 375, `t` 768, `d` 1280, `w` 1600. Each
+option can use its own widths. A plain value (`colStart={3}`) still means
+the same at every width.
+
+- **Columns land on whole grid lines,** so a layer's edges jump from line to
+  line as the width changes. For smooth movement, slide the alignment.
+- **For a hard switch at one width,** put two widths next to each other:
+  `alignY="899:0.2 900:0.7"`.
+- **Rows:** a child with width-mapped columns keeps them below 900px, where
+  other row children switch to the body width. Children still stack there.
+- Sections can't take width maps, since they run their own animations; put
+  the `minHeight` on a group or layer inside instead.
+
+[`demo/fluid`](demo/fluid/index.html) shows it; resize the window.
+
+#### Under the hood
+
+Each element's width maps become one `@keyframes`, a stop per width, which
+runs as a paused animation whose position the viewport width sets. So the
+browser does the blending, and only on resize. The components render the
+keyframes in a `<style>` (which also works when rendered on the server);
+`<pt-layer>` adds them to the page.
+
+You can write your own, for anything width maps don't cover: a child's
+`width`, a font size, per-segment easing. Name them in `--pt-fluid` (`fluid`
+prop or attribute):
 
 ```css
-@keyframes hero-fluid {
-  0%     { --pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0.5; } /*  375px */
-  42.86% { --pt-col-start: 3; --pt-col-end: 10; --pt-align-x: 0; }   /*  900px */
-  100%   { --pt-col-start: 5; --pt-col-end: 9;  --pt-align-x: 1; }   /* 1600px */
+@keyframes art-width {
+  0%   { width: 100%; animation-timing-function: ease-in; } /*  375px */
+  100% { width: 70%; }                                     /* 1600px */
 }
 ```
 
 ```html
-<div class="pt-layer" style="--pt-fluid: hero-fluid">…</div>
+<img class="pt-fluid" style="--pt-fluid: art-width">
 ```
 
 0% is `--pt-fluid-from` (default `375px`) and 100% is `--pt-fluid-to`
 (default `1600px`), so a stop for width *w* goes at
-(*w* − from) / (to − from). Below and above that, the layout holds. Between
-stops, alignment slides and columns snap to the nearest grid line; give a
-stop an
-`animation-timing-function` to ease that segment, or put two stops close
-together to make a quick switch. Values that can't slide (a keyword, say)
-switch halfway between their stops. The browser does the blending, since
-the keyframes run as a paused animation whose position the viewport width
-sets, and it only recalculates on resize. [`demo/fluid`](demo/fluid/index.html)
-shows it.
-
-It sets `animation` on the element, so don't make a fluid layer a
-`.pt-anim` too; animate something inside it. Any element can use it (add
-`.pt-fluid` if `--pt-fluid` comes from a stylesheet), e.g. a row child with
-its own columns. A fluid row child keeps following its columns below 900px,
-where other row children switch to the body width; children still stack
-there.
-
-Columns are always whole grid lines, so between stops a layer's edges jump
-from line to line rather than sliding. For smooth movement, slide the
-alignment (`--pt-align-x` / `--pt-align-y`) instead.
+(*w* − from) / (to − from). Values that can't slide (a keyword, say) switch
+halfway between their stops. Inline `--pt-fluid` switches it on by itself;
+from a stylesheet, add `.pt-fluid`. It sets `animation` on the element, so
+a fluid element can't also be a `.pt-anim`; animate something inside it.
 
 ### Rows
 
@@ -255,7 +272,7 @@ around it either way:
   example above has the image on the right on desktop and above the text on
   mobile. To put it below, put it second.
 - On mobile each child spans the body width (2 to 13), or bleeds to an edge
-  if its desktop columns do, unless it sets `--pt-col-*-mobile`. Children
+  if its desktop columns do, unless its columns are width-mapped. Children
   whose mobile columns fit side by side stay side by side.
 - `--pt-row-gap` (default `2rem`) spaces the stacked children.
 - A row is positioned, so an `overlap` layer inside it covers the row, which
@@ -283,8 +300,7 @@ Below `--pt-stack-below` (`stackBelow`, `stack-below`), the overlap layers
 that are direct children of that group or section drop into normal flow, in
 source order, so here the image ends up above the text. It's like
 `overlap="desktop"`, with a width per composition instead of the fixed
-900px. Columns and alignment still follow the layer's own desktop and
-`-mobile` settings.
+900px. Columns and alignment still follow the layer's own settings.
 
 It works in CSS alone wherever container style queries do (Chrome 111+,
 Safari 18+, Firefox 151+). Media queries can't read custom properties, so
@@ -493,13 +509,11 @@ except where noted.
 
 | CSS | Prop | Default |
 | --- | ---- | ------- |
-| `--pt-col-start` / `--pt-col-end` | `colStart` / `colEnd` | `1` / `14` |
-| `--pt-col-start-mobile` / `--pt-col-end-mobile` | `colStartMobile` / `colEndMobile` | desktop values |
-| `--pt-align-x` / `--pt-align-y` | `alignX` / `alignY` | `0.5` |
-| `--pt-align-x-mobile` / `--pt-align-y-mobile` | `alignXMobile` / `alignYMobile` | desktop values |
+| `--pt-col-start` / `--pt-col-end` | `colStart` / `colEnd` (width map ok) | `1` / `14` |
+| `--pt-align-x` / `--pt-align-y` | `alignX` / `alignY` (width map ok) | `0.5` |
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
-| `--pt-fluid` (`.pt-fluid` from a stylesheet; any element) | `fluid` | none |
+| `--pt-fluid` (`.pt-fluid` from a stylesheet; any element) | `fluid` (set for you by width maps) | none |
 | `--pt-fluid-from` / `--pt-fluid-to` | `fluidFrom` / `fluidTo` | `375px` / `1600px` |
 | `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
 | `--pt-col-gap` (inherits) | n/a | `min(1rem, 3.5vw)` |
@@ -508,8 +522,8 @@ except where noted.
 
 | CSS | Prop | Default |
 | --- | ---- | ------- |
-| `--pt-row-gap` | `rowGap` | `2rem` (only used when stacked) |
-| children's `--pt-col-start-mobile` / `-end-mobile` | `colStartMobile` / … | body width, or full bleed if the desktop columns bleed |
+| `--pt-row-gap` | `rowGap` (width map ok) | `2rem` (only used when stacked) |
+| children's columns on mobile | width maps | body width, or full bleed if the desktop columns bleed |
 
 **Sections** (`.pt-section`, `<pt-section>`, `Section`)
 
@@ -552,7 +566,7 @@ except where noted.
 
 | CSS | Prop / attribute | Default |
 | --- | ---------------- | ------- |
-| `min-height` | `minHeight` / `min-height` | n/a |
+| `min-height` | `minHeight` / `min-height` (width map ok, except on sections) | n/a |
 | `mix-blend-mode` (`.pt-blend-<mode>`) | `blend` | n/a |
 | `.pt-fade` | `fade` | off |
 

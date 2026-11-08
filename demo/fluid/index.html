@@ -15,19 +15,9 @@
       pt-row .bar { background: #9f6; }
       /* show each layer's extent, so you can see the columns move and the
          bar align inside them */
-      pt-layer[fluid] { outline: 1px dashed #666; outline-offset: 3px; }
+      [data-t] { outline: 1px dashed #666; outline-offset: 3px; }
       #width { position: fixed; right: 8px; top: 8px; z-index: 1; font: 12px ui-monospace, monospace; background: #000c; padding: 4px 6px; }
 
-      /*
-       * The layouts, one stop per width. 0% is fluid-from (375px) and 100% is
-       * fluid-to (1600px), so the 900px stop goes at
-       * (900 - 375) / (1600 - 375) = 42.857%.
-       */
-      @keyframes demo-fluid {
-        0%      { --pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0.5; } /*  375px: body width, centred */
-        42.857% { --pt-col-start: 3; --pt-col-end: 10; --pt-align-x: 0; }   /*  900px: left side */
-        100%    { --pt-col-start: 5; --pt-col-end: 9;  --pt-align-x: 1; }   /* 1600px: narrow, right-aligned */
-      }
     </style>
   </head>
   <body>
@@ -44,14 +34,28 @@
         </div>
       </pt-layer>
 
-      <!-- fluid: the name of the @keyframes above -->
-      <pt-layer fluid="demo-fluid" data-t="fluid">
+      <!--
+        Width maps: a value per screen width (px, or a preset: m 375, t 768,
+        d 1280, w 1600). Between the widths, values slide; columns land on
+        the nearest grid line. <pt-layer> turns these into @keyframes.
+      -->
+      <pt-layer
+        col-start="375:2 900:3 1600:5"
+        col-end="375:13 900:10 1600:9"
+        align-x="375:.5 900:0 1600:1"
+        data-t="fluid"
+      >
         <span class="bar" data-show>fluid</span>
       </pt-layer>
 
       <!-- In a row, the grid places the child at the same columns. -->
       <pt-row>
-        <pt-layer fluid="demo-fluid" data-t="rowfluid">
+        <pt-layer
+          col-start="375:2 900:3 1600:5"
+          col-end="375:13 900:10 1600:9"
+          align-x="375:.5 900:0 1600:1"
+          data-t="rowfluid"
+        >
           <span class="bar" data-show>row child</span>
         </pt-layer>
       </pt-row>

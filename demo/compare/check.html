@@ -68,7 +68,12 @@
         const group = $("cimg").closest(".pt-group, pt-group");
         const g = group.getBoundingClientRect();
         const row = $("fig").closest(".pt-row, pt-row").getBoundingClientRect();
+        // width maps (or, on the classes page, hand-written fluid keyframes)
+        const cardLayer = $("card").closest(".pt-layer, pt-layer").getBoundingClientRect();
+        const timedLayer = $("timed").closest(".pt-layer, pt-layer");
         return {
+          cardLayer: [Math.round(cardLayer.left), Math.round(cardLayer.right)],
+          timedTagTop: Math.round($("timed").getBoundingClientRect().top - timedLayer.getBoundingClientRect().top),
           collageImgLayer: win.getComputedStyle($("cimg").closest(".pt-layer, pt-layer")).position,
           collageHeight: Math.round(g.height),
           collageImg: box($("cimg"), g),
@@ -208,6 +213,13 @@
         const fmt = (o) => Object.entries(o).map(([k, v]) => `${k} ${v.map((x) => x.toFixed(1)).join("–")}`).join(", ");
         check(`fluid ${key}px: columns ${cs.toFixed(2)} / ${ce.toFixed(2)}`, bad.length === 0,
           bad.length ? `got ${fmt(Object.fromEntries(bad.map((k) => [k, got[k]])))}; want ${fmt(Object.fromEntries(bad.map((k) => [k, want[k]])))}` : "layer and row edges on the nearest grid lines");
+      }
+
+      // The width-map card (colStart m:3 d:7) on the nearest grid line.
+      for (const W of WIDTHS) {
+        const cs = Math.round(lerpStops([[375, 3], [1280, 7]], W));
+        const got = results[`${W}/classes`].cardLayer[0], want = marginFor(cs, W);
+        check(`${W}px: width-map card at column ${cs}`, Math.abs(got - want) <= 1, `left ${got}, want ${want.toFixed(1)}`);
       }
 
       const passed = checks.filter((c) => c.ok).length;

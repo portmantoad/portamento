@@ -15,6 +15,7 @@
  * What the script adds on top of the CSS:
  *   - attributes become custom properties (`col-start` → `--pt-col-start`),
  *     and `min-height` / `blend` set min-height / mix-blend-mode
+ *   - width maps (`col-start="m:2 900:3 d:5"`) become generated keyframes
  *   - <pt-layer> wraps its children in the `.pt-layer__inner` element that
  *     horizontal alignment needs
  *
@@ -22,7 +23,10 @@
  * them into the inner wrapper confuses the framework. Use the portamento/svelte
  * or portamento/react components instead.
  */
-import { GROUP_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS, toCssName } from "./props.js";
+import {
+  GROUP_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS,
+  ensureKeyframes, toVars, widthMapStyles,
+} from "./props.js";
 
 const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
@@ -31,18 +35,25 @@ const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 const applied = new WeakMap();
 
 function syncVars(el, keys) {
+  const options = {};
+  for (const key of keys) {
+    const value = el.getAttribute(toAttr(key));
+    if (value != null) options[key] = value;
+  }
+  // Width maps (col-start="m:2 d:5") become generated keyframes.
+  ensureKeyframes(widthMapStyles(options, keys).css);
+  const vars = toVars(options, keys);
   const mine = applied.get(el) ?? new Set();
   applied.set(el, mine);
-  for (const key of keys) {
-    const name = toCssName(key);
-    const value = el.getAttribute(toAttr(key));
-    if (value != null) {
-      el.style.setProperty(name, value);
-      mine.add(name);
-    } else if (mine.has(name)) {
+  for (const name of mine) {
+    if (!(name in vars)) {
       el.style.removeProperty(name);
       mine.delete(name);
     }
+  }
+  for (const [name, value] of Object.entries(vars)) {
+    el.style.setProperty(name, value);
+    mine.add(name);
   }
 }
 
