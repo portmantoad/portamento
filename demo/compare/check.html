@@ -156,7 +156,7 @@
       }
 
       // Fluid (demo/fluid): columns slide between layouts at 375, 900 and
-      // 1600px; .pt-layer--snap rounds them; a row child always snaps. The
+      // 1600px, always on whole grid lines, for a layer and a row child. The
       // expected edges come from the layer's own margin formula.
       const FLUID_WIDTHS = [375, 640, 1000, 1280, 1600, 1900];
       const lerpStops = (stops, w) => {
@@ -178,7 +178,7 @@
       const fluids = {};
       const fluidBoxes = (win) => {
         const box = (t) => { const r = win.document.querySelector(`[data-t=${t}]`).getBoundingClientRect(); return [r.left, r.right]; };
-        return { fluid: box("fluid"), snap: box("snap"), row: box("rowfluid"), inner: win.document.documentElement.clientWidth };
+        return { fluid: box("fluid"), row: box("rowfluid"), inner: win.document.documentElement.clientWidth };
       };
       for (const W of FLUID_WIDTHS) {
         frame.style.width = `${W}px`;
@@ -200,12 +200,14 @@
         const W = parseInt(key.replace("live ", ""));
         const cs = lerpStops(CS, W), ce = lerpStops(CE, W);
         const near = (a, b) => Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1;
-        const want = { fluid: edges(cs, ce, W, got.inner), snap: edges(Math.round(cs), Math.round(ce), W, got.inner) };
-        want.row = edges(Math.round(cs), Math.round(ce + 1) - 1, W, got.inner);
+        const want = {
+          fluid: edges(Math.round(cs), Math.round(ce), W, got.inner),
+          row: edges(Math.round(cs), Math.round(ce + 1) - 1, W, got.inner),
+        };
         const bad = Object.keys(want).filter((k) => !near(got[k], want[k]));
         const fmt = (o) => Object.entries(o).map(([k, v]) => `${k} ${v.map((x) => x.toFixed(1)).join("–")}`).join(", ");
         check(`fluid ${key}px: columns ${cs.toFixed(2)} / ${ce.toFixed(2)}`, bad.length === 0,
-          bad.length ? `got ${fmt(Object.fromEntries(bad.map((k) => [k, got[k]])))}; want ${fmt(Object.fromEntries(bad.map((k) => [k, want[k]])))}` : "fluid, snapped and row edges match");
+          bad.length ? `got ${fmt(Object.fromEntries(bad.map((k) => [k, got[k]])))}; want ${fmt(Object.fromEntries(bad.map((k) => [k, want[k]])))}` : "layer and row edges on the nearest grid lines");
       }
 
       const passed = checks.filter((c) => c.ok).length;

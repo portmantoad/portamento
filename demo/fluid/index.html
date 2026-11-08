@@ -12,7 +12,6 @@
       h1 { font-size: 1rem; margin: 0; }
       .note { color: #aaa; margin: 0; }
       .bar { background: #f60; color: #111; padding: 0.6rem 0.8rem; font: 13px/1.3 ui-monospace, monospace; }
-      [snap] .bar { background: #6cf; }
       pt-row .bar { background: #9f6; }
       /* show each layer's extent, so you can see the columns move and the
          bar align inside them */
@@ -38,9 +37,9 @@
         <div>
           <h1>Fluid layouts</h1>
           <p class="note">
-            Resize the window. Each bar slides between three layouts: 375px, 900px and 1600px.
-            Orange is fluid, blue snaps to whole grid lines, and green is a row child,
-            which always snaps because grid lines are whole numbers.
+            Resize the window. Each layer moves between three layouts: 375px, 900px and 1600px.
+            The columns (dashed outline) jump from grid line to grid line, and the alignment
+            (where the bar sits inside) slides. Orange is a layer, green a row child.
           </p>
         </div>
       </pt-layer>
@@ -50,12 +49,7 @@
         <span class="bar" data-show>fluid</span>
       </pt-layer>
 
-      <!-- snap: round the columns to the nearest grid line -->
-      <pt-layer fluid="demo-fluid" snap data-t="snap">
-        <span class="bar" data-show>fluid, snap</span>
-      </pt-layer>
-
-      <!-- In a row, the grid places the child, so its columns snap. -->
+      <!-- In a row, the grid places the child at the same columns. -->
       <pt-row>
         <pt-layer fluid="demo-fluid" data-t="rowfluid">
           <span class="bar" data-show>row child</span>
@@ -64,21 +58,17 @@
     </main>
 
     <script>
-      // Label each bar with the columns it's at right now (rounded where
-      // it snaps, as the layout does).
+      // Label each bar with the grid lines it's on and its alignment.
       const width = document.getElementById("width");
       function show() {
         width.textContent = `${innerWidth}px`;
         for (const bar of document.querySelectorAll("[data-show]")) {
           const layer = bar.closest("pt-layer");
-          const snaps = layer.hasAttribute("snap") || layer.parentElement.localName === "pt-row";
           const cs = getComputedStyle(layer);
-          const col = (name) => {
-            const v = +cs.getPropertyValue(name);
-            return snaps ? String(Math.round(v)) : v.toFixed(2);
-          };
+          const col = (name) => Math.round(+cs.getPropertyValue(name));
           bar.dataset.label ??= bar.textContent;
-          bar.textContent = `${bar.dataset.label}: columns ${col("--pt-col-start")} to ${col("--pt-col-end")}`;
+          const x = (+cs.getPropertyValue("--pt-align-x")).toFixed(2);
+          bar.textContent = `${bar.dataset.label}: columns ${col("--pt-col-start")} to ${col("--pt-col-end")}, align-x ${x}`;
         }
       }
       addEventListener("resize", show);

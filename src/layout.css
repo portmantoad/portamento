@@ -15,9 +15,9 @@
  * --pt-align-x / --pt-align-y (0-1) align the content inside the layer:
  * 0 = left/top, 0.5 = centered, 1 = right/bottom.
  *
- * Columns can be fractional (4.5 starts halfway across column 4), which is
- * what lets a fluid layout slide them. .pt-layer--snap (or <pt-layer snap>)
- * rounds them to the nearest grid line instead.
+ * Columns are always whole grid lines: a fractional value (say, partway
+ * through a fluid layout) rounds to the nearest line. For positions in
+ * between, use the alignment, which slides.
  *
  * Global knobs (set on :root or any ancestor; these inherit on purpose):
  *   --pt-body-width   default min(50rem, 100vw)
@@ -48,11 +48,8 @@ pt-layer {
   --_pt-gutter: calc((100vw - var(--_pt-body)) / 2);
   --_pt-colw: calc((var(--_pt-body) - var(--_pt-gap) * 13) / 12);
 
-  /* Snapping rounds to whole columns. Off, the step is so small that
-     rounding changes nothing (a step of 0 would give NaN). */
-  --_pt-snap: 0.0000000001;
-  --_pt-cs-clean: clamp(1, round(var(--_pt-cs), var(--_pt-snap)), 14);
-  --_pt-ce-clean: clamp(1, calc(15 - round(var(--_pt-ce), var(--_pt-snap))), 14);
+  --_pt-cs-clean: clamp(1, round(var(--_pt-cs)), 14);
+  --_pt-ce-clean: clamp(1, calc(15 - round(var(--_pt-ce))), 14);
 
   display: flex;
   flex-direction: column;
@@ -69,11 +66,6 @@ pt-layer {
       var(--_pt-colw) * max(var(--_pt-ce-clean) - 2, 0) +
       var(--_pt-gap) * (var(--_pt-ce-clean) - 1)
   );
-}
-
-.pt-layer--snap,
-pt-layer[snap] {
-  --_pt-snap: 1;
 }
 
 /* Mobile overrides for columns and alignment (--pt-*-mobile). Media queries
@@ -144,9 +136,6 @@ pt-layer::after {
  * image on the right on desktop but above the text on mobile, put it first
  * and give it columns 8-13.
  *
- * Grid lines are whole numbers, so in a row fractional or fluid columns
- * always snap to the nearest line.
- *
  * On mobile a child spans the body (2-13), or bleeds to an edge if its
  * desktop columns do, unless it sets --pt-col-start-mobile / -end-mobile
  * or is fluid (then it keeps following its fluid columns).
@@ -172,7 +161,7 @@ pt-row {
 :is(.pt-row, pt-row) > * {
   --_pt-cs: var(--pt-col-start);
   --_pt-ce: var(--pt-col-end);
-  /* Grid lines are whole numbers, so fluid columns snap here. */
+  /* Whole grid lines, as for layers. */
   grid-column: round(var(--_pt-cs)) / round(var(--_pt-ce) + 1);
   grid-row: 1;
   min-width: 0;
@@ -209,8 +198,9 @@ pt-row {
  * 1600px); a stop at width w goes at (w - from) / (to - from). Narrower or
  * wider than that, the values hold. Between stops they slide, with each
  * stop's animation-timing-function if you give one. Anything a keyframe
- * can set works: registered numbers and lengths (columns, alignment) slide,
- * other values switch halfway between two stops.
+ * can set works: registered numbers and lengths (alignment, say) slide,
+ * columns snap to the nearest grid line, and other values switch halfway
+ * between two stops.
  *
  * How: the keyframes run as a paused animation, and the viewport width
  * sets its delay, so the width picks the point in it. It only recalculates

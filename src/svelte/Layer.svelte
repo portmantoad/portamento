@@ -1,7 +1,6 @@
 <!--
   <Layer pinned colStart={2} colEnd={9} alignX={0.2} alignYMobile={0} minHeight="80lvh" blend="multiply">…</Layer>
   overlap: true, or "desktop" / "mobile" to overlap on one side of 900px only.
-  snap: round the columns to whole grid lines.
   fluid: the name of @keyframes that set the layout by viewport width.
   fade: follow the section's in-view state (like .pt-fade).
 
@@ -30,7 +29,6 @@
   /** @type {boolean | "desktop" | "mobile"} */
   export let overlap = false;
   export let fade = false;
-  export let snap = false;
   let className = "";
   export { className as class };
   export let style = "";
@@ -50,7 +48,6 @@
   this={as}
   class="pt-layer {overlapClass(overlap)} {className}"
   class:pt-layer--pinned={pinned}
-  class:pt-layer--snap={snap}
   class:pt-fade={fade}
   style="{vars} {style}"
   {...$$restProps}

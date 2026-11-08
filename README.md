@@ -208,7 +208,8 @@ in `--pt-fluid` (`fluid` prop or attribute):
 0% is `--pt-fluid-from` (default `375px`) and 100% is `--pt-fluid-to`
 (default `1600px`), so a stop for width *w* goes at
 (*w* − from) / (to − from). Below and above that, the layout holds. Between
-stops, columns and alignment slide; give a stop an
+stops, alignment slides and columns snap to the nearest grid line; give a
+stop an
 `animation-timing-function` to ease that segment, or put two stops close
 together to make a quick switch. Values that can't slide (a keyword, say)
 switch halfway between their stops. The browser does the blending, since
@@ -223,11 +224,9 @@ its own columns. A fluid row child keeps following its columns below 900px,
 where other row children switch to the body width; children still stack
 there.
 
-**Snapping.** Fractional columns are fine (4.5 starts halfway across column
-4), which is what lets them slide. To keep a fluid layer on whole grid
-lines, add `.pt-layer--snap` (`snap`): it jumps to the nearest line as the
-width changes. Row children always snap, because grid lines are whole
-numbers.
+Columns are always whole grid lines, so between stops a layer's edges jump
+from line to line rather than sliding. For smooth movement, slide the
+alignment (`--pt-align-x` / `--pt-align-y`) instead.
 
 ### Rows
 
@@ -500,7 +499,6 @@ except where noted.
 | `--pt-align-x-mobile` / `--pt-align-y-mobile` | `alignXMobile` / `alignYMobile` | desktop values |
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
-| `.pt-layer--snap` | `snap` | off |
 | `--pt-fluid` (`.pt-fluid` from a stylesheet; any element) | `fluid` | none |
 | `--pt-fluid-from` / `--pt-fluid-to` | `fluidFrom` / `fluidTo` | `375px` / `1600px` |
 | `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
