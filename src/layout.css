@@ -48,8 +48,8 @@ pt-layer {
   --_pt-gutter: calc((100vw - var(--_pt-body)) / 2);
   --_pt-colw: calc((var(--_pt-body) - var(--_pt-gap) * 13) / 12);
 
-  --_pt-cs-clean: clamp(1, round(var(--_pt-cs)), 14);
-  --_pt-ce-clean: clamp(1, calc(15 - round(var(--_pt-ce))), 14);
+  --_pt-cs-clean: clamp(1, var(--_pt-cs), 14);
+  --_pt-ce-clean: clamp(1, calc(15 - var(--_pt-ce)), 14);
 
   display: flex;
   flex-direction: column;
@@ -66,6 +66,18 @@ pt-layer {
       var(--_pt-colw) * max(var(--_pt-ce-clean) - 2, 0) +
       var(--_pt-gap) * (var(--_pt-ce-clean) - 1)
   );
+}
+
+/* Whole grid lines: round fractional columns (partway through a fluid
+   layout) to the nearest line. Browsers without round() (Chrome before
+   125) skip this; whole-number columns don't need it, so only fluid
+   layouts lose their snapping there. */
+@supports (width: round(1px, 1px)) {
+  .pt-layer,
+  pt-layer {
+    --_pt-cs-clean: clamp(1, round(var(--_pt-cs)), 14);
+    --_pt-ce-clean: clamp(1, calc(15 - round(var(--_pt-ce))), 14);
+  }
 }
 
 /* Mobile overrides for columns and alignment (--pt-*-mobile). Media queries
@@ -161,10 +173,15 @@ pt-row {
 :is(.pt-row, pt-row) > * {
   --_pt-cs: var(--pt-col-start);
   --_pt-ce: var(--pt-col-end);
-  /* Whole grid lines, as for layers. */
-  grid-column: round(var(--_pt-cs)) / round(var(--_pt-ce) + 1);
+  grid-column: var(--_pt-cs) / calc(var(--_pt-ce) + 1);
   grid-row: 1;
   min-width: 0;
+}
+/* Whole grid lines, as for layers (and only where round() exists). */
+@supports (width: round(1px, 1px)) {
+  :is(.pt-row, pt-row) > * {
+    grid-column: round(var(--_pt-cs)) / round(var(--_pt-ce) + 1);
+  }
 }
 /* The grid places layers, so their column margins go (pinned layers are
    fixed to the viewport and keep theirs). */
