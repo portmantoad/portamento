@@ -219,7 +219,9 @@ shows it.
 It sets `animation` on the element, so don't make a fluid layer a
 `.pt-anim` too; animate something inside it. Any element can use it (add
 `.pt-fluid` if `--pt-fluid` comes from a stylesheet), e.g. a row child with
-its own columns.
+its own columns. A fluid row child keeps following its columns below 900px,
+where other row children switch to the body width; children still stack
+there.
 
 **Snapping.** Fractional columns are fine (4.5 starts halfway across column
 4), which is what lets them slide. To keep a fluid layer on whole grid

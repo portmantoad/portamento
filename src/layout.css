@@ -148,7 +148,8 @@ pt-layer::after {
  * always snap to the nearest line.
  *
  * On mobile a child spans the body (2-13), or bleeds to an edge if its
- * desktop columns do, unless it sets --pt-col-start-mobile / -end-mobile.
+ * desktop columns do, unless it sets --pt-col-start-mobile / -end-mobile
+ * or is fluid (then it keeps following its fluid columns).
  * Children whose mobile columns fit side by side stay side by side.
  *
  * The row is positioned, so an overlap layer inside it covers the row.
@@ -183,9 +184,12 @@ pt-row {
 }
 @media (max-width: 900px) {
   :is(.pt-row, pt-row) > * {
+    grid-row: auto;
+  }
+  /* A fluid child already says where it goes at every width. */
+  :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"]) {
     --_pt-cs: var(--pt-col-start-mobile, min(var(--pt-col-start), 2));
     --_pt-ce: var(--pt-col-end-mobile, max(var(--pt-col-end), 13));
-    grid-row: auto;
   }
 }
 

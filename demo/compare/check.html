@@ -201,7 +201,7 @@
         const cs = lerpStops(CS, W), ce = lerpStops(CE, W);
         const near = (a, b) => Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1;
         const want = { fluid: edges(cs, ce, W, got.inner), snap: edges(Math.round(cs), Math.round(ce), W, got.inner) };
-        if (W > 900) want.row = edges(Math.round(cs), Math.round(ce + 1) - 1, W, got.inner);
+        want.row = edges(Math.round(cs), Math.round(ce + 1) - 1, W, got.inner);
         const bad = Object.keys(want).filter((k) => !near(got[k], want[k]));
         const fmt = (o) => Object.entries(o).map(([k, v]) => `${k} ${v.map((x) => x.toFixed(1)).join("–")}`).join(", ");
         check(`fluid ${key}px: columns ${cs.toFixed(2)} / ${ce.toFixed(2)}`, bad.length === 0,
