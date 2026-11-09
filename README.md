@@ -49,6 +49,13 @@ now ported to custom elements, each with a phone layout:
   four scroll positions on desktop and phone; the original's audio is left
   out.
 
+`demo/swarm/` is a stress test: up to 3,000 shapes, each drifting,
+spinning, scaling and fading its own way, with a frame-rate readout, a
+timed scroll test and the same motion written as plain CSS
+(`?plain=1`) for comparison. On a MacBook Air, Chrome, Firefox and Safari
+hold 60fps with 100 and 40–60fps with 1,000. At 3,000 they slow down
+whichever way the CSS is written.
+
 `demo/compare/` builds the same scene four
 ways (custom elements, Svelte, React, and bare classes), and they render
 identically. Every option and its default is listed in the
@@ -495,6 +502,15 @@ The channels run at the same time:
 - **Opacity:** `--pt-opacity-start`/`-end` (see [Fades](#5-fades))
 
 Each of those also takes an optional `-mid` (see below).
+
+The filter and opacity channels only run on elements that use them: a
+running filter animation, even from `none` to `none`, costs as much as a
+real filter, and on a page with a thousand animated elements that's a third
+of the frame rate. Variables in the element's inline style switch them on
+by themselves, which covers the components, `use:anim`, `anim()`,
+`<pt-anim>` and inline `style="…"`. Set from a stylesheet, they also need
+`.pt-anim--filter` or `.pt-anim--opacity` (a channel's `-mid` class, below,
+does it too).
 - **Parallax:** `--pt-parallax`
 - **Extra:** `--pt-extra`, any animation shorthand with your own `@keyframes`:
 

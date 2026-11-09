@@ -82,8 +82,11 @@ pt-anim {
       --_pt-fr: var(--pt-filter-range, var(--pt-range, cover));
       --_pt-or: var(--pt-opacity-range, var(--pt-range, cover));
       --_pt-tk: pt-transform;
-      --_pt-fk: pt-filter;
-      --_pt-ok: pt-opacity;
+      /* filter and opacity only when used (below): any filter animation, even
+         none to none, gives the element a filter, and a thousand of those cost
+         a third of the frame rate */
+      --_pt-fk: none;
+      --_pt-ok: none;
       /* second slot per channel: the out, in custom in/out mode */
       --_pt-tk2: none;
       --_pt-fk2: none;
@@ -94,49 +97,60 @@ pt-anim {
         scale(var(--pt-scale-mid, calc((var(--pt-scale-start, 1) + var(--pt-scale-end, 1)) / 2)))
         rotate(var(--pt-rotate-mid, calc((var(--pt-rotate-start, 0deg) + var(--pt-rotate-end, 0deg)) / 2)));
 
+      /* the fill mode before the name: "ease none both" would read none as
+         the fill mode and run an animation named "both". Parallax first:
+         after the others, Safari 27 locks up when a mid, an eased curve and
+         a narrowed range meet on an element in view at load. */
       animation:
-        var(--_pt-te) var(--_pt-tk) both,
-        var(--pt-out-ease, var(--pt-transform-ease, var(--pt-ease, linear))) var(--_pt-tk2) forwards,
-        var(--_pt-fe) var(--_pt-fk) both,
-        var(--pt-out-ease, var(--pt-filter-ease, var(--pt-ease, linear))) var(--_pt-fk2) forwards,
-        var(--_pt-oe) var(--_pt-ok) both,
-        var(--pt-out-ease, var(--pt-opacity-ease, var(--pt-ease, linear))) var(--_pt-ok2) forwards,
-        linear pt-parallax both,
+        linear both pt-parallax,
+        var(--_pt-te) both var(--_pt-tk),
+        var(--pt-out-ease, var(--pt-transform-ease, var(--pt-ease, linear))) forwards var(--_pt-tk2),
+        var(--_pt-fe) both var(--_pt-fk),
+        var(--pt-out-ease, var(--pt-filter-ease, var(--pt-ease, linear))) forwards var(--_pt-fk2),
+        var(--_pt-oe) both var(--_pt-ok),
+        var(--pt-out-ease, var(--pt-opacity-ease, var(--pt-ease, linear))) forwards var(--_pt-ok2),
         var(--pt-extra, none);
 
       animation-range:
+        var(
+          --pt-parallax-range,
+          cover 0% cover
+            calc(var(--_pt-pp) * var(--_pt-d) + (1 - var(--_pt-pp)) * 100%)
+        ),
         var(--_pt-tr),
         var(--pt-out-range, exit),
         var(--_pt-fr),
         var(--pt-out-range, exit),
         var(--_pt-or),
         var(--pt-out-range, exit),
-        var(
-          --pt-parallax-range,
-          cover 0% cover
-            calc(var(--_pt-pp) * var(--_pt-d) + (1 - var(--_pt-pp)) * 100%)
-        ),
         var(--pt-extra-range, var(--pt-range, cover));
 
       animation-timeline:
-        var(--pt-transform-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-transform-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-filter-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-filter-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
         var(--pt-parallax-timeline, var(--pt-timeline, var(--_pt-tl))),
+        var(--pt-transform-timeline, var(--pt-timeline, var(--_pt-tl))),
+        var(--pt-transform-timeline, var(--pt-timeline, var(--_pt-tl))),
+        var(--pt-filter-timeline, var(--pt-timeline, var(--_pt-tl))),
+        var(--pt-filter-timeline, var(--pt-timeline, var(--_pt-tl))),
+        var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
+        var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
         var(--pt-extra-timeline, var(--pt-timeline, var(--_pt-tl)));
 
       animation-composition:
-        var(--pt-transform-composition, var(--pt-composition, replace)),
-        var(--pt-transform-composition, var(--pt-composition, replace)),
-        var(--pt-filter-composition, var(--pt-composition, replace)),
-        var(--pt-filter-composition, var(--pt-composition, replace)),
-        add,
-        add,
         var(--pt-parallax-composition, var(--pt-composition, replace)),
+        var(--pt-transform-composition, var(--pt-composition, replace)),
+        var(--pt-transform-composition, var(--pt-composition, replace)),
+        var(--pt-filter-composition, var(--pt-composition, replace)),
+        var(--pt-filter-composition, var(--pt-composition, replace)),
+        add,
+        add,
         var(--pt-extra-composition, replace);
+    }
+
+    :is(.pt-anim, pt-anim):is(.pt-anim--filter, [style*="--pt-filter-"]) {
+      --_pt-fk: pt-filter;
+    }
+    :is(.pt-anim, pt-anim):is(.pt-anim--opacity, [style*="--pt-opacity-"]) {
+      --_pt-ok: pt-opacity;
     }
 
     :is(.pt-anim, pt-anim):is(
