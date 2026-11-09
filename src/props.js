@@ -14,20 +14,20 @@ export const LAYER_KEYS = [
 ];
 
 export const SECTION_KEYS = [
-  "fadeDistance", "fadeDuration", "triggerInset", "stackBelow",
+  "fadeDistance", "fadeDuration", "triggerInset", "stackBelow", "fullWidthBelow",
   ...STYLE_KEYS,
 ];
 
-export const GROUP_KEYS = ["stackBelow", "fluid", "fluidFrom", "fluidTo", ...STYLE_KEYS];
+export const GROUP_KEYS = ["stackBelow", "fullWidthBelow", "fluid", "fluidFrom", "fluidTo", ...STYLE_KEYS];
 
-export const ROW_KEYS = ["rowGap", "stackBelow", "fluid", "fluidFrom", "fluidTo", ...STYLE_KEYS];
+export const ROW_KEYS = ["rowGap", "stackBelow", "fullWidthBelow", "fluid", "fluidFrom", "fluidTo", ...STYLE_KEYS];
 
 export const ANIM_KEYS = [
   "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",
   "scaleStart", "scaleMid", "scaleEnd", "rotateStart", "rotateMid", "rotateEnd",
   "skewStart", "skewMid", "skewEnd",
   "filterStart", "filterMid", "filterEnd", "opacityStart", "opacityMid", "opacityEnd",
-  "parallax", "pinDistance",
+  "parallax", "sectionParallax", "pinDistance",
   "range", "ease", "timeline", "composition",
   "inRange", "outRange", "inEase", "outEase",
   "transformRange", "transformEase", "transformTimeline", "transformComposition",
@@ -37,6 +37,9 @@ export const ANIM_KEYS = [
   "extra", "extraRange", "extraTimeline", "extraComposition",
   "blend",
 ];
+
+// The animation options a layer takes too (it animates itself): all but blend, which it has already.
+export const LAYER_ANIM_KEYS = ANIM_KEYS.filter((key) => key !== "blend");
 
 export function toVarName(key) {
   return "--pt-" + key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
@@ -101,7 +104,7 @@ export const RESPONSIVE_KEYS = new Set([
   "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",
   "scaleStart", "scaleMid", "scaleEnd", "rotateStart", "rotateMid", "rotateEnd",
   "skewStart", "skewMid", "skewEnd", "opacityStart", "opacityMid", "opacityEnd",
-  "parallax",
+  "parallax", "sectionParallax",
 ]);
 
 export function parseWidthMap(value) {

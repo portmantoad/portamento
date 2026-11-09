@@ -53,6 +53,15 @@ pt-layer {
   scale: var(--pt-scale);
 }
 
+/* Full width below a width: with --pt-full-width-below set on any ancestor,
+   layers span the whole width (tracks 1 to 14) below it, unless their columns
+   have a width map of their own. Rows' own narrow-screen rules come later. */
+:is(.pt-layer, pt-layer):not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+  --_pt-fw: clamp(0, tan(atan2(var(--pt-full-width-below, 0px) - 100vw, 1px)) * 1e5, 1);
+  --_pt-cs: calc(var(--pt-col-start) * (1 - var(--_pt-fw)) + var(--_pt-fw));
+  --_pt-ce: calc(var(--pt-col-end) * (1 - var(--_pt-fw)) + 14 * var(--_pt-fw));
+}
+
 /* whole grid lines; round() is missing before Chrome 125 */
 @supports (width: round(1px, 1px)) {
   .pt-layer,

@@ -90,6 +90,13 @@ export interface LayerOptions extends StyleShortcuts, FluidOptions {
 
 export interface SectionOptions extends StyleShortcuts {
   /**
+   * Below this viewport width, the layers inside span the full width
+   * (tracks 1 to 14), unless their columns have a width map, e.g.
+   * `"900.02px"`. Inherits, so it can be set once on a page wrapper.
+   */
+  fullWidthBelow?: string;
+
+  /**
    * Below this viewport width, the section's overlap layers drop into normal
    * flow, in source order, e.g. `"700px"`. Default: never.
    */
@@ -108,6 +115,13 @@ export interface SectionOptions extends StyleShortcuts {
 
 export interface GroupOptions extends StyleShortcuts, FluidOptions {
   /**
+   * Below this viewport width, the layers inside span the full width
+   * (tracks 1 to 14), unless their columns have a width map, e.g.
+   * `"900.02px"`. Inherits, so it can be set once on a page wrapper.
+   */
+  fullWidthBelow?: string;
+
+  /**
    * Below this viewport width, the group's overlap layers drop into normal
    * flow, in source order, e.g. `"700px"`. Default: never.
    */
@@ -115,6 +129,13 @@ export interface GroupOptions extends StyleShortcuts, FluidOptions {
 }
 
 export interface RowOptions extends StyleShortcuts, FluidOptions {
+  /**
+   * Below this viewport width, the layers inside span the full width
+   * (tracks 1 to 14), unless their columns have a width map, e.g.
+   * `"900.02px"`. Inherits, so it can be set once on a page wrapper.
+   */
+  fullWidthBelow?: string;
+
   /** Below this viewport width the children stack, e.g. `"700px"`. Default 900px. */
   stackBelow?: string;
   /** Space between children when they stack on mobile. Default `2rem`. Takes a width map. */
@@ -166,6 +187,13 @@ export interface AnimOptions {
    * normal flow, 0 when pinned.
    */
   parallax?: Responsive<CssValue>;
+  /**
+   * On a pinned element: move as if in normal flow at this speed, across
+   * the section's time on screen (`1.2` drifts up a little faster than the
+   * page, from 20lvh below to 20lvh above), rather than at an exact speed.
+   * Takes a width map.
+   */
+  sectionParallax?: Responsive<CssValue>;
   /** How long pinned parallax keeps moving. Default `1000lvh`. */
   pinDistance?: string;
   /** Animation range for every channel, e.g. `"entry"` or `"contain 0% cover 50%"`. Default `cover`. */

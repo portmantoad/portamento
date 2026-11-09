@@ -3,6 +3,7 @@ import { createElement } from "react";
 import {
   ANIM_KEYS,
   GROUP_KEYS,
+  LAYER_ANIM_KEYS,
   LAYER_KEYS,
   ROW_KEYS,
   SECTION_KEYS,
@@ -27,7 +28,10 @@ export function Layer({
   children,
   ...props
 }) {
-  const [options, rest] = pick({ ...props, bleed }, LAYER_KEYS);
+  const [options, others] = pick({ ...props, bleed }, LAYER_KEYS);
+  // animation options (xStart, parallax, …) animate the layer itself
+  const [animOptions, rest] = pick(others, LAYER_ANIM_KEYS);
+  const animated = Object.values(animOptions).some((value) => value != null && value !== false);
   return createElement(
     as,
     {
@@ -37,11 +41,12 @@ export function Layer({
         pinned && "pt-layer--pinned",
         bleed === true && "pt-layer--bleed",
         fill && "pt-layer--fill",
+        animated && "pt-anim",
         overlapClass(overlap),
         fade && "pt-fade",
         className,
       ),
-      style: { ...toReactStyle(options, LAYER_KEYS), ...style },
+      style: { ...toReactStyle(options, LAYER_KEYS), ...toReactStyle(animOptions, LAYER_ANIM_KEYS), ...style },
     },
     createElement("div", { className: "pt-layer__inner" }, children),
   );
@@ -51,6 +56,7 @@ export function Section({
   as = "section",
   timed = false,
   fade = false,
+  progress = false,
   className,
   style,
   ...props
@@ -62,19 +68,20 @@ export function Section({
       "pt-section",
       timed && "pt-section--timed",
       fade && "pt-fade",
+      progress && "pt-progress",
       className,
     ),
     style: { ...toReactStyle(options, SECTION_KEYS), ...style },
   });
 }
 
-export function Group({ as = "div", fade = false, className, style, children, ...props }) {
+export function Group({ as = "div", fade = false, progress = false, className, style, children, ...props }) {
   const [options, rest] = pick(props, GROUP_KEYS);
   return createElement(
     as,
     {
       ...rest,
-      className: cx("pt-group", fade && "pt-fade", className),
+      className: cx("pt-group", fade && "pt-fade", progress && "pt-progress", className),
       style: { ...toReactStyle(options, GROUP_KEYS), ...style },
     },
     children,

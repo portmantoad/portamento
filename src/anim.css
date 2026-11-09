@@ -26,6 +26,8 @@
 @property --pt-opacity-mid { syntax: "*"; inherits: false; }
 
 @property --pt-parallax { syntax: "*"; inherits: false; }
+/* unset: the sentinel below; any real speed reads as "set" */
+@property --pt-section-parallax { syntax: "<number>"; inherits: false; initial-value: -9999; }
 
 @property --pt-range { syntax: "*"; inherits: false; }
 @property --pt-ease { syntax: "*"; inherits: false; }
@@ -64,7 +66,14 @@ pt-anim {
     :is(.pt-anim, pt-anim) {
       --_pt-p: var(--_pt-pinned, 0);
       --_pt-tl: var(--_pt-ctx-timeline, view());
-      --_pt-s: var(--pt-parallax, calc(1 - var(--_pt-p)));
+      /* section parallax: a pinned element moves as if in flow, at that speed,
+         across its section (the in-flow formula on the section's timeline) */
+      --_pt-sp: clamp(0, var(--pt-section-parallax) + 9999, 1);
+      --_pt-pp: calc(var(--_pt-p) * (1 - var(--_pt-sp)));
+      --_pt-s: calc(
+        var(--_pt-sp) * var(--pt-section-parallax) +
+          (1 - var(--_pt-sp)) * var(--pt-parallax, calc(1 - var(--_pt-p)))
+      );
       --_pt-d: var(--pt-pin-distance, 1000lvh);
       --_pt-te: var(--pt-transform-ease, var(--pt-ease, linear));
       --_pt-fe: var(--pt-filter-ease, var(--pt-ease, linear));
@@ -105,7 +114,7 @@ pt-anim {
         var(
           --pt-parallax-range,
           cover 0% cover
-            calc(var(--_pt-p) * var(--_pt-d) + (1 - var(--_pt-p)) * 100%)
+            calc(var(--_pt-pp) * var(--_pt-d) + (1 - var(--_pt-pp)) * 100%)
         ),
         var(--pt-extra-range, var(--pt-range, cover));
 
@@ -323,20 +332,20 @@ pt-anim {
   }
 }
 
-/* in flow and pinned formulas, blended by --_pt-p (README: How it works) */
+/* in flow and pinned formulas, blended by --_pt-pp (README: How it works) */
 @keyframes pt-parallax {
   from {
     translate: 0
       calc(
-        (1 - var(--_pt-p)) * 100lvh * (var(--_pt-s) - 1) +
-          var(--_pt-p) * var(--_pt-s) * 100dvh
+        (1 - var(--_pt-pp)) * 100lvh * (var(--_pt-s) - 1) +
+          var(--_pt-pp) * var(--_pt-s) * 100dvh
       );
   }
   to {
     translate: 0
       calc(
-        (1 - var(--_pt-p)) * -100lvh * (var(--_pt-s) - 1) +
-          var(--_pt-p) * var(--_pt-s) * (100dvh - var(--_pt-d))
+        (1 - var(--_pt-pp)) * -100lvh * (var(--_pt-s) - 1) +
+          var(--_pt-pp) * var(--_pt-s) * (100dvh - var(--_pt-d))
       );
   }
 }

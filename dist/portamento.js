@@ -28,10 +28,12 @@ var portamento = (function(exports) {
 		"fadeDuration",
 		"triggerInset",
 		"stackBelow",
+		"fullWidthBelow",
 		...STYLE_KEYS
 	];
 	var GROUP_KEYS = [
 		"stackBelow",
+		"fullWidthBelow",
 		"fluid",
 		"fluidFrom",
 		"fluidTo",
@@ -40,6 +42,7 @@ var portamento = (function(exports) {
 	var ROW_KEYS = [
 		"rowGap",
 		"stackBelow",
+		"fullWidthBelow",
 		"fluid",
 		"fluidFrom",
 		"fluidTo",
@@ -68,6 +71,7 @@ var portamento = (function(exports) {
 		"opacityMid",
 		"opacityEnd",
 		"parallax",
+		"sectionParallax",
 		"pinDistance",
 		"range",
 		"ease",
@@ -97,6 +101,7 @@ var portamento = (function(exports) {
 		"extraComposition",
 		"blend"
 	];
+	var LAYER_ANIM_KEYS = ANIM_KEYS.filter((key) => key !== "blend");
 	function toVarName(key) {
 		return "--pt-" + key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 	}
@@ -183,7 +188,8 @@ var portamento = (function(exports) {
 		"opacityStart",
 		"opacityMid",
 		"opacityEnd",
-		"parallax"
+		"parallax",
+		"sectionParallax"
 	]);
 	function parseWidthMap(value) {
 		let entries;
@@ -240,6 +246,7 @@ var portamento = (function(exports) {
 		return vars;
 	}
 	// src/elements.js
+	var LAYER_ALL_KEYS = [...LAYER_KEYS, ...LAYER_ANIM_KEYS];
 	var toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 	var applied = /* @__PURE__ */ new WeakMap();
 	function syncVars(el, keys) {
@@ -300,10 +307,22 @@ var portamento = (function(exports) {
 			}
 		}
 		class PtLayer extends HTMLElement {
-			static observedAttributes = LAYER_KEYS.map(toAttr);
+			static observedAttributes = LAYER_ALL_KEYS.map(toAttr);
 			#observer = null;
+			#animClass = false;
+			#sync() {
+				syncVars(this, LAYER_ALL_KEYS);
+				const animated = LAYER_ANIM_KEYS.some((key) => this.hasAttribute(toAttr(key)));
+				if (animated && !this.classList.contains("pt-anim")) {
+					this.classList.add("pt-anim");
+					this.#animClass = true;
+				} else if (!animated && this.#animClass) {
+					this.classList.remove("pt-anim");
+					this.#animClass = false;
+				}
+			}
 			connectedCallback() {
-				syncVars(this, LAYER_KEYS);
+				this.#sync();
 				if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => this.#wrap(), { once: true });
 				else this.#wrap();
 				this.#observer = new MutationObserver(() => this.#wrap());
@@ -314,7 +333,7 @@ var portamento = (function(exports) {
 				this.#observer = null;
 			}
 			attributeChangedCallback() {
-				syncVars(this, LAYER_KEYS);
+				this.#sync();
 			}
 			#wrap() {
 				let inner = Array.from(this.children).find((child) => child.classList.contains("pt-layer__inner"));

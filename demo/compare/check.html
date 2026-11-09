@@ -445,6 +445,82 @@
         check(`${W}px: a layer's own fade-duration`, slow.split(",").some((d) => d.trim() === "2.5s"), slow);
       }
 
+      // From porting Rooster King: layers that animate themselves, full width
+      // below a width, section parallax on a pinned layer, progress values.
+      {
+        frame.style.width = "1000px";
+        frame.style.transform = `scale(${640 / 1000})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `../fluid/index.html?rk=${Date.now()}`;
+        await loaded;
+        await sleep(300);
+        const doc = frame.contentDocument, win = frame.contentWindow;
+        const wrap = doc.createElement("div");
+        wrap.innerHTML = `
+          <pt-group id="fw" full-width-below="2000px">
+            <pt-layer id="fw1" col-start="5" col-end="9"><div>a</div></pt-layer>
+            <pt-layer id="fw2" col-start="2000:5 2000:7" col-end="9"><div>b</div></pt-layer>
+          </pt-group>
+          <pt-group full-width-below="10px"><pt-layer id="fw3" col-start="5" col-end="9"><div>c</div></pt-layer></pt-group>
+          <pt-layer id="selfanim" x-start="40px" range="cover"><div>d</div></pt-layer>
+          <pt-layer id="handanim" class="pt-anim"><div>e</div></pt-layer>
+          <div style="height: 3000px"></div>`;
+        doc.querySelector("main").prepend(wrap);
+        await sleep(200);
+        const rect = (id) => doc.getElementById(id).getBoundingClientRect();
+        const W = doc.documentElement.clientWidth;
+        check("full-width-below: layers span the screen below it", Math.abs(rect("fw1").left) <= 1 && Math.abs(rect("fw1").width - W) <= 1,
+          `left ${Math.round(rect("fw1").left)}, width ${Math.round(rect("fw1").width)} of ${W}`);
+        check("full-width-below: width-mapped columns keep theirs; above it, nothing changes",
+          rect("fw2").left > 10 && Math.abs(rect("fw3").left - rect("fw2").left) <= 1,
+          `both at column 5: mapped layer left ${Math.round(rect("fw2").left)}, layer above the width left ${Math.round(rect("fw3").left)}`);
+        const self = doc.getElementById("selfanim");
+        const had = self.classList.contains("pt-anim");
+        self.removeAttribute("x-start");
+        self.removeAttribute("range");
+        const dropped = !self.classList.contains("pt-anim");
+        doc.getElementById("handanim").setAttribute("rotate", "0deg");
+        check("a layer with animation attributes animates itself", had && dropped && doc.getElementById("handanim").classList.contains("pt-anim"),
+          `class added ${had}, removed with the attributes ${dropped}, a hand-written .pt-anim kept`);
+        win.scrollTo(0, 0);
+      }
+
+      // Section parallax and progress, in this page itself: Safari doesn't run
+      // named view timelines inside the scaled frame used above.
+      {
+        const box = document.createElement("div");
+        box.innerHTML = `
+          <pt-section id="psec" progress style="height: 2000px">
+            <pt-layer id="spx" pinned section-parallax="1.2" style="height: 50px"><div>f</div></pt-layer>
+            <pt-layer id="spx0" pinned style="height: 50px"><div>g</div></pt-layer>
+            <div id="prog"></div>
+          </pt-section>
+          <div id="pageprog" class="pt-page-progress"></div>
+          <div style="height: 3000px"></div>`;
+        document.body.append(box);
+        await sleep(150);
+        const sec = document.getElementById("psec"), vh = innerHeight;
+        const results = [];
+        let ok = true;
+        for (const at of [0.3, 0.5, 0.7]) {
+          const top = sec.getBoundingClientRect().top + scrollY;
+          // cover progress: the section's top at the screen's bottom (0) to its bottom at the top (1)
+          scrollTo(0, top - vh + at * (sec.offsetHeight + vh));
+          await sleep(250);
+          const ty = parseFloat(getComputedStyle(document.getElementById("spx")).translate.split(" ")[1] || "0");
+          const want = vh * 0.2 * (1 - 2 * at);
+          const plain = getComputedStyle(document.getElementById("spx0")).translate;
+          const prog = parseFloat(getComputedStyle(document.getElementById("prog")).getPropertyValue("--pt-progress"));
+          const page = parseFloat(getComputedStyle(document.getElementById("pageprog")).getPropertyValue("--pt-page-progress"));
+          const pageWant = scrollY / (document.documentElement.scrollHeight - vh);
+          ok = ok && Math.abs(ty - want) <= 2 && Math.abs(prog - at) <= 0.02 && Math.abs(page - pageWant) <= 0.02 && plain === "none";
+          results.push(`at ${at}: parallax ${ty.toFixed(1)} (want ${want.toFixed(1)}), progress ${prog.toFixed(3)}, page ${page.toFixed(3)} (want ${pageWant.toFixed(3)}), plain pinned ${plain}`);
+        }
+        check("section parallax on a pinned layer, and the progress values", ok, results.join("; "));
+        scrollTo(0, 0);
+        box.remove();
+      }
+
       const passed = checks.filter((c) => c.ok).length;
       document.getElementById("status").innerHTML =
         `<b class="${passed === checks.length ? "pass" : "fail"}">${passed}/${checks.length} checks passed</b>`;

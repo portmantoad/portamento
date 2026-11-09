@@ -5,6 +5,8 @@
   export let as = "div";
   export let rowGap = undefined;
   export let stackBelow = undefined;
+  export let fullWidthBelow = undefined;
+  export let height = undefined;
   export let minHeight = undefined;
   export let fluid = undefined;
   export let fluidFrom = undefined;
@@ -15,7 +17,7 @@
   export { className as class };
   export let style = "";
 
-  $: options = { rowGap, stackBelow, minHeight, blend, fluid, fluidFrom, fluidTo };
+  $: options = { rowGap, stackBelow, fullWidthBelow, minHeight, height, blend, fluid, fluidFrom, fluidTo };
   $: vars = toStyle(options, ROW_KEYS);
 </script>
 

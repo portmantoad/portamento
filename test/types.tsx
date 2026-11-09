@@ -10,7 +10,7 @@ defineWidths({ phone: 700 });
 defineElementWidths({ tablet: 1000 });
 
 export const ok = (
-  <Section timed fadeDuration="1.5s" triggerInset="25dvh" minHeight={{ xs: 400, xl: "120lvh" }} blend="multiply">
+  <Section timed progress fadeDuration="1.5s" triggerInset="25dvh" minHeight={{ xs: 400, xl: "120lvh" }} blend="multiply">
     <Layer pinned colStart={2} colEnd={9} alignX={0.2} alignY={{ xs: 0.8, xl: 0.3 }} overlap fade fadeDuration="2s" height="phone:60lvh phone:max(75lvh, 38rem)" data-x="1">
       <Anim as="h1" parallax={0.4} xStart="-30vw" opacityStart={0} range="entry" composition="replace">
         hi
@@ -22,10 +22,11 @@ export const ok = (
       <Layer colStart={1} colEnd={14} translateX="700:70% 700:0%" translateY="-2rem" rotate="xs:-4deg md:0deg" scale={0.9} />
       <Layer bleed colStart={1} colEnd={9} alignX={1} />
       <Layer overlap fill colStart={{ phone: 1, 700.5: 2 }} height={400} />
+      <Layer pinned sectionParallax={1.2} xStart="-10vw" range="entry" opacityStart={0} />
       <Layer bleed="700:1 700:0" colStart={1} colEnd={11} alignX={1} />
       <Anim opacityMid={0.8} inRange="cover 0% cover 20%" outRange="cover 30% cover 50%" inEase="ease-out" outEase="ease-in" />
     </Layer>
-    <Group fade minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="700px" />
+    <Group fade progress fullWidthBelow="900.02px" minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="700px" />
     <Row rowGap={{ xs: "1rem", "2xl": "3rem" }} minHeight={300}>
       <Layer colStart={8} colEnd={13} alignY={0} />
       <Layer colStart={{ xs: 3, 900: 2 }} colEnd={7} alignX="xs:.5 xl:0" />
@@ -47,6 +48,10 @@ export const bad7 = <Section stackBelow={700} />;
 export const bad6 = <Row rowGap={false} />;
 // @ts-expect-error the -mobile options were replaced by width maps
 export const bad8 = <Layer colStartMobile={3} />;
+// @ts-expect-error layers animate with the same options as Anim, so typos fail
+export const bad12 = <Layer xStrat="10vw" />;
+// @ts-expect-error progress is a boolean
+export const bad13 = <Section progress="yes" />;
 // @ts-expect-error fill is a boolean
 export const bad9 = <Layer fill="yes" />;
 // @ts-expect-error sections run their own animations, so no fluid keyframes

@@ -1,6 +1,6 @@
 <!-- Svelte 4 syntax on purpose, so it works in Svelte 4 and 5. -->
 <script>
-  import { LAYER_KEYS, overlapClass, toStyle } from "../props.js";
+  import { LAYER_ANIM_KEYS, LAYER_KEYS, overlapClass, pick, toStyle } from "../props.js";
 
   export let as = "div";
   export let colStart = undefined;
@@ -32,7 +32,10 @@
     fadeDuration, fluid, fluidFrom, fluidTo,
     minHeight, height, blend,
   };
-  $: vars = toStyle(options, LAYER_KEYS);
+  // animation options (xStart, parallax, …) animate the layer itself
+  $: [animOptions, rest] = pick($$restProps, LAYER_ANIM_KEYS);
+  $: animated = Object.values(animOptions).some((value) => value != null && value !== false);
+  $: vars = toStyle(options, LAYER_KEYS) + " " + toStyle(animOptions, LAYER_ANIM_KEYS);
 </script>
 
 <svelte:element
@@ -42,8 +45,9 @@
   class:pt-layer--bleed={bleed === true}
   class:pt-layer--fill={fill}
   class:pt-fade={fade}
+  class:pt-anim={animated}
   style="{vars} {style}"
-  {...$$restProps}
+  {...rest}
 >
   <div class="pt-layer__inner"><slot /></div>
 </svelte:element>

@@ -22,7 +22,11 @@ type Base<Options> = Options &
     fade?: boolean;
   };
 
-export type LayerProps = Base<LayerOptions> & {
+/**
+ * Layers take the animation options too (xStart, parallax, …), and then
+ * animate themselves (they get `.pt-anim`).
+ */
+export type LayerProps = Base<LayerOptions & Omit<AnimOptions, "blend">> & {
   /** Pin to the viewport while the section is in view. */
   pinned?: boolean;
   /** Fill the nearest group or section instead of taking up space (adds `.pt-layer--overlap`). */
@@ -45,9 +49,22 @@ export type LayerProps = Base<LayerOptions> & {
 export type SectionProps = Base<SectionOptions> & {
   /** Switch at the trigger line and fade over `fadeDuration`, instead of fading with scroll. */
   timed?: boolean;
+  /**
+   * Expose `--pt-progress` inside: 0 as it enters the screen, 1 as it
+   * leaves (its cover range). Opt-in, since a value changing every frame
+   * restyles everything inside. Adds `.pt-progress`.
+   */
+  progress?: boolean;
 };
 
-export type GroupProps = Base<GroupOptions>;
+export type GroupProps = Base<GroupOptions> & {
+  /**
+   * Expose `--pt-progress` inside: 0 as it enters the screen, 1 as it
+   * leaves (its cover range). Opt-in, since a value changing every frame
+   * restyles everything inside. Adds `.pt-progress`.
+   */
+  progress?: boolean;
+};
 /** Children side by side on desktop (at their columns), stacked in source order on mobile. */
 export type RowProps = Base<RowOptions>;
 export type AnimProps = Base<AnimOptions>;

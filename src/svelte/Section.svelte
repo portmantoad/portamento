@@ -8,7 +8,10 @@
   export let fadeDuration = undefined;
   export let triggerInset = undefined;
   export let stackBelow = undefined;
+  export let fullWidthBelow = undefined;
+  export let progress = false;
   export let minHeight = undefined;
+  export let height = undefined;
   export let blend = undefined;
   export let fade = false;
   let className = "";
@@ -16,7 +19,7 @@
   export let style = "";
 
   $: vars = toStyle(
-    { fadeDistance, fadeDuration, triggerInset, stackBelow, minHeight, blend },
+    { fadeDistance, fadeDuration, triggerInset, stackBelow, fullWidthBelow, minHeight, height, blend },
     SECTION_KEYS,
   );
 </script>
@@ -26,6 +29,7 @@
   class="pt-section {className}"
   class:pt-fade={fade}
   class:pt-section--timed={timed}
+  class:pt-progress={progress}
   style="{vars} {style}"
   {...$$restProps}
 >

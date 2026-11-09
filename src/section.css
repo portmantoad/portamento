@@ -9,6 +9,10 @@
 @property --pt-trigger-inset-top { syntax: "*"; inherits: false; }
 @property --pt-trigger-inset-bottom { syntax: "*"; inherits: false; }
 @property --pt-fade-distance { syntax: "*"; inherits: false; }
+/* progress: 0 to 1 while a section or group crosses the screen, and down the page */
+@property --pt-progress { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --pt-page-progress { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_pt-prog { syntax: "*"; inherits: false; initial-value: none; }
 
 .pt-group,
 .pt-section,
@@ -45,24 +49,41 @@ pt-section {
 
     animation:
       linear pt-enter both,
-      linear pt-leave both;
-    animation-timeline: view(), view();
+      linear pt-leave both,
+      linear var(--_pt-prog) both;
+    animation-timeline: view(), view(), view();
     animation-range:
       cover calc(var(--_pt-inset-bottom) - var(--_pt-half-fade))
         cover calc(var(--_pt-inset-bottom) + var(--_pt-half-fade)),
       cover calc(100% - var(--_pt-inset-top) - var(--_pt-half-fade))
-        cover calc(100% - var(--_pt-inset-top) + var(--_pt-half-fade));
+        cover calc(100% - var(--_pt-inset-top) + var(--_pt-half-fade)),
+      cover;
   }
 
   :is(.pt-section--timed, pt-section[timed]) {
     /* off unless its own animation says on, never inherited from an outer section */
     --_pt-on: 0;
-    animation-name: pt-on;
+    animation-name: pt-on, var(--_pt-prog);
     animation-timing-function: linear;
-    animation-fill-mode: none;
+    animation-fill-mode: none, both;
+    animation-timeline: view(), view();
+    animation-range:
+      cover var(--_pt-inset-bottom) cover calc(100% - var(--_pt-inset-top)),
+      cover;
+  }
+
+  /* opt in: an inherited value that changes every frame restyles everything inside */
+  :is(.pt-section, pt-section):is(.pt-progress, [progress]) {
+    --_pt-prog: pt-progress;
+  }
+  :is(.pt-group, pt-group):is(.pt-progress, [progress]) {
+    animation: linear pt-progress both;
     animation-timeline: view();
-    animation-range: cover var(--_pt-inset-bottom) cover
-      calc(100% - var(--_pt-inset-top));
+    animation-range: cover;
+  }
+  .pt-page-progress {
+    animation: linear pt-page-progress both;
+    animation-timeline: scroll(root);
   }
 
   /* set by a style query, not an animation, so the transition fires */
@@ -115,5 +136,23 @@ pt-section {
 @supports not (animation-timeline: view()) {
   :is(.pt-layer--pinned, pt-layer[pinned], .pt-fade, [fade]) {
     transition: opacity var(--pt-fade-duration, 1s);
+  }
+}
+
+@keyframes pt-progress {
+  from {
+    --pt-progress: 0;
+  }
+  to {
+    --pt-progress: 1;
+  }
+}
+
+@keyframes pt-page-progress {
+  from {
+    --pt-page-progress: 0;
+  }
+  to {
+    --pt-page-progress: 1;
   }
 }

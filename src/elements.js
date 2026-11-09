@@ -1,8 +1,10 @@
 // Custom elements: <pt-section>, <pt-group>, <pt-row>, <pt-layer>, <pt-anim>. Docs: README.md.
 import {
-  ANIM_KEYS, GROUP_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS,
+  ANIM_KEYS, GROUP_KEYS, LAYER_ANIM_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS,
   toVars,
 } from "./props.js";
+
+const LAYER_ALL_KEYS = [...LAYER_KEYS, ...LAYER_ANIM_KEYS];
 
 export { defineWidths } from "./props.js";
 
@@ -81,11 +83,26 @@ export function defineElements() {
   }
 
   class PtLayer extends HTMLElement {
-    static observedAttributes = LAYER_KEYS.map(toAttr);
+    static observedAttributes = LAYER_ALL_KEYS.map(toAttr);
     #observer = null;
+    #animClass = false;
+
+    // Animation attributes animate the layer itself, through .pt-anim
+    // (added here, and removed only if it was added here).
+    #sync() {
+      syncVars(this, LAYER_ALL_KEYS);
+      const animated = LAYER_ANIM_KEYS.some((key) => this.hasAttribute(toAttr(key)));
+      if (animated && !this.classList.contains("pt-anim")) {
+        this.classList.add("pt-anim");
+        this.#animClass = true;
+      } else if (!animated && this.#animClass) {
+        this.classList.remove("pt-anim");
+        this.#animClass = false;
+      }
+    }
 
     connectedCallback() {
-      syncVars(this, LAYER_KEYS);
+      this.#sync();
       // While parsing, children may not exist yet when the layer connects.
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => this.#wrap(), {
@@ -104,7 +121,7 @@ export function defineElements() {
     }
 
     attributeChangedCallback() {
-      syncVars(this, LAYER_KEYS);
+      this.#sync();
     }
 
     #wrap() {

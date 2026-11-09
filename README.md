@@ -200,6 +200,14 @@ The default there is 0 (stays put). A pinned element sits at its laid-out
 position when its section's top reaches the top of the screen, and it keeps
 moving for `--pt-pin-distance` of scrolling (default `1000lvh`).
 
+**Section parallax.** Or move a pinned element the way it would move in
+normal flow, relative to its section: `--pt-section-parallax: 1.2`
+(`section-parallax`, `sectionParallax`) runs from 20lvh below its pinned
+spot to 20lvh above it across the section's time on screen, faster than the
+page by the same amount an in-flow 1.2 would be. A backdrop that drifts a
+little against the scroll while its section passes, without leaving the
+screen.
+
 **Use pinning for anything slower than the page.** Slow parallax in normal
 flow has to pull the element *back* against the scroll every frame, and
 any frame where the two disagree shows up as a jump. A pinned element isn't
@@ -372,6 +380,22 @@ from a stylesheet, add `.pt-fluid`. These run as a paused animation whose
 position the viewport width sets, so they can't go on a section or a
 `.pt-anim`, which run animations of their own.
 
+### Full width on phones
+
+Below a width you choose, layers can span the whole screen (tracks 1 to 14)
+unless you say otherwise: set `--pt-full-width-below` (`full-width-below`,
+`fullWidthBelow`) on a section, a group, or anything above them; it
+inherits.
+
+```html
+<html style="--pt-full-width-below: 900.02px">   <!-- every layer on the page -->
+<pt-section full-width-below="700px">…</pt-section>  <!-- or one section -->
+```
+
+A layer whose columns have a width map keeps them, so the narrow-screen
+exceptions are the only ones you write. Rows keep their own rule (body
+width when stacked).
+
 ### Rows
 
 Layers on their own stack top to bottom, and `overlap` takes them out of the
@@ -452,7 +476,16 @@ older browsers, `initScrollFallback()` covers it with `matchMedia`
 Put `.pt-anim` on any element and describe where it starts and ends. Anything
 you leave out stays put. It doesn't need its own wrapper: a list item, a
 heading or an image can be the `.pt-anim` (with the custom elements too,
-since the class works on any tag), or use `<pt-anim>` around it. The channels run at the same time:
+since the class works on any tag), or use `<pt-anim>` around it.
+
+**A layer can animate itself:** give `<pt-layer>` (or `Layer`) the same
+options, `<pt-layer pinned x-end="-2vw" range="exit">`, and it gets
+`.pt-anim`. That moves the layer's whole box, on its own timeline (or the
+section's, when pinned), which is what a wrapper inside it can't do when the
+layer is taller than its content. Not together with `fluid`, which is an
+animation too.
+
+The channels run at the same time:
 
 - **Transform:** `--pt-x-start`/`-end`, `--pt-y-*`, `--pt-scale-*`,
   `--pt-rotate-*`, `--pt-skew-*`
@@ -607,6 +640,23 @@ of the way up the screen, and goes out when its bottom passes the middle.
          style="--pt-trigger-inset: 0dvh; --pt-fade-duration: 1.5s">
 ```
 
+**Progress.** A section or group with `progress` (`.pt-progress`) exposes
+`--pt-progress` inside it: 0 as its top enters the bottom of the screen, 1
+as its bottom leaves the top (its `cover` range). `.pt-page-progress`
+exposes `--pt-page-progress` the same way, from the top of the page to the
+bottom. Use them in any calculation, e.g. a progress bar:
+
+```html
+<html class="pt-page-progress">
+  …
+  <div class="bar" style="transform-origin: left; scale: var(--pt-page-progress) 1"></div>
+```
+
+They're opt-in because they inherit: a value that changes every frame
+makes the browser restyle everything inside the element that has it, so
+put `.pt-page-progress` on the bar itself rather than `<html>` if only the
+bar needs it. Browsers without scroll timelines keep them at 0.
+
 **When an animation runs.** These apply to every channel of a `.pt-anim`:
 
 | Property        | Default | Example |
@@ -756,6 +806,8 @@ except where noted.
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap` | `overlap` | off (in flow; `stackBelow` on the group or section turns it off below a width) |
 | `.pt-layer--fill` | `fill` | off |
+| `.pt-anim` and its options (the layer animates itself) | `xStart`, `parallax`, … as on `Anim` | off |
+| `--pt-full-width-below` (inherits; set on any ancestor) | `fullWidthBelow` on sections, groups, rows | none |
 | `--pt-fade-duration` | `fadeDuration` | the section's (`1s`) |
 | `--pt-fluid` (`.pt-fluid` from a stylesheet; not sections or `.pt-anim`) | `fluid` | none |
 | `--pt-fluid-from` / `--pt-fluid-to` | `fluidFrom` / `fluidTo` | `375px` / `1536px` |
@@ -780,6 +832,9 @@ except where noted.
 | `--pt-fade-distance` | `fadeDistance` | `15dvh` |
 | `--pt-fade-duration` | `fadeDuration` | `1s` |
 | `--pt-stack-below` (also on groups and rows) | `stackBelow` | never (rows: `900px`) |
+| `--pt-full-width-below` (also on groups and rows; inherits) | `fullWidthBelow` | none |
+| `.pt-progress` → `--pt-progress` inside (also on groups) | `progress` | off |
+| `.pt-page-progress` → `--pt-page-progress` inside (any element) | n/a | off |
 | `--pt-in-view` (output, inherits) | n/a | `1` outside any section |
 | `--pt-reveal-duration` (inherits; custom elements) | n/a | `0.6s`, the fade-in once defined |
 
@@ -800,6 +855,7 @@ scale, rotate, skew, opacity and parallax take width maps.
 | `--pt-in-ease` / `--pt-out-ease` | `inEase` / `outEase` | the channel's easing (likewise) |
 | `--pt-parallax` | `parallax` | `1` (pinned: `0`) |
 | `--pt-pin-distance` | `pinDistance` | `1000lvh` |
+| `--pt-section-parallax` (pinned) | `sectionParallax` | none (pinned parallax is an exact speed) |
 | `--pt-range` | `range` | `cover` |
 | `--pt-ease` | `ease` | `linear` |
 | `--pt-timeline` | `timeline` | `view()` (pinned: `--pt-group`) |
