@@ -27,9 +27,18 @@ Run the demos locally:
 npm install && npm run demo   # then open http://localhost:4321/demo/
 ```
 
-`demo/index.html` is the showcase. `demo/gauntlet/` is a real photo essay,
-ported from a hand-built site to custom elements, with rows, collages, pinned
-backgrounds and a phone layout. `demo/compare/` builds the same scene four
+`demo/index.html` is the showcase. Four real sites, first hand-built and
+now ported to custom elements, each with a phone layout:
+
+- `demo/gauntlet/`: a photo essay with rows, collages and pinned backgrounds.
+- `demo/gather/`: an event page with photo collages over pinned parallax
+  layers.
+- `demo/lyra/`: a product page whose wordmark animates across the whole
+  cover, with a rocket drifting behind the overview.
+- `demo/bowman/`: an event page with turning patterned backdrops, a drifting
+  two-layer logo and parallax photos.
+
+`demo/compare/` builds the same scene four
 ways (custom elements, Svelte, React, and bare classes), and they render
 identically. Every option and its default is listed in the
 [reference](#reference) at the end.
