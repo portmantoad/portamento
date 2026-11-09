@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gather</title>
+    <link rel="stylesheet" href="../../src/index.css" />
+    <script type="module" src="../../src/elements.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Zetta:wght@100..900&family=Lexend:wght@100..900&family=Mr+Dafoe&display=block" />
+    <style>
+      /* page basics, from the original site */
+      html {
+        font-size: 16px;
+        line-height: 1.5;
+        background: #fff;
+        box-sizing: border-box;
+        --pt-body-width: min(75rem, 100vw);
+      }
+      *, *::before, *::after { box-sizing: inherit; }
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        font-family: "Lexend", system-ui, sans-serif;
+        --color-red: #ef784f;
+        --color-green: #6ea631;
+        --color-blue: #00a8b0;
+        --color-lightblue: #b3cec8;
+        --font-wide: "Lexend Zetta", system-ui, sans-serif;
+      }
+      img { display: block; max-width: 100%; height: auto; }
+      p { margin: 0 0 1.5rem; }
+      .script { font-family: "Mr Dafoe", cursive; font-weight: 400; }
+      .xl { font-size: 1.5rem; line-height: 2.25rem; }
+
+      .lead { text-shadow: 0.025em 0.025em 0 #fff; font-size: calc(0.9rem + 1.5vw); font-weight: 200; }
+      .dating { font-size: 15vw; font-family: var(--font-wide); font-weight: 900; line-height: 0.75; }
+      .aside { margin: 4rem 0; padding: 0 0.25rem; font-size: min(1.5rem, 5vw); font-weight: 300; font-style: oblique; background: #fff; }
+      .hey {
+        text-align: center; font-family: var(--font-wide); font-size: min(5rem, 10vw); line-height: 1.2;
+        width: 12em; max-width: 100vw; letter-spacing: -0.1em; font-weight: bold; font-style: oblique;
+      }
+      /* the size the embedded form took */
+      .signup { min-height: 50lvh; margin-top: 3rem; background: var(--color-blue); color: #fff; text-align: center; }
+      .signup .form { height: 600px; margin-top: 2rem; padding-top: 4rem; }
+    </style>
+  </head>
+  <body>
+    <!-- Meeting -->
+    <pt-section timed fade-duration="500ms" style="z-index: 2">
+      <pt-layer pinned style="--pt-fade-duration: 1.5s">
+        <div style="width: 100vw; height: 100lvh; background: #fff"></div>
+      </pt-layer>
+      <!-- the old components' parallax 1.5 on a pinned layer: +50lvh to -50lvh across the section -->
+      <pt-layer pinned col-start="6" col-end="13" align-y="0">
+        <pt-anim y-start="50lvh" y-end="-50lvh"><img style="border-radius: 50%" src="img/dancers.jpg" width="1000" height="1000" alt="Dancers" /></pt-anim>
+      </pt-layer>
+
+      <pt-group>
+        <pt-layer align-x="0" col-start="2" col-end="6">
+          <img style="width: min(85vw, 30rem)" src="img/logo.png" width="1476" height="488" alt="Gather" />
+        </pt-layer>
+        <pt-layer overlap col-start="7" col-end="13" align-y="1">
+          <div style="display: grid; grid-template-rows: 5fr 3fr 2fr; height: 100%">
+            <img style="grid-area: 2 / 1 / 3 / 2; height: 100%; width: 100vw" src="img/sheetmusic.svg" width="1600" height="127" alt="" />
+          </div>
+        </pt-layer>
+      </pt-group>
+
+      <!-- two spinning records, the second a little offset and bigger; placed
+           inline, since the pinned layer's own top/height would win over a class -->
+      <pt-layer pinned style="width: min(75rem, 75lvmax); height: min(75rem, 75lvmax); top: 30lvh; right: 25vw; left: unset">
+        <pt-anim range="exit-crossing" y-end="-30lvh" rotate-end="480deg">
+          <div style="width: 500vw; aspect-ratio: 1; max-width: 100%; background: url(img/record.webp) 0 0 / 100%"></div>
+        </pt-anim>
+      </pt-layer>
+      <pt-layer pinned translate-x="1rem" translate-y="1rem" scale="1.05" style="width: min(75rem, 75lvmax); height: min(75rem, 75lvmax); top: 30lvh; right: 25vw; left: unset">
+        <pt-anim range="exit-crossing" y-end="-30lvh" rotate-end="490deg">
+          <img style="width: 500vw" src="img/record_lines.webp" width="2500" height="2500" alt="" />
+        </pt-anim>
+      </pt-layer>
+
+      <!-- positioned, so it paints over the pinned white backdrop, as in the original -->
+      <pt-layer align-x=".3" col-start="2" col-end="12" style="padding-top: 5lvh; position: relative">
+        <p class="lead" style="margin-bottom: 0.75em">in the world before the internet...</p>
+      </pt-layer>
+
+      <pt-layer pinned col-start="7" col-end="13" style="top: calc(min(70vw, calc(100lvh - min(12rem, 40vw))) - 1rem); height: max(calc(100lvh - 70vw), min(12rem, 40vw))">
+        <pt-anim range="exit-crossing" y-end="-75lvh">
+          <div style="display: flex; width: 100vw; max-width: 100%">
+            <img style="width: min(12rem, 40vw); align-self: center" src="img/guy.png" width="808" height="808" alt="A guy" />
+            <div style="flex-grow: 1; margin: 4rem -3rem; border-top: 0.5rem dotted var(--color-green)"></div>
+            <img style="width: min(12rem, 40vw); align-self: center" src="img/lady.png" width="808" height="808" alt="A lady" />
+          </div>
+        </pt-anim>
+      </pt-layer>
+
+      <pt-group>
+        <pt-group>
+          <pt-layer>
+            <div class="dating" style="color: #fff; translate: 0.025em 0.025em">DATING</div>
+          </pt-layer>
+          <pt-layer overlap>
+            <div class="dating" style="mix-blend-mode: multiply"><span style="color: var(--color-red)">D</span><span style="color: var(--color-blue)">A</span><span style="color: var(--color-green)">T</span><span style="color: var(--color-lightblue)">I</span><span style="color: var(--color-red)">N</span><span style="color: var(--color-blue)">G</span></div>
+          </pt-layer>
+        </pt-group>
+        <pt-layer align-x="1" col-start="2" col-end="12">
+          <p class="lead" style="text-align: center; line-height: 1; margin-top: 0.05em">came after you <span class="script" style="font-size: 2.5em; color: #000; margin-left: 0.1em">already</span><br />knew you got along</p>
+        </pt-layer>
+      </pt-group>
+
+      <pt-layer min-height="30lvh"></pt-layer>
+      <pt-layer col-start="8" col-end="12" align-x="0">
+        <pt-anim parallax="1.8"><p class="aside" style="color: var(--color-red)">(She looks cute)</p></pt-anim>
+      </pt-layer>
+      <pt-layer col-start="8" col-end="12" align-x="1">
+        <pt-anim parallax="1.95"><p class="aside" style="color: var(--color-blue)">(I like his hair)</p></pt-anim>
+      </pt-layer>
+      <pt-layer col-start="8" col-end="12" align-x=".3">
+        <pt-anim parallax="1.65"><p class="aside" style="color: var(--color-red)">(She laughs at my jokes)</p></pt-anim>
+      </pt-layer>
+      <pt-layer col-start="8" col-end="12" align-x=".7">
+        <pt-anim parallax="1.75"><p class="aside" style="color: var(--color-blue)">(He smells nice)</p></pt-anim>
+      </pt-layer>
+
+      <pt-group>
+        <pt-layer overlap align-x=".95" fade>
+          <p class="hey" style="color: #fff">“Hey, let me take you out sometime”</p>
+        </pt-layer>
+        <pt-layer align-x=".95" fade blend="multiply" translate-x="-.1em" translate-y="-.1em">
+          <p class="hey" style="color: var(--color-green)">“Hey, let me take you out sometime”</p>
+        </pt-layer>
+      </pt-group>
+    </pt-section>
+
+    <!-- The dinner -->
+    <pt-section timed trigger-inset="0dvh">
+      <pt-layer pinned style="z-index: -1">
+        <div style="width: 100vw; height: 100lvh; background: #f1ece8"></div>
+      </pt-layer>
+      <pt-section timed trigger-inset="25dvh">
+        <pt-layer pinned col-start="3" col-end="9" blend="color-burn">
+          <pt-anim y-start="50lvh" y-end="-50lvh" rotate-start="-25deg" rotate-end="25deg">
+            <div style="opacity: 0.15; width: 100vh; max-width: 100%; aspect-ratio: 1; border-radius: 50%; background: url(img/60sguys.webp) center / 100% 100%"></div>
+          </pt-anim>
+        </pt-layer>
+        <pt-layer col-start="3" col-end="12">
+          <pt-anim parallax="1.1"><p style="font-weight: 200; font-size: min(2.5rem, 7.5vw); line-height: 2; margin-bottom: 5rem">Meeting in real life, without any awkward expectations, is a crucial missing step that modern dating apps try to skip over. But without it, the dance just doesn't seem to quite work.</p></pt-anim>
+        </pt-layer>
+      </pt-section>
+
+      <pt-group>
+        <pt-layer overlap col-start="8" blend="multiply">
+          <pt-anim timeline="scroll()" parallax-range="normal" parallax="1.2">
+            <div style="scale: 1.3; translate: -10% -2.5%; background: var(--color-lightblue); border-radius: 50%; width: 100vw; max-width: 100%; aspect-ratio: 1"></div>
+          </pt-anim>
+        </pt-layer>
+        <pt-layer overlap="desktop" col-start="8" blend="multiply">
+          <img style="border-radius: 50%; width: 100vw; margin-bottom: 1rem" src="img/dinner.jpg" width="1210" height="1215" alt="A dinner" />
+        </pt-layer>
+        <pt-layer col-start="3" col-end="7">
+          <div class="xl" style="font-weight: 200; line-height: 2.5rem">
+            <p>That’s why we want to <span class="script" style="font-size: 1.5em">set you up for a small dinner&thinsp;</span> with 4–6 people around your age that you might be interested in dating, and a few new friends to swap war stories with.</p>
+            <p>Not a job interview, not “speed dating”: a few drinks, a bite to eat, and some conversations for an hour or two. If you meet someone you click with you can ask them on a date. But if not there are worse ways to spend a night out.</p>
+            <p>We use AI matching to try to find people you’ll get along with as much as we can, but at the end of the day we know as well as you that no computer algorithm can really be a substitute for fate.</p>
+            <p>So roll the dice with us: get out there and start meeting people!</p>
+          </div>
+        </pt-layer>
+        <pt-layer overlap="desktop" col-start="8" align-y=".7" blend="multiply" translate-y="25lvh">
+          <pt-anim parallax="1.3"><img style="width: 100vw" src="img/logo_crappy-crop.png" width="562" height="333" alt="" /></pt-anim>
+        </pt-layer>
+        <pt-layer overlap="desktop" col-start="8" align-y=".9" blend="multiply" translate-y="25lvh">
+          <pt-anim parallax="1.15"><img style="width: 100vw" src="img/chaoslogos-1.png" width="1166" height="743" alt="" /></pt-anim>
+        </pt-layer>
+      </pt-group>
+
+      <!-- the live site embedded a sign-up form here -->
+      <pt-group style="z-index: 2">
+        <pt-layer class="signup">
+          <div class="form">
+            <p class="xl" style="margin: 0">Sign up for a dinner</p>
+            <p style="opacity: 0.8; margin: 0.5rem 0 0">(the original embedded its sign-up form here)</p>
+          </div>
+        </pt-layer>
+      </pt-group>
+    </pt-section>
+
+    <script type="module">
+      import { initScrollFallback } from "../../src/fallback.js";
+      import { keepPlaceOnResize } from "../../src/anchor.js";
+      initScrollFallback();
+      keepPlaceOnResize();
+    </script>
+  </body>
+</html>
