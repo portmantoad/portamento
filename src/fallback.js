@@ -85,11 +85,14 @@ function lengthToPx(value) {
 }
 
 function insetToRootMargin(section) {
-  const inset = getComputedStyle(section).getPropertyValue("--_pt-inset").trim();
-  const match = /^(-?[\d.]+)(d?vh|svh|lvh|px)?$/.exec(inset);
-  if (!match) return "-50% 0px";
-  const [, number, unit] = match;
-  return `${-parseFloat(number)}${unit === "px" ? "px" : "%"} 0px`;
+  const style = getComputedStyle(section);
+  const margin = (name) => {
+    const match = /^(-?[\d.]+)(d?vh|svh|lvh|px)?$/.exec(style.getPropertyValue(name).trim());
+    if (!match) return "-50%";
+    const [, number, unit] = match;
+    return `${-parseFloat(number)}${unit === "px" ? "px" : "%"}`;
+  };
+  return `${margin("--_pt-inset-top")} 0px ${margin("--_pt-inset-bottom")} 0px`;
 }
 
 function supportsStyleQueries() {

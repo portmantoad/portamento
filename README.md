@@ -592,6 +592,11 @@ the screen the section's edge has to reach:
 | `0dvh`               | is visible at all |
 | `-20dvh`             | is within 20dvh of the screen |
 
+Two values set the top and bottom of that band separately, like `margin`:
+`trigger-inset="50dvh 10dvh"` (`--pt-trigger-inset-top` and
+`--pt-trigger-inset-bottom`) comes into view when the section's top is 10%
+of the way up the screen, and goes out when its bottom passes the middle.
+
 ```html
 <section class="pt-section pt-section--timed"
          style="--pt-trigger-inset: 0dvh; --pt-fade-duration: 1.5s">
@@ -765,7 +770,8 @@ except where noted.
 | CSS | Prop | Default |
 | --- | ---- | ------- |
 | `.pt-section--timed` | `timed` | off (scroll-linked) |
-| `--pt-trigger-inset` | `triggerInset` | `50dvh` |
+| `--pt-trigger-inset` | `triggerInset` (two values: top, bottom) | `50dvh` |
+| `--pt-trigger-inset-top` / `-bottom` | `triggerInset="top bottom"` | `--pt-trigger-inset` |
 | `--pt-fade-distance` | `fadeDistance` | `15dvh` |
 | `--pt-fade-duration` | `fadeDuration` | `1s` |
 | `--pt-stack-below` (also on groups and rows) | `stackBelow` | never (rows: `900px`) |

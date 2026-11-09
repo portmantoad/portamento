@@ -222,6 +222,12 @@ var portamento = (function(exports) {
 			const value = options[key];
 			if (value == null || value === false) continue;
 			if (key === "bleed" && (value === true || value === "")) continue;
+			if (key === "triggerInset" && /\S\s+\S/.test(String(value).trim())) {
+				const [top, bottom] = splitTopLevel(String(value));
+				vars["--pt-trigger-inset-top"] = top;
+				vars["--pt-trigger-inset-bottom"] = bottom;
+				continue;
+			}
 			if (isResponsive(key, value)) {
 				const px = (v) => key in STYLE_PROPS && /^-?[\d.]+$/.test(v) ? `${v}px` : v;
 				vars[toCssName(key)] = widthMapValue(parseWidthMap(value).map(([w, v]) => [w, px(v)]));
@@ -399,11 +405,14 @@ var portamento = (function(exports) {
 		return px;
 	}
 	function insetToRootMargin(section) {
-		const inset = getComputedStyle(section).getPropertyValue("--_pt-inset").trim();
-		const match = /^(-?[\d.]+)(d?vh|svh|lvh|px)?$/.exec(inset);
-		if (!match) return "-50% 0px";
-		const [, number, unit] = match;
-		return `${-parseFloat(number)}${unit === "px" ? "px" : "%"} 0px`;
+		const style = getComputedStyle(section);
+		const margin = (name) => {
+			const match = /^(-?[\d.]+)(d?vh|svh|lvh|px)?$/.exec(style.getPropertyValue(name).trim());
+			if (!match) return "-50%";
+			const [, number, unit] = match;
+			return `${-parseFloat(number)}${unit === "px" ? "px" : "%"}`;
+		};
+		return `${margin("--_pt-inset-top")} 0px ${margin("--_pt-inset-bottom")} 0px`;
 	}
 	function supportsStyleQueries() {
 		const style = document.createElement("style");

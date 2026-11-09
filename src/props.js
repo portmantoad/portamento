@@ -151,6 +151,13 @@ export function toVars(options, keys) {
     const value = options[key];
     if (value == null || value === false) continue;
     if (key === "bleed" && (value === true || value === "")) continue; // a class, not a value
+    if (key === "triggerInset" && /\S\s+\S/.test(String(value).trim())) {
+      // two values: top, then bottom, like margin
+      const [top, bottom] = splitTopLevel(String(value));
+      vars["--pt-trigger-inset-top"] = top;
+      vars["--pt-trigger-inset-bottom"] = bottom;
+      continue;
+    }
     if (isResponsive(key, value)) {
       const px = (v) => (key in STYLE_PROPS && /^-?[\d.]+$/.test(v) ? `${v}px` : v);
       vars[toCssName(key)] = widthMapValue(parseWidthMap(value).map(([w, v]) => [w, px(v)]));

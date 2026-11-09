@@ -98,7 +98,11 @@ export interface SectionOptions extends StyleShortcuts {
   fadeDistance?: string;
   /** Duration of a timed fade. Default `1s`. */
   fadeDuration?: string;
-  /** How far into the viewport the section must reach to count as in view. Default `50dvh` (the middle line). */
+  /**
+   * How far into the viewport the section must reach to count as in view.
+   * Default `50dvh` (the middle line). Two values set the top and the
+   * bottom of the band separately, like margin: `"50dvh 10dvh"`.
+   */
   triggerInset?: string;
 }
 

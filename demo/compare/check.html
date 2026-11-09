@@ -388,6 +388,11 @@
         await sleep(50);
         const inset = getComputedStyle(outer.firstElementChild).getPropertyValue("--_pt-inset").trim();
         check("nested section keeps its own trigger", inset === "50dvh", `inner trigger ${inset}`);
+        outer.firstElementChild.setAttribute("trigger-inset", "40dvh 10dvh");
+        await sleep(50);
+        const cs = getComputedStyle(outer.firstElementChild);
+        const top = cs.getPropertyValue("--_pt-inset-top").trim(), bottom = cs.getPropertyValue("--_pt-inset-bottom").trim();
+        check("a trigger inset with separate top and bottom", top === "40dvh" && bottom === "10dvh", `top ${top}, bottom ${bottom}`);
         outer.remove();
       }
 

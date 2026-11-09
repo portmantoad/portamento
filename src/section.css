@@ -6,6 +6,8 @@
 @property --_pt-on { syntax: "<number>"; inherits: true; initial-value: 0; }
 /* a nested section uses its own defaults, not its parent's; fade duration inherits on purpose */
 @property --pt-trigger-inset { syntax: "*"; inherits: false; }
+@property --pt-trigger-inset-top { syntax: "*"; inherits: false; }
+@property --pt-trigger-inset-bottom { syntax: "*"; inherits: false; }
 @property --pt-fade-distance { syntax: "*"; inherits: false; }
 
 .pt-group,
@@ -26,6 +28,9 @@ pt-section {
 .pt-section,
 pt-section {
   --_pt-inset: var(--pt-trigger-inset, 50dvh);
+  /* entering is measured from the bottom of the screen, leaving from the top */
+  --_pt-inset-top: var(--pt-trigger-inset-top, var(--_pt-inset));
+  --_pt-inset-bottom: var(--pt-trigger-inset-bottom, var(--_pt-inset));
 }
 
 .pt-fade,
@@ -43,10 +48,10 @@ pt-section {
       linear pt-leave both;
     animation-timeline: view(), view();
     animation-range:
-      cover calc(var(--_pt-inset) - var(--_pt-half-fade))
-        cover calc(var(--_pt-inset) + var(--_pt-half-fade)),
-      cover calc(100% - var(--_pt-inset) - var(--_pt-half-fade))
-        cover calc(100% - var(--_pt-inset) + var(--_pt-half-fade));
+      cover calc(var(--_pt-inset-bottom) - var(--_pt-half-fade))
+        cover calc(var(--_pt-inset-bottom) + var(--_pt-half-fade)),
+      cover calc(100% - var(--_pt-inset-top) - var(--_pt-half-fade))
+        cover calc(100% - var(--_pt-inset-top) + var(--_pt-half-fade));
   }
 
   :is(.pt-section--timed, pt-section[timed]) {
@@ -56,8 +61,8 @@ pt-section {
     animation-timing-function: linear;
     animation-fill-mode: none;
     animation-timeline: view();
-    animation-range: cover var(--_pt-inset) cover
-      calc(100% - var(--_pt-inset));
+    animation-range: cover var(--_pt-inset-bottom) cover
+      calc(100% - var(--_pt-inset-top));
   }
 
   /* set by a style query, not an animation, so the transition fires */
