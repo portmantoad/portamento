@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LYRA</title>
+    <link rel="stylesheet" href="../../src/index.css" />
+    <script type="module" src="../../src/elements.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Urbanist:ital,wght@0,100..900;1,100..900&display=block" />
+    <style>
+      /* the original's Tailwind base, the parts this page relies on */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; border: 0 solid; }
+      h1, h2 { font-size: inherit; font-weight: inherit; }
+      img { display: block; max-width: 100%; height: auto; }
+
+      /* the original site: a 1.5rem baseline grid on a ruled background */
+      html {
+        font-size: calc(12px + 1vw);
+        /* its grid: the body a multiple of 6rem wide, up to 60rem, no gaps */
+        --pt-body-width: round(down, min(60rem, calc(100vw - 2rem)), 6rem);
+        --pt-col-gap: 0rem;
+      }
+      * { line-height: round(calc(1em + 0.5rem), 1.5rem); }
+      body {
+        --bg-color: #ebe5d1;
+        --spot-color: #ee4422;
+        font-family: "Urbanist", sans-serif;
+        background-color: var(--bg-color);
+        background-image: url("data:image/svg+xml,%3Csvg width='16' height='24' viewBox='0 0 16 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cline y1='23.5' x2='16' y2='23.5' stroke='rgba(0,0,0,0.05)'/%3E%3Cline x1='15.5' x2='15.5' y2='24' stroke='rgba(0,0,0,0.05)'/%3E%3C/svg%3E");
+        background-size: 1rem 1.5rem;
+        background-position: calc(50% + 0.5rem) 0;
+        padding-bottom: 1.5rem;
+        overflow-x: hidden;
+      }
+
+      .amt-logo { font-size: calc(2.14rem * 4); letter-spacing: -0.09em; font-weight: 900; float: left; width: 18rem; line-height: calc(1.5rem * 6); }
+      .kosugi { font-family: "Kosugi Maru", sans-serif; }
+      .mask { mask-repeat: no-repeat; mask-size: contain; width: 100vw; max-width: 100%; }
+      .big-light { color: var(--bg-color); margin-block: 1.5rem; }
+
+      .logos {
+        max-width: round(down, max(calc(100% - 25rem), 20vw), 1rem);
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        margin-bottom: round(-80lvh, 1.5rem);
+        mix-blend-mode: multiply;
+        margin-left: -3rem;
+      }
+      @media (min-width: 640px) { .logos { padding-left: 3rem; } }
+      @media (min-width: 768px) { .logos { padding-left: 6rem; padding-right: 1rem; } }
+      .logo-wrap {
+        position: relative;
+        flex: 1 1 auto;
+        width: round(calc(2rem + 20%), 1rem);
+        height: round(calc(100% / 13 - 1.5rem), 1.5rem);
+        padding: 0.75rem 0.5rem;
+        margin-top: 1.5rem;
+        background-color: var(--spot-color);
+      }
+      .logo {
+        background-color: #fff;
+        width: 100%;
+        height: 100%;
+        mask-mode: luminance;
+        mask-repeat: no-repeat;
+        mask-size: contain;
+        mask-position: 50% 50%;
+      }
+      .logo-wrap:nth-of-type(3n - 2) { align-self: start; }
+      .logo-wrap:nth-of-type(3n - 1) { margin-inline: auto; }
+      .logo-wrap:nth-of-type(3n) { margin-left: auto; }
+    </style>
+  </head>
+  <body>
+    <!-- The cover: a second named timeline, --cover, so the wordmark can animate across the whole section -->
+    <pt-section timed style="margin-bottom: 6rem; view-timeline: --pt-group block, --cover block">
+      <pt-layer col-start="2" col-end="8" align-x="0"><h1 class="amt-logo">AMT</h1></pt-layer>
+      <pt-layer col-start="8" col-end="13" align-x="0">
+        <p class="kosugi" style="text-transform: uppercase; text-wrap: balance; margin-bottom: 3rem; font-size: 1.3rem; line-height: 1.5rem; position: relative; left: 0.1em; letter-spacing: calc(1rem - 0.5em)">the agentic marketing technologies company presents:</p>
+      </pt-layer>
+      <pt-group>
+        <pt-layer col-start="2" col-end="14" overlap>
+          <div style="position: absolute; inset: 3rem 0 0; background: url(img/supernova.jpg) 50% 100% / cover; mix-blend-mode: multiply"></div>
+        </pt-layer>
+        <pt-layer col-start="3" col-end="11" align-x="0" style="position: relative">
+          <pt-anim timeline="--cover" range="exit-crossing" y-end="-6rem" style="position: relative">
+            <div class="mask" style="mask-image: url(img/lyra.webp); max-height: round(55lvh, 1.5rem); aspect-ratio: 1823 / 1041; background: #000; position: absolute; top: 2%; left: 2%"></div>
+            <div class="mask" style="mask-image: url(img/lyra.webp); max-height: round(55lvh, 1.5rem); aspect-ratio: 1823 / 1041; background: var(--spot-color); position: relative"></div>
+          </pt-anim>
+        </pt-layer>
+        <pt-group>
+          <pt-layer col-start="8" col-end="13" align-y=".5" overlap>
+            <pt-anim timeline="--pt-group" parallax="1.1">
+              <div style="aspect-ratio: 1; position: relative">
+                <img src="img/hero.jpg" width="1500" height="1500" style="width: 100vw; object-fit: cover" alt="LYRA" />
+                <div style="position: absolute; top: 1rem; left: 1rem; width: 100%; aspect-ratio: 1; border: 0.5rem solid var(--spot-color)"></div>
+              </div>
+            </pt-anim>
+          </pt-layer>
+          <pt-layer col-start="3" col-end="10" align-y="0" min-height="round(down, 50lvh, 1.5rem)" style="position: relative">
+            <p class="big-light" style="font-size: max(6vw, 2rem); text-shadow: 0.05em 0.05em 0 #000">the future of creator marketing is here... and she’s <span style="font-weight: bold; font-style: italic">beautiful!</span></p>
+          </pt-layer>
+        </pt-group>
+      </pt-group>
+    </pt-section>
+
+    <!-- Overview, over a rocket drifting behind -->
+    <pt-section timed trigger-inset="0dvh">
+      <!-- the old components' parallax 1.1 on a pinned layer: +10lvh to -10lvh across the section -->
+      <pt-layer pinned col-start="8" col-end="14" blend="multiply" style="z-index: -5">
+        <pt-anim y-start="10lvh" y-end="-10lvh">
+          <img src="img/rocket_noiz2.jpg" width="1422" height="2000" style="width: 100vw; height: round(90lvh, 1.5rem); object-fit: cover; object-position: 21% 50%; rotate: 180deg" alt="A rocket" />
+        </pt-anim>
+      </pt-layer>
+
+      <pt-layer col-start="2" col-end="14">
+        <div style="display: flex; align-items: stretch; width: 100vw; max-width: 100%">
+          <div style="width: round(up, min(25rem, 80vw), 1rem); flex: none">
+            <p style="font-size: 1.6rem; line-height: 3rem; margin: -0.75rem 0 2.25rem"><span style="font-style: italic; font-weight: bold">LYRA</span> is an artificial intelligence agent trained on trillions of data points to do just one thing: become the world's most empathetic, thoughtful, and effective influencer partnerships manager.</p>
+            <h2 style="margin-bottom: 1.5rem; font-weight: 900">What is creator marketing?</h2>
+            <p style="margin-bottom: 1.5rem">When you settle down at the end of the day and watch youtube videos or tiktoks, listen to podcasts, or scroll your instagram feed, you may notice that many of the creators on these platforms talk about products and services that they reccomend. Advertising through this channel is called Creator Marketing, and it is by far the is the best performing marketing channel for consumer brands: it drives 3x the Return On Advertising Spend (ROAS) of running a regular ad on instagram.</p>
+            <p style="margin-bottom: 1.5rem">But theres a catch: it has always been a nightmare to scale because it requires you to build individual relationships with creators, which means you need to hire more people.</p>
+            <p>That's where LYRA comes in:</p>
+          </div>
+          <pt-anim class="logos" timeline="--pt-group" y-end="round(-80lvh, 1.5rem)">
+            <h2 style="font-size: calc(1rem + 6vw); color: var(--spot-color); margin-top: 6rem; margin-bottom: 1.5rem; font-weight: 100">Our Partners:</h2>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/nsy.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/januus.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/hyou.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/katalist.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/vibe.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/reserv.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/unidays.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/edurino.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/finalround.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/nivoda.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/snappad.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/eureka.png)"></div></div>
+            <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/vessi.png)"></div></div>
+          </pt-anim>
+        </div>
+      </pt-layer>
+    </pt-section>
+
+    <!-- Space: the starina silhouette, doubled and offset -->
+    <pt-section timed style="margin-top: 4.5rem; padding-top: 9rem">
+      <pt-layer col-start="4" col-end="14" overlap>
+        <div style="position: absolute; inset: 0; background: url(img/galaxy.jpg) 50% 100% / cover"></div>
+      </pt-layer>
+      <pt-layer pinned col-start="1" col-end="9" style="--pt-fade-duration: 2s">
+        <pt-anim y-start="10lvh" y-end="-10lvh">
+          <div class="mask" style="mask-size: 100% auto; mask-position: 50% 50%; mask-image: url(img/starina.webp); height: 110lvh; background: var(--bg-color); position: relative; top: -0.25rem; left: -0.25rem"></div>
+        </pt-anim>
+      </pt-layer>
+      <pt-layer pinned col-start="1" col-end="9" blend="multiply" style="--pt-fade-duration: 2s">
+        <pt-anim y-start="12lvh" y-end="-12lvh">
+          <div class="mask" style="mask-size: 100% auto; mask-position: 50% 50%; mask-image: url(img/starina.webp); height: 110lvh; background: var(--spot-color)"></div>
+        </pt-anim>
+      </pt-layer>
+      <pt-layer min-height="100lvh" col-start="10" align-y="0" fade style="position: relative">
+        <p class="big-light" style="font-size: max(4vw, 2rem); text-shadow: 0.05em 0.05em 0 var(--spot-color); font-style: italic">Hey, is there anything else you need on our end?</p>
+      </pt-layer>
+    </pt-section>
+
+    <!-- Automation: the dashboard -->
+    <pt-section timed trigger-inset="0dvh">
+      <pt-layer pinned blend="multiply" style="z-index: -5">
+        <pt-anim y-end="-3rem">
+          <img src="img/dashboard.jpg" width="2000" height="1568" style="width: 100vw; height: calc(100lvh + 3rem); object-fit: cover" alt="The LYRA dashboard" />
+        </pt-anim>
+      </pt-layer>
+      <pt-layer min-height="100lvh" col-start="9"></pt-layer>
+    </pt-section>
+    <pt-section timed></pt-section>
+
+    <script type="module">
+      import { initScrollFallback } from "../../src/fallback.js";
+      import { keepPlaceOnResize } from "../../src/anchor.js";
+      initScrollFallback();
+      keepPlaceOnResize();
+    </script>
+  </body>
+</html>
