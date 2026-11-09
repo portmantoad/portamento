@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ms Bowman's School for the Socially Inept</title>
+    <link rel="stylesheet" href="../../src/index.css" />
+    <script type="module" src="../../src/elements.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Texturina:ital,opsz,wght@0,12..72,100..900;1,12..72,100..900&display=block" />
+    <style>
+      /* page basics, from the original site */
+      html {
+        font-size: 20px;
+        line-height: 1.5;
+        background: #fff;
+        box-sizing: border-box;
+        --pt-body-width: min(75rem, 100vw);
+      }
+      *, *::before, *::after { box-sizing: inherit; }
+      body { margin: 0; overflow-x: hidden; font-family: "Texturina", Iowan Old Style, Baskerville, serif; }
+      img { display: block; max-width: 100%; height: auto; }
+      h1, p, ul { margin: 0 0 1.5rem; }
+      .platemask { mask-image: url(img/platenoise_solid.webp); mask-size: 40rem; }
+
+      /* the slowly turning fleuron patterns behind each section */
+      .rotato {
+        --size: max(140vw, 140lvh);
+        top: calc(50lvh - var(--size) / 2) !important;
+        left: calc(50% - var(--size) / 2) !important;
+        right: auto !important;
+        width: var(--size) !important;
+        height: var(--size) !important;
+        background-size: min(800px, calc(20rem + 50vw));
+        animation: 600s linear infinite both rotato;
+      }
+      @keyframes rotato { to { rotate: 360deg; } }
+
+      .where {
+        width: min(100vw, 21em);
+        text-wrap: balance;
+        rotate: 2deg;
+        background: rgba(255, 255, 255, 0.95);
+        padding: min(1.5rem, calc(4.5vw * 1.5));
+        font-size: min(1.25rem, 4.5vw);
+        line-height: min(1.75rem, calc(4.5vw * 1.5));
+        translate: 0 -25%;
+        border-radius: 0.25em;
+      }
+      .deranged { width: 100vw; object-fit: cover; object-position: 50% 0%; margin-bottom: 1.25rem; }
+      /* fill the overlapping layer */
+      @media not (max-width: 900px) {
+        .deranged { position: absolute; inset: 0; width: 100%; height: 100%; }
+      }
+      .introtext { padding: 2.5rem 1.25rem; }
+      .introtext::first-letter {
+        font-size: 10.5rem; line-height: 4.5rem; color: #00bcd4; font-style: italic; font-weight: 50;
+        float: left; margin: -1.5rem 0 0 -1.5rem; padding-bottom: 3rem;
+      }
+      .classlist { max-width: 40em; padding: 2.5rem; margin-bottom: 2.5rem; }
+      .moreinfo { color: #bbb; margin: 10lvh 0 10vw; max-width: 40em; padding: 2.5rem; }
+      .moreinfo li { margin-bottom: 1rem; }
+      .moreinfo h1 { font-size: 2.5rem; line-height: 3rem; color: #fff; }
+    </style>
+  </head>
+  <body>
+    <pt-layer pinned class="rotato" style="background-image: url(img/fleuronpattern_blue.webp); z-index: -10"></pt-layer>
+
+    <pt-section timed>
+      <pt-section timed trigger-inset="0dvh">
+        <pt-layer overlap class="platemask" style="top: calc((max(110lvh, 100vw / 4000 * 2668) + 5lvh) * 0.53); background: #94634b"></pt-layer>
+        <pt-layer align-y="1" align-x=".7" style="position: relative">
+          <pt-anim parallax="1.1">
+            <img src="img/hero.webp" width="4000" height="2668" style="height: max(110lvh, 100vw / 4000 * 2668); object-fit: cover; object-position: 80% 50%; margin-top: 5lvh" alt="" />
+          </pt-anim>
+        </pt-layer>
+        <!-- the logo, twice: the plain backing and the colour, which drift apart sideways -->
+        <pt-layer pinned col-start="2" col-end="9" align-x=".5" align-y=".3" style="--pt-fade-duration: 1500ms">
+          <pt-anim range="contain exit" ease="ease-out" x-end="calc(-2vw - .9%)">
+            <img src="img/logo_bg.png" width="790" height="820" style="translate: -0.5% -0.8%; height: min(70lvh, calc(75vw * 790 / 820)); width: auto; object-fit: contain" alt="" />
+          </pt-anim>
+        </pt-layer>
+        <pt-layer pinned col-start="2" col-end="9" align-x=".5" align-y=".3" blend="multiply" style="--pt-fade-duration: 1500ms">
+          <pt-anim range="contain exit" ease="ease-out" x-end="-2vw">
+            <img src="img/logo_color.png" width="790" height="820" style="height: min(70lvh, calc(75vw * 790 / 820)); width: auto; object-fit: contain" alt="Ms Bowman's School for the Socially Inept" />
+          </pt-anim>
+        </pt-layer>
+        <pt-layer align-y="1" align-x=".9" col-end="13" style="z-index: 5">
+          <div class="platemask where">
+            <p><strong>WHERE:</strong> Lighthaven in Berkeley (<a href="https://www.lighthaven.space/">https://www.lighthaven.space/</a>)</p>
+            <p><strong>WHEN:</strong> November 2nd and 3rd of 2024</p>
+            <p><strong>TUITION:</strong> $450 per student</p>
+            <p>Please create an account on <a href="https://my.vibe.camp/">my.vibe.camp</a> to purchase your ticket and enroll</p>
+          </div>
+        </pt-layer>
+      </pt-section>
+
+      <pt-section timed trigger-inset="0dvh">
+        <pt-layer pinned class="rotato" style="z-index: -1; --pt-fade-duration: 1500ms; background-image: url(img/fleuronpattern_white.webp)"></pt-layer>
+        <pt-layer overlap="desktop" align-y="1" col-start="2" col-end="8">
+          <img class="deranged" src="img/deranged.webp" width="2000" height="2453" alt="" />
+        </pt-layer>
+        <pt-layer col-start="9" col-end="13" align-y=".5">
+          <div class="introtext">
+            <p>Here at <i>Ms. Bowman’s School for the Socially Inept</i> we aim to equip every shy lemur, hoodlum, ne'er-do-well, and autist that walks through the doors of our academy with the tools they need to go forth into the world and vibe: whether that means brushing up on social skills, learning how to increase their "rizz", or simply instilling the confidence to feel comfortable <em>just doing their thing.</em></p>
+            <p>Our curriculum dives into the depths of communication theory and psychoanalysis to provide many opportunities for <i>even well-adjusted</i> potential students to attain higher levels of mastery.</p>
+            <p>We have recruited a faculty made up of the finest scholastic minds on the timeline: Including (but certainly not limited to) Taco Belle (<a href="https://x.com/animalologist">@animalologist</a>), Wendell (<a href="https://x.com/wendell_britt">@wendell_britt</a>), Pranab (<a href="https://x.com/nopranablem">@nopranablem</a>), and David Yu.</p>
+          </div>
+        </pt-layer>
+      </pt-section>
+    </pt-section>
+
+    <pt-section timed>
+      <pt-layer pinned class="rotato" style="z-index: -1; --pt-fade-duration: 1500ms; background-image: url(img/fleuronpattern_infrared.webp)"></pt-layer>
+      <pt-layer overlap class="platemask" style="top: calc(15vw + 5rem + (max((100vw / 4000 * 2668), min(47lvh, 90vw)) * 0.56)); background: #00bcd4"></pt-layer>
+      <pt-layer blend="multiply" style="position: relative"><h1 style="line-height: 15vw; margin-top: 5rem; color: #ff0000; font-weight: 900; font-style: italic; font-size: 15vw">Curriculum</h1></pt-layer>
+      <pt-layer style="position: relative">
+        <img src="img/teaching.webp" width="4000" height="2668" style="width: 100vw; object-fit: cover; object-position: 34% 50%; height: max(calc(100vw / 4000 * 2668), min(47lvh, 90vw))" alt="Teaching" />
+      </pt-layer>
+      <pt-layer align-x=".65" align-y=".5" style="position: relative">
+        <div class="classlist">
+          <p>The curriculum at Ms. Bowman’s School for the Socially Inept will include lectures, workshops, games, and spaces centered on the theme of social skills and wellness. Here’s a quick peek at just a few events that we are looking forward to:</p>
+          <ul>
+            <li>Assertiveness 101</li>
+            <li>Epistemologies and Worldviews</li>
+            <li>Strategic Vulnerability</li>
+            <li>Owning Your Shame</li>
+            <li>Purifying Your Intentions</li>
+            <li><i>...and more!</i></li>
+          </ul>
+        </div>
+      </pt-layer>
+    </pt-section>
+
+    <pt-section timed trigger-inset="0dvh">
+      <pt-layer pinned class="rotato" style="z-index: -1; --pt-fade-duration: 1500ms; background-image: url(img/fleuronpattern_dark.webp)"></pt-layer>
+      <pt-layer align-x=".35" align-y=".5" style="position: relative">
+        <div class="moreinfo">
+          <h1>More Info</h1>
+          <ul>
+            <li>Tickets to Ms. Bowman’s School for the Socially Inept do not include lodging. There is limited lodging available at Lighthaven and <a href="https://www.havenbookings.space/events/ms-bowmans-school-for-the-socially-inept">can be booked here.</a></li>
+            <li>We encourage you to come to the area early and stay late as we anticipate fun things happening before and after the weekend around Berkeley and SF.</li>
+            <li>Lunch and dinner are included in your ticket and will be served each day. <a href="https://drive.google.com/file/d/1ESkmukIZXRpKCF5jkeUidwpuT0nz6QMh/view?usp=sharing" style="color: #bbb; font-style: italic">See outside dining recommendations here.</a></li>
+          </ul>
+          <p style="font-size: 1.5rem; line-height: 2.25rem">Buy Tickets Now at <a href="https://my.vibe.camp/">my.vibe.camp</a></p>
+        </div>
+      </pt-layer>
+      <pt-layer style="position: relative">
+        <pt-anim parallax="0.8"><img src="img/building.webp" width="1671" height="996" style="width: 100%; object-fit: cover; object-position: 40% 50%; min-height: 60lvh" alt="The building" /></pt-anim>
+      </pt-layer>
+    </pt-section>
+
+    <pt-section timed trigger-inset="-5dvh" style="background: #fff">
+      <pt-layer min-height="50lvh" fade style="--pt-fade-duration: 1000ms; position: relative; text-align: center; font-style: italic">
+        <a href="https://lcc.solutions" style="color: #222; text-decoration: none">This website was brought to you by: <img src="img/lcc_palm.png" width="500" height="406" style="width: min(12em, 95vw); display: inline-block; vertical-align: middle; margin-bottom: 1em" alt="Lifestyle Computer Company" /></a>
+      </pt-layer>
+    </pt-section>
+
+    <script type="module">
+      import { initScrollFallback } from "../../src/fallback.js";
+      import { keepPlaceOnResize } from "../../src/anchor.js";
+      initScrollFallback();
+      keepPlaceOnResize();
+    </script>
+  </body>
+</html>
