@@ -308,7 +308,8 @@
         const box = '<div style="width:600px;height:40px;background:#f60"></div>';
         sec.innerHTML = `<pt-layer id="b1" bleed col-start="1" col-end="9" align-x="1">${box}</pt-layer>
           <pt-layer id="b0" bleed col-start="6" col-end="14" align-x="0">${box}</pt-layer>
-          <pt-layer id="tilt" rotate="-4deg" scale="0.9"><div>t</div></pt-layer>`;
+          <pt-layer id="tilt" rotate="-4deg" scale="0.9"><div>t</div></pt-layer>
+          <pt-layer id="bw" bleed="700:1 700:0" col-start="1" col-end="9" align-x="1"><div style="width:900px;height:40px"></div></pt-layer>`;
         doc.querySelector("main").prepend(sec);
         await sleep(100);
         const rect = (id) => doc.getElementById(id).getBoundingClientRect();
@@ -318,6 +319,10 @@
         check(`${W}px: bleed keeps its width and anchors the aligned edge`,
           Math.round(content("b1").width) === 600 && right <= 1 && left <= 1 && overflow <= 0,
           `widths ${Math.round(content("b1").width)}, right-edge gap ${right.toFixed(1)}, left-edge gap ${left.toFixed(1)}, page overflow ${overflow}px`);
+        const bw = content("bw"), bwLayer = rect("bw");
+        check(`${W}px: width-mapped bleed ${W < 700 ? "bleeds" : "is off"}`,
+          W < 700 ? Math.round(bw.width) === 900 && Math.abs(bw.right - bwLayer.right) <= 1 : bw.width <= bwLayer.width + 1,
+          `content ${Math.round(bw.width)}px wide, layer ${Math.round(bwLayer.width)}px`);
         const tilt = win.getComputedStyle(doc.getElementById("tilt")), plain = win.getComputedStyle(doc.getElementById("b1"));
         check(`${W}px: rotate and scale apply only when set`, tilt.rotate === "-4deg" && tilt.scale === "0.9" && plain.rotate === "none" && plain.scale === "none",
           `set: ${tilt.rotate} ${tilt.scale}; unset: ${plain.rotate} ${plain.scale}`);

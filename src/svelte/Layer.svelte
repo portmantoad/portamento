@@ -25,7 +25,7 @@
   export let style = "";
 
   $: options = {
-    colStart, colEnd, alignX, alignY, translateX, translateY, rotate, scale,
+    colStart, colEnd, alignX, alignY, translateX, translateY, rotate, scale, bleed,
     fluid, fluidFrom, fluidTo,
     minHeight, blend,
   };
@@ -36,7 +36,7 @@
   this={as}
   class="pt-layer {overlapClass(overlap)} {className}"
   class:pt-layer--pinned={pinned}
-  class:pt-layer--bleed={bleed}
+  class:pt-layer--bleed={bleed === true}
   class:pt-fade={fade}
   style="{vars} {style}"
   {...$$restProps}

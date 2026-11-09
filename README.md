@@ -209,7 +209,11 @@ off the screen" is:
 ```
 
 The content keeps its own width, so give it one (here 120vw); text in a
-bleeding layer stays on one line.
+bleeding layer stays on one line. `bleed` on its own is always on; as a
+number it takes width maps, so `bleed="700:1 700:0"` bleeds only below
+700px, e.g. to keep a photo big on phones and crop it at the screen edge
+while it sits normally in its columns on desktop (this needs container
+style queries).
 
 *Move the whole layer:* `translateX` / `translateY` (`translate-x`,
 `--pt-translate-x`) shift a layer in any unit, a percentage being of the
@@ -668,7 +672,7 @@ except where noted.
 | `--pt-align-x` / `--pt-align-y` | `alignX` / `alignY` (width map ok) | `0.5` |
 | `--pt-translate-x` / `--pt-translate-y` | `translateX` / `translateY` (width map ok) | none |
 | `--pt-rotate`, `--pt-scale` | `rotate`, `scale` (width map ok) | none |
-| `.pt-layer--bleed` | `bleed` | off |
+| `.pt-layer--bleed`, `--pt-bleed` (0 or 1) | `bleed` (`true`, or a width map) | off |
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
 | `--pt-fluid` (`.pt-fluid` from a stylesheet; not sections or `.pt-anim`) | `fluid` | none |

@@ -4,6 +4,7 @@ import type {
   GroupOptions,
   LayerOptions,
   Overlap,
+  Responsive,
   RowOptions,
   SectionOptions,
 } from "../types.js";
@@ -28,9 +29,10 @@ export type LayerProps = Base<LayerOptions> & {
   /**
    * The content keeps its own width, even wider than the layer, and alignX
    * places it: 1 pins its right edge to the layer's and the rest hangs out
-   * to the left (adds `.pt-layer--bleed`).
+   * to the left. `true` always (adds `.pt-layer--bleed`), or by width:
+   * `"700:1 700:0"` bleeds below 700px only.
    */
-  bleed?: boolean;
+  bleed?: boolean | Responsive<0 | 1>;
 };
 
 export type SectionProps = Base<SectionOptions> & {

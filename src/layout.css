@@ -8,6 +8,7 @@
 @property --pt-translate-y { syntax: "*"; inherits: false; }
 @property --pt-rotate { syntax: "*"; inherits: false; }
 @property --pt-scale { syntax: "*"; inherits: false; }
+@property --pt-bleed { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 .pt-layer,
 pt-layer {
@@ -98,15 +99,24 @@ pt-layer::after {
 /* Bleed: the content keeps its own width, even past the layer's, and
    align-x places it by the leftover space, negative or not (left: x of the
    layer, translate: back x of itself), so align-x 1 pins its right edge to
-   the layer's and the rest hangs out to the left. */
-:is(.pt-layer--bleed, pt-layer[bleed]) > .pt-layer__inner {
+   the layer's and the rest hangs out to the left. Always on with the class
+   or a bare attribute; by width with --pt-bleed (1 or 0, e.g. a width map). */
+:is(.pt-layer--bleed, pt-layer[bleed=""]) > .pt-layer__inner {
   width: max-content;
   position: relative;
   left: calc(var(--_pt-x) * 100%);
   translate: calc(var(--_pt-x) * -100%) 0;
 }
-:is(.pt-layer--bleed, pt-layer[bleed]) > .pt-layer__inner > * {
+:is(.pt-layer--bleed, pt-layer[bleed=""]) > .pt-layer__inner > * {
   flex-shrink: 0;
+}
+@container style(--pt-bleed: 1) {
+  .pt-layer__inner {
+    width: max-content;
+    position: relative;
+    left: calc(var(--_pt-x) * 100%);
+    translate: calc(var(--_pt-x) * -100%) 0;
+  }
 }
 
 @property --pt-row-gap { syntax: "*"; inherits: false; }

@@ -7,7 +7,7 @@ const STYLE_KEYS = Object.keys(STYLE_PROPS);
 
 export const LAYER_KEYS = [
   "colStart", "colEnd", "alignX", "alignY",
-  "translateX", "translateY", "rotate", "scale",
+  "translateX", "translateY", "rotate", "scale", "bleed",
   "fluid", "fluidFrom", "fluidTo",
   ...STYLE_KEYS,
 ];
@@ -53,7 +53,7 @@ export const WIDTH_PRESETS = { xs: 375, sm: 640, md: 768, lg: 1024, xl: 1280, "2
 
 export const RESPONSIVE_KEYS = new Set([
   "colStart", "colEnd", "alignX", "alignY", "translateX", "translateY", "rotate", "scale",
-  "minHeight", "rowGap",
+  "bleed", "minHeight", "rowGap",
   "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",
   "scaleStart", "scaleMid", "scaleEnd", "rotateStart", "rotateMid", "rotateEnd",
   "skewStart", "skewMid", "skewEnd", "opacityStart", "opacityMid", "opacityEnd",
@@ -106,6 +106,7 @@ export function toVars(options, keys) {
   for (const key of keys) {
     const value = options[key];
     if (value == null || value === false) continue;
+    if (key === "bleed" && (value === true || value === "")) continue; // a class, not a value
     if (isResponsive(key, value)) {
       const px = (v) => (key in STYLE_PROPS && /^-?[\d.]+$/.test(v) ? `${v}px` : v);
       vars[toCssName(key)] = widthMapValue(parseWidthMap(value).map(([w, v]) => [w, px(v)]));

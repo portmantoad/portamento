@@ -24,7 +24,7 @@ export function Layer({
   children,
   ...props
 }) {
-  const [options, rest] = pick(props, LAYER_KEYS);
+  const [options, rest] = pick({ ...props, bleed }, LAYER_KEYS);
   return createElement(
     as,
     {
@@ -32,7 +32,7 @@ export function Layer({
       className: cx(
         "pt-layer",
         pinned && "pt-layer--pinned",
-        bleed && "pt-layer--bleed",
+        bleed === true && "pt-layer--bleed",
         overlapClass(overlap),
         fade && "pt-fade",
         className,
