@@ -1,24 +1,14 @@
-<!--
-  <Group minHeight="80lvh">…</Group>
-
-  Written in Svelte 4 syntax on purpose, so it works in Svelte 4 and 5.
--->
+<!-- Svelte 4 syntax on purpose, so it works in Svelte 4 and 5. -->
 <script>
   import { GROUP_KEYS, toStyle } from "../props.js";
 
-  /** @type {keyof HTMLElementTagNameMap} */
   export let as = "div";
-  /** below this viewport width, overlap layers drop into the flow, e.g. "700px" */
   export let stackBelow = undefined;
-  /** min-height; takes a width map, e.g. {{ xs: "50lvh", xl: "80lvh" }} */
   export let minHeight = undefined;
-  /** name of your own fluid @keyframes, for what width maps don't cover */
   export let fluid = undefined;
   export let fluidFrom = undefined;
   export let fluidTo = undefined;
-  /** mix-blend-mode, e.g. "multiply" */
   export let blend = undefined;
-  /** follow the in-view state (like .pt-fade) */
   export let fade = false;
   let className = "";
   export { className as class };

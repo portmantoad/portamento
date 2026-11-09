@@ -1,83 +1,5 @@
-/*
- * pt-anim: declarative scroll-driven animations.
- *
- * Put `.pt-anim` on an element (or use <pt-anim>) and describe the
- * animation with custom properties. Five animations run at once:
- *
- *   1. transform  (--pt-x-*, --pt-y-*, --pt-scale-*, --pt-rotate-*, --pt-skew-*)
- *   2. filter     (--pt-filter-start / --pt-filter-end)
- *   3. opacity    (--pt-opacity-start / --pt-opacity-end)
- *   4. parallax   (--pt-parallax)
- *   5. extra      (--pt-extra: any animation shorthand you like)
- *
- * The channels use `animation-composition: replace`, so Chrome can run the
- * transform and parallax channels on the compositor: they keep tracking the
- * scroll when the main thread is busy, and don't drift behind it on pages
- * with many animated elements (see demo/bench). The catch is that they
- * replace the element's own `transform`, `filter` and `translate`. If an
- * element is positioned with one of those, set `--pt-composition: add` on
- * it (or a per-channel `--pt-*-composition`) and the animation stacks on
- * top instead, at the cost of running on the main thread.
- *
- * Opacity is animated as `filter: opacity()`, not the `opacity` property.
- * Composition can only *sum* `opacity` (0.5 + 0.5 = 1), so animating it
- * directly would fight any opacity the element already has, like the
- * in-view fade on `.pt-layer--pinned`. Filter functions multiply, so
- * `opacity: 0.5` plus an animated `opacity(0.5)` renders at 0.25, as you'd
- * expect. That channel always composites with `add`, so it never wipes out
- * the filter channel. Chrome can't composite `add`, and it composites the
- * animations on one property together or not at all, so the filter and
- * opacity channels always run on the main thread.
- *
- * Every property is registered with `inherits: false`, so values set on one
- * `.pt-anim` never leak into a nested `.pt-anim`.
- *
- * In, hold, out: the transform, filter and opacity channels take an
- * optional middle value (--pt-x-mid, --pt-filter-mid, --pt-opacity-mid, …).
- * A channel with one goes from start to mid while the element enters the
- * viewport (the `entry` range), holds mid while it's fully in view, and
- * goes from mid to end while it leaves (`exit`):
- *
- *   --pt-opacity-start: 0; --pt-opacity-mid: 1; --pt-opacity-end: 0;
- *
- * CSS can't add a keyframe only when a variable is set, so a mid switches
- * the channel to a second set of keyframes. A mid written in the element's
- * inline style (which is what the wrappers and custom elements produce)
- * switches it automatically. A mid set from a stylesheet needs the
- * channel's class too: .pt-anim--transform-mid, .pt-anim--filter-mid or
- * .pt-anim--opacity-mid. In the transform channel, the parts without a mid
- * (say, scale when only --pt-x-mid is set) hold halfway between their start
- * and end. The channel's easing applies to the in and the out separately.
- *
- * By default the phases are keyframes placed on the timeline's entry and
- * exit ranges, inside one animation per channel. That keeps the transform
- * on the compositor and works for any values, but it needs a view timeline
- * (the default, and the section's timeline when pinned), and the channel's
- * range clips it: at `cover` you see all three phases, at `contain` only
- * the hold.
- *
- * Custom in and out: set --pt-in-range / --pt-out-range (default `entry` /
- * `exit`) or --pt-in-ease / --pt-out-ease (default the channel's easing),
- * and the channels that have mids run the in and the out as two separate
- * animations instead, on any ranges and any timeline:
- *
- *   --pt-in-range: cover 0% cover 15%; --pt-out-range: cover 35% cover 50%;
- *   --pt-in-ease: ease-out; --pt-out-ease: ease-in;
- *
- * Those replace the channel's own range for mid channels. Inline, they
- * switch the mode automatically; from a stylesheet, add .pt-anim--in-out.
- * The costs, all from how two animations on one property combine:
- *   - Chrome won't composite two transform animations on one element, so
- *     an element with a transform mid runs its transform on the main
- *     thread (opacity and filter already do);
- *   - the opacity channel multiplies, so its out works as a fraction of
- *     the mid: --pt-opacity-mid must be a number above 0, and
- *     --pt-opacity-end can't be higher than it;
- *   - with `add` composition the out stacks on the mid, which is only
- *     right when the mid is the resting value (0px, 1, 0deg, none).
- */
+/* portamento: scroll-driven animation (.pt-anim). Docs: README.md. */
 
-/* ---- transform ---------------------------------------------------------- */
 @property --pt-x-start { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
 @property --pt-x-end { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
 @property --pt-y-start { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
@@ -95,37 +17,16 @@
 @property --pt-rotate-mid { syntax: "*"; inherits: false; }
 @property --pt-skew-mid { syntax: "*"; inherits: false; }
 
-/* ---- filter ------------------------------------------------------------- */
 @property --pt-filter-start { syntax: "*"; inherits: false; }
 @property --pt-filter-end { syntax: "*"; inherits: false; }
 @property --pt-filter-mid { syntax: "*"; inherits: false; }
 
-/* ---- opacity (multiplies with the element's own opacity) ---------------- */
 @property --pt-opacity-start { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
 @property --pt-opacity-end { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
 @property --pt-opacity-mid { syntax: "*"; inherits: false; }
 
-/* ---- parallax ----------------------------------------------------------- */
-/*
- * Apparent speed relative to the page: 1 = scrolls normally, 2 = twice as
- * fast, 0.5 = half speed, 0 = doesn't move.
- *
- * In normal flow, use values >= 1. The element already moves with the page,
- * and the animation adds the extra distance on top.
- *
- * For values < 1, put the element in a `.pt-layer--pinned`. There the native
- * scroll doesn't move it at all, and the animation alone moves it at exactly
- * `--pt-parallax` × scroll speed (default 0, i.e. pinned). An in-flow element
- * would have to be pulled *back* against the scroll every frame, and any
- * frame where the two disagree shows up as a jump.
- *
- * Pinned elements rest at their laid-out position when their section's top
- * reaches the top of the viewport, and they keep moving at the same speed
- * for up to --pt-pin-distance (default 1000lvh) of scrolling.
- */
 @property --pt-parallax { syntax: "*"; inherits: false; }
 
-/* ---- timing (shared defaults + per-channel overrides) ------------------- */
 @property --pt-range { syntax: "*"; inherits: false; }
 @property --pt-ease { syntax: "*"; inherits: false; }
 @property --pt-timeline { syntax: "*"; inherits: false; }
@@ -149,14 +50,11 @@
 @property --pt-filter-composition { syntax: "*"; inherits: false; }
 @property --pt-parallax-composition { syntax: "*"; inherits: false; }
 
-/* ---- extra animation slot ----------------------------------------------- */
 @property --pt-extra { syntax: "*"; inherits: false; }
 @property --pt-extra-range { syntax: "*"; inherits: false; }
 @property --pt-extra-timeline { syntax: "*"; inherits: false; }
 @property --pt-extra-composition { syntax: "*"; inherits: false; }
 
-/* <pt-anim> (custom elements) is a block, like a div; transforms don't
-   apply to inline boxes. */
 pt-anim {
   display: block;
 }
@@ -164,17 +62,10 @@ pt-anim {
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :is(.pt-anim, pt-anim) {
-      /* Context set by .pt-layer--pinned (layout.css): 1 when pinned, and
-         the timeline to use by default. */
       --_pt-p: var(--_pt-pinned, 0);
       --_pt-tl: var(--_pt-ctx-timeline, view());
-      /* Parallax speed. Defaults to "behave like the context": 1 in flow,
-         0 (stay put) when pinned. */
       --_pt-s: var(--pt-parallax, calc(1 - var(--_pt-p)));
       --_pt-d: var(--pt-pin-distance, 1000lvh);
-      /* Each channel has two slots: its animation, and a second one that
-         only the custom in/out mode uses (for the out). The -mid and
-         in/out rules below swap the keyframes, ranges and easings. */
       --_pt-te: var(--pt-transform-ease, var(--pt-ease, linear));
       --_pt-fe: var(--pt-filter-ease, var(--pt-ease, linear));
       --_pt-oe: var(--pt-opacity-ease, var(--pt-ease, linear));
@@ -184,10 +75,10 @@ pt-anim {
       --_pt-tk: pt-transform;
       --_pt-fk: pt-filter;
       --_pt-ok: pt-opacity;
+      /* second slot per channel: the out, in custom in/out mode */
       --_pt-tk2: none;
       --_pt-fk2: none;
       --_pt-ok2: none;
-      /* The transform at the mid; parts without one sit halfway. */
       --_pt-tmid: skew(var(--pt-skew-mid, calc((var(--pt-skew-start) + var(--pt-skew-end)) / 2)))
         translateX(var(--pt-x-mid, calc((var(--pt-x-start) + var(--pt-x-end)) / 2)))
         translateY(var(--pt-y-mid, calc((var(--pt-y-start) + var(--pt-y-end)) / 2)))
@@ -204,9 +95,6 @@ pt-anim {
         linear pt-parallax both,
         var(--pt-extra, none);
 
-      /* Parallax: in flow it spans the whole `cover` range. Pinned, it
-         spans a fixed scroll distance, so the speed is exact whatever the
-         section's height. */
       animation-range:
         var(--_pt-tr),
         var(--pt-out-range, exit),
@@ -242,8 +130,6 @@ pt-anim {
         var(--pt-extra-composition, replace);
     }
 
-    /* A mid in the inline style, or the channel's class, switches that
-       channel to its in-hold-out keyframes. */
     :is(.pt-anim, pt-anim):is(
         .pt-anim--transform-mid,
         [style*="--pt-x-mid"],
@@ -261,9 +147,6 @@ pt-anim {
       --_pt-ok: pt-opacity-mid;
     }
 
-    /* Custom in/out ranges or easings: mid channels run the in and the
-       out as two animations, so each gets its own range and easing. The
-       out fills forwards only, so before its range the in shows through. */
     :is(.pt-anim, pt-anim):is(
         .pt-anim--transform-mid,
         [style*="--pt-x-mid"],
@@ -323,8 +206,6 @@ pt-anim {
   }
 }
 
-/* In, hold, out. An unset transform mid holds halfway between start and
-   end; an unset filter or opacity mid (class without a value) holds none / 1. */
 @keyframes pt-transform-mid {
   entry 0% {
     transform: skew(var(--pt-skew-start)) translateX(var(--pt-x-start))
@@ -342,7 +223,6 @@ pt-anim {
   }
 }
 
-/* Custom in/out: the in and the out as separate animations. */
 @keyframes pt-transform-in {
   from {
     transform: skew(var(--pt-skew-start)) translateX(var(--pt-x-start))
@@ -425,8 +305,6 @@ pt-anim {
   }
 }
 
-/* The in holds the mid once it's done, and the out multiplies with that,
-   so the out runs from 1 to end / mid. */
 @keyframes pt-opacity-in {
   from {
     filter: opacity(var(--pt-opacity-start));
@@ -435,6 +313,7 @@ pt-anim {
     filter: opacity(var(--pt-opacity-mid, 1));
   }
 }
+/* the in holds the mid, so the out runs as a fraction of it */
 @keyframes pt-opacity-out {
   from {
     filter: opacity(1);
@@ -444,15 +323,7 @@ pt-anim {
   }
 }
 
-/*
- * Two formulas blended by --_pt-p (0 in flow, 1 pinned):
- *
- *   in flow:  ±100lvh × (speed - 1) across `cover`, the extra distance
- *             on top of the page's own movement.
- *   pinned:   offset = -speed × (scroll since the section top reached the
- *             viewport top). The range starts at `cover 0%`, one viewport
- *             height before that point, hence the 100dvh.
- */
+/* in flow and pinned formulas, blended by --_pt-p (README: How it works) */
 @keyframes pt-parallax {
   from {
     translate: 0

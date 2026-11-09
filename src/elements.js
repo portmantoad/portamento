@@ -1,29 +1,4 @@
-/**
- * Optional custom elements: nicer markup for plain HTML.
- *
- *   <pt-section>
- *     <pt-layer pinned col-start="2" col-end="9" align-x="0.2">
- *       <p>…</p>
- *     </pt-layer>
- *   </pt-section>
- *
- * Importing this module defines <pt-section>, <pt-group>, <pt-row>,
- * <pt-layer> and <pt-anim>.
- * They use light DOM (no shadow root), so scroll timelines and your own CSS
- * reach inside, and the CSS styles the tags exactly like the classes.
- *
- * What the script adds on top of the CSS:
- *   - attributes become custom properties (`col-start` → `--pt-col-start`),
- *     and `min-height` / `blend` set min-height / mix-blend-mode
- *   - width maps (`col-start="xs:2 900:3 xl:5"`) become a calc() that
- *     slides between the values by viewport width
- *   - <pt-layer> wraps its children in the `.pt-layer__inner` element that
- *     horizontal alignment needs
- *
- * Don't let Svelte/React render children into <pt-layer> directly. Moving
- * them into the inner wrapper confuses the framework. Use the portamento/svelte
- * or portamento/react components instead.
- */
+// Custom elements: <pt-section>, <pt-group>, <pt-row>, <pt-layer>, <pt-anim>. Docs: README.md.
 import {
   ANIM_KEYS, GROUP_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS,
   toVars,
@@ -31,8 +6,7 @@ import {
 
 const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
-// Properties each element set from its attributes, so removing an attribute
-// only clears what we set, never something written in the element's style.
+// What each element set from attributes, so removing one never clears the author's own styles.
 const applied = new WeakMap();
 
 function syncVars(el, keys) {
@@ -98,8 +72,7 @@ export function defineElements() {
 
     connectedCallback() {
       syncVars(this, LAYER_KEYS);
-      // While the parser is still running, a layer's children may not exist
-      // yet when it connects, so wait for the document to finish parsing.
+      // While parsing, children may not exist yet when the layer connects.
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => this.#wrap(), {
           once: true,
@@ -107,7 +80,6 @@ export function defineElements() {
       } else {
         this.#wrap();
       }
-      // Keep children added later inside the wrapper too.
       this.#observer = new MutationObserver(() => this.#wrap());
       this.#observer.observe(this, { childList: true });
     }
@@ -138,8 +110,6 @@ export function defineElements() {
     }
   }
 
-  // <pt-anim x-start="xs:-10vw xl:-30vw" opacity-start="0">: .pt-anim with
-  // its options (and width maps) as attributes.
   class PtAnim extends HTMLElement {
     static observedAttributes = ANIM_KEYS.map(toAttr);
     connectedCallback() {

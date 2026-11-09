@@ -1,3 +1,4 @@
+// Svelte components and the anim action. Docs: README.md.
 import { ANIM_KEYS, toVars } from "../props.js";
 
 export { default as Layer } from "./Layer.svelte";
@@ -6,15 +7,6 @@ export { default as Group } from "./Group.svelte";
 export { default as Row } from "./Row.svelte";
 export { default as Anim } from "./Anim.svelte";
 
-/**
- * Svelte action: `<h1 use:anim={{ parallax: 0.4, xStart: "-30vw" }}>`
- *
- * Adds the `pt-anim` class and sets the matching `--pt-*` properties.
- * Updates when the options change and cleans up on destroy.
- *
- * @param {HTMLElement} node
- * @param {Record<string, string | number | null | undefined>} [options]
- */
 export function anim(node, options = {}) {
   let applied = [];
 

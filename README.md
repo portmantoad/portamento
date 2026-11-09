@@ -524,6 +524,49 @@ same place as the CSS. Without container style queries, it also sets
 after you add sections. Without it, `--pt-in-view` stays 1, so everything
 shows, and collages stay overlapped at every width.
 
+## How it works
+
+Notes for reading or changing the source; none of this is needed to use it.
+
+- **Everything is registered.** Every option is an `@property` with
+  `inherits: false`, so values never leak into nested elements, defaults
+  live in one place, and numbers and lengths interpolate.
+- **Layers place themselves.** A `.pt-layer` has no grid parent: its left
+  and right margins are computed from its columns, the body width, the gap
+  and the viewport, so any element can sit on the grid. It copies its
+  options into inheritable `--_pt-*` properties so its inner wrapper and
+  `::before` / `::after` spacers can read them; the spacers' `flex-grow`
+  (`y` and `1 - y`) is the alignment. Columns round to whole lines with
+  `round()`, guarded by `@supports` for browsers without it. A row is a real
+  14-track grid with the same tracks.
+- **Animation channels.** `.pt-anim` runs one `animation` list: transform,
+  filter and opacity (each with a second slot, `none` unless an element
+  uses custom in/out ranges), parallax, and the extra slot. Mids swap a
+  channel's keyframes through an attribute selector on the inline style
+  (`[style*="--pt-x-mid"]`), since CSS can't test whether a variable is
+  set. Custom in/out puts the out in the second slot, filling forwards
+  only, so the in shows through before it.
+- **Parallax** is two formulas blended by a 0/1 "pinned" flag. In flow it
+  adds ±100lvh × (speed − 1) across `cover`, on top of the page's own
+  movement. Pinned, the offset is −speed × the scroll since the section's
+  top reached the top of the viewport, over a fixed `--pt-pin-distance`;
+  the range starts one viewport earlier (`cover 0%`), hence a `100dvh` term.
+- **Section fades.** Two scroll animations on the section (`pt-enter`,
+  `pt-leave`) set `--_pt-enter` and `--_pt-leave` across the trigger lines,
+  and `--pt-in-view` is their difference. Timed sections instead set a 0/1
+  flag between the lines, which a container style query turns into
+  `--pt-in-view`, so the change fires a transition.
+- **Widths as numbers.** `tan(atan2(a, b))` is `a / b` as a plain number, so
+  lengths can drive numbers: `--pt-stack-below` becomes a 0/1 flag
+  (`× 1e5`, clamped) for a style query, width maps become a `calc()`, and
+  fluid keyframes get a viewport-driven `animation-delay` on a paused
+  animation.
+- **The JS is thin.** `props.js` turns options into the same custom
+  properties (and width maps into their `calc()`); the custom elements and
+  the Svelte and React components all go through it. `fallback.js` is the
+  only code that runs while you scroll, and only in browsers without scroll
+  timelines.
+
 ## Reference
 
 Every option, its default, and the prop name in the wrappers. Layout and

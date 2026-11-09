@@ -1,28 +1,4 @@
-/*
- * pt-layer: place content on a 12-column grid without a grid parent.
- *
- *   <div class="pt-layer" style="--pt-col-start: 4; --pt-col-end: 9; --pt-align-x: .2">
- *     <div class="pt-layer__inner">
- *       <p>content</p>
- *     </div>
- *   </div>
- *
- * There are 14 tracks: 1 is the left gutter, 2-13 are the 12 body columns,
- * 14 is the right gutter. --pt-col-start / --pt-col-end are inclusive track
- * numbers, so the defaults (1 / 14) are full bleed, 2 / 13 is body width,
- * and 5 / 5 is exactly one column.
- *
- * --pt-align-x / --pt-align-y (0-1) align the content inside the layer:
- * 0 = left/top, 0.5 = centered, 1 = right/bottom.
- *
- * Columns are always whole grid lines: a fractional value (say, partway
- * through a fluid layout) rounds to the nearest line. For positions in
- * between, use the alignment, which slides.
- *
- * Global knobs (set on :root or any ancestor; these inherit on purpose):
- *   --pt-body-width   default min(50rem, 100vw)
- *   --pt-col-gap      default min(1rem, 3.5vw)
- */
+/* portamento: layers, rows, fluid layouts, overlap, pinning, blend modes. Docs: README.md. */
 
 @property --pt-col-start { syntax: "<number>"; inherits: false; initial-value: 1; }
 @property --pt-col-end { syntax: "<number>"; inherits: false; initial-value: 14; }
@@ -31,9 +7,6 @@
 
 .pt-layer,
 pt-layer {
-  /* Internal, inheritable copies so the inner element and the spacer
-     pseudo-elements can read them. Re-declared on every layer, so nested
-     layers never see a parent's values. */
   --_pt-x: var(--pt-align-x);
   --_pt-y: var(--pt-align-y);
   --_pt-cs: var(--pt-col-start);
@@ -64,10 +37,7 @@ pt-layer {
   );
 }
 
-/* Whole grid lines: round fractional columns (partway through a fluid
-   layout) to the nearest line. Browsers without round() (Chrome before
-   125) skip this; whole-number columns don't need it, so only fluid
-   layouts lose their snapping there. */
+/* whole grid lines; round() is missing before Chrome 125 */
 @supports (width: round(1px, 1px)) {
   .pt-layer,
   pt-layer {
@@ -76,7 +46,6 @@ pt-layer {
   }
 }
 
-/* Vertical alignment: spacers above and below share the free space y : 1-y. */
 .pt-layer::before,
 .pt-layer::after,
 pt-layer::before,
@@ -96,7 +65,6 @@ pt-layer::after {
   flex-grow: calc(1 - var(--_pt-y));
 }
 
-/* Horizontal alignment: same trick, left and right. */
 .pt-layer__inner {
   display: flex;
   flex: none;
@@ -112,33 +80,6 @@ pt-layer::after {
   min-width: 0;
 }
 
-/*
- * pt-row: children side by side on desktop, stacked on mobile, in normal flow.
- *
- *   <div class="pt-row">
- *     <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 6">…image…</div>
- *     <div class="pt-layer" style="--pt-col-start: 7; --pt-col-end: 13">…text…</div>
- *   </div>
- *
- * The row is the same 14-track grid the layers use. Above 900px every child
- * sits in one grid row at its columns, so the row is as tall as its tallest
- * child, --pt-align-y places a child within that height, and overlapping
- * columns overlap on purpose without leaving the flow.
- *
- * At 900px and below the children stack in source order. So write them in
- * the order they should read on mobile (which is also the order screen
- * readers use); desktop placement comes from the columns alone. To put an
- * image on the right on desktop but above the text on mobile, put it first
- * and give it columns 8-13.
- *
- * On mobile a child spans the body (2-13), or bleeds to an edge if its
- * desktop columns do, unless it's fluid (then it keeps following its
- * fluid columns, which is how to give it its own mobile columns).
- * Children whose mobile columns fit side by side stay side by side.
- *
- * The row is positioned, so an overlap layer inside it covers the row.
- *   --pt-row-gap   space between stacked children, default 2rem
- */
 @property --pt-row-gap { syntax: "*"; inherits: false; }
 
 .pt-row,
@@ -160,14 +101,11 @@ pt-row {
   grid-row: 1;
   min-width: 0;
 }
-/* Whole grid lines, as for layers (and only where round() exists). */
 @supports (width: round(1px, 1px)) {
   :is(.pt-row, pt-row) > * {
     grid-column: round(var(--_pt-cs)) / round(var(--_pt-ce) + 1);
   }
 }
-/* The grid places layers, so their column margins go (pinned layers are
-   fixed to the viewport and keep theirs). */
 :is(.pt-row, pt-row) > :is(.pt-layer, pt-layer):not(.pt-layer--pinned, [pinned]) {
   margin: 0;
 }
@@ -175,44 +113,12 @@ pt-row {
   :is(.pt-row, pt-row) > * {
     grid-row: auto;
   }
-  /* A child with width-mapped columns (marked by --_pt-fluid-cols) or its
-     own fluid keyframes already says where it goes at every width. */
   :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
     --_pt-cs: min(var(--pt-col-start), 2);
     --_pt-ce: max(var(--pt-col-end), 13);
   }
 }
 
-/*
- * Fluid: values that slide with the viewport width, between layouts you
- * set at any number of widths. The components and custom elements write
- * this for you from width maps (col-start="xs:2 900:3 xl:5"); this is the
- * mechanism underneath, for anything they don't cover.
- *
- * Write the layouts as keyframes, one stop per width, and name them in
- * --pt-fluid:
- *
- *   @keyframes hero-fluid {
- *     0%     { --pt-col-start: 2; --pt-col-end: 13; }   375px
- *     45.22% { --pt-col-start: 3; --pt-col-end: 10; }   900px
- *     100%   { --pt-col-start: 5; --pt-col-end: 9; }    1536px
- *   }
- *   <div class="pt-layer" style="--pt-fluid: hero-fluid">
- *
- * 0% is --pt-fluid-from (default 375px) and 100% is --pt-fluid-to (default
- * 1536px); a stop at width w goes at (w - from) / (to - from). Narrower or
- * wider than that, the values hold. Between stops they slide, with each
- * stop's animation-timing-function if you give one. Anything a keyframe
- * can set works: registered numbers and lengths (alignment, say) slide,
- * columns snap to the nearest grid line, and other values switch halfway
- * between two stops.
- *
- * How: the keyframes run as a paused animation, and the viewport width
- * sets its delay, so the width picks the point in it. It only recalculates
- * on resize. It sets `animation`, so don't put .pt-anim on the same element;
- * animate a child instead. Inline --pt-fluid switches it on; from a
- * stylesheet, add .pt-fluid.
- */
 @property --pt-fluid { syntax: "*"; inherits: false; }
 @property --pt-fluid-from { syntax: "<length>"; inherits: false; initial-value: 375px; }
 @property --pt-fluid-to { syntax: "<length>"; inherits: false; initial-value: 1536px; }
@@ -220,8 +126,7 @@ pt-row {
 :is(.pt-fluid, [style*="--pt-fluid:"]) {
   animation: var(--pt-fluid, none) 1s linear both paused;
   animation-timeline: auto;
-  /* tan(atan2(a, b)) is a / b as a plain number, here how far the width
-     is from `from` towards `to`. */
+  /* the viewport width picks the point in the paused animation */
   animation-delay: calc(
     -1s *
       clamp(
@@ -232,10 +137,6 @@ pt-row {
   );
 }
 
-/* Fill the nearest positioned ancestor (e.g. a .pt-group) so several
-   layers can stack on top of each other. The -desktop / -mobile variants
-   (overlap="desktop" | "mobile" on <pt-layer>) only overlap on one side of
-   the 900px breakpoint and stay in normal flow on the other. */
 .pt-layer--overlap,
 pt-layer[overlap]:not([overlap="desktop"], [overlap="mobile"]) {
   position: absolute;
@@ -256,25 +157,11 @@ pt-layer[overlap]:not([overlap="desktop"], [overlap="mobile"]) {
   }
 }
 
-/*
- * Per-group stacking width. Below --pt-stack-below (on a .pt-group or
- * .pt-section), the overlap layers that are its direct children drop into
- * normal flow, in source order, so a collage that stops reading on narrow
- * screens stacks at the width that suits it instead of a global breakpoint.
- *
- *   <section class="pt-section" style="--pt-stack-below: 700px">
- *
- * Media queries can't read custom properties, so the group turns its width
- * into a 0/1 flag (tan(atan2()) makes a length into a number; the * 1e5 and
- * clamp() snap it to 0 or 1 without round(), which Chrome only got in 125),
- * and a container style query on that flag restyles its children. Browsers
- * without style queries need initScrollFallback(), which sets
- * data-pt-stacked instead.
- */
 @property --pt-stack-below { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --_pt-stacked { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 :is(.pt-group, .pt-section, pt-group, pt-section) {
+  /* 1 below --pt-stack-below; tan(atan2(a, b)) is a / b as a number */
   --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below) - 100vw, 1px)) * 1e5, 1);
 }
 @container style(--_pt-stacked: 1) {
@@ -290,12 +177,6 @@ pt-layer[overlap]:not([overlap="desktop"], [overlap="mobile"]) {
   inset: auto;
 }
 
-/* Pinned to the viewport while its .pt-section is in view.
-   Everything inside (and the layer itself) is "pinned context":
-   - .pt-anim defaults to the section's timeline, since a fixed element
-     never moves through the viewport itself;
-   - --pt-parallax means "move at this fraction of scroll speed", and
-     defaults to 0. This is the smooth way to do slower-than-page parallax. */
 .pt-layer--pinned,
 pt-layer[pinned] {
   position: fixed;
@@ -309,11 +190,6 @@ pt-layer[pinned] {
   --_pt-ctx-timeline: --pt-group;
 }
 
-/* Blend modes: `.pt-blend-multiply` and friends set mix-blend-mode. The
-   wrappers and custom elements take `blend="multiply"` instead. Blending
-   happens against whatever is behind the element inside its stacking
-   context; .pt-anim and pinned layers create one, so a blended child of an
-   animated element only blends with that element's other contents. */
 .pt-blend-multiply { mix-blend-mode: multiply; }
 .pt-blend-screen { mix-blend-mode: screen; }
 .pt-blend-overlay { mix-blend-mode: overlay; }

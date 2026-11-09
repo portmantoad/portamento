@@ -1,17 +1,4 @@
-/**
- * Optional React components. Plain JS with createElement, no build step.
- *
- *   <Section>
- *     <Layer pinned colStart={2} colEnd={9} alignX={0.2}>
- *       <Anim as="h1" parallax={0.4}>…</Anim>
- *     </Layer>
- *   </Section>
- *
- * Refs pass through to the DOM element (React 19 passes `ref` as a prop).
- *
- * Numeric options take width maps, values per viewport width:
- * `colStart={{ xs: 2, 900: 3, xl: 5 }}`, `xStart={{ xs: "-10vw", xl: "-30vw" }}`.
- */
+// React components. Docs: README.md.
 import { createElement } from "react";
 import {
   ANIM_KEYS,
@@ -101,10 +88,6 @@ export function Row({ as = "div", fade = false, className, style, children, ...p
   );
 }
 
-/**
- * Any element with scroll animation:
- * `<Anim as="p" xStart="-30vw" opacityStart={0} range="entry">`
- */
 export function Anim({ as = "div", fade = false, className, style, ...props }) {
   const [options, rest] = pick(props, ANIM_KEYS);
   return createElement(as, {
@@ -114,11 +97,6 @@ export function Anim({ as = "div", fade = false, className, style, ...props }) {
   });
 }
 
-/**
- * For when you'd rather not add a wrapper component:
- * `<img {...anim({ parallax: 1.3 })} />`. Merge your own className and style
- * yourself if you have them.
- */
 export function anim(options) {
   return { className: "pt-anim", style: toReactStyle(options, ANIM_KEYS) };
 }

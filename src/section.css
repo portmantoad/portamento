@@ -1,35 +1,4 @@
-/*
- * pt-group / pt-section: containers that give their children a shared
- * scroll timeline.
- *
- * .pt-group    position: relative + a named view timeline, `--pt-group`.
- *              Use it to stack `.pt-layer--overlap` layers, or to drive
- *              several animations off one element's progress through the
- *              viewport (`--pt-timeline: --pt-group`).
- *
- * .pt-section  A group that also exposes `--pt-in-view` (0-1) to everything
- *              inside it. `.pt-layer--pinned` and `.pt-fade` use it as their
- *              opacity, so pinned layers only show while their section is on
- *              screen. Two ways to fade:
- *
- *              scroll-linked (default)  fades over --pt-fade-distance of
- *                                       scrolling, so it tracks the scrollbar.
- *              timed (.pt-section--timed)
- *                                       flips on/off at the trigger line and
- *                                       fades over --pt-fade-duration, so the
- *                                       fade finishes even if you stop
- *                                       scrolling.
- *
- *              --pt-trigger-inset sets where "in view" starts: how far into
- *              the viewport the section's edge must reach. 50dvh (default)
- *              is the middle line, 0dvh means as soon as any of it shows,
- *              25dvh is the middle half. Negative values reach beyond the
- *              viewport. (Like IntersectionObserver's rootMargin, flipped.)
- *
- * Done entirely in CSS where scroll-driven animations (and, for timed fades,
- * container style queries) are supported. For other browsers, load
- * fallback.js. Without it, `--pt-in-view` stays 1 and everything shows.
- */
+/* portamento: groups, sections and their in-view fades. Docs: README.md. */
 
 @property --pt-in-view { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --_pt-enter { syntax: "<number>"; inherits: false; initial-value: 0; }
@@ -50,22 +19,16 @@ pt-section {
   --_pt-inset: var(--pt-trigger-inset, 50dvh);
 }
 
-/* Any element can follow its section's in-view state (`fade` attribute on
-   the custom elements). */
 .pt-fade,
 :is(pt-layer, pt-group, pt-section, pt-row, pt-anim)[fade] {
   opacity: var(--pt-in-view);
 }
 
 @supports (animation-timeline: view()) {
-  /* ---- scroll-linked ---------------------------------------------------- */
   :is(.pt-section, pt-section):not(.pt-section--timed, [timed]) {
     --_pt-half-fade: calc(var(--pt-fade-distance, 15dvh) / 2);
     --pt-in-view: calc(var(--_pt-enter) - var(--_pt-leave));
 
-    /* "cover <inset>" is where the section's top edge crosses the trigger
-       line near the bottom of the viewport; "cover 100% - <inset>" is where
-       its bottom edge crosses the one near the top. */
     animation:
       linear pt-enter both,
       linear pt-leave both;
@@ -77,12 +40,6 @@ pt-section {
         cover calc(100% - var(--_pt-inset) + var(--_pt-half-fade));
   }
 
-  /* ---- timed ------------------------------------------------------------ */
-  /* A scroll animation sets --_pt-on to 1 between the trigger lines (and
-     it's 0 outside them, because fill-mode is none). A style query turns
-     that into --pt-in-view on the section's children. Because that change
-     comes from a selector matching, not from an animation, it fires the
-     opacity transition below. */
   :is(.pt-section--timed, pt-section[timed]) {
     animation-name: pt-on;
     animation-timing-function: linear;
@@ -92,6 +49,7 @@ pt-section {
       calc(100% - var(--_pt-inset));
   }
 
+  /* set by a style query, not an animation, so the transition fires */
   @container style(--_pt-on: 1) {
     :is(.pt-section--timed, pt-section[timed]) > * {
       --pt-in-view: 1;
@@ -134,8 +92,6 @@ pt-section {
   }
 }
 
-/* Fallback path, driven by fallback.js setting data-pt-in-view. Where the
-   CSS path works, its rules on the section's children take precedence. */
 :is(.pt-section, pt-section)[data-pt-in-view="false"] {
   --pt-in-view: 0;
 }
