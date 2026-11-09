@@ -49,12 +49,14 @@ now ported to custom elements, each with a phone layout:
   four scroll positions on desktop and phone; the original's audio is left
   out.
 
-`demo/swarm/` is a stress test: up to 3,000 shapes, each drifting,
-spinning, scaling and fading its own way, with a frame-rate readout, a
-timed scroll test and the same motion written as plain CSS
-(`?plain=1`) for comparison. On a MacBook Air, Chrome, Firefox and Safari
-hold 60fps with 100 and 40–60fps with 1,000. At 3,000 they slow down
-whichever way the CSS is written.
+`demo/swarm/` is a stress test: 250 shapes, each drifting, spinning,
+scaling, fading and (half of them) blurring or shifting colour its own way,
+with a frame-rate readout, a timed scroll test, a filters switch and the
+same motion written as plain CSS (`?plain=1`) for comparison. 250 is where
+Chrome, Firefox and Safari all held about 60fps on a MacBook Air, even
+while busy; `?n=` goes higher for testing. At 500 Safari drops to about
+40fps, at 1,000 every browser to 20–35, and at 3,000 to single figures,
+however the CSS is written.
 
 `demo/compare/` builds the same scene four
 ways (custom elements, Svelte, React, and bare classes), and they render
