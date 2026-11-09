@@ -14,9 +14,12 @@
   export let fluid = undefined;
   export let fluidFrom = undefined;
   export let fluidTo = undefined;
+  export let fadeDuration = undefined;
   export let minHeight = undefined;
+  export let height = undefined;
   export let blend = undefined;
   export let pinned = false;
+  export let fill = false;
   export let bleed = false;
   export let overlap = false;
   export let fade = false;
@@ -26,8 +29,8 @@
 
   $: options = {
     colStart, colEnd, alignX, alignY, translateX, translateY, rotate, scale, bleed,
-    fluid, fluidFrom, fluidTo,
-    minHeight, blend,
+    fadeDuration, fluid, fluidFrom, fluidTo,
+    minHeight, height, blend,
   };
   $: vars = toStyle(options, LAYER_KEYS);
 </script>
@@ -37,6 +40,7 @@
   class="pt-layer {overlapClass(overlap)} {className}"
   class:pt-layer--pinned={pinned}
   class:pt-layer--bleed={bleed === true}
+  class:pt-layer--fill={fill}
   class:pt-fade={fade}
   style="{vars} {style}"
   {...$$restProps}

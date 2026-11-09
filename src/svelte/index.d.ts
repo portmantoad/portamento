@@ -26,7 +26,14 @@ type Base<Options> = Options &
 export type LayerProps = Base<LayerOptions> & {
   /** Pin to the viewport while the section is in view. */
   pinned?: boolean;
+  /** Fill the nearest group or section instead of taking up space (adds `.pt-layer--overlap`). */
   overlap?: Overlap;
+  /**
+   * The content gets the layer's full height: children stretch, and
+   * `height: 100%` inside works. For a layer with a height of its own, such as
+   * an overlap layer. Adds `.pt-layer--fill`.
+   */
+  fill?: boolean;
   /**
    * The content keeps its own width, even wider than the layer, and alignX
    * places it: 1 pins its right edge to the layer's and the rest hangs out
@@ -54,3 +61,9 @@ export class Anim extends SvelteComponent<AnimProps> {}
 
 /** `<h1 use:anim={{ parallax: 0.4 }}>`: adds `.pt-anim` and its options to any element. */
 export const anim: Action<HTMLElement, AnimOptions | undefined>;
+
+/**
+ * Names your own widths for width maps, e.g. `defineWidths({ phone: 700 })`
+ * and then `colStart="phone:2 phone:8"`. Call it before rendering.
+ */
+export function defineWidths(widths: Record<string, number>): void;

@@ -391,6 +391,55 @@
         outer.remove();
       }
 
+      // Layer options from porting the demo sites: several children stack,
+      // fill, bracketed width-map values, named widths, height, fade-duration,
+      // and the fade-in once the elements are defined.
+      for (const W of [375, 1000]) {
+        frame.style.width = `${W}px`;
+        frame.style.transform = `scale(${640 / W})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `../fluid/index.html?layers=${Date.now()}`;
+        await loaded;
+        const doc = frame.contentDocument, win = frame.contentWindow;
+        const revealing = doc.documentElement.hasAttribute("data-pt-revealing");
+        const outer = doc.querySelector("pt-section, pt-group, pt-row, pt-layer");
+        const fading = win.getComputedStyle(outer).transitionProperty.includes("opacity");
+        await sleep(900);
+        const done = !doc.documentElement.hasAttribute("data-pt-revealing");
+        if (W === 1000) {
+          const reduced = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          check("elements fade in once defined, then drop the transition", revealing && (fading || reduced) && done,
+            `revealing at load ${revealing}, outermost transitions opacity ${fading}${reduced ? " (reduced motion)" : ""}, attribute gone after ${done}`);
+        }
+        doc.documentElement.dataset.ptWidths = "phone:700";
+        const sec = doc.createElement("pt-section");
+        const bar = (w) => `<div style="width:${w}px;height:40px;background:#0af"></div>`;
+        sec.innerHTML = `<pt-layer id="two" col-start="6" col-end="13" align-x="1">${bar(100)}${bar(200)}</pt-layer>
+          <pt-group style="height:300px"><pt-layer id="fill" overlap fill><img style="height:100%;width:200px;object-fit:cover" width="400" height="800" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800'/%3E"></pt-layer></pt-group>
+          <pt-layer id="paren" min-height="700:100px 700:max(150px, 10px)"><div>p</div></pt-layer>
+          <pt-layer id="named" col-start="phone:2 phone:8"><div>n</div></pt-layer>
+          <pt-layer id="plain" col-start="700:2 700:8"><div>n</div></pt-layer>
+          <pt-layer id="tall" height="120"><div>h</div></pt-layer>
+          <pt-section timed><pt-layer id="slow" pinned fade-duration="2.5s"><div>f</div></pt-layer></pt-section>`;
+        doc.querySelector("main").prepend(sec);
+        await sleep(150);
+        const rect = (id) => doc.getElementById(id).getBoundingClientRect();
+        const [a, b] = doc.querySelectorAll("#two .pt-layer__inner > div");
+        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), wrap = doc.querySelector("#two .pt-layer__inner").getBoundingClientRect();
+        check(`${W}px: a layer's several children stack, aligned as one block`,
+          rb.top >= ra.bottom - 0.5 && Math.abs(wrap.right - rect("two").right) <= 1 && Math.abs(ra.left - rb.left) <= 0.5,
+          `second top ${Math.round(rb.top)} vs first bottom ${Math.round(ra.bottom)}, block right ${Math.round(wrap.right)} vs layer ${Math.round(rect("two").right)}`);
+        const filled = doc.querySelector("#fill .pt-layer__inner > img").getBoundingClientRect().height;
+        check(`${W}px: fill gives the content the layer's height`, Math.abs(filled - 300) <= 1, `child ${Math.round(filled)}px, layer 300px`);
+        const want = W < 700 ? 100 : 150;
+        check(`${W}px: width map with a bracketed value`, Math.abs(rect("paren").height - want) <= 1, `${Math.round(rect("paren").height)}px, want ${want}`);
+        check(`${W}px: named width matches its px`, Math.abs(rect("named").left - rect("plain").left) <= 0.5,
+          `phone: ${Math.round(rect("named").left)}, 700: ${Math.round(rect("plain").left)}`);
+        check(`${W}px: height attribute`, Math.abs(rect("tall").height - 120) <= 0.5, `${rect("tall").height}px`);
+        const slow = win.getComputedStyle(doc.getElementById("slow")).transitionDuration;
+        check(`${W}px: a layer's own fade-duration`, slow.split(",").some((d) => d.trim() === "2.5s"), slow);
+      }
+
       const passed = checks.filter((c) => c.ok).length;
       document.getElementById("status").innerHTML =
         `<b class="${passed === checks.length ? "pass" : "fail"}">${passed}/${checks.length} checks passed</b>`;

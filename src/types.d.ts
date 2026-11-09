@@ -1,11 +1,11 @@
 /**
  * Option types shared by the React and Svelte wrappers. Every option maps
  * to a CSS custom property: `colStart` → `--pt-col-start`, `xStart` →
- * `--pt-x-start`, and so on. The exceptions are `minHeight` and `blend`,
- * which set `min-height` and `mix-blend-mode` directly.
+ * `--pt-x-start`, and so on. The exceptions are `minHeight`, `height` and
+ * `blend`, which set `min-height`, `height` and `mix-blend-mode` directly.
  */
 
-/** A CSS value. Numbers are written as-is (`0.4`), except for `minHeight`, where a number means px. */
+/** A CSS value. Numbers are written as-is (`0.4`), except for `minHeight` and `height`, where a number means px. */
 export type CssValue = string | number;
 
 export type BlendMode =
@@ -23,11 +23,12 @@ export type WidthPreset = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 
 /**
  * A value per viewport width, sliding between them (columns snap to grid
- * lines). Widths are px numbers or presets: `{ 375: 2, 900: 3, xl: 5 }`, or
- * the same as a string, `"375:2 900:3 xl:5"`. Below the narrowest and above
- * the widest width, the value holds.
+ * lines). Widths are px numbers, presets, or names from `defineWidths()`:
+ * `{ 375: 2, 900: 3, xl: 5 }`, or the same as a string, `"375:2 900:3 xl:5"`.
+ * Below the narrowest and above the widest width, the value holds. Two
+ * values at one width switch there, e.g. `"700:2 700:8"`.
  */
-export type WidthMap<T> = { [width: number]: T } & { [P in WidthPreset]?: T };
+export type WidthMap<T> = { [width: number]: T } & { [P in WidthPreset]?: T } & { [name: string]: T | undefined };
 
 /** A plain value, or one per viewport width (see WidthMap). */
 export type Responsive<T> = T | WidthMap<T> | `${string}:${string}`;
@@ -36,6 +37,8 @@ export type Responsive<T> = T | WidthMap<T> | `${string}:${string}`;
 export interface StyleShortcuts {
   /** Sets `min-height`. A number means px. Takes a width map. */
   minHeight?: Responsive<CssValue>;
+  /** Sets `height`, e.g. a pinned layer shorter than the screen. A number means px. Takes a width map. */
+  height?: Responsive<CssValue>;
   /** Sets `mix-blend-mode`. */
   blend?: BlendMode;
 }
@@ -53,8 +56,12 @@ export interface FluidOptions {
   fluidTo?: string;
 }
 
-/** `true` overlaps always; `"desktop"` / `"mobile"` only on that side of 900px. */
-export type Overlap = boolean | "desktop" | "mobile";
+/**
+ * `true` fills the nearest group or section instead of taking up space. To
+ * drop it back into the flow on narrow screens, give that group or section
+ * a `stackBelow`.
+ */
+export type Overlap = boolean;
 
 export interface LayerOptions extends StyleShortcuts, FluidOptions {
   /** First track the layer covers. 1 = left gutter, 2–13 = body columns, 14 = right gutter. Default 1. Takes a width map. */
@@ -77,6 +84,8 @@ export interface LayerOptions extends StyleShortcuts, FluidOptions {
   rotate?: Responsive<string>;
   /** Scales the layer, e.g. `0.9`. Takes a width map. */
   scale?: Responsive<CssValue>;
+  /** Duration of the layer's timed fade, when pinned or `fade`. Default the section's, `1s`. */
+  fadeDuration?: string;
 }
 
 export interface SectionOptions extends StyleShortcuts {

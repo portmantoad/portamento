@@ -96,6 +96,32 @@ pt-layer::after {
   min-width: 0;
 }
 
+/* Several children stack like normal content: the wrapper becomes a block as
+   wide as the widest of them, placed by align-x the way bleed places it. */
+.pt-layer__inner:has(> :nth-child(2)) {
+  display: flow-root;
+  width: fit-content;
+  max-width: 100%;
+  position: relative;
+  left: calc(var(--_pt-x) * 100%);
+  translate: calc(var(--_pt-x) * -100%) 0;
+}
+.pt-layer__inner:has(> :nth-child(2))::before,
+.pt-layer__inner:has(> :nth-child(2))::after {
+  display: none;
+}
+
+/* Fill: the content gets the layer's full height (children stretch, and
+   height: 100% works), e.g. an image covering an overlap layer. */
+:is(.pt-layer--fill, pt-layer[fill])::before,
+:is(.pt-layer--fill, pt-layer[fill])::after {
+  display: none;
+}
+:is(.pt-layer--fill, pt-layer[fill]) > .pt-layer__inner {
+  flex: 1 1 auto;
+  min-height: 0; /* or an image's natural height would stretch it past the layer */
+}
+
 /* Bleed: the content keeps its own width, even past the layer's, and
    align-x places it by the leftover space, negative or not (left: x of the
    layer, translate: back x of itself), so align-x 1 pins its right edge to
@@ -120,14 +146,25 @@ pt-layer::after {
 }
 
 /* Custom elements only take their attributes once elements.js defines them,
-   so until then they'd paint in the wrong place and jump; keep them hidden
-   (but laid out), and show them anyway after 3s if the script never runs. */
-:is(pt-section, pt-group, pt-row, pt-layer, pt-anim):not(:defined) {
+   so until then they'd paint in the wrong place and jump; keep the outermost
+   ones hidden (but laid out), fade them in once defined, and show them anyway
+   after 3s if the script never runs. */
+:is(pt-section, pt-group, pt-row, pt-layer, pt-anim):not(:defined):not(:is(pt-section, pt-group, pt-row, pt-layer, pt-anim) *) {
   opacity: 0;
   animation: pt-reveal 0s 3s forwards;
 }
 @keyframes pt-reveal {
   to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-pt-revealing] :is(pt-section, pt-group, pt-row, pt-layer, pt-anim):not(:is(pt-section, pt-group, pt-row, pt-layer, pt-anim) *) {
+    transition: opacity var(--pt-reveal-duration, 0.6s) ease-out;
+  }
+  @starting-style {
+    [data-pt-revealing] :is(pt-section, pt-group, pt-row, pt-layer, pt-anim):not(:is(pt-section, pt-group, pt-row, pt-layer, pt-anim) *) {
+      opacity: 0;
+    }
+  }
 }
 
 @property --pt-row-gap { syntax: "*"; inherits: false; }
@@ -225,23 +262,9 @@ pt-row {
 }
 
 .pt-layer--overlap,
-pt-layer[overlap]:not([overlap="desktop"], [overlap="mobile"]) {
+pt-layer[overlap] {
   position: absolute;
   inset: 0;
-}
-@media not (max-width: 900px) {
-  .pt-layer--overlap-desktop,
-  pt-layer[overlap="desktop"] {
-    position: absolute;
-    inset: 0;
-  }
-}
-@media (max-width: 900px) {
-  .pt-layer--overlap-mobile,
-  pt-layer[overlap="mobile"] {
-    position: absolute;
-    inset: 0;
-  }
 }
 
 @property --pt-stack-below { syntax: "*"; inherits: false; }
@@ -253,13 +276,13 @@ pt-layer[overlap]:not([overlap="desktop"], [overlap="mobile"]) {
 }
 @container style(--_pt-stacked: 1) {
   :is(.pt-group, .pt-section, pt-group, pt-section)
-    > :is(.pt-layer--overlap, .pt-layer--overlap-desktop, .pt-layer--overlap-mobile, pt-layer[overlap]) {
+    > :is(.pt-layer--overlap, pt-layer[overlap]) {
     position: relative;
     inset: auto;
   }
 }
 :is(.pt-group, .pt-section, pt-group, pt-section)[data-pt-stacked]
-  > :is(.pt-layer--overlap, .pt-layer--overlap-desktop, .pt-layer--overlap-mobile, pt-layer[overlap]) {
+  > :is(.pt-layer--overlap, pt-layer[overlap]) {
   position: relative;
   inset: auto;
 }

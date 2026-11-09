@@ -3,6 +3,7 @@ var portamento = (function(exports) {
 	// src/props.js
 	var STYLE_PROPS = {
 		minHeight: "min-height",
+		height: "height",
 		blend: "mix-blend-mode"
 	};
 	var STYLE_KEYS = Object.keys(STYLE_PROPS);
@@ -16,6 +17,7 @@ var portamento = (function(exports) {
 		"rotate",
 		"scale",
 		"bleed",
+		"fadeDuration",
 		"fluid",
 		"fluidFrom",
 		"fluidTo",
@@ -109,6 +111,47 @@ var portamento = (function(exports) {
 		xl: 1280,
 		"2xl": 1536
 	};
+	var customWidths = {};
+	var htmlWidths = {
+		source: null,
+		map: {}
+	};
+	function defineWidths(widths) {
+		for (const [name, px] of Object.entries(widths)) customWidths[name] = parseFloat(px);
+	}
+	function namedWidth(name) {
+		if (name in customWidths) return customWidths[name];
+		if (typeof document !== "undefined") {
+			const source = document.documentElement?.dataset.ptWidths ?? "";
+			if (source !== htmlWidths.source) {
+				htmlWidths = {
+					source,
+					map: {}
+				};
+				for (const part of source.trim().split(/\s+/).filter(Boolean)) {
+					const at = part.indexOf(":");
+					htmlWidths.map[part.slice(0, at)] = parseFloat(part.slice(at + 1));
+				}
+			}
+			if (name in htmlWidths.map) return htmlWidths.map[name];
+		}
+		return WIDTH_PRESETS[name];
+	}
+	function splitTopLevel(text) {
+		const parts = [];
+		let depth = 0;
+		let part = "";
+		for (const c of text.trim()) {
+			if (c === "(") depth++;
+			if (c === ")") depth--;
+			if (/\s/.test(c) && depth === 0) {
+				if (part) parts.push(part);
+				part = "";
+			} else part += c;
+		}
+		if (part) parts.push(part);
+		return parts;
+	}
 	var RESPONSIVE_KEYS = /* @__PURE__ */ new Set([
 		"colStart",
 		"colEnd",
@@ -120,6 +163,7 @@ var portamento = (function(exports) {
 		"scale",
 		"bleed",
 		"minHeight",
+		"height",
 		"rowGap",
 		"xStart",
 		"xMid",
@@ -144,15 +188,15 @@ var portamento = (function(exports) {
 	function parseWidthMap(value) {
 		let entries;
 		if (value && typeof value === "object" && !Array.isArray(value)) entries = Object.entries(value);
-		else if (typeof value === "string" && value.includes(":")) entries = value.trim().split(/\s+/).map((part) => {
+		else if (typeof value === "string" && value.includes(":")) entries = splitTopLevel(value).map((part) => {
 			const at = part.indexOf(":");
 			return [part.slice(0, at), part.slice(at + 1)];
 		});
 		else return null;
 		const stops = [];
 		for (const [width, v] of entries) {
-			const px = WIDTH_PRESETS[width] ?? (/^\d+(\.\d+)?(px)?$/.test(width) ? parseFloat(width) : NaN);
-			if (!Number.isFinite(px)) throw new Error(`portamento: unknown width "${width}" in a width map (use px or ${Object.keys(WIDTH_PRESETS).join(", ")})`);
+			const px = /^\d+(\.\d+)?(px)?$/.test(width) ? parseFloat(width) : namedWidth(width);
+			if (!Number.isFinite(px)) throw new Error(`portamento: unknown width "${width}" in a width map (use px, ${Object.keys(WIDTH_PRESETS).join(", ")}, or a name from defineWidths())`);
 			stops.push([px, String(v)]);
 		}
 		return stops.sort((a, b) => a[0] - b[0]);
@@ -184,7 +228,8 @@ var portamento = (function(exports) {
 				if (key === "colStart" || key === "colEnd") vars["--_pt-fluid-cols"] = "1";
 				continue;
 			}
-			vars[toCssName(key)] = typeof value === "number" && key in STYLE_PROPS ? `${value}px` : String(value);
+			const bare = typeof value === "number" || /^-?[\d.]+$/.test(value);
+			vars[toCssName(key)] = bare && key in STYLE_PROPS && key !== "blend" ? `${value}px` : String(value);
 		}
 		return vars;
 	}
@@ -210,8 +255,17 @@ var portamento = (function(exports) {
 		}
 	}
 	var isBlankText = (node) => node.nodeType === Node.TEXT_NODE && !node.textContent.trim();
+	function reveal() {
+		const html = document.documentElement;
+		if (customElements.get("pt-layer")) return;
+		html.setAttribute("data-pt-revealing", "");
+		const value = getComputedStyle(html).getPropertyValue("--pt-reveal-duration").trim();
+		const ms = value.endsWith("ms") ? parseFloat(value) : value ? parseFloat(value) * 1e3 : 600;
+		setTimeout(() => html.removeAttribute("data-pt-revealing"), (Number.isFinite(ms) ? ms : 600) + 100);
+	}
 	function defineElements() {
 		if (typeof customElements === "undefined") return;
+		reveal();
 		class PtSection extends HTMLElement {
 			static observedAttributes = SECTION_KEYS.map(toAttr);
 			connectedCallback() {
@@ -429,6 +483,7 @@ var portamento = (function(exports) {
 			html.style.overflowAnchor = ownAnchoring;
 		};
 	}
+	exports.defineWidths = defineWidths;
 	exports.initScrollFallback = initScrollFallback;
 	exports.keepPlaceOnResize = keepPlaceOnResize;
 	return exports;

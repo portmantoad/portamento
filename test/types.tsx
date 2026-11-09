@@ -1,14 +1,17 @@
 // Type-checked with `npm run typecheck`. Valid usage must compile, and every
 // line marked as an expected error must really be one, or tsc fails.
-import { Layer, Section, Group, Row, Anim, anim } from "portamento/react";
+import { Layer, Section, Group, Row, Anim, anim, defineWidths } from "portamento/react";
 import * as Svelte from "portamento/svelte";
 import { initScrollFallback } from "portamento/fallback";
 import { keepPlaceOnResize } from "portamento/anchor";
-import "portamento/elements";
+import { defineWidths as defineElementWidths } from "portamento/elements";
+
+defineWidths({ phone: 700 });
+defineElementWidths({ tablet: 1000 });
 
 export const ok = (
   <Section timed fadeDuration="1.5s" triggerInset="25dvh" minHeight={{ xs: 400, xl: "120lvh" }} blend="multiply">
-    <Layer pinned colStart={2} colEnd={9} alignX={0.2} alignY={{ xs: 0.8, xl: 0.3 }} overlap="desktop" fade data-x="1">
+    <Layer pinned colStart={2} colEnd={9} alignX={0.2} alignY={{ xs: 0.8, xl: 0.3 }} overlap fade fadeDuration="2s" height="phone:60lvh phone:max(75lvh, 38rem)" data-x="1">
       <Anim as="h1" parallax={0.4} xStart="-30vw" opacityStart={0} range="entry" composition="replace">
         hi
       </Anim>
@@ -18,6 +21,7 @@ export const ok = (
       <Layer fluid="hero-fluid" fluidFrom="320px" fluidTo="1440px" />
       <Layer colStart={1} colEnd={14} translateX="700:70% 700:0%" translateY="-2rem" rotate="xs:-4deg md:0deg" scale={0.9} />
       <Layer bleed colStart={1} colEnd={9} alignX={1} />
+      <Layer overlap fill colStart={{ phone: 1, 700.5: 2 }} height={400} />
       <Layer bleed="700:1 700:0" colStart={1} colEnd={11} alignX={1} />
       <Anim opacityMid={0.8} inRange="cover 0% cover 20%" outRange="cover 30% cover 50%" inEase="ease-out" outEase="ease-in" />
     </Layer>
@@ -31,8 +35,8 @@ export const ok = (
 
 // @ts-expect-error pinned is a boolean
 export const bad1 = <Layer pinned="yes" />;
-// @ts-expect-error overlap only accepts true/false/"desktop"/"mobile"
-export const bad2 = <Layer overlap="tablet" />;
+// @ts-expect-error overlap is on or off; stackBelow on the group drops it into the flow
+export const bad2 = <Layer overlap="desktop" />;
 // @ts-expect-error old name: x was renamed to alignX
 export const bad3 = <Layer x={0.2} />;
 // @ts-expect-error not a blend mode
@@ -43,8 +47,8 @@ export const bad7 = <Section stackBelow={700} />;
 export const bad6 = <Row rowGap={false} />;
 // @ts-expect-error the -mobile options were replaced by width maps
 export const bad8 = <Layer colStartMobile={3} />;
-// @ts-expect-error not a width preset
-export const bad9 = <Layer colStart={{ phone: 2 }} />;
+// @ts-expect-error fill is a boolean
+export const bad9 = <Layer fill="yes" />;
 // @ts-expect-error sections run their own animations, so no fluid keyframes
 export const bad10 = <Section fluid="hero" />;
 // @ts-expect-error filters aren't numbers, so no width maps

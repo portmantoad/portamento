@@ -10,3 +10,9 @@ declare global {
     "pt-anim": HTMLElement;
   }
 }
+
+/**
+ * Names your own widths for width maps, e.g. `defineWidths({ phone: 700 })`
+ * and then `colStart="phone:2 phone:8"`. Call it before rendering.
+ */
+export function defineWidths(widths: Record<string, number>): void;

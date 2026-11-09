@@ -1,6 +1,7 @@
 // Svelte components and the anim action. Docs: README.md.
 import { ANIM_KEYS, toVars } from "../props.js";
 
+export { defineWidths } from "../props.js";
 export { default as Layer } from "./Layer.svelte";
 export { default as Section } from "./Section.svelte";
 export { default as Group } from "./Group.svelte";

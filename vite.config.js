@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { build, defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 
@@ -40,6 +41,10 @@ function standaloneBuild() {
       server.watcher.on("change", async (file) => {
         if (!/[\\/]src[\\/][^\\/]+\.js$/.test(file)) return;
         await rebuild();
+        // the dev server caches its transform of the old file, and doesn't watch dist/
+        for (const mod of server.moduleGraph.getModulesByFile(resolve("dist/portamento.js")) ?? []) {
+          server.moduleGraph.invalidateModule(mod);
+        }
         server.ws.send({ type: "full-reload" });
       });
     },

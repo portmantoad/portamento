@@ -98,10 +98,11 @@ tag (no build step) turns them into styles:
 `<pt-section>`, `<pt-group>`, `<pt-row>`, `<pt-layer>` and `<pt-anim>` use
 light DOM, so your CSS and the scroll timelines reach inside. Their
 attributes only take effect once the script defines them, so until then
-they're laid out but invisible, and appear in place a moment later instead
-of jumping into it; if the script never runs, they show anyway after 3
-seconds. Load it early, in the `<head>`. To avoid layout shifts while
-images load, give images their `width` and `height`.
+they're laid out but invisible, then fade in over `--pt-reveal-duration`
+(default `0.6s`; none with reduced motion) instead of jumping into place.
+If the script never runs, they show anyway after 3 seconds. Load it early,
+in the `<head>`. To avoid layout shifts while images load, give images
+their `width` and `height`.
 Don't render Svelte or React children into `<pt-layer>`, because moving them
 into its inner wrapper confuses the framework. Use the components instead.
 
@@ -146,7 +147,9 @@ packages ship TypeScript types.
 
 **Shortcuts** on layers, sections, groups and rows, in every wrapper:
 
-- `minHeight` / `min-height` sets `min-height` (a bare number means px).
+- `minHeight` / `min-height` sets `min-height`, and `height` sets `height`
+  (a bare number means px). Both take width maps. `height` is handy on a
+  pinned layer that shouldn't be a full screen tall.
 - `blend="multiply"` sets `mix-blend-mode`. It also works on `Anim`,
   `use:anim` and `anim()`. With classes, use `.pt-blend-multiply` and so on.
 - `fade` follows the section's in-view state (see [Fades](#5-fades)). With
@@ -165,17 +168,23 @@ content and can scroll normally, overlap each other, or pin to the screen.
 `--pt-in-view` (0 to 1). Pinned layers fade with it.
 
 **`.pt-layer`** places content on the grid (next section). Its one required
-child, `.pt-layer__inner`, lays its children out in a row, so wrap several
-elements in one container. Modifiers:
+child, `.pt-layer__inner`, holds the content: one child is placed on its
+own, and several stack like normal content, aligned together as one block.
+Modifiers:
 
 - **`.pt-layer--overlap`** fills its nearest positioned ancestor (a group or
-  section) instead of taking up space, so layers can stack.
-  **`--overlap-desktop`** / **`--overlap-mobile`** only overlap on one side of
-  the 900px breakpoint and stay in normal flow on the other. Use them for, say,
-  an image that sits behind the text on desktop but above it on a phone. For
-  an image *beside* the text, use a [row](#rows).
+  section) instead of taking up space, so layers can stack. To put it back
+  in the flow on narrow screens, say an image behind the text on desktop but
+  above it on a phone, give the group or section a
+  [`stack-below`](#stacking-a-collage). For an image *beside* the text, use
+  a [row](#rows).
+- **`.pt-layer--fill`** (`fill`) gives the content the layer's full height:
+  children stretch, and `height: 100%` inside works, e.g. an image cropped
+  to the height of the text beside it. It needs a layer with a height of
+  its own, like an overlap layer.
 - **`.pt-layer--pinned`** fixes the layer to the screen while its section is
-  in view, and fades it in and out with the section. Anything animated on
+  in view, and fades it in and out with the section, over the section's
+  `fade-duration` or the layer's own. Anything animated on
   or inside a pinned layer uses the section's timeline by default, because a
   pinned element never moves through the viewport, so `view()` wouldn't do
   anything.
@@ -284,8 +293,8 @@ below the narrowest and above the widest, it holds.
 <pt-layer col-start="xs:2 900:3 2xl:5" col-end="xs:13 900:10 2xl:9" align-x="xs:.5 900:0 2xl:1">
 ```
 
-That works for columns, alignment, `minHeight` (layers, sections, groups,
-rows), `rowGap`, and the animation numbers: offsets, scale, rotate, skew,
+That works for columns, alignment, `minHeight` and `height` (layers,
+sections, groups, rows), `rowGap`, and the animation numbers: offsets, scale, rotate, skew,
 opacity (start, mid and end) and `parallax`. Filters, ranges, easings and
 other non-numeric options don't slide, so they take one value.
 
@@ -302,6 +311,14 @@ the same at every width.
   line as the width changes. For smooth movement, slide the alignment.
 - **For a hard switch,** give one width two values (in the string form):
   `alignY="900:0.2 900:0.7"` is 0.2 below 900px and 0.7 from there up.
+- **Values with spaces** are fine inside brackets:
+  `min-height="700:100lvh 700:max(75lvh, 38rem)"`.
+- **Name your own widths** so a layout's switch reads as one word. On the
+  page, `<html data-pt-widths="phone:700">`; in code (before rendering),
+  `defineWidths({ phone: 700 })` from `portamento/react`,
+  `portamento/svelte` or `portamento/elements`. Then
+  `col-start="phone:2 phone:8"` is 2 below 700px and 8 from there up. The
+  demos all switch this way.
 - **Rows:** a child with width-mapped columns keeps them below 900px, where
   other row children switch to the body width. Children still stack there.
 - **Plain HTML:** the custom elements take width maps as attributes
@@ -411,9 +428,8 @@ width, so give it its own:
 
 Below `--pt-stack-below` (`stackBelow`, `stack-below`), the overlap layers
 that are direct children of that group or section drop into normal flow, in
-source order, so here the image ends up above the text. It's like
-`overlap="desktop"`, with a width per composition instead of the fixed
-900px.
+source order, so here the image ends up above the text. Each
+group or section sets its own width.
 
 Stacking only changes how the layers flow; their columns stay whatever you
 set. So give a stacked layer its narrow-screen columns with a width map.
@@ -429,7 +445,9 @@ older browsers, `initScrollFallback()` covers it with `matchMedia`
 ## 4. Motion and effects
 
 Put `.pt-anim` on any element and describe where it starts and ends. Anything
-you leave out stays put. The channels run at the same time:
+you leave out stays put. It doesn't need its own wrapper: a list item, a
+heading or an image can be the `.pt-anim` (with the custom elements too,
+since the class works on any tag), or use `<pt-anim>` around it. The channels run at the same time:
 
 - **Transform:** `--pt-x-start`/`-end`, `--pt-y-*`, `--pt-scale-*`,
   `--pt-rotate-*`, `--pt-skew-*`
@@ -713,8 +731,8 @@ except where noted.
 
 **Classes:** `.pt-anim`, `.pt-group`, `.pt-section`, `.pt-section--timed`,
 `.pt-layer`, `.pt-layer__inner`, `.pt-layer--pinned`, `.pt-layer--overlap`,
-`.pt-layer--overlap-desktop`, `.pt-layer--overlap-mobile`, `.pt-row`,
-`.pt-fade`, `.pt-blend-<mode>`.
+`.pt-layer--fill`, `.pt-layer--bleed`, `.pt-row`, `.pt-fade`,
+`.pt-blend-<mode>`.
 
 **Layers** (`.pt-layer`, `<pt-layer>`, `Layer`)
 
@@ -726,7 +744,9 @@ except where noted.
 | `--pt-rotate`, `--pt-scale` | `rotate`, `scale` (width map ok) | none |
 | `.pt-layer--bleed`, `--pt-bleed` (0 or 1) | `bleed` (`true`, or a width map) | off |
 | `.pt-layer--pinned` | `pinned` | off |
-| `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
+| `.pt-layer--overlap` | `overlap` | off (in flow; `stackBelow` on the group or section turns it off below a width) |
+| `.pt-layer--fill` | `fill` | off |
+| `--pt-fade-duration` | `fadeDuration` | the section's (`1s`) |
 | `--pt-fluid` (`.pt-fluid` from a stylesheet; not sections or `.pt-anim`) | `fluid` | none |
 | `--pt-fluid-from` / `--pt-fluid-to` | `fluidFrom` / `fluidTo` | `375px` / `1536px` |
 | `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
@@ -750,6 +770,7 @@ except where noted.
 | `--pt-fade-duration` | `fadeDuration` | `1s` |
 | `--pt-stack-below` (also on groups and rows) | `stackBelow` | never (rows: `900px`) |
 | `--pt-in-view` (output, inherits) | n/a | `1` outside any section |
+| `--pt-reveal-duration` (inherits; custom elements) | n/a | `0.6s`, the fade-in once defined |
 
 **Animation** (`.pt-anim`, `Anim`, `use:anim`, `anim()`). The offsets,
 scale, rotate, skew, opacity and parallax take width maps.
@@ -783,6 +804,7 @@ scale, rotate, skew, opacity and parallax take width maps.
 | CSS | Prop / attribute | Default |
 | --- | ---------------- | ------- |
 | `min-height` | `minHeight` / `min-height` (width map ok) | n/a |
+| `height` | `height` (width map ok) | n/a |
 | `mix-blend-mode` (`.pt-blend-<mode>`) | `blend` | n/a |
 | `.pt-fade` | `fade` | off |
 

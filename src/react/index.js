@@ -11,11 +11,14 @@ import {
   toReactStyle,
 } from "../props.js";
 
+export { defineWidths } from "../props.js";
+
 const cx = (...names) => names.filter(Boolean).join(" ");
 
 export function Layer({
   as = "div",
   pinned = false,
+  fill = false,
   bleed = false,
   overlap = false,
   fade = false,
@@ -33,6 +36,7 @@ export function Layer({
         "pt-layer",
         pinned && "pt-layer--pinned",
         bleed === true && "pt-layer--bleed",
+        fill && "pt-layer--fill",
         overlapClass(overlap),
         fade && "pt-fade",
         className,

@@ -4,6 +4,8 @@ import {
   toVars,
 } from "./props.js";
 
+export { defineWidths } from "./props.js";
+
 const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
 // What each element set from attributes, so removing one never clears the author's own styles.
@@ -33,8 +35,20 @@ function syncVars(el, keys) {
 const isBlankText = (node) =>
   node.nodeType === Node.TEXT_NODE && !node.textContent.trim();
 
+// The elements are hidden until defined; fade them in rather than snap
+// (layout.css), for as long as --pt-reveal-duration, then drop the transition.
+function reveal() {
+  const html = document.documentElement;
+  if (customElements.get("pt-layer")) return;
+  html.setAttribute("data-pt-revealing", "");
+  const value = getComputedStyle(html).getPropertyValue("--pt-reveal-duration").trim();
+  const ms = value.endsWith("ms") ? parseFloat(value) : value ? parseFloat(value) * 1000 : 600;
+  setTimeout(() => html.removeAttribute("data-pt-revealing"), (Number.isFinite(ms) ? ms : 600) + 100);
+}
+
 export function defineElements() {
   if (typeof customElements === "undefined") return;
+  reveal();
 
   class PtSection extends HTMLElement {
     static observedAttributes = SECTION_KEYS.map(toAttr);

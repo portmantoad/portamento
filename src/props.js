@@ -1,13 +1,14 @@
 // Options → custom properties, shared by the custom elements and the Svelte and React components.
 export const STYLE_PROPS = {
   minHeight: "min-height",
+  height: "height",
   blend: "mix-blend-mode",
 };
 const STYLE_KEYS = Object.keys(STYLE_PROPS);
 
 export const LAYER_KEYS = [
   "colStart", "colEnd", "alignX", "alignY",
-  "translateX", "translateY", "rotate", "scale", "bleed",
+  "translateX", "translateY", "rotate", "scale", "bleed", "fadeDuration",
   "fluid", "fluidFrom", "fluidTo",
   ...STYLE_KEYS,
 ];
@@ -51,9 +52,52 @@ export function attrToKey(attr) {
 
 export const WIDTH_PRESETS = { xs: 375, sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536 };
 
+// Your own named widths, from defineWidths() or <html data-pt-widths="phone:700">.
+const customWidths = {};
+let htmlWidths = { source: null, map: {} };
+
+export function defineWidths(widths) {
+  for (const [name, px] of Object.entries(widths)) customWidths[name] = parseFloat(px);
+}
+
+function namedWidth(name) {
+  if (name in customWidths) return customWidths[name];
+  if (typeof document !== "undefined") {
+    const source = document.documentElement?.dataset.ptWidths ?? "";
+    if (source !== htmlWidths.source) {
+      htmlWidths = { source, map: {} };
+      for (const part of source.trim().split(/\s+/).filter(Boolean)) {
+        const at = part.indexOf(":");
+        htmlWidths.map[part.slice(0, at)] = parseFloat(part.slice(at + 1));
+      }
+    }
+    if (name in htmlWidths.map) return htmlWidths.map[name];
+  }
+  return WIDTH_PRESETS[name];
+}
+
+// Splits on spaces outside brackets, so "700:max(75lvh, 38rem)" stays whole.
+function splitTopLevel(text) {
+  const parts = [];
+  let depth = 0;
+  let part = "";
+  for (const c of text.trim()) {
+    if (c === "(") depth++;
+    if (c === ")") depth--;
+    if (/\s/.test(c) && depth === 0) {
+      if (part) parts.push(part);
+      part = "";
+    } else {
+      part += c;
+    }
+  }
+  if (part) parts.push(part);
+  return parts;
+}
+
 export const RESPONSIVE_KEYS = new Set([
   "colStart", "colEnd", "alignX", "alignY", "translateX", "translateY", "rotate", "scale",
-  "bleed", "minHeight", "rowGap",
+  "bleed", "minHeight", "height", "rowGap",
   "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",
   "scaleStart", "scaleMid", "scaleEnd", "rotateStart", "rotateMid", "rotateEnd",
   "skewStart", "skewMid", "skewEnd", "opacityStart", "opacityMid", "opacityEnd",
@@ -65,7 +109,7 @@ export function parseWidthMap(value) {
   if (value && typeof value === "object" && !Array.isArray(value)) {
     entries = Object.entries(value);
   } else if (typeof value === "string" && value.includes(":")) {
-    entries = value.trim().split(/\s+/).map((part) => {
+    entries = splitTopLevel(value).map((part) => {
       const at = part.indexOf(":");
       return [part.slice(0, at), part.slice(at + 1)];
     });
@@ -74,9 +118,9 @@ export function parseWidthMap(value) {
   }
   const stops = [];
   for (const [width, v] of entries) {
-    const px = WIDTH_PRESETS[width] ?? (/^\d+(\.\d+)?(px)?$/.test(width) ? parseFloat(width) : NaN);
+    const px = /^\d+(\.\d+)?(px)?$/.test(width) ? parseFloat(width) : namedWidth(width);
     if (!Number.isFinite(px)) {
-      throw new Error(`portamento: unknown width "${width}" in a width map (use px or ${Object.keys(WIDTH_PRESETS).join(", ")})`);
+      throw new Error(`portamento: unknown width "${width}" in a width map (use px, ${Object.keys(WIDTH_PRESETS).join(", ")}, or a name from defineWidths())`);
     }
     stops.push([px, String(v)]);
   }
@@ -113,8 +157,8 @@ export function toVars(options, keys) {
       if (key === "colStart" || key === "colEnd") vars["--_pt-fluid-cols"] = "1"; // rows keep these on mobile
       continue;
     }
-    vars[toCssName(key)] =
-      typeof value === "number" && key in STYLE_PROPS ? `${value}px` : String(value);
+    const bare = typeof value === "number" || /^-?[\d.]+$/.test(value);
+    vars[toCssName(key)] = bare && key in STYLE_PROPS && key !== "blend" ? `${value}px` : String(value);
   }
   return vars;
 }
@@ -146,8 +190,5 @@ export function pick(props, keys) {
 }
 
 export function overlapClass(overlap) {
-  if (overlap === "desktop" || overlap === "mobile") {
-    return `pt-layer--overlap-${overlap}`;
-  }
   return overlap ? "pt-layer--overlap" : "";
 }

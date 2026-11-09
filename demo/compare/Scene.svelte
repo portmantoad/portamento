@@ -36,11 +36,11 @@
   </Anim>
 </Layer>
 
-<Section timed fadeDuration="1.2s" triggerInset="25dvh" style="min-height: 120lvh">
+<Section timed fadeDuration="1.2s" triggerInset="25dvh" stackBelow="900.02px" style="min-height: 120lvh">
   <Layer pinned alignX={0.8} alignY={{ xs: 0.8, xl: 0.3 }}>
     <span class="tag" data-t="timed">timed fade</span>
   </Layer>
-  <Layer overlap="desktop" colStart={8} colEnd={13} alignY={0.2}>
+  <Layer overlap colStart={8} colEnd={13} alignY={0.2}>
     <p class="card" data-t="ovl">Overlaps on desktop only.</p>
   </Layer>
   <Layer fade colStart={2} colEnd={7} alignX={0} style="min-height: 100lvh">
