@@ -65,8 +65,10 @@ however the CSS is written.
 
 `demo/compare/` builds the same scene four
 ways (custom elements, Svelte, React, and bare classes), and they render
-identically. Every option and its default is listed in the
-[reference](#reference) at the end.
+identically. [Recipes](#9-recipes) has copy-paste versions of a pinned hero,
+a fade section and horizontal scrolling (`demo/recipes/` runs them), and
+every option and its default is listed in the [reference](#reference) at
+the end.
 
 ## 1. Setup
 
@@ -277,6 +279,10 @@ section's `fade-duration` or the layer's own ([Fades](#7-fades)). Anything
 animated on or inside a pinned layer uses the section's timeline by
 default, because a pinned element never moves through the viewport, so
 `view()` wouldn't do anything.
+
+A pinned layer is `position: fixed`, so it paints over anything unpositioned
+that comes after it. Put what should scroll over it in a group, which is
+positioned ([A pinned hero](#a-pinned-hero)).
 
 **Parallax** is an element's apparent speed relative to the page:
 `--pt-parallax` (`parallax`), 1 = normal, 2 = twice as fast. In normal
@@ -826,6 +832,111 @@ on one property have costs:
   view and brightening after (1 → 0.5 → 1) isn't.
 - With `add` composition the out stacks on the hold, which is only right
   when the hold is the resting value (`0px`, `1`, `0deg`, `none`).
+
+## 9. Recipes
+
+Three common patterns, written with the custom elements; the components
+take the same options as props. [`demo/recipes`](demo/recipes/index.html)
+runs all three.
+
+### A pinned hero
+
+A full-screen picture that stays put while the title and text scroll over
+it, then fades out as its section leaves:
+
+```html
+<pt-section>
+  <pt-layer pinned>
+    <img src="hero.jpg" alt="…" style="width: 100vw; height: 100lvh; object-fit: cover">
+  </pt-layer>
+  <pt-group>
+    <pt-layer col-start="2" col-end="700:13 700:9" min-height="100lvh" align-x="0" align-y="0.8">
+      <h1>Title</h1>
+    </pt-layer>
+    <pt-layer col-start="700:2 700:7" col-end="13" min-height="100lvh" align-x="1">
+      <p>Text that scrolls over the picture.</p>
+    </pt-layer>
+  </pt-group>
+</pt-section>
+```
+
+- The text is in a group because a group is positioned, and a pinned layer
+  is `position: fixed`: positioned elements paint over unpositioned ones
+  whatever the order, so text in plain layers would end up *under* the
+  picture.
+- Each text layer is a screen tall, so the picture holds for about two
+  screens of scrolling. Add layers, or make them taller, to hold it longer.
+- It fades out when the section's bottom passes the middle of the screen;
+  move that with [`trigger-inset`](#8-timing-and-triggers).
+
+### A fade section
+
+Text that fades in as its section reaches the middle of the screen and out
+as it leaves, beside a picture that fades and rises into place as it enters:
+
+```html
+<pt-section>
+  <pt-row min-height="100lvh">
+    <pt-layer fade col-start="2" col-end="7" align-x="0">
+      <h2>Heading</h2>
+      <p>Fades in and out with the section.</p>
+    </pt-layer>
+    <pt-layer col-start="8" col-end="13">
+      <pt-anim opacity-start="0" y-start="3rem" range="entry 20% entry 100%" ease="ease-out">
+        <img src="photo.jpg" alt="…" width="1200" height="900" style="width: 100%; height: auto">
+      </pt-anim>
+    </pt-layer>
+  </pt-row>
+</pt-section>
+```
+
+- `fade` follows the section, so the section needs some height to stay in
+  view: here a screen (`min-height` on the row). A short section is in view
+  only for a moment.
+- Add `timed` to the section to fade over a set time once it crosses the
+  line, instead of over a stretch of scrolling ([Fades](#7-fades)).
+- The picture fades on its own, over its own entry, so it can lead or
+  follow the text.
+
+### Horizontal scrolling
+
+A row of panels that slides sideways while the reader scrolls down:
+
+```html
+<pt-section class="hscroll">
+  <pt-layer pinned bleed align-x="0">
+    <pt-anim class="strip" range="contain" x-end="calc(100vw - 100%)">
+      <img src="1.jpg" alt="…"> <img src="2.jpg" alt="…"> <img src="3.jpg" alt="…">
+    </pt-anim>
+  </pt-layer>
+</pt-section>
+```
+
+```css
+.hscroll { height: 400lvh; }   /* the scroll distance: taller is slower */
+.strip { display: flex; gap: 4vw; padding: 0 8vw; height: 100lvh; align-items: center; }
+.strip > * { flex: none; width: min(70vw, 40rem); }
+
+/* where the strip can't move (reduced motion, or no scroll timelines),
+   unpin it into a column, so every panel can still be reached */
+@media (prefers-reduced-motion: reduce) {
+  .hscroll { height: auto; }
+  .hscroll > pt-layer { position: relative; height: auto; opacity: 1; }
+  .strip { flex-direction: column; height: auto; padding: 4rem 8vw; }
+}
+@supports not (animation-timeline: view()) {
+  /* the same three rules */
+}
+```
+
+- Anything inside a pinned layer runs on its section's timeline, and
+  `contain` is the stretch while the section covers the screen. Over it the
+  strip moves left by its own width (`100%`) less the screen's (`100vw`),
+  so the last panel ends at the right edge.
+- `bleed` keeps the strip at its full width instead of squeezing it into
+  the layer, and `align-x="0"` starts it at the left.
+- Pinned layers ignore the pointer, so links in the strip need
+  `pointer-events: auto` on them.
 
 ## How it works
 
