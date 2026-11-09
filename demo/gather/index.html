@@ -46,21 +46,28 @@
     </style>
   </head>
   <body>
+    <!--
+      Phone layout: values like col-start="700:2 700:7" are the phone value
+      below 700px and the desktop one from 700px up. On phones the people,
+      asides and copy get the full width, the dinner collage stacks, images
+      stagger and bleed off the edges, and the motion is gentler.
+    -->
+
     <!-- Meeting -->
     <pt-section timed fade-duration="500ms" style="z-index: 2">
       <pt-layer pinned style="--pt-fade-duration: 1.5s">
         <div style="width: 100vw; height: 100lvh; background: #fff"></div>
       </pt-layer>
       <!-- the old components' parallax 1.5 on a pinned layer: +50lvh to -50lvh across the section -->
-      <pt-layer pinned col-start="6" col-end="13" align-y="0">
-        <pt-anim y-start="50lvh" y-end="-50lvh"><img style="border-radius: 50%" src="img/dancers.jpg" width="1000" height="1000" alt="Dancers" /></pt-anim>
+      <pt-layer pinned col-start="700:5 700:6" col-end="700:14 700:13" align-y="0">
+        <pt-anim y-start="700:25lvh 700:50lvh" y-end="700:-25lvh 700:-50lvh"><img style="border-radius: 50%" src="img/dancers.jpg" width="1000" height="1000" alt="Dancers" /></pt-anim>
       </pt-layer>
 
       <pt-group>
-        <pt-layer align-x="0" col-start="2" col-end="6">
+        <pt-layer align-x="0" col-start="2" col-end="700:11 700:6">
           <img style="width: min(85vw, 30rem)" src="img/logo.png" width="1476" height="488" alt="Gather" />
         </pt-layer>
-        <pt-layer overlap col-start="7" col-end="13" align-y="1">
+        <pt-layer overlap col-start="700:8 700:7" col-end="700:14 700:13" align-y="1">
           <div style="display: grid; grid-template-rows: 5fr 3fr 2fr; height: 100%">
             <img style="grid-area: 2 / 1 / 3 / 2; height: 100%; width: 100vw" src="img/sheetmusic.svg" width="1600" height="127" alt="" />
           </div>
@@ -85,8 +92,8 @@
         <p class="lead" style="margin-bottom: 0.75em">in the world before the internet...</p>
       </pt-layer>
 
-      <pt-layer pinned col-start="7" col-end="13" style="top: calc(min(70vw, calc(100lvh - min(12rem, 40vw))) - 1rem); height: max(calc(100lvh - 70vw), min(12rem, 40vw))">
-        <pt-anim range="exit-crossing" y-end="-75lvh">
+      <pt-layer pinned col-start="700:2 700:7" col-end="13" style="top: calc(min(70vw, calc(100lvh - min(12rem, 40vw))) - 1rem); height: max(calc(100lvh - 70vw), min(12rem, 40vw))">
+        <pt-anim range="exit-crossing" y-end="700:-40lvh 700:-75lvh">
           <div style="display: flex; width: 100vw; max-width: 100%">
             <img style="width: min(12rem, 40vw); align-self: center" src="img/guy.png" width="808" height="808" alt="A guy" />
             <div style="flex-grow: 1; margin: 4rem -3rem; border-top: 0.5rem dotted var(--color-green)"></div>
@@ -110,17 +117,17 @@
       </pt-group>
 
       <pt-layer min-height="30lvh"></pt-layer>
-      <pt-layer col-start="8" col-end="12" align-x="0">
-        <pt-anim parallax="1.8"><p class="aside" style="color: var(--color-red)">(She looks cute)</p></pt-anim>
+      <pt-layer col-start="700:2 700:8" col-end="700:13 700:12" align-x="0">
+        <pt-anim parallax="700:1.32 700:1.8"><p class="aside" style="color: var(--color-red)">(She looks cute)</p></pt-anim>
       </pt-layer>
-      <pt-layer col-start="8" col-end="12" align-x="1">
-        <pt-anim parallax="1.95"><p class="aside" style="color: var(--color-blue)">(I like his hair)</p></pt-anim>
+      <pt-layer col-start="700:2 700:8" col-end="700:13 700:12" align-x="1">
+        <pt-anim parallax="700:1.38 700:1.95"><p class="aside" style="color: var(--color-blue)">(I like his hair)</p></pt-anim>
       </pt-layer>
-      <pt-layer col-start="8" col-end="12" align-x=".3">
-        <pt-anim parallax="1.65"><p class="aside" style="color: var(--color-red)">(She laughs at my jokes)</p></pt-anim>
+      <pt-layer col-start="700:2 700:8" col-end="700:13 700:12" align-x=".3">
+        <pt-anim parallax="700:1.26 700:1.65"><p class="aside" style="color: var(--color-red)">(She laughs at my jokes)</p></pt-anim>
       </pt-layer>
-      <pt-layer col-start="8" col-end="12" align-x=".7">
-        <pt-anim parallax="1.75"><p class="aside" style="color: var(--color-blue)">(He smells nice)</p></pt-anim>
+      <pt-layer col-start="700:2 700:8" col-end="700:13 700:12" align-x=".7">
+        <pt-anim parallax="700:1.3 700:1.75"><p class="aside" style="color: var(--color-blue)">(He smells nice)</p></pt-anim>
       </pt-layer>
 
       <pt-group>
@@ -139,39 +146,43 @@
         <div style="width: 100vw; height: 100lvh; background: #f1ece8"></div>
       </pt-layer>
       <pt-section timed trigger-inset="25dvh">
-        <pt-layer pinned col-start="3" col-end="9" blend="color-burn">
-          <pt-anim y-start="50lvh" y-end="-50lvh" rotate-start="-25deg" rotate-end="25deg">
+        <pt-layer pinned col-start="700:2 700:3" col-end="700:13 700:9" blend="color-burn">
+          <pt-anim y-start="700:25lvh 700:50lvh" y-end="700:-25lvh 700:-50lvh" rotate-start="-25deg" rotate-end="25deg">
             <div style="opacity: 0.15; width: 100vh; max-width: 100%; aspect-ratio: 1; border-radius: 50%; background: url(img/60sguys.webp) center / 100% 100%"></div>
           </pt-anim>
         </pt-layer>
-        <pt-layer col-start="3" col-end="12">
-          <pt-anim parallax="1.1"><p style="font-weight: 200; font-size: min(2.5rem, 7.5vw); line-height: 2; margin-bottom: 5rem">Meeting in real life, without any awkward expectations, is a crucial missing step that modern dating apps try to skip over. But without it, the dance just doesn't seem to quite work.</p></pt-anim>
+        <pt-layer col-start="700:2 700:3" col-end="700:13 700:12">
+          <pt-anim parallax="700:1.04 700:1.1"><p style="font-weight: 200; font-size: min(2.5rem, 7.5vw); line-height: 2; margin-bottom: 5rem">Meeting in real life, without any awkward expectations, is a crucial missing step that modern dating apps try to skip over. But without it, the dance just doesn't seem to quite work.</p></pt-anim>
         </pt-layer>
       </pt-section>
 
+      <!-- the blob stays behind; the rest of the collage stacks on phones:
+           photo, copy, then the logos -->
       <pt-group>
-        <pt-layer overlap col-start="8" blend="multiply">
-          <pt-anim timeline="scroll()" parallax-range="normal" parallax="1.2">
+        <pt-layer overlap col-start="700:2 700:8" blend="multiply">
+          <pt-anim timeline="scroll()" parallax-range="normal" parallax="700:1.08 700:1.2">
             <div style="scale: 1.3; translate: -10% -2.5%; background: var(--color-lightblue); border-radius: 50%; width: 100vw; max-width: 100%; aspect-ratio: 1"></div>
           </pt-anim>
         </pt-layer>
-        <pt-layer overlap="desktop" col-start="8" blend="multiply">
-          <img style="border-radius: 50%; width: 100vw; margin-bottom: 1rem" src="img/dinner.jpg" width="1210" height="1215" alt="A dinner" />
-        </pt-layer>
-        <pt-layer col-start="3" col-end="7">
-          <div class="xl" style="font-weight: 200; line-height: 2.5rem">
-            <p>That’s why we want to <span class="script" style="font-size: 1.5em">set you up for a small dinner&thinsp;</span> with 4–6 people around your age that you might be interested in dating, and a few new friends to swap war stories with.</p>
-            <p>Not a job interview, not “speed dating”: a few drinks, a bite to eat, and some conversations for an hour or two. If you meet someone you click with you can ask them on a date. But if not there are worse ways to spend a night out.</p>
-            <p>We use AI matching to try to find people you’ll get along with as much as we can, but at the end of the day we know as well as you that no computer algorithm can really be a substitute for fate.</p>
-            <p>So roll the dice with us: get out there and start meeting people!</p>
-          </div>
-        </pt-layer>
-        <pt-layer overlap="desktop" col-start="8" align-y=".7" blend="multiply" translate-y="25lvh">
-          <pt-anim parallax="1.3"><img style="width: 100vw" src="img/logo_crappy-crop.png" width="562" height="333" alt="" /></pt-anim>
-        </pt-layer>
-        <pt-layer overlap="desktop" col-start="8" align-y=".9" blend="multiply" translate-y="25lvh">
-          <pt-anim parallax="1.15"><img style="width: 100vw" src="img/chaoslogos-1.png" width="1166" height="743" alt="" /></pt-anim>
-        </pt-layer>
+        <pt-group stack-below="700px">
+          <pt-layer overlap col-start="700:4 700:8" blend="multiply">
+            <img style="border-radius: 50%; width: 100vw; margin-bottom: 1rem" src="img/dinner.jpg" width="1210" height="1215" alt="A dinner" />
+          </pt-layer>
+          <pt-layer col-start="700:2 700:3" col-end="700:13 700:7">
+            <div class="xl" style="font-weight: 200; line-height: 2.5rem">
+              <p>That’s why we want to <span class="script" style="font-size: 1.5em">set you up for a small dinner&thinsp;</span> with 4–6 people around your age that you might be interested in dating, and a few new friends to swap war stories with.</p>
+              <p>Not a job interview, not “speed dating”: a few drinks, a bite to eat, and some conversations for an hour or two. If you meet someone you click with you can ask them on a date. But if not there are worse ways to spend a night out.</p>
+              <p>We use AI matching to try to find people you’ll get along with as much as we can, but at the end of the day we know as well as you that no computer algorithm can really be a substitute for fate.</p>
+              <p>So roll the dice with us: get out there and start meeting people!</p>
+            </div>
+          </pt-layer>
+          <pt-layer overlap col-start="700:2 700:8" col-end="700:9 700:14" align-y=".7" blend="multiply" translate-y="700:0lvh 700:25lvh">
+            <pt-anim parallax="700:1.12 700:1.3"><img style="width: 100vw" src="img/logo_crappy-crop.png" width="562" height="333" alt="" /></pt-anim>
+          </pt-layer>
+          <pt-layer overlap col-start="700:6 700:8" align-y=".9" blend="multiply" translate-y="700:0lvh 700:25lvh">
+            <pt-anim parallax="700:1.06 700:1.15"><img style="width: 100vw" src="img/chaoslogos-1.png" width="1166" height="743" alt="" /></pt-anim>
+          </pt-layer>
+        </pt-group>
       </pt-group>
 
       <!-- the live site embedded a sign-up form here -->
