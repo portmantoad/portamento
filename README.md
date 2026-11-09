@@ -192,22 +192,37 @@ There are 14 tracks: 1 is the left gutter, 2 to 13 are the body columns,
 **Phones and wide screens.** Columns and alignment take a value per screen
 width, a *width map*; see [Fluid layouts](#fluid-layouts).
 
-**Hanging off the edge.** `translateX` / `translateY` (`translate-x`,
-`--pt-translate-x`) move a layer, in any unit: a percentage is of the
-layer's own size. To have just the tip of an image poke in from the edge on
-phones, give it a full-bleed layer there and push most of it off:
+**Hanging off the edge.** Two ways, depending on what you want to pin
+down.
+
+*Anchor an edge to a column:* `bleed` (`.pt-layer--bleed`) lets the content
+keep its own width, even wider than the layer, and alignment places it by
+the leftover space, which is now negative: `align-x="1"` puts its right edge
+on the layer's right edge and the rest hangs out to the left, `0` the
+other way round. So "the slice's edge touches column 9 and the rest runs
+off the screen" is:
 
 ```html
-<pt-layer col-start="700:1 700:3" col-end="700:14 700:9" translate-x="700:70% 700:0%">
-  <img src="pizza.jpg" alt="A slice of pizza">
+<pt-layer bleed col-start="1" col-end="700:9 700:9" align-x="1">
+  <img src="pizza.jpg" alt="A slice of pizza" style="width: 120vw">
 </pt-layer>
 ```
+
+The content keeps its own width, so give it one (here 120vw); text in a
+bleeding layer stays on one line.
+
+*Move the whole layer:* `translateX` / `translateY` (`translate-x`,
+`--pt-translate-x`) shift a layer in any unit, a percentage being of the
+layer's own size, e.g. `translate-x="700:70% 700:0%"` to push a full-bleed
+image 70% off the right edge on phones. `rotate` and `scale` work the same
+way (`rotate="-4deg"`, `scale="0.9"`), for the tilted-photo look. All of
+them take width maps.
 
 Sections, groups and rows clip what sticks out sideways (`overflow-x: clip`,
 which, unlike `hidden`, leaves scroll timelines alone), so the page doesn't
 scroll sideways. Only sideways: something placed across the boundary
-between two sections, half in each, still shows. The translate is only set when you use it, since any
-translate makes the layer a stacking context. To send phones a cropped
+between two sections, half in each, still shows. Translate, rotate and scale are only set when you use them, since each
+makes the layer a stacking context. To send phones a cropped
 image instead of hiding most of a big one, use `<picture>` with a
 `media` source.
 
@@ -652,6 +667,8 @@ except where noted.
 | `--pt-col-start` / `--pt-col-end` | `colStart` / `colEnd` (width map ok) | `1` / `14` |
 | `--pt-align-x` / `--pt-align-y` | `alignX` / `alignY` (width map ok) | `0.5` |
 | `--pt-translate-x` / `--pt-translate-y` | `translateX` / `translateY` (width map ok) | none |
+| `--pt-rotate`, `--pt-scale` | `rotate`, `scale` (width map ok) | none |
+| `.pt-layer--bleed` | `bleed` | off |
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
 | `--pt-fluid` (`.pt-fluid` from a stylesheet; not sections or `.pt-anim`) | `fluid` | none |

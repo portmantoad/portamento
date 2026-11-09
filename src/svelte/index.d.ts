@@ -26,6 +26,12 @@ export type LayerProps = Base<LayerOptions> & {
   /** Pin to the viewport while the section is in view. */
   pinned?: boolean;
   overlap?: Overlap;
+  /**
+   * The content keeps its own width, even wider than the layer, and alignX
+   * places it: 1 pins its right edge to the layer's and the rest hangs out
+   * to the left (adds `.pt-layer--bleed`).
+   */
+  bleed?: boolean;
 };
 
 export type SectionProps = Base<SectionOptions> & {

@@ -73,6 +73,10 @@ export interface LayerOptions extends StyleShortcuts, FluidOptions {
   translateX?: Responsive<string>;
   /** Moves the layer vertically. Takes a width map. */
   translateY?: Responsive<string>;
+  /** Rotates the layer, e.g. `"-4deg"`. Takes a width map. */
+  rotate?: Responsive<string>;
+  /** Scales the layer, e.g. `0.9`. Takes a width map. */
+  scale?: Responsive<CssValue>;
 }
 
 export interface SectionOptions extends StyleShortcuts {

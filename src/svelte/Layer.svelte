@@ -9,12 +9,15 @@
   export let alignY = undefined;
   export let translateX = undefined;
   export let translateY = undefined;
+  export let rotate = undefined;
+  export let scale = undefined;
   export let fluid = undefined;
   export let fluidFrom = undefined;
   export let fluidTo = undefined;
   export let minHeight = undefined;
   export let blend = undefined;
   export let pinned = false;
+  export let bleed = false;
   export let overlap = false;
   export let fade = false;
   let className = "";
@@ -22,7 +25,7 @@
   export let style = "";
 
   $: options = {
-    colStart, colEnd, alignX, alignY, translateX, translateY,
+    colStart, colEnd, alignX, alignY, translateX, translateY, rotate, scale,
     fluid, fluidFrom, fluidTo,
     minHeight, blend,
   };
@@ -33,6 +36,7 @@
   this={as}
   class="pt-layer {overlapClass(overlap)} {className}"
   class:pt-layer--pinned={pinned}
+  class:pt-layer--bleed={bleed}
   class:pt-fade={fade}
   style="{vars} {style}"
   {...$$restProps}

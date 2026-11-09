@@ -6,6 +6,8 @@
 @property --pt-align-y { syntax: "<number>"; inherits: false; initial-value: 0.5; }
 @property --pt-translate-x { syntax: "*"; inherits: false; }
 @property --pt-translate-y { syntax: "*"; inherits: false; }
+@property --pt-rotate { syntax: "*"; inherits: false; }
+@property --pt-scale { syntax: "*"; inherits: false; }
 
 .pt-layer,
 pt-layer {
@@ -39,9 +41,15 @@ pt-layer {
   );
 }
 
-/* only when set: any translate makes a stacking context and a containing block */
+/* only when set: each makes a stacking context and a containing block */
 :is(.pt-layer, pt-layer):is([style*="--pt-translate-x"], [style*="--pt-translate-y"]) {
   translate: var(--pt-translate-x, 0px) var(--pt-translate-y, 0px);
+}
+:is(.pt-layer, pt-layer)[style*="--pt-rotate:"] {
+  rotate: var(--pt-rotate);
+}
+:is(.pt-layer, pt-layer)[style*="--pt-scale:"] {
+  scale: var(--pt-scale);
 }
 
 /* whole grid lines; round() is missing before Chrome 125 */
@@ -87,6 +95,20 @@ pt-layer::after {
   min-width: 0;
 }
 
+/* Bleed: the content keeps its own width, even past the layer's, and
+   align-x places it by the leftover space, negative or not (left: x of the
+   layer, translate: back x of itself), so align-x 1 pins its right edge to
+   the layer's and the rest hangs out to the left. */
+:is(.pt-layer--bleed, pt-layer[bleed]) > .pt-layer__inner {
+  width: max-content;
+  position: relative;
+  left: calc(var(--_pt-x) * 100%);
+  translate: calc(var(--_pt-x) * -100%) 0;
+}
+:is(.pt-layer--bleed, pt-layer[bleed]) > .pt-layer__inner > * {
+  flex-shrink: 0;
+}
+
 @property --pt-row-gap { syntax: "*"; inherits: false; }
 
 .pt-row,
@@ -101,6 +123,7 @@ pt-row {
   row-gap: var(--pt-row-gap, 2rem);
   position: relative;
   overflow-x: clip;
+  min-width: 0;
   /* 1 below --pt-stack-below (default: the 900px media query, which includes 900) */
   --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below, 900.02px) - 100vw, 1px)) * 1e5, 1);
 }

@@ -6,7 +6,8 @@ export const STYLE_PROPS = {
 const STYLE_KEYS = Object.keys(STYLE_PROPS);
 
 export const LAYER_KEYS = [
-  "colStart", "colEnd", "alignX", "alignY", "translateX", "translateY",
+  "colStart", "colEnd", "alignX", "alignY",
+  "translateX", "translateY", "rotate", "scale",
   "fluid", "fluidFrom", "fluidTo",
   ...STYLE_KEYS,
 ];
@@ -51,7 +52,8 @@ export function attrToKey(attr) {
 export const WIDTH_PRESETS = { xs: 375, sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536 };
 
 export const RESPONSIVE_KEYS = new Set([
-  "colStart", "colEnd", "alignX", "alignY", "translateX", "translateY", "minHeight", "rowGap",
+  "colStart", "colEnd", "alignX", "alignY", "translateX", "translateY", "rotate", "scale",
+  "minHeight", "rowGap",
   "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",
   "scaleStart", "scaleMid", "scaleEnd", "rotateStart", "rotateMid", "rotateEnd",
   "skewStart", "skewMid", "skewEnd", "opacityStart", "opacityMid", "opacityEnd",

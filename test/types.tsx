@@ -15,7 +15,8 @@ export const ok = (
       <Anim opacityStart={0} opacityMid={1} opacityEnd={0} xMid="0px" filterMid="none" />
       <Anim xStart={{ xs: "-10vw", xl: "-30vw" }} parallax="xs:1 lg:1.4" scaleEnd={{ md: 0.8 }} />
       <Layer fluid="hero-fluid" fluidFrom="320px" fluidTo="1440px" />
-      <Layer colStart={1} colEnd={14} translateX="700:70% 700:0%" translateY="-2rem" />
+      <Layer colStart={1} colEnd={14} translateX="700:70% 700:0%" translateY="-2rem" rotate="xs:-4deg md:0deg" scale={0.9} />
+      <Layer bleed colStart={1} colEnd={9} alignX={1} />
       <Anim opacityMid={0.8} inRange="cover 0% cover 20%" outRange="cover 30% cover 50%" inEase="ease-out" outEase="ease-in" />
     </Layer>
     <Group fade minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="700px" />

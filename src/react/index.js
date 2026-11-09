@@ -16,6 +16,7 @@ const cx = (...names) => names.filter(Boolean).join(" ");
 export function Layer({
   as = "div",
   pinned = false,
+  bleed = false,
   overlap = false,
   fade = false,
   className,
@@ -31,6 +32,7 @@ export function Layer({
       className: cx(
         "pt-layer",
         pinned && "pt-layer--pinned",
+        bleed && "pt-layer--bleed",
         overlapClass(overlap),
         fade && "pt-fade",
         className,

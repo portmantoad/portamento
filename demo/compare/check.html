@@ -292,6 +292,37 @@
           `left ${left.toFixed(1)}, want ${want.toFixed(1)}, page overflow ${overflow}px, untranslated layer: ${plain}`);
       }
 
+      // Bleed: content wider than its layer keeps its width; align-x 1 pins
+      // its right edge to the layer's (the rest hangs out left), 0 its left.
+      // Rotate and scale only apply when set. (The page's <main> is a grid,
+      // which would stretch a section to fit a bleed without min-width: 0.)
+      for (const W of [375, 1000]) {
+        frame.style.width = `${W}px`;
+        frame.style.transform = `scale(${640 / W})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `../fluid/index.html?bleed=${Date.now()}`;
+        await loaded;
+        await sleep(300);
+        const doc = frame.contentDocument, win = frame.contentWindow;
+        const sec = doc.createElement("pt-section");
+        const box = '<div style="width:600px;height:40px;background:#f60"></div>';
+        sec.innerHTML = `<pt-layer id="b1" bleed col-start="1" col-end="9" align-x="1">${box}</pt-layer>
+          <pt-layer id="b0" bleed col-start="6" col-end="14" align-x="0">${box}</pt-layer>
+          <pt-layer id="tilt" rotate="-4deg" scale="0.9"><div>t</div></pt-layer>`;
+        doc.querySelector("main").prepend(sec);
+        await sleep(100);
+        const rect = (id) => doc.getElementById(id).getBoundingClientRect();
+        const content = (id) => doc.querySelector(`#${id} .pt-layer__inner > div`).getBoundingClientRect();
+        const overflow = doc.documentElement.scrollWidth - doc.documentElement.clientWidth;
+        const right = Math.abs(content("b1").right - rect("b1").right), left = Math.abs(content("b0").left - rect("b0").left);
+        check(`${W}px: bleed keeps its width and anchors the aligned edge`,
+          Math.round(content("b1").width) === 600 && right <= 1 && left <= 1 && overflow <= 0,
+          `widths ${Math.round(content("b1").width)}, right-edge gap ${right.toFixed(1)}, left-edge gap ${left.toFixed(1)}, page overflow ${overflow}px`);
+        const tilt = win.getComputedStyle(doc.getElementById("tilt")), plain = win.getComputedStyle(doc.getElementById("b1"));
+        check(`${W}px: rotate and scale apply only when set`, tilt.rotate === "-4deg" && tilt.scale === "0.9" && plain.rotate === "none" && plain.scale === "none",
+          `set: ${tilt.rotate} ${tilt.scale}; unset: ${plain.rotate} ${plain.scale}`);
+      }
+
       // Like the orca in Rooster King: an element at the top of a section,
       // moved up half its height into the section above, stays visible
       // (sections clip sideways only).

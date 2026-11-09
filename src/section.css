@@ -15,9 +15,12 @@ pt-section {
   display: block;
   position: relative;
   view-timeline: --pt-group block;
-  /* translated layers can hang off the screen without widening the page
-     (clip, unlike hidden, doesn't make a scroll container) */
+  /* translated and bleeding layers can hang off the screen without widening
+     the page (clip, unlike hidden, doesn't make a scroll container, so it
+     also doesn't stop a grid or flex parent sizing this to its content:
+     hence min-width) */
   overflow-x: clip;
+  min-width: 0;
 }
 
 .pt-section,
