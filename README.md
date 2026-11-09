@@ -68,7 +68,7 @@ ways (custom elements, Svelte, React, and bare classes), and they render
 identically. Every option and its default is listed in the
 [reference](#reference) at the end.
 
-## 1. Setup in your stack
+## 1. Setup
 
 Every way of writing it produces the same classes and custom properties,
 and the CSS does the rest.
@@ -116,14 +116,12 @@ tag (no build step) turns them into styles:
 
 `<pt-section>`, `<pt-group>`, `<pt-row>`, `<pt-layer>` and `<pt-anim>` use
 light DOM, so your CSS and the scroll timelines reach inside. Their
-attributes only take effect once the script defines them, so until then
-they're laid out but invisible, then fade in over `--pt-reveal-duration`
-(default `0.6s`; none with reduced motion) instead of jumping into place.
-If the script never runs, they show anyway after 3 seconds. Load it early,
-in the `<head>`. To avoid layout shifts while images load, give images
-their `width` and `height`.
-Don't render Svelte or React children into `<pt-layer>`, because moving them
-into its inner wrapper confuses the framework. Use the components instead.
+attributes only take effect once the script defines them, so load it early,
+in the `<head>`; until then they're hidden, then [fade in](#7-fades). To
+avoid layout shifts while images load, give images their `width` and
+`height`. Don't render Svelte or React children into `<pt-layer>`, because
+moving them into its inner wrapper confuses the framework. Use the
+components instead.
 
 Pages opened straight from disk (`file://`) can't load modules, so for those,
 or anywhere without a bundler, there's one classic script,
@@ -142,8 +140,8 @@ so the browser doesn't fetch `src/index.css` and then its three imports:
 </script>
 ```
 
-`npm run build` rebuilds it, and `npm run demo` keeps it current while you
-work.
+`npm run build` rebuilds both, and `npm run demo` keeps the script current
+while you work.
 
 **Under the hood: classes and custom properties.** This is what all of the
 above write, and it works with no JavaScript at all:
@@ -158,7 +156,7 @@ above write, and it works with no JavaScript at all:
 </section>
 ```
 
-Everything works this way, but [width maps](#fluid-layouts) become long
+Everything works this way, but [width maps](#5-screen-widths) become long
 `calc()`s, so this is better generated than written by hand. For pages that
 ship no script, render the Svelte or React components on the server: the
 output is exactly this, options and width maps included as inline styles.
@@ -168,32 +166,86 @@ How the names map: `colStart` (prop) = `col-start` (attribute) =
 and pass `class`/`className`, `style` and any other props through. Both
 packages ship TypeScript types.
 
-**Shortcuts** on layers, sections, groups and rows, in every wrapper:
+Every wrapper also takes four **shortcuts**, each described with its
+feature: [`minHeight` and `height`](#2-sections-and-layers),
+[`blend`](#6-motion-and-effects) and [`fade`](#7-fades).
 
-- `minHeight` / `min-height` sets `min-height`, and `height` sets `height`
-  (a bare number means px). Both take width maps. `height` is handy on a
-  pinned layer that shouldn't be a full screen tall.
-- `blend="multiply"` sets `mix-blend-mode`. It also works on `Anim`,
-  `use:anim` and `anim()`. With classes, use `.pt-blend-multiply` and so on.
-- `fade` follows the section's in-view state (see [Fades](#5-fades)). With
-  classes, use `.pt-fade`.
+### Loading only part of the CSS
+
+`portamento` is all three files; each is also exported on its own:
+
+| File | Gives you | Needs |
+| --- | --- | --- |
+| `portamento/layout.css` | layers, rows, screen widths, overlap, pinning, blend modes | overlap layers need a positioned parent (`.pt-group` from `section.css`, or your own `position: relative`); pinned layers need `section.css` |
+| `portamento/anim.css` | `.pt-anim` and `<pt-anim>` | nothing |
+| `portamento/section.css` | groups, sections, in-view fades, `.pt-fade` | nothing |
+
+Pinned layers need `section.css` twice over: for their fade, and for the
+section's `--pt-group` timeline that animations inside them run on.
+
+### Browsers
+
+Shares of global traffic from caniuse (November 2026):
+
+| | Needs | Share |
+| --- | --- | --- |
+| Everything | Chrome/Edge 115, Safari 26, Firefox 159 (scroll-driven animations) | ~88% |
+| Correct layout, animations at rest | Chrome/Edge 111, Safari 16.4, Firefox 128 (`@property`, `tan()`/`atan2()`, `lvh`, `:is()`) | another ~5% |
+| Correct static layout, width maps step | older: no `@property` (Safari 15.4–16.3, Firefox 108–127) or no `tan()` (Chrome/Edge before 111) | ~2.5% (plus ~2% in browsers caniuse can't place) |
+
+The first row grows fast: most of the gap is iOS 18 users who haven't
+updated yet and Firefox 157–158, released weeks before 159.
+
+Without scroll-driven animations, everything renders in its resting state,
+so content never stays hidden. Timed fades also need container style
+queries. This script covers both cases:
+
+```js
+import { initScrollFallback } from "portamento/fallback";
+const stop = initScrollFallback(); // no-op where the CSS path works
+```
+
+It uses IntersectionObserver to toggle `data-pt-in-view` on each section that
+needs it, reading each section's own `--pt-trigger-inset` so it flips at the
+same place as the CSS. Without container style queries, it also sets
+`data-pt-stacked` on groups below their `--pt-stack-below`, and without
+`tan()`, `data-pt-full-width` on layers below their
+`--pt-full-width-below`. Call it again
+after you add sections. Without it, `--pt-in-view` stays 1, so everything
+shows, and collages stay overlapped at every width.
+
+**If you use pinned layers, the script isn't optional** in those browsers:
+pinned layers are fixed to the viewport, and without the fades every one of
+them shows at once, stacked on top of each other.
+
+In the last row, every option has its default written into the CSS
+(`var(--pt-col-start, 1)`), since without `@property` nothing registers
+one, and the layout is the same as in a current browser. Without `tan()`,
+a width map can't slide, so the custom elements give each one the value
+for the current width instead: each value holds from its width up (the
+first one below that too), switching when the window crosses a width,
+like breakpoints. The Svelte and React components write the sliding
+`calc()`, so their width maps need `tan()`. `full-width-below` there needs
+`initScrollFallback()`, which also covers stacking. `round()` (Chrome
+125) is optional: without it, only width keyframes lose their snapping to
+grid lines.
 
 ## 2. Sections and layers
 
 A page is a stack of **sections**. Inside each one, **layers** hold the
-content and can scroll normally, overlap each other, or pin to the screen.
+content and can scroll normally, overlap each other, or
+[pin to the screen](#3-pinning-and-parallax).
 
 **`.pt-group`** sets `position: relative` and creates a named view timeline,
-`--pt-group`, that anything inside it can animate against
-(`--pt-timeline: --pt-group`).
+`--pt-group`, that anything inside it can [animate against](#8-timing-and-triggers).
 
 **`.pt-section`** is a group that also tracks whether it's on screen, as
-`--pt-in-view` (0 to 1). Pinned layers fade with it.
+[`--pt-in-view`](#8-timing-and-triggers) (0 to 1). Pinned layers fade with it.
 
-**`.pt-layer`** places content on the grid (next section). Its one required
-child, `.pt-layer__inner`, holds the content: one child is placed on its
-own, and several stack like normal content, aligned together as one block.
-Modifiers:
+**`.pt-layer`** places content on the [grid](#4-layout-grid). Its one
+required child, `.pt-layer__inner`, holds the content: one child is placed
+on its own, and several stack like normal content, aligned together as one
+block. Modifiers:
 
 - **`.pt-layer--overlap`** fills its nearest positioned ancestor (a group or
   section) instead of taking up space, so layers can stack. To put it back
@@ -201,30 +253,34 @@ Modifiers:
   above it on a phone, give the group or section a
   [`stack-below`](#stacking-a-collage). For an image *beside* the text, use
   a [row](#rows).
-- **`.pt-layer--stretch`** (`fill`) gives the content the layer's full height:
-  children stretch, and `height: 100%` inside works, e.g. an image cropped
-  to the height of the text beside it. It needs a layer with a height of
-  its own, like an overlap layer.
+- **`.pt-layer--stretch`** (`stretch`) gives the content the layer's full
+  height: children stretch, and `height: 100%` inside works, e.g. an image
+  cropped to the height of the text beside it. It needs a layer with a
+  height of its own, like an overlap layer.
 - **`.pt-layer--pinned`** fixes the layer to the screen while its section is
-  in view, and fades it in and out with the section, over the section's
-  `fade-duration` or the layer's own. Anything animated on
-  or inside a pinned layer uses the section's timeline by default, because a
-  pinned element never moves through the viewport, so `view()` wouldn't do
-  anything.
+  in view; see [Pinning and parallax](#3-pinning-and-parallax).
 
-**Pinned parallax.** Inside a pinned layer, `--pt-parallax` is an exact
-speed: 0.4 moves at 40% of the scroll speed, driven only by the animation.
-The default there is 0 (stays put). A pinned element sits at its laid-out
-position when its section's top reaches the top of the screen, and it keeps
-moving for `--pt-pin-distance` of scrolling (default `1000lvh`).
+**Sizes.** `minHeight` / `min-height` sets `min-height` and `height` sets
+`height`, on layers, sections, groups and rows (a bare number means px).
+Both take [width maps](#5-screen-widths). `height` is handy on a pinned
+layer that shouldn't be a full screen tall, and a `min-height` gives
+[vertical alignment](#4-layout-grid) room to work.
 
-**Section parallax.** Or move a pinned element the way it would move in
-normal flow, relative to its section: `--pt-section-parallax: 1.2`
-(`section-parallax`, `sectionParallax`) runs from 20lvh below its pinned
-spot to 20lvh above it across the section's time on screen, faster than the
-page by the same amount an in-flow 1.2 would be. A backdrop that drifts a
-little against the scroll while its section passes, without leaving the
-screen.
+Don't put `.pt-anim` on a `.pt-section` element itself, because both set
+`animation`. Wrap it instead.
+
+## 3. Pinning and parallax
+
+**`.pt-layer--pinned`** (`pinned`) fixes the layer to the screen while its
+section is in view, and fades it in and out with the section, over the
+section's `fade-duration` or the layer's own ([Fades](#7-fades)). Anything
+animated on or inside a pinned layer uses the section's timeline by
+default, because a pinned element never moves through the viewport, so
+`view()` wouldn't do anything.
+
+**Parallax** is an element's apparent speed relative to the page:
+`--pt-parallax` (`parallax`), 1 = normal, 2 = twice as fast. In normal
+flow, use values of 1 or more. For slower ones, pin the element.
 
 **Use pinning for anything slower than the page.** Slow parallax in normal
 flow has to pull the element *back* against the scroll every frame, and
@@ -242,10 +298,22 @@ moved by the page at all, so there's nothing to disagree with.
 </section>
 ```
 
-Don't put `.pt-anim` on a `.pt-section` element itself, because both set
-`animation`. Wrap it instead.
+**Pinned parallax.** Inside a pinned layer, `--pt-parallax` is an exact
+speed: 0.4 moves at 40% of the scroll speed, driven only by the animation.
+The default there is 0 (stays put). A pinned element sits at its laid-out
+position when its section's top reaches the top of the screen, and it keeps
+moving for `--pt-pin-distance` (`pin-distance`) of scrolling (default
+`1000lvh`).
 
-## 3. Layout grid
+**Section parallax.** Or move a pinned element the way it would move in
+normal flow, relative to its section: `--pt-section-parallax: 1.2`
+(`section-parallax`, `sectionParallax`) runs from 20lvh below its pinned
+spot to 20lvh above it across the section's time on screen, faster than the
+page by the same amount an in-flow 1.2 would be. A backdrop that drifts a
+little against the scroll while its section passes, without leaving the
+screen.
+
+## 4. Layout grid
 
 `.pt-layer` places content on a 12-column grid sized from the viewport. You
 don't need a grid container.
@@ -264,13 +332,13 @@ There are 14 tracks: 1 is the left gutter, 2 to 13 are the body columns,
 0 = left/top, 0.5 = centred (default), 1 = right/bottom. Give the layer a
 `min-height` so vertical alignment has room to work.
 
-**Phones and wide screens.** Columns and alignment take a value per screen
-width, a *width map*; see [Fluid layouts](#fluid-layouts).
+Columns and alignment can take a value per screen width; see
+[Screen widths](#5-screen-widths).
 
-**Hanging off the edge.** Two ways, depending on what you want to pin
-down.
+**Width.** Set `--pt-body-width` (default `min(50rem, 100vw)`) and
+`--pt-col-gap` (default `min(1rem, 3.5vw)`) on `:root`.
 
-*Anchor an edge to a column:* `bleed` (`.pt-layer--bleed`) lets the content
+**Hanging off the edge.** `bleed` (`.pt-layer--bleed`) lets the content
 keep its own width, even wider than the layer, and alignment places it by
 the leftover space, which is now negative: `align-x="1"` puts its right edge
 on the layer's right edge and the rest hangs out to the left, `0` the
@@ -288,133 +356,15 @@ bleeding layer stays on one line. `bleed` on its own is always on; as a
 number it takes width maps, so `bleed="700:1 700:0"` bleeds only below
 700px, e.g. to keep a photo big on phones and crop it at the screen edge
 while it sits normally in its columns on desktop (this needs container
-style queries).
-
-*Move the whole layer:* `translateX` / `translateY` (`translate-x`,
-`--pt-translate-x`) shift a layer in any unit, a percentage being of the
-layer's own size, e.g. `translate-x="700:70% 700:0%"` to push a full-bleed
-image 70% off the right edge on phones. `rotate` and `scale` work the same
-way (`rotate="-4deg"`, `scale="0.9"`), for the tilted-photo look. All of
-them take width maps.
+style queries). To move the whole layer instead, see
+[Moving a whole layer](#moving-a-whole-layer).
 
 Sections, groups and rows clip what sticks out sideways (`overflow-x: clip`,
 which, unlike `hidden`, leaves scroll timelines alone), so the page doesn't
 scroll sideways. Only sideways: something placed across the boundary
-between two sections, half in each, still shows. Translate, rotate and scale are only set when you use them, since each
-makes the layer a stacking context. To send phones a cropped
-image instead of hiding most of a big one, use `<picture>` with a
-`media` source.
-
-**Width.** Set `--pt-body-width` (default `min(50rem, 100vw)`) and
-`--pt-col-gap` (default `min(1rem, 3.5vw)`) on `:root`.
-
-### Fluid layouts
-
-Numeric options can take a value per screen width instead of one value: a
-*width map*. In between those widths the value slides from one to the next;
-below the narrowest and above the widest, it holds.
-
-```svelte
-<Layer colStart={{ xs: 2, 900: 3, "2xl": 5 }} colEnd={{ xs: 13, 900: 10, "2xl": 9 }} alignX={{ xs: 0.5, 900: 0, "2xl": 1 }}>
-  <Anim xStart={{ xs: "-10vw", xl: "-30vw" }} parallax="xs:1 lg:1.4">…</Anim>
-</Layer>
-```
-
-```html
-<pt-layer col-start="xs:2 900:3 2xl:5" col-end="xs:13 900:10 2xl:9" align-x="xs:.5 900:0 2xl:1">
-```
-
-That works for columns, alignment, `minHeight` and `height` (layers,
-sections, groups, rows), `rowGap`, and the animation numbers: offsets, scale, rotate, skew,
-opacity (start, mid and end) and `parallax`. Filters, ranges, easings and
-other non-numeric options don't slide, so they take one value.
-
-Widths are px numbers or presets. The presets are Tailwind's breakpoints,
-`sm` 640, `md` 768, `lg` 1024, `xl` 1280 and `2xl` 1536, plus `xs` 375 for
-phones (Tailwind's unprefixed base covers those, but a fluid layout needs a
-width to slide from). One difference from Tailwind: they're points the
-layout slides between, not "from here up". `"md:3 xl:5"` is 3 at 768px and 5
-at 1280px either way, but in between Tailwind steps and this slides. Each
-option can use its own widths. A plain value (`colStart={3}`) still means
-the same at every width.
-
-- **Columns land on whole grid lines,** so a layer's edges jump from line to
-  line as the width changes. For smooth movement, slide the alignment.
-- **For a hard switch,** give one width two values (in the string form):
-  `alignY="900:0.2 900:0.7"` is 0.2 below 900px and 0.7 from there up.
-- **Values with spaces** are fine inside brackets:
-  `min-height="700:100lvh 700:max(75lvh, 38rem)"`.
-- **Name your own widths** so a layout's switch reads as one word. On the
-  page, `<html data-pt-widths="phone:700">`; in code (before rendering),
-  `defineWidths({ phone: 700 })` from `portamento/react`,
-  `portamento/svelte` or `portamento/elements`. Then
-  `col-start="phone:2 phone:8"` is 2 below 700px and 8 from there up. The
-  demos all switch this way.
-- **Rows:** a child with width-mapped columns keeps them below 900px, where
-  other row children switch to the body width. Children still stack there.
-- **Plain HTML:** the custom elements take width maps as attributes
-  (`<pt-anim x-start="xs:-10vw xl:-30vw">`). With bare classes you'd write
-  the `calc()` below yourself, which is why that's better generated.
-
-[`demo/fluid`](demo/fluid/index.html) shows it; resize the window.
-
-#### Under the hood
-
-A width map becomes one `calc()` of the viewport width, written to the
-option's usual property:
-
-```css
-/* xStart="xs:-10vw xl:-30vw": -10vw up to 375px, sliding to -30vw at 1280px */
---pt-x-start: calc(-10vw + (-30vw - -10vw) * clamp(0, tan(atan2(var(--_pt-vw, 100vw) - 375px, 905px)), 1));
-```
-
-Each further width adds one more `+ (next - this) * clamp(…)` term.
-(`tan(atan2(a, b))` is `a / b` as a plain number, which dividing two lengths
-isn't yet in every browser. `--_pt-vw` is `100vw` registered as a `<length>`,
-so it reaches `atan2()` in px: Chrome up to at least 133 gets `atan2()` wrong
-with viewport units in it.) It's an ordinary computed value, so there's no
-animation, nothing to inject, server rendering just works, and the scroll
-animations read it like any other value; the transform still runs on the
-compositor.
-
-For what width maps can't do, like easing between widths or sliding a
-filter, write width-driven keyframes and name them in `--pt-width-keyframes` (`fluid`
-prop or attribute):
-
-```css
-@keyframes art-width {
-  0%   { width: 100%; animation-timing-function: ease-in; } /*  375px */
-  100% { width: 70%; }                                     /* 1536px */
-}
-```
-
-```html
-<img class="pt-width-keyframes" style="--pt-width-keyframes: art-width">
-```
-
-0% is `--pt-width-keyframes-from` (default `375px`) and 100% is `--pt-width-keyframes-to`
-(default `1536px`), so a stop for width *w* goes at
-(*w* − from) / (to − from). Values that can't slide (a keyword, say) switch
-halfway between their stops. Inline `--pt-width-keyframes` switches it on by itself;
-from a stylesheet, add `.pt-width-keyframes`. These run as a paused animation whose
-position the viewport width sets, so they can't go on a section or a
-`.pt-anim`, which run animations of their own.
-
-### Full width on phones
-
-Below a width you choose, layers can span the whole screen (tracks 1 to 14)
-unless you say otherwise: set `--pt-full-width-below` (`full-width-below`,
-`fullWidthBelow`) on a section, a group, or anything above them; it
-inherits.
-
-```html
-<html style="--pt-full-width-below: 900.02px">   <!-- every layer on the page -->
-<pt-section full-width-below="700px">…</pt-section>  <!-- or one section -->
-```
-
-A layer whose columns have a width map keeps them, so the narrow-screen
-exceptions are the only ones you write. Rows keep their own rule (body
-width when stacked).
+between two sections, half in each, still shows. To send phones a cropped
+image instead of hiding most of a big one, use `<picture>` with a `media`
+source.
 
 ### Rows
 
@@ -454,15 +404,14 @@ around it either way:
   either, the row stacks at 900px). Give a stacked image its narrow-screen
   columns with a width map that switches at the same width, e.g.
   `col-start="xs:2 700:7 700:8"`, so it doesn't jump to the full width.
-- A row is positioned, so an `overlap` layer inside it covers the row, which
-  makes a background that follows the row's height.
-
 - **A grid that wraps:** `flow` (`.pt-row--flow`, `<pt-row flow>`) lets the
   children fill rows the way plain grid items do. Each one goes on the first
   row, at or after the one before it, where its columns are free, so two
   that fit side by side share a row and the next one wraps below. Use it to
   lay out a whole section as one grid. `--pt-row-gap` spaces those rows, and
   the row still stacks on narrow screens unless `stack-below` says otherwise.
+- A row is positioned, so an `overlap` layer inside it covers the row, which
+  makes a background that follows the row's height.
 
 Children don't have to be layers: any element with `--pt-col-start` /
 `--pt-col-end` is placed the same way. Use a layer when you want the
@@ -496,9 +445,114 @@ It works in CSS alone wherever container style queries do (Chrome 111+,
 Safari 18+, Firefox 151+). Media queries can't read custom properties, so
 the group turns its width into a 0/1 flag that a style query reads. In
 older browsers, `initScrollFallback()` covers it with `matchMedia`
-([Accessibility and browser support](#7-accessibility-and-browser-support)).
+([Browsers](#browsers)).
 
-## 4. Motion and effects
+## 5. Screen widths
+
+Numeric options can take a value per screen width instead of one value: a
+*width map*. In between those widths the value slides from one to the next;
+below the narrowest and above the widest, it holds.
+
+```svelte
+<Layer colStart={{ xs: 2, 900: 3, "2xl": 5 }} colEnd={{ xs: 13, 900: 10, "2xl": 9 }} alignX={{ xs: 0.5, 900: 0, "2xl": 1 }}>
+  <Anim xStart={{ xs: "-10vw", xl: "-30vw" }} parallax="xs:1 lg:1.4">…</Anim>
+</Layer>
+```
+
+```html
+<pt-layer col-start="xs:2 900:3 2xl:5" col-end="xs:13 900:10 2xl:9" align-x="xs:.5 900:0 2xl:1">
+```
+
+That works for columns, alignment, `minHeight` and `height` (layers,
+sections, groups, rows), `rowGap`, and the animation numbers: offsets,
+scale, rotate, skew, opacity (start, hold and end) and `parallax`. Filters,
+ranges, easings and other non-numeric options don't slide, so they take one
+value.
+
+**Presets.** Widths are px numbers or presets. The presets are Tailwind's
+breakpoints, `sm` 640, `md` 768, `lg` 1024, `xl` 1280 and `2xl` 1536, plus
+`xs` 375 for phones (Tailwind's unprefixed base covers those, but a value
+that slides needs a width to slide from). One difference from Tailwind:
+they're points the layout slides between, not "from here up". `"md:3 xl:5"`
+is 3 at 768px and 5 at 1280px either way, but in between Tailwind steps and
+this slides. Each option can use its own widths. A plain value
+(`colStart={3}`) still means the same at every width.
+
+- **Columns land on whole grid lines,** so a layer's edges jump from line to
+  line as the width changes. For smooth movement, slide the alignment.
+- **For a hard switch,** give one width two values (in the string form):
+  `alignY="900:0.2 900:0.7"` is 0.2 below 900px and 0.7 from there up.
+- **Values with spaces** are fine inside brackets:
+  `min-height="700:100lvh 700:max(75lvh, 38rem)"`.
+- **Name your own widths** so a layout's switch reads as one word. On the
+  page, `<html data-pt-widths="phone:700">`; in code (before rendering),
+  `defineWidths({ phone: 700 })` from `portamento/react`,
+  `portamento/svelte` or `portamento/elements`. Then
+  `col-start="phone:2 phone:8"` is 2 below 700px and 8 from there up. The
+  demos all switch this way.
+- **Rows:** a child with width-mapped columns keeps them below 900px, where
+  other row children switch to the body width. Children still stack there.
+- **Plain HTML:** the custom elements take width maps as attributes
+  (`<pt-anim x-start="xs:-10vw xl:-30vw">`). With bare classes you'd write
+  the `calc()` below yourself, which is why that's better generated.
+
+[`demo/fluid`](demo/fluid/index.html) shows it; resize the window.
+
+**Under the hood,** a width map becomes one `calc()` of the viewport width,
+written to the option's usual property:
+
+```css
+/* xStart="xs:-10vw xl:-30vw": -10vw up to 375px, sliding to -30vw at 1280px */
+--pt-x-start: calc(-10vw + (-30vw - -10vw) * clamp(0, tan(atan2(var(--_pt-vw, 100vw) - 375px, 905px)), 1));
+```
+
+Each further width adds one more `+ (next - this) * clamp(…)` term.
+(`tan(atan2(a, b))` is `a / b` as a plain number, which dividing two lengths
+isn't yet in every browser. `--_pt-vw` is `100vw` registered as a `<length>`,
+so it reaches `atan2()` in px: Chrome up to at least 133 gets `atan2()` wrong
+with viewport units in it.) It's an ordinary computed value, so there's no
+animation, nothing to inject, server rendering just works, and the scroll
+animations read it like any other value; the transform still runs on the
+compositor.
+
+For what width maps can't do, like easing between widths or sliding a
+filter, write [width keyframes](#width-keyframes).
+
+### Full width on phones
+
+Below a width you choose, layers can span the whole screen (tracks 1 to 14)
+unless you say otherwise: set `--pt-full-width-below` (`full-width-below`,
+`fullWidthBelow`) on a section, a group, or anything above them; it
+inherits.
+
+```html
+<html style="--pt-full-width-below: 900.02px">   <!-- every layer on the page -->
+<pt-section full-width-below="700px">…</pt-section>  <!-- or one section -->
+```
+
+A layer whose columns have a width map keeps them, so the narrow-screen
+exceptions are the only ones you write. Rows keep their own rule (body
+width when stacked).
+
+### Keeping your place on resize
+
+When the window's width changes, everything above the reader changes
+height (columns, width maps, rows stacking), but the browser keeps the same
+pixel scroll position, so the page slides under them. Browsers' own scroll
+anchoring is meant to fix this, but Safari doesn't have it and the others
+turn it off when layout like stacking moves elements. This opt-in helper
+keeps whatever was in the middle of the screen in the middle:
+
+```js
+import { keepPlaceOnResize } from "portamento/anchor";
+const stop = keepPlaceOnResize();
+```
+
+It notes the place once scrolling settles (nothing runs while you scroll)
+and restores it on width changes only, since phone toolbars change the
+height mid-scroll.
+
+## 6. Motion and effects
 
 Put `.pt-anim` on any element and describe where it starts and ends. Anything
 you leave out stays put. It doesn't need its own wrapper: a list item, a
@@ -509,28 +563,16 @@ since the class works on any tag), or use `<pt-anim>` around it.
 options, `<pt-layer pinned x-end="-2vw" range="exit">`, and it gets
 `.pt-anim`. That moves the layer's whole box, on its own timeline (or the
 section's, when pinned), which is what a wrapper inside it can't do when the
-layer is taller than its content. Not together with `fluid`, which is an
-animation too.
+layer is taller than its content. Not together with
+[width keyframes](#width-keyframes), which are an animation too.
 
 The channels run at the same time:
 
 - **Transform:** `--pt-x-start`/`-end`, `--pt-y-*`, `--pt-scale-*`,
   `--pt-rotate-*`, `--pt-skew-*`
 - **Filter:** `--pt-filter-start`/`-end`, e.g. `blur(20px)`
-- **Opacity:** `--pt-opacity-start`/`-end` (see [Fades](#5-fades))
-
-Each of those also takes an optional `-mid` (see below).
-
-Each channel only runs on elements that use it: an animation from nothing
-to nothing still updates every frame, and a filter one costs as much as a
-real filter, which on a page with a thousand animated elements is a third
-of the frame rate. Variables in the element's inline style switch their
-channel on by themselves, which covers the components, `use:anim`, `anim()`,
-`<pt-anim>` and inline `style="…"`. Set from a stylesheet, they also need
-the channel's class: `.pt-anim--transform`, `.pt-anim--parallax`,
-`.pt-anim--filter` or `.pt-anim--opacity` (a channel's `-mid` class, below,
-does it too).
-- **Parallax:** `--pt-parallax`
+- **Opacity:** `--pt-opacity-start`/`-end` (see [Fades](#7-fades))
+- **Parallax:** `--pt-parallax` (see [Pinning and parallax](#3-pinning-and-parallax))
 - **Extra:** `--pt-extra`, any animation shorthand with your own `@keyframes`:
 
 ```css
@@ -540,7 +582,20 @@ does it too).
 }
 ```
 
-**In, hold, out.** Give a channel a middle value and it animates in as the
+Transform, filter and opacity also take an optional `-hold` (see below).
+When and how fast each one runs is in [Timing and triggers](#8-timing-and-triggers).
+
+Each channel only runs on elements that use it: an animation from nothing
+to nothing still updates every frame, and a filter one costs as much as a
+real filter, which on a page with a thousand animated elements is a third
+of the frame rate. Variables in the element's inline style switch their
+channel on by themselves, which covers the components, `use:anim`, `anim()`,
+`<pt-anim>` and inline `style="…"`. Set from a stylesheet, they also need
+the channel's class: `.pt-anim--transform`, `.pt-anim--parallax`,
+`.pt-anim--filter` or `.pt-anim--opacity` (a channel's `-hold` class, below,
+does it too).
+
+**In, hold, out.** Give a channel a hold value and it animates in as the
 element enters the viewport, holds while it's in view, and animates out as
 it leaves:
 
@@ -552,80 +607,97 @@ it leaves:
 <Anim as="p" xStart="-20vw" xHold="0px" xEnd="20vw" opacityStart={0} opacityHold={1} opacityEnd={0}>
 ```
 
-Every transform part, the filter and the opacity take a mid
+Every transform part, the filter and the opacity take a hold
 (`--pt-x-hold`, `--pt-filter-hold`, `--pt-opacity-hold`, …). Channels without
 one keep going straight from start to end. A few details:
 
-- CSS can't add a keyframe only when a variable is set, so a mid switches its
-  channel to a second set of keyframes. A mid in the element's inline style
-  does this automatically, and that covers the components, `use:anim`,
-  `anim()` and inline `style="…"`. A mid set from a stylesheet also needs the
-  channel's class: `.pt-anim--transform-hold`, `.pt-anim--filter-hold` or
-  `.pt-anim--opacity-hold`.
+- CSS can't add a keyframe only when a variable is set, so a hold switches
+  its channel to a second set of keyframes. A hold in the element's inline
+  style does this automatically, and that covers the components,
+  `use:anim`, `anim()` and inline `style="…"`. A hold set from a stylesheet
+  also needs the channel's class: `.pt-anim--transform-hold`,
+  `.pt-anim--filter-hold` or `.pt-anim--opacity-hold`.
 - By default the in and the out are the timeline's `entry` and `exit`, so
-  mids need a view timeline (the default, or the section's when pinned). The
-  channel's range clips them: at `contain` you'd only see the hold.
+  holds need a view timeline (the default, or the section's when pinned).
+  The channel's range clips them: at `contain` you'd only see the hold. To
+  put the in and the out anywhere, see
+  [Custom in and out](#custom-in-and-out).
 - The channel's easing applies to the in and the out separately, so
   `ease-in-out` eases into the hold and out of it.
-- In the transform channel, parts without a mid hold halfway between their
+- In the transform channel, parts without a hold stop halfway between their
   start and end.
 
-**Custom in and out.** To put the in and the out anywhere, or ease them
-differently, set `inRange` / `outRange` (`--pt-in-range` / `--pt-out-range`)
-or `inEase` / `outEase`:
+### Moving a whole layer
 
-```svelte
-<Anim xStart="-30vw" xHold="0px" xEnd="30vw" opacityStart={0} opacityHold={1} opacityEnd={0}
-      inRange="cover 0% cover 15%" outRange="cover 35% cover 50%"
-      inEase="ease-out" outEase="ease-in">
+`translateX` / `translateY` (`translate-x`, `--pt-translate-x`) shift a
+layer in any unit, a percentage being of the layer's own size, e.g.
+`translate-x="700:70% 700:0%"` to push a full-bleed image 70% off the right
+edge on phones. `rotate` and `scale` work the same way (`rotate="-4deg"`,
+`scale="0.9"`), for the tilted-photo look. All of them take width maps.
+These don't animate with the scroll; they place the layer. They're only set
+when you use them, since each makes the layer a stacking context.
+
+### Width keyframes
+
+For what width maps can't do, like easing between widths or sliding a
+filter, write keyframes driven by the screen width and name them in
+`--pt-width-keyframes` (`widthKeyframes` prop, `width-keyframes`
+attribute):
+
+```css
+@keyframes art-width {
+  0%   { width: 100%; animation-timing-function: ease-in; } /*  375px */
+  100% { width: 70%; }                                     /* 1536px */
+}
 ```
 
-The unset ones default to `entry`, `exit` and the channel's easing. Any
-timeline works, e.g. `timeline="scroll()" inRange="0% 10%" outRange="90% 100%"`.
-These apply to every channel on the element that has a mid, replacing its
-range; channels without a mid keep theirs. Inline they switch on by
-themselves; from a stylesheet, add `.pt-anim--in-out`.
+```html
+<img class="pt-width-keyframes" style="--pt-width-keyframes: art-width">
+```
 
-They run the in and the out as two separate animations, and two animations
-on one property have costs:
+0% is `--pt-width-keyframes-from` (default `375px`) and 100% is
+`--pt-width-keyframes-to` (default `1536px`), so a stop for width *w* goes
+at (*w* − from) / (to − from). Values that can't slide (a keyword, say)
+switch halfway between their stops. Inline `--pt-width-keyframes` switches
+it on by itself; from a stylesheet, add `.pt-width-keyframes`. These run as
+a paused animation whose position the viewport width sets, so they can't go
+on a section or a `.pt-anim`, which run animations of their own.
 
-- Chrome won't composite two transform animations on one element, so an
-  element with a transform mid runs its transform on the main thread, like
-  `add` composition does. Fades lose nothing; they're on the main thread
-  anyway.
-- Opacity multiplies, so the out works as a fraction of the mid:
-  `opacityHold` must be a number above 0 and `opacityEnd` can't be above it.
-  Fading in, holding and fading out (0 → 1 → 0) is fine; dimming while in
-  view and brightening after (1 → 0.5 → 1) isn't.
-- With `add` composition the out stacks on the mid, which is only right when
-  the mid is the resting value (`0px`, `1`, `0deg`, `none`).
+### Stacking with the element's own styles
 
-**Parallax** is the element's apparent speed relative to the page:
-1 = normal, 2 = twice as fast. In normal flow, use values of 1 or more. For
-slower ones, pin the element ([Sections and layers](#2-sections-and-layers)).
-
-**Stacking with the element's own styles.** By default the transform,
-filter and parallax channels *replace* the element's own `transform`,
-`filter` and `translate` (`animation-composition: replace`). That lets the
-browser run transform and parallax off the main thread, so they keep
-tracking the scroll when the page is busy. If an element is positioned with
-its own transform or translate (say `translate: -50% -50%` to centre it),
-set `--pt-composition: add` on it and the animation stacks on top instead,
-at the cost of running on the main thread. The opacity and filter channels
+By default the transform, filter and parallax channels *replace* the
+element's own `transform`, `filter` and `translate`
+(`animation-composition: replace`). That lets the browser run transform and
+parallax off the main thread, so they keep tracking the scroll when the
+page is busy. If an element is positioned with its own transform or
+translate (say `translate: -50% -50%` to centre it), set
+`--pt-composition: add` on it and the animation stacks on top instead, at
+the cost of running on the main thread. The opacity and filter channels
 always run on the main thread. [`demo/bench`](demo/bench/index.html)
 measures the difference.
-
-**Blend modes.** `.pt-blend-multiply`, `-screen`, `-overlay`, `-color-burn`,
-`-hard-light`, `-difference`, `-exclusion`, `-luminosity`, `-plus-lighter`,
-and the rest set `mix-blend-mode`. An element only blends with what's behind
-it *inside its stacking context*, and pinned layers and `.pt-anim` elements
-that move, scale, rotate, filter or fade each create one. To blend a whole pinned layer with the page, put the blend
-on the layer, not on its child.
 
 Animation options never leak: a `.pt-anim` inside another doesn't pick up
 its parent's values.
 
-## 5. Fades
+### Blend modes
+
+`blend="multiply"` (on every wrapper, and on `Anim`, `use:anim` and
+`anim()`) sets `mix-blend-mode`; with classes, `.pt-blend-multiply`,
+`-screen`, `-overlay`, `-color-burn`, `-hard-light`, `-difference`,
+`-exclusion`, `-luminosity`, `-plus-lighter` and the rest. An element only
+blends with what's behind it *inside its stacking context*, and pinned
+layers and `.pt-anim` elements that move, scale, rotate, filter or fade
+each create one. To blend a whole pinned layer with the page, put the blend
+on the layer, not on its child.
+
+### Reduced motion
+
+With `prefers-reduced-motion: reduce`, `.pt-anim` doesn't animate at all,
+and elements stay in their resting state. Section fades still happen,
+because they're opacity changes, not motion, and the custom elements' fade
+in on load is skipped.
+
+## 7. Fades
 
 There are two kinds of fade.
 
@@ -635,12 +707,13 @@ property. CSS can only *add* opacity values together, so animating `opacity`
 directly would fight any opacity the element already has. Filters multiply
 instead: an element with `opacity: 0.8` and `--pt-opacity-start: 0` fades
 from 0 up to 0.8. To fade in, stay, and fade out again, add
-`--pt-opacity-hold: 1` ([In, hold, out](#4-motion-and-effects)).
+`--pt-opacity-hold: 1` ([In, hold, out](#6-motion-and-effects)).
 
-**Things fading with their section:** `--pt-in-view`. Every section sets it
-from 0 to 1 for everything inside. Pinned layers and anything with
-`.pt-fade` (or the `fade` prop/attribute) use it as their opacity. You can
-also use it yourself, e.g. `opacity: var(--pt-in-view)`.
+**Things fading with their section:** a section's
+[`--pt-in-view`](#8-timing-and-triggers) goes from 0 to 1 for everything
+inside it. Pinned layers, and anything with `fade` (`.pt-fade` with
+classes), use it as their opacity. You can also use it yourself, e.g.
+`opacity: var(--pt-in-view)`.
 
 A section fades one of two ways:
 
@@ -648,17 +721,33 @@ A section fades one of two ways:
   `15dvh`) of scrolling, so the fade tracks the scrollbar.
 - **Timed: `.pt-section--timed`** (`timed` prop/attribute). It switches at
   the trigger line and fades over `--pt-fade-duration` (default `1s`), so
-  the fade plays out even if the reader stops scrolling.
+  the fade plays out even if the reader stops scrolling. A pinned layer can
+  set its own `fade-duration`.
 
 Timed mode is still pure CSS. A scroll animation flips a flag on the
 section, a container style query turns that into `--pt-in-view: 1` on its
 children, and because that change comes from a selector rather than an
 animation, it runs an ordinary CSS transition.
 
-## 6. Timing and triggers
+**The custom elements fade in on load.** Their attributes only take effect
+once the script defines them, so until then they're laid out but invisible,
+then fade in over `--pt-reveal-duration` (default `0.6s`; none with reduced
+motion) instead of jumping into place. If the script never runs, they show
+anyway after 3 seconds.
 
-**When a section counts as in view.** `--pt-trigger-inset` is how far into
-the screen the section's edge has to reach:
+## 8. Timing and triggers
+
+**Timelines.** An animation runs against its own pass through the viewport
+by default (`view()`). Anything inside a group or section can run against
+that group's instead: each one creates a named view timeline, `--pt-group`,
+so `--pt-timeline: --pt-group` (`timeline="--pt-group"`) times the
+animation to the whole section. Pinned layers use it by default. Any other
+timeline works too, e.g. `scroll()` for the page.
+
+**When a section counts as in view.** A section's `--pt-in-view` is 1 while
+it's in view and 0 while it isn't, sliding between them over the fade (see
+[Fades](#7-fades)). `--pt-trigger-inset` is how far into the screen the
+section's edge has to reach:
 
 | `--pt-trigger-inset` | In view while the section… |
 | -------------------- | -------------------------- |
@@ -705,85 +794,38 @@ bar needs it. Browsers without scroll timelines keep them at 0.
 Each channel can override them, e.g. `--pt-transform-range`,
 `--pt-filter-ease`, `--pt-opacity-timeline`.
 
-## 7. Accessibility and browser support
+### Custom in and out
 
-**Reduced motion.** With `prefers-reduced-motion: reduce`, `.pt-anim` doesn't
-animate at all, and elements stay in their resting state. Section fades
-still happen, because they're opacity changes, not motion.
+For a channel with a [hold](#6-motion-and-effects), the in and the out are
+the timeline's `entry` and `exit`. To put them anywhere, or ease them
+differently, set `inRange` / `outRange` (`--pt-in-range` / `--pt-out-range`)
+or `inEase` / `outEase`:
 
-**Who gets what.** Shares of global traffic from caniuse (November 2026):
-
-| | Needs | Share |
-| --- | --- | --- |
-| Everything | Chrome/Edge 115, Safari 26, Firefox 159 (scroll-driven animations) | ~88% |
-| Correct layout, animations at rest | Chrome/Edge 111, Safari 16.4, Firefox 128 (`@property`, `tan()`/`atan2()`, `lvh`, `:is()`) | another ~5% |
-| Correct static layout, width maps step | older: no `@property` (Safari 15.4–16.3, Firefox 108–127) or no `tan()` (Chrome/Edge before 111) | ~2.5% (plus ~2% in browsers caniuse can't place) |
-
-The first row grows fast: most of the gap is iOS 18 users who haven't
-updated yet and Firefox 157–158, released weeks before 159.
-
-In the last row, every option has its default written into the CSS
-(`var(--pt-col-start, 1)`), since without `@property` nothing registers
-one, and the layout is the same as in a current browser. Without `tan()`,
-a width map can't slide, so the custom elements give each one the value
-for the current width instead: each value holds from its width up (the
-first one below that too), switching when the window crosses a width,
-like breakpoints. The Svelte and React components write the sliding
-`calc()`, so their width maps need `tan()`. `full-width-below` there needs
-`initScrollFallback()`, which also covers stacking. `round()` (Chrome
-125) is optional: without it, only fluid layouts lose their snapping to
-grid lines.
-
-**Older browsers.** Without scroll-driven animations, everything renders in
-its resting state, so content never stays hidden. Timed fades also need
-container style queries. This script covers both cases:
-
-```js
-import { initScrollFallback } from "portamento/fallback";
-const stop = initScrollFallback(); // no-op where the CSS path works
+```svelte
+<Anim xStart="-30vw" xHold="0px" xEnd="30vw" opacityStart={0} opacityHold={1} opacityEnd={0}
+      inRange="cover 0% cover 15%" outRange="cover 35% cover 50%"
+      inEase="ease-out" outEase="ease-in">
 ```
 
-It uses IntersectionObserver to toggle `data-pt-in-view` on each section that
-needs it, reading each section's own `--pt-trigger-inset` so it flips at the
-same place as the CSS. Without container style queries, it also sets
-`data-pt-stacked` on groups below their `--pt-stack-below`, and without
-`tan()`, `data-pt-full-width` on layers below their
-`--pt-full-width-below`. Call it again
-after you add sections. Without it, `--pt-in-view` stays 1, so everything
-shows, and collages stay overlapped at every width.
+The unset ones default to `entry`, `exit` and the channel's easing. Any
+timeline works, e.g. `timeline="scroll()" inRange="0% 10%" outRange="90% 100%"`.
+These apply to every channel on the element that has a hold, replacing its
+range; channels without a hold keep theirs. Inline they switch on by
+themselves; from a stylesheet, add `.pt-anim--in-out`.
 
-**Keeping your place on resize.** When the window's width changes,
-everything above the reader changes height (columns, width maps, rows
-stacking), but the browser keeps the same pixel scroll position, so the
-page slides under them. Browsers' own scroll anchoring is meant to fix
-this, but Safari doesn't have it and the others turn it off when layout
-like stacking moves elements. This opt-in helper keeps whatever was in the
-middle of the screen in the middle:
+They run the in and the out as two separate animations, and two animations
+on one property have costs:
 
-```js
-import { keepPlaceOnResize } from "portamento/anchor";
-const stop = keepPlaceOnResize();
-```
-
-It notes the place once scrolling settles (nothing runs while you scroll)
-and restores it on width changes only, since phone toolbars change the
-height mid-scroll.
-
-**If you use pinned layers, the script isn't optional** in those browsers:
-pinned layers are fixed to the viewport, and without the fades every one of
-them shows at once, stacked on top of each other.
-
-**Loading only part of the CSS.** `portamento` is all three files; each is
-also exported on its own:
-
-| File | Gives you | Needs |
-| --- | --- | --- |
-| `portamento/layout.css` | layers, rows, fluid layouts, overlap, pinning, blend modes | overlap layers need a positioned parent (`.pt-group` from `section.css`, or your own `position: relative`); pinned layers need `section.css` |
-| `portamento/anim.css` | `.pt-anim` and `<pt-anim>` | nothing |
-| `portamento/section.css` | groups, sections, in-view fades, `.pt-fade` | nothing |
-
-Pinned layers need `section.css` twice over: for their fade, and for the
-section's `--pt-group` timeline that animations inside them run on.
+- Chrome won't composite two transform animations on one element, so an
+  element with a transform hold runs its transform on the main thread, like
+  `add` composition does. Fades lose nothing; they're on the main thread
+  anyway.
+- Opacity multiplies, so the out works as a fraction of the hold:
+  `opacityHold` must be a number above 0 and `opacityEnd` can't be above it.
+  Fading in, holding and fading out (0 → 1 → 0) is fine; dimming while in
+  view and brightening after (1 → 0.5 → 1) isn't.
+- With `add` composition the out stacks on the hold, which is only right
+  when the hold is the resting value (`0px`, `1`, `0deg`, `none`).
 
 ## How it works
 
@@ -803,13 +845,15 @@ Notes for reading or changing the source; none of this is needed to use it.
   (`y` and `1 - y`) is the alignment. Columns round to whole lines with
   `round()`, guarded by `@supports` for browsers without it. A row is a real
   14-track grid with the same tracks.
-- **Animation channels.** `.pt-anim` runs one `animation` list: transform,
-  filter and opacity (each with a second slot, `none` unless an element
-  uses custom in/out ranges), parallax, and the extra slot. Mids swap a
-  channel's keyframes through an attribute selector on the inline style
-  (`[style*="--pt-x-hold"]`), since CSS can't test whether a variable is
-  set. Custom in/out puts the out in the second slot, filling forwards
-  only, so the in shows through before it.
+- **Animation channels.** `.pt-anim` runs one `animation` list: parallax,
+  then transform, filter and opacity (each with a second slot, `none`
+  unless an element uses custom in/out ranges), and the extra slot. Each
+  channel's name is `none` until an attribute selector on the inline style
+  (`[style*="--pt-x-"]`) or the channel's class switches it on, since CSS
+  can't test whether a variable is set; holds swap a channel's keyframes
+  the same way (`[style*="--pt-x-hold"]`). Custom in/out puts the out in
+  the second slot, filling forwards only, so the in shows through before
+  it.
 - **Parallax** is two formulas blended by a 0/1 "pinned" flag. In flow it
   adds ±100lvh × (speed − 1) across `cover`, on top of the page's own
   movement. Pinned, the offset is −speed × the scroll since the section's
@@ -823,13 +867,14 @@ Notes for reading or changing the source; none of this is needed to use it.
 - **Widths as numbers.** `tan(atan2(a, b))` is `a / b` as a plain number, so
   lengths can drive numbers: `--pt-stack-below` becomes a 0/1 flag
   (`× 1e5`, clamped) for a style query, width maps become a `calc()`, and
-  fluid keyframes get a viewport-driven `animation-delay` on a paused
+  width keyframes get a viewport-driven `animation-delay` on a paused
   animation.
 - **The JS is thin.** `props.js` turns options into the same custom
   properties (and width maps into their `calc()`); the custom elements and
-  the Svelte and React components all go through it. `fallback.js` is the
-  only code that runs while you scroll, and only in browsers without scroll
-  timelines.
+  the Svelte and React components all go through it. The custom elements
+  read their attributes once when they connect, then again only when one
+  changes. `fallback.js` is the only code that runs while you scroll, and
+  only in browsers without scroll timelines.
 
 ## Reference
 
@@ -839,8 +884,11 @@ except where noted.
 
 **Classes:** `.pt-anim`, `.pt-group`, `.pt-section`, `.pt-section--timed`,
 `.pt-layer`, `.pt-layer__inner`, `.pt-layer--pinned`, `.pt-layer--overlap`,
-`.pt-layer--stretch`, `.pt-layer--bleed`, `.pt-row`, `.pt-fade`,
-`.pt-blend-<mode>`.
+`.pt-layer--stretch`, `.pt-layer--bleed`, `.pt-row`, `.pt-row--flow`,
+`.pt-fade`, `.pt-blend-<mode>`, `.pt-width-keyframes`, `.pt-progress`,
+`.pt-page-progress`; for stylesheet-set animation options,
+`.pt-anim--{transform,parallax,filter,opacity}`,
+`.pt-anim--{transform,filter,opacity}-hold` and `.pt-anim--in-out`.
 
 **Layers** (`.pt-layer`, `<pt-layer>`, `Layer`)
 
@@ -853,11 +901,11 @@ except where noted.
 | `.pt-layer--bleed`, `--pt-bleed` (0 or 1) | `bleed` (`true`, or a width map) | off |
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap` | `overlap` | off (in flow; `stackBelow` on the group or section turns it off below a width) |
-| `.pt-layer--stretch` | `fill` | off |
+| `.pt-layer--stretch` | `stretch` | off |
 | `.pt-anim` and its options (the layer animates itself) | `xStart`, `parallax`, … as on `Anim` | off |
 | `--pt-full-width-below` (inherits; set on any ancestor) | `fullWidthBelow` on sections, groups, rows | none |
 | `--pt-fade-duration` | `fadeDuration` | the section's (`1s`) |
-| `--pt-width-keyframes` (`.pt-width-keyframes` from a stylesheet; not sections or `.pt-anim`) | `fluid` | none |
+| `--pt-width-keyframes` (`.pt-width-keyframes` from a stylesheet; not sections or `.pt-anim`) | `widthKeyframes` | none |
 | `--pt-width-keyframes-from` / `--pt-width-keyframes-to` | `widthKeyframesFrom` / `widthKeyframesTo` | `375px` / `1536px` |
 | `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
 | `--pt-col-gap` (inherits) | n/a | `min(1rem, 3.5vw)` |
@@ -899,7 +947,7 @@ scale, rotate, skew, opacity and parallax take width maps.
 | `--pt-skew-start` / `--pt-skew-end` | `skewStart` / `skewEnd` | `0deg` |
 | `--pt-filter-start` / `--pt-filter-end` | `filterStart` / `filterEnd` | `none` |
 | `--pt-opacity-start` / `--pt-opacity-end` | `opacityStart` / `opacityEnd` | `1` |
-| `--pt-{x,y,scale,rotate,skew,filter,opacity}-mid` | e.g. `xHold`, `opacityHold` | none: start → end without a hold |
+| `--pt-{x,y,scale,rotate,skew,filter,opacity}-hold` | e.g. `xHold`, `opacityHold` | none: start → end without a hold |
 | `--pt-in-range` / `--pt-out-range` | `inRange` / `outRange` | `entry` / `exit` (setting either: separate in/out animations) |
 | `--pt-in-ease` / `--pt-out-ease` | `inEase` / `outEase` | the channel's easing (likewise) |
 | `--pt-parallax` | `parallax` | `1` (pinned: `0`) |
