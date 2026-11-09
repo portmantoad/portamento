@@ -6,7 +6,7 @@
   <Layer pinned colStart={2} colEnd={13} alignX={0} alignY={0.4}>
     <h1 data-t="title" use:anim={{ parallax: 0.4 }}>portamento</h1>
   </Layer>
-  <Layer overlap colStart={{ m: 3, d: 7 }} colEnd={13} alignX={1} alignY={0.7}>
+  <Layer overlap colStart={{ xs: 3, xl: 7 }} colEnd={13} alignX={1} alignY={0.7}>
     <Anim as="p" class="card" data-t="card" parallax={1.4}>Same scene, four ways.</Anim>
   </Layer>
 </Section>
@@ -37,7 +37,7 @@
 </Layer>
 
 <Section timed fadeDuration="1.2s" triggerInset="25dvh" style="min-height: 120lvh">
-  <Layer pinned alignX={0.8} alignY={{ m: 0.8, d: 0.3 }}>
+  <Layer pinned alignX={0.8} alignY={{ xs: 0.8, xl: 0.3 }}>
     <span class="tag" data-t="timed">timed fade</span>
   </Layer>
   <Layer overlap="desktop" colStart={8} colEnd={13} alignY={0.2}>

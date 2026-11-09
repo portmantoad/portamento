@@ -215,7 +215,7 @@
           bad.length ? `got ${fmt(Object.fromEntries(bad.map((k) => [k, got[k]])))}; want ${fmt(Object.fromEntries(bad.map((k) => [k, want[k]])))}` : "layer and row edges on the nearest grid lines");
       }
 
-      // The width-map card (colStart m:3 d:7) on the nearest grid line.
+      // The width-map card (colStart xs:3 xl:7) on the nearest grid line.
       for (const W of WIDTHS) {
         const cs = Math.round(lerpStops([[375, 3], [1280, 7]], W));
         const got = results[`${W}/classes`].cardLayer[0], want = marginFor(cs, W);

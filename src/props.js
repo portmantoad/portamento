@@ -70,15 +70,20 @@ export function attrToKey(attr) {
  * slides between them (see "Fluid" in layout.css):
  *
  *   colStart: { 375: 2, 900: 3, 1600: 5 }     or "375:2 900:3 1600:5"
- *   alignX: { m: 0.5, d: 0 }                  or "m:.5 d:0"
+ *   alignX: { xs: 0.5, xl: 0 }                or "xs:.5 xl:0"
  *
  * Widths are numbers (px) or presets. The options become one @keyframes
  * per element, from its narrowest width to its widest; widthMapStyles()
  * returns that CSS and the --pt-fluid properties that run it.
  */
 
-/** Named widths for width maps: mobile, tablet, desktop, wide. */
-export const WIDTH_PRESETS = { m: 375, t: 768, d: 1280, w: 1600 };
+/**
+ * Named widths for width maps: Tailwind's breakpoints, plus xs for phones
+ * (Tailwind's unprefixed base covers those; a fluid layout needs a width to
+ * slide from). Unlike Tailwind's, they're points the layout slides between,
+ * not "from here up".
+ */
+export const WIDTH_PRESETS = { xs: 375, sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536 };
 
 /**
  * Options that take width maps, and the property their keyframes set.
@@ -94,7 +99,7 @@ export const RESPONSIVE_PROPS = {
   rowGap: "row-gap",
 };
 
-/** `{ 375: 2, d: 5 }` or `"375:2 d:5"` → `[[375, "2"], [1280, "5"]]`, sorted; anything else → null. */
+/** `{ 375: 2, xl: 5 }` or `"375:2 xl:5"` → `[[375, "2"], [1280, "5"]]`, sorted; anything else → null. */
 export function parseWidthMap(value) {
   let entries;
   if (value && typeof value === "object" && !Array.isArray(value)) {
@@ -109,8 +114,10 @@ export function parseWidthMap(value) {
   }
   const stops = [];
   for (const [width, v] of entries) {
-    const px = WIDTH_PRESETS[width] ?? parseFloat(width);
-    if (!Number.isFinite(px)) throw new Error(`portamento: unknown width "${width}" in a width map`);
+    const px = WIDTH_PRESETS[width] ?? (/^\d+(\.\d+)?(px)?$/.test(width) ? parseFloat(width) : NaN);
+    if (!Number.isFinite(px)) {
+      throw new Error(`portamento: unknown width "${width}" in a width map (use px or ${Object.keys(WIDTH_PRESETS).join(", ")})`);
+    }
     stops.push([px, String(v)]);
   }
   return stops.sort((a, b) => a[0] - b[0]);

@@ -7,7 +7,7 @@ import "portamento/elements";
 
 export const ok = (
   <Section timed fadeDuration="1.5s" triggerInset="25dvh" minHeight={400} blend="multiply">
-    <Layer pinned colStart={2} colEnd={9} alignX={0.2} alignY={{ m: 0.8, d: 0.3 }} overlap="desktop" fade data-x="1">
+    <Layer pinned colStart={2} colEnd={9} alignX={0.2} alignY={{ xs: 0.8, xl: 0.3 }} overlap="desktop" fade data-x="1">
       <Anim as="h1" parallax={0.4} xStart="-30vw" opacityStart={0} range="entry" composition="replace">
         hi
       </Anim>
@@ -16,10 +16,10 @@ export const ok = (
       <Layer fluid="hero-fluid" fluidFrom="320px" fluidTo="1440px" />
       <Anim opacityMid={0.8} inRange="cover 0% cover 20%" outRange="cover 30% cover 50%" inEase="ease-out" outEase="ease-in" />
     </Layer>
-    <Group fade minHeight={{ m: 300, d: "80lvh" }} stackBelow="700px" />
-    <Row rowGap={{ m: "1rem", w: "3rem" }} minHeight={300}>
+    <Group fade minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="700px" />
+    <Row rowGap={{ xs: "1rem", "2xl": "3rem" }} minHeight={300}>
       <Layer colStart={8} colEnd={13} alignY={0} />
-      <Layer colStart={{ m: 3, 900: 2 }} colEnd={7} alignX="m:.5 d:0" />
+      <Layer colStart={{ xs: 3, 900: 2 }} colEnd={7} alignX="xs:.5 xl:0" />
     </Row>
   </Section>
 );
@@ -41,12 +41,12 @@ export const bad8 = <Layer colStartMobile={3} />;
 // @ts-expect-error not a width preset
 export const bad9 = <Layer colStart={{ phone: 2 }} />;
 // @ts-expect-error sections run their own animations, so no width maps
-export const bad10 = <Section minHeight={{ m: 300 }} />;
+export const bad10 = <Section minHeight={{ xs: 300 }} />;
 // @ts-expect-error composition only takes add/replace/accumulate
 export const bad5 = anim({ composition: "multiply" });
 
 const rowProps: Svelte.RowProps = { rowGap: "1rem", fade: true };
-const layerProps: Svelte.LayerProps = { pinned: true, colStart: { m: 2, d: 4 }, alignX: 0, blend: "screen", fade: true };
+const layerProps: Svelte.LayerProps = { pinned: true, colStart: { sm: 2, lg: 4 }, alignX: 0, blend: "screen", fade: true };
 // @ts-expect-error old name: fixed was renamed to pinned
 const badSvelte: Svelte.LayerProps = { fixed: true };
 declare const node: HTMLElement;

@@ -14,13 +14,17 @@ export type BlendMode =
   | "difference" | "exclusion" | "hue" | "saturation" | "color"
   | "luminosity" | "plus-lighter";
 
-/** Named widths: `m` 375px, `t` 768px, `d` 1280px, `w` 1600px. */
-export type WidthPreset = "m" | "t" | "d" | "w";
+/**
+ * Named widths, Tailwind's breakpoints plus `xs`: `xs` 375px, `sm` 640px,
+ * `md` 768px, `lg` 1024px, `xl` 1280px, `2xl` 1536px. Points the layout
+ * slides between, not "from here up".
+ */
+export type WidthPreset = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 
 /**
  * A value per viewport width, sliding between them (columns snap to grid
- * lines). Widths are px numbers or presets: `{ 375: 2, 900: 3, d: 5 }`, or
- * the same as a string, `"375:2 900:3 d:5"`. Below the narrowest and above
+ * lines). Widths are px numbers or presets: `{ 375: 2, 900: 3, xl: 5 }`, or
+ * the same as a string, `"375:2 900:3 xl:5"`. Below the narrowest and above
  * the widest width, the value holds.
  */
 export type WidthMap<T> = { [width: number]: T } & { [P in WidthPreset]?: T };
@@ -50,7 +54,7 @@ export interface FluidOptions {
   fluid?: string;
   /** Width at 0% of the fluid keyframes. Default `375px`. */
   fluidFrom?: string;
-  /** Width at 100% of the fluid keyframes. Default `1600px`. */
+  /** Width at 100% of the fluid keyframes. Default `1536px`. */
   fluidTo?: string;
 }
 

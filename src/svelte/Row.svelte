@@ -14,7 +14,7 @@
   export let as = "div";
   /** space between children when they stack on mobile (default 2rem); takes a width map */
   export let rowGap = undefined;
-  /** min-height; takes a width map, e.g. {{ m: "50lvh", d: "80lvh" }} */
+  /** min-height; takes a width map, e.g. {{ xs: "50lvh", xl: "80lvh" }} */
   export let minHeight = undefined;
   /** name of your own fluid @keyframes (width maps set this for you) */
   export let fluid = undefined;

@@ -10,7 +10,7 @@
  * Refs pass through to the DOM element (React 19 passes `ref` as a prop).
  *
  * Columns, alignment, minHeight and rowGap take width maps, values per
- * viewport width: `colStart={{ m: 2, 900: 3, d: 5 }}`. Those components
+ * viewport width: `colStart={{ xs: 2, 900: 3, xl: 5 }}`. Those components
  * render a small <style> with the generated keyframes inside the element.
  */
 import { createElement } from "react";

@@ -15,7 +15,7 @@
  * What the script adds on top of the CSS:
  *   - attributes become custom properties (`col-start` → `--pt-col-start`),
  *     and `min-height` / `blend` set min-height / mix-blend-mode
- *   - width maps (`col-start="m:2 900:3 d:5"`) become generated keyframes
+ *   - width maps (`col-start="xs:2 900:3 xl:5"`) become generated keyframes
  *   - <pt-layer> wraps its children in the `.pt-layer__inner` element that
  *     horizontal alignment needs
  *
@@ -40,7 +40,7 @@ function syncVars(el, keys) {
     const value = el.getAttribute(toAttr(key));
     if (value != null) options[key] = value;
   }
-  // Width maps (col-start="m:2 d:5") become generated keyframes.
+  // Width maps (col-start="xs:2 xl:5") become generated keyframes.
   ensureKeyframes(widthMapStyles(options, keys).css);
   const vars = toVars(options, keys);
   const mine = applied.get(el) ?? new Set();

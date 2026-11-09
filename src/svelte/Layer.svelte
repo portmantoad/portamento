@@ -1,8 +1,8 @@
 <!--
   <Layer pinned colStart={2} colEnd={9} alignX={0.2} minHeight="80lvh" blend="multiply">…</Layer>
-  <Layer colStart={{ m: 2, 900: 3, d: 5 }} alignX="m:.5 d:0">…</Layer>
+  <Layer colStart={{ xs: 2, 900: 3, xl: 5 }} alignX="xs:.5 xl:0">…</Layer>
   Columns, alignment and minHeight take width maps: values per viewport
-  width (px or a preset: m, t, d, w) that the layout slides between.
+  width (px or a preset: xs, sm, md, lg, xl, 2xl) that the layout slides between.
   overlap: true, or "desktop" / "mobile" to overlap on one side of 900px only.
   fluid: the name of @keyframes that set the layout by viewport width.
   fade: follow the section's in-view state (like .pt-fade).

@@ -193,14 +193,19 @@ slides from one to the next; below the narrowest and above the widest, it
 holds.
 
 ```svelte
-<Layer colStart={{ m: 2, 900: 3, w: 5 }} colEnd={{ m: 13, 900: 10, w: 9 }} alignX={{ m: 0.5, 900: 0, w: 1 }}>
+<Layer colStart={{ xs: 2, 900: 3, "2xl": 5 }} colEnd={{ xs: 13, 900: 10, "2xl": 9 }} alignX={{ xs: 0.5, 900: 0, "2xl": 1 }}>
 ```
 
 ```html
-<pt-layer col-start="m:2 900:3 w:5" col-end="m:13 900:10 w:9" align-x="m:.5 900:0 w:1">
+<pt-layer col-start="xs:2 900:3 2xl:5" col-end="xs:13 900:10 2xl:9" align-x="xs:.5 900:0 2xl:1">
 ```
 
-Widths are px numbers or presets: `m` 375, `t` 768, `d` 1280, `w` 1600. Each
+Widths are px numbers or presets. The presets are Tailwind's breakpoints,
+`sm` 640, `md` 768, `lg` 1024, `xl` 1280 and `2xl` 1536, plus `xs` 375 for
+phones (Tailwind's unprefixed base covers those, but a fluid layout needs a
+width to slide from). One difference from Tailwind: they're points the
+layout slides between, not "from here up". `"md:3 xl:5"` is 3 at 768px and 5
+at 1280px either way, but in between Tailwind steps and this slides. Each
 option can use its own widths. A plain value (`colStart={3}`) still means
 the same at every width.
 
@@ -230,7 +235,7 @@ prop or attribute):
 ```css
 @keyframes art-width {
   0%   { width: 100%; animation-timing-function: ease-in; } /*  375px */
-  100% { width: 70%; }                                     /* 1600px */
+  100% { width: 70%; }                                     /* 1536px */
 }
 ```
 
@@ -239,7 +244,7 @@ prop or attribute):
 ```
 
 0% is `--pt-fluid-from` (default `375px`) and 100% is `--pt-fluid-to`
-(default `1600px`), so a stop for width *w* goes at
+(default `1536px`), so a stop for width *w* goes at
 (*w* − from) / (to − from). Values that can't slide (a keyword, say) switch
 halfway between their stops. Inline `--pt-fluid` switches it on by itself;
 from a stylesheet, add `.pt-fluid`. It sets `animation` on the element, so
@@ -514,7 +519,7 @@ except where noted.
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
 | `--pt-fluid` (`.pt-fluid` from a stylesheet; any element) | `fluid` (set for you by width maps) | none |
-| `--pt-fluid-from` / `--pt-fluid-to` | `fluidFrom` / `fluidTo` | `375px` / `1600px` |
+| `--pt-fluid-from` / `--pt-fluid-to` | `fluidFrom` / `fluidTo` | `375px` / `1536px` |
 | `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
 | `--pt-col-gap` (inherits) | n/a | `min(1rem, 3.5vw)` |
 

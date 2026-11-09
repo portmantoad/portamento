@@ -185,7 +185,7 @@ pt-row {
 /*
  * Fluid: values that slide with the viewport width, between layouts you
  * set at any number of widths. The components and custom elements write
- * this for you from width maps (col-start="m:2 900:3 d:5"); this is the
+ * this for you from width maps (col-start="xs:2 900:3 xl:5"); this is the
  * mechanism underneath, for anything they don't cover.
  *
  * Write the layouts as keyframes, one stop per width, and name them in
@@ -193,13 +193,13 @@ pt-row {
  *
  *   @keyframes hero-fluid {
  *     0%     { --pt-col-start: 2; --pt-col-end: 13; }   375px
- *     42.86% { --pt-col-start: 3; --pt-col-end: 10; }   900px
- *     100%   { --pt-col-start: 5; --pt-col-end: 9; }    1600px
+ *     45.22% { --pt-col-start: 3; --pt-col-end: 10; }   900px
+ *     100%   { --pt-col-start: 5; --pt-col-end: 9; }    1536px
  *   }
  *   <div class="pt-layer" style="--pt-fluid: hero-fluid">
  *
  * 0% is --pt-fluid-from (default 375px) and 100% is --pt-fluid-to (default
- * 1600px); a stop at width w goes at (w - from) / (to - from). Narrower or
+ * 1536px); a stop at width w goes at (w - from) / (to - from). Narrower or
  * wider than that, the values hold. Between stops they slide, with each
  * stop's animation-timing-function if you give one. Anything a keyframe
  * can set works: registered numbers and lengths (alignment, say) slide,
@@ -214,7 +214,7 @@ pt-row {
  */
 @property --pt-fluid { syntax: "*"; inherits: false; }
 @property --pt-fluid-from { syntax: "<length>"; inherits: false; initial-value: 375px; }
-@property --pt-fluid-to { syntax: "<length>"; inherits: false; initial-value: 1600px; }
+@property --pt-fluid-to { syntax: "<length>"; inherits: false; initial-value: 1536px; }
 
 :is(.pt-fluid, [style*="--pt-fluid:"]) {
   animation: var(--pt-fluid, none) 1s linear both paused;

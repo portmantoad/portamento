@@ -10,7 +10,7 @@
   export let as = "div";
   /** below this viewport width, overlap layers drop into the flow, e.g. "700px" */
   export let stackBelow = undefined;
-  /** min-height; takes a width map, e.g. {{ m: "50lvh", d: "80lvh" }} */
+  /** min-height; takes a width map, e.g. {{ xs: "50lvh", xl: "80lvh" }} */
   export let minHeight = undefined;
   /** name of your own fluid @keyframes (width maps set this for you) */
   export let fluid = undefined;
