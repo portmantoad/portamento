@@ -591,6 +591,23 @@ same place as the CSS. Without container style queries, it also sets
 after you add sections. Without it, `--pt-in-view` stays 1, so everything
 shows, and collages stay overlapped at every width.
 
+**Keeping your place on resize.** When the window's width changes,
+everything above the reader changes height (columns, width maps, rows
+stacking), but the browser keeps the same pixel scroll position, so the
+page slides under them. Browsers' own scroll anchoring is meant to fix
+this, but Safari doesn't have it and the others turn it off when layout
+like stacking moves elements. This opt-in helper keeps whatever was in the
+middle of the screen in the middle:
+
+```js
+import { keepPlaceOnResize } from "portamento/anchor";
+const stop = keepPlaceOnResize();
+```
+
+It notes the place once scrolling settles (nothing runs while you scroll)
+and restores it on width changes only, since phone toolbars change the
+height mid-scroll.
+
 **If you use pinned layers, the script isn't optional** in those browsers:
 pinned layers are fixed to the viewport, and without the fades every one of
 them shows at once, stacked on top of each other.

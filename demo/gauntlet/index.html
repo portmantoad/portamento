@@ -287,6 +287,10 @@
 
       import { initScrollFallback } from "../../src/fallback.js";
       initScrollFallback();
+
+      // keep the reader's place when the window is resized (?nokeep to compare without)
+      import { keepPlaceOnResize } from "../../src/anchor.js";
+      if (!new URLSearchParams(location.search).has("nokeep")) keepPlaceOnResize();
     </script>
   </body>
 </html>

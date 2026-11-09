@@ -3,6 +3,7 @@
 import { Layer, Section, Group, Row, Anim, anim } from "portamento/react";
 import * as Svelte from "portamento/svelte";
 import { initScrollFallback } from "portamento/fallback";
+import { keepPlaceOnResize } from "portamento/anchor";
 import "portamento/elements";
 
 export const ok = (
@@ -59,7 +60,8 @@ declare const node: HTMLElement;
 Svelte.anim(node, { parallax: 0.4, opacityStart: 0 });
 
 const stop: () => void = initScrollFallback({ rootMargin: "-25% 0px" });
+const stopKeeping: () => void = keepPlaceOnResize();
 const el: HTMLElement = document.createElement("pt-layer");
 const row: HTMLElement = document.createElement("pt-row");
 const ptAnim: HTMLElement = document.createElement("pt-anim");
-export { rowProps, layerProps, badSvelte, stop, el, row, ptAnim };
+export { rowProps, layerProps, badSvelte, stop, stopKeeping, el, row, ptAnim };

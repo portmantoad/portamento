@@ -349,6 +349,36 @@
         check("an element straddling two sections stays visible", hit === orca, `hit ${hit?.id || hit?.localName}`);
       }
 
+      // keepPlaceOnResize (the Gauntlet page uses it): after narrowing the
+      // window, the point of the layer that was in the middle is still there.
+      {
+        frame.style.width = "1280px";
+        frame.style.transform = `scale(${640 / 1280})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `../gauntlet/index.html?resize=${Date.now()}`;
+        await loaded;
+        await sleep(600);
+        const win = frame.contentWindow, doc = win.document;
+        const layer = doc.querySelectorAll(".gloomtext")[5].closest("pt-layer");
+        const where = () => { const r = layer.getBoundingClientRect(); return (win.innerHeight / 2 - r.top) / r.height; };
+        let r = layer.getBoundingClientRect();
+        win.scrollTo(0, win.scrollY + r.top + r.height * 0.4 - win.innerHeight / 2);
+        await sleep(400); // the helper remembers the place once scrolling settles
+        const before = where();
+        const was = { y: Math.round(win.scrollY), h: doc.documentElement.scrollHeight, w: win.innerWidth };
+        const seen = [];
+        win.addEventListener("resize", () => seen.push(`resize w${win.innerWidth} y${Math.round(win.scrollY)}`));
+        win.addEventListener("scroll", () => seen.push(`scroll y${Math.round(win.scrollY)}`));
+        frame.style.width = "600px";
+        frame.style.transform = `scale(${640 / 600})`;
+        await sleep(400);
+        const after = where();
+        const now = { y: Math.round(win.scrollY), h: doc.documentElement.scrollHeight, w: win.innerWidth };
+        check("resizing keeps the reader's place", Math.abs(after - before) < 0.02,
+          `middle of the screen at ${(before * 100).toFixed(1)}% of the layer before, ${(after * 100).toFixed(1)}% after; ` +
+          `scrollY ${was.y} -> ${now.y}, page ${was.h} -> ${now.h}px, width ${was.w} -> ${now.w}; events: ${seen.slice(0, 8).join(", ")}`);
+      }
+
       // A section nested in one with trigger-inset 0dvh uses its own default (50dvh).
       {
         const outer = document.createElement("pt-section");

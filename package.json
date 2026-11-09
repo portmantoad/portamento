@@ -15,6 +15,10 @@
       "types": "./src/fallback.d.ts",
       "default": "./src/fallback.js"
     },
+    "./anchor": {
+      "types": "./src/anchor.d.ts",
+      "default": "./src/anchor.js"
+    },
     "./elements": {
       "types": "./src/elements.d.ts",
       "default": "./src/elements.js"
