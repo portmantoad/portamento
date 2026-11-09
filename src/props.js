@@ -18,7 +18,7 @@ export const SECTION_KEYS = [
 
 export const GROUP_KEYS = ["stackBelow", "fluid", "fluidFrom", "fluidTo", ...STYLE_KEYS];
 
-export const ROW_KEYS = ["rowGap", "fluid", "fluidFrom", "fluidTo", ...STYLE_KEYS];
+export const ROW_KEYS = ["rowGap", "stackBelow", "fluid", "fluidFrom", "fluidTo", ...STYLE_KEYS];
 
 export const ANIM_KEYS = [
   "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",

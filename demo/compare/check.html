@@ -248,6 +248,26 @@
         check(`${W}px: width-mapped xStart reaches the scroll animation`, Math.abs(tx - want) <= 2, `translateX ${tx.toFixed(1)}, want ${want.toFixed(1)}`);
       }
 
+      // Rows with their own stack width: 700px stays side by side at 800 and
+      // stacks at 600; 1100px stacks at 1000; the default stacks at 900 and not 901.
+      for (const [W, below, stacked] of [[800, "700px", false], [600, "700px", true], [1000, "1100px", true], [901, null, false], [900, null, true]]) {
+        frame.style.width = `${W}px`;
+        frame.style.transform = `scale(${640 / W})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `../fluid/index.html?rows=${Date.now()}`;
+        await loaded;
+        await sleep(300);
+        const doc = frame.contentDocument;
+        const row = doc.createElement("pt-row");
+        if (below) row.setAttribute("stack-below", below);
+        row.innerHTML = `<pt-layer col-start="2" col-end="7"><div style="height:50px">a</div></pt-layer><pt-layer col-start="8" col-end="13"><div style="height:50px">b</div></pt-layer>`;
+        doc.querySelector("main").prepend(row);
+        await sleep(100);
+        const [a, b] = row.children;
+        const isStacked = b.getBoundingClientRect().top >= a.getBoundingClientRect().bottom;
+        check(`${W}px: row with stack-below ${below ?? "(default)"} ${stacked ? "stacks" : "stays side by side"}`, isStacked === stacked, `a ${Math.round(a.getBoundingClientRect().top)}, b ${Math.round(b.getBoundingClientRect().top)}`);
+      }
+
       const passed = checks.filter((c) => c.ok).length;
       document.getElementById("status").innerHTML =
         `<b class="${passed === checks.length ? "pass" : "fail"}">${passed}/${checks.length} checks passed</b>`;

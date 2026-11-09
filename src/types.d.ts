@@ -90,6 +90,8 @@ export interface GroupOptions extends StyleShortcuts, FluidOptions {
 }
 
 export interface RowOptions extends StyleShortcuts, FluidOptions {
+  /** Below this viewport width the children stack, e.g. `"700px"`. Default 900px. */
+  stackBelow?: string;
   /** Space between children when they stack on mobile. Default `2rem`. Takes a width map. */
   rowGap?: Responsive<string>;
 }

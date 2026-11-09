@@ -93,6 +93,8 @@ pt-row {
   column-gap: var(--_pt-gap);
   row-gap: var(--pt-row-gap, 2rem);
   position: relative;
+  /* 1 below --pt-stack-below (default: the 900px media query, which includes 900) */
+  --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below, 900.02px) - 100vw, 1px)) * 1e5, 1);
 }
 :is(.pt-row, pt-row) > * {
   --_pt-cs: var(--pt-col-start);
@@ -117,6 +119,39 @@ pt-row {
     --_pt-cs: min(var(--pt-col-start), 2);
     --_pt-ce: max(var(--pt-col-end), 13);
   }
+}
+/* a row's own stack width overrides the media query either way */
+@container style(--_pt-stacked: 1) {
+  :is(.pt-row, pt-row) > * {
+    grid-row: auto;
+  }
+  :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+    --_pt-cs: min(var(--pt-col-start), 2);
+    --_pt-ce: max(var(--pt-col-end), 13);
+  }
+}
+@container style(--_pt-stacked: 0) {
+  :is(.pt-row, pt-row) > * {
+    grid-row: 1;
+  }
+  :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+    --_pt-cs: var(--pt-col-start);
+    --_pt-ce: var(--pt-col-end);
+  }
+}
+:is(.pt-row, pt-row)[data-pt-stacked] > * {
+  grid-row: auto;
+}
+:is(.pt-row, pt-row)[data-pt-stacked] > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+  --_pt-cs: min(var(--pt-col-start), 2);
+  --_pt-ce: max(var(--pt-col-end), 13);
+}
+:is(.pt-row, pt-row)[data-pt-unstacked] > * {
+  grid-row: 1;
+}
+:is(.pt-row, pt-row)[data-pt-unstacked] > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+  --_pt-cs: var(--pt-col-start);
+  --_pt-ce: var(--pt-col-end);
 }
 
 @property --pt-fluid { syntax: "*"; inherits: false; }
@@ -157,12 +192,12 @@ pt-layer[overlap]:not([overlap="desktop"], [overlap="mobile"]) {
   }
 }
 
-@property --pt-stack-below { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --pt-stack-below { syntax: "*"; inherits: false; }
 @property --_pt-stacked { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 :is(.pt-group, .pt-section, pt-group, pt-section) {
   /* 1 below --pt-stack-below; tan(atan2(a, b)) is a / b as a number */
-  --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below) - 100vw, 1px)) * 1e5, 1);
+  --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below, 0px) - 100vw, 1px)) * 1e5, 1);
 }
 @container style(--_pt-stacked: 1) {
   :is(.pt-group, .pt-section, pt-group, pt-section)

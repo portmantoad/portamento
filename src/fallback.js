@@ -49,17 +49,25 @@ function inViewFallback(root, selector, rootMargin) {
 
 function stackFallback(root) {
   const stops = [];
-  const groups = root.querySelectorAll(".pt-group, .pt-section, pt-group, pt-section");
+  const groups = root.querySelectorAll(
+    ".pt-group, .pt-section, .pt-row, pt-group, pt-section, pt-row",
+  );
   for (const group of groups) {
     const width = lengthToPx(getComputedStyle(group).getPropertyValue("--pt-stack-below"));
     if (!(width > 0)) continue;
+    const isRow = group.matches(".pt-row, pt-row");
     const query = matchMedia(`(max-width: ${width - 0.02}px)`);
-    const sync = () => group.toggleAttribute("data-pt-stacked", query.matches);
+    const sync = () => {
+      group.toggleAttribute("data-pt-stacked", query.matches);
+      // rows stack at 900px by default; this lets one stay side by side below that
+      if (isRow) group.toggleAttribute("data-pt-unstacked", !query.matches);
+    };
     sync();
     query.addEventListener("change", sync);
     stops.push(() => {
       query.removeEventListener("change", sync);
       group.removeAttribute("data-pt-stacked");
+      group.removeAttribute("data-pt-unstacked");
     });
   }
   return () => stops.forEach((stop) => stop());

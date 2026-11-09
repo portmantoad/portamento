@@ -298,7 +298,8 @@ around it either way:
 - **Desktop:** every child sits in one grid row at its columns. The row is as
   tall as its tallest child, and `--pt-align-y` places the others within that
   height. Columns that overlap overlap on purpose, without leaving the flow.
-- **Mobile (900px and below):** children stack in **source order**, so write
+- **Narrow screens (900px and below, or the row's own `stack-below`):**
+  children stack in **source order**, so write
   them in the order they should read on a phone, which is also the order
   screen readers use. Columns decide desktop placement on their own. The
   example above has the image on the right on desktop and above the text on
@@ -307,6 +308,13 @@ around it either way:
   if its desktop columns do, unless its columns are width-mapped. Children
   whose mobile columns fit side by side stay side by side.
 - `--pt-row-gap` (default `2rem`) spaces the stacked children.
+- **Stack where it suits the content:** `stack-below="700px"` (`stackBelow`,
+  `--pt-stack-below`) keeps a row side by side down to 700px; a larger value
+  stacks it sooner. Like the collage stack width below, it needs container
+  style queries, and `initScrollFallback()` covers older browsers (without
+  either, the row stacks at 900px). Give a stacked image its narrow-screen
+  columns with a width map that switches at the same width, e.g.
+  `col-start="xs:2 700:7 700:8"`, so it doesn't jump to the full width.
 - A row is positioned, so an `overlap` layer inside it covers the row, which
   makes a background that follows the row's height.
 
@@ -633,6 +641,7 @@ except where noted.
 | CSS | Prop | Default |
 | --- | ---- | ------- |
 | `--pt-row-gap` | `rowGap` (width map ok) | `2rem` (only used when stacked) |
+| `--pt-stack-below` | `stackBelow` | `900px` (stacks at 900px and below) |
 | children's columns on mobile | width maps | body width, or full bleed if the desktop columns bleed |
 
 **Sections** (`.pt-section`, `<pt-section>`, `Section`)
@@ -643,7 +652,7 @@ except where noted.
 | `--pt-trigger-inset` | `triggerInset` | `50dvh` |
 | `--pt-fade-distance` | `fadeDistance` | `15dvh` |
 | `--pt-fade-duration` | `fadeDuration` | `1s` |
-| `--pt-stack-below` (also on groups) | `stackBelow` | never |
+| `--pt-stack-below` (also on groups and rows) | `stackBelow` | never (rows: `900px`) |
 | `--pt-in-view` (output, inherits) | n/a | `1` outside any section |
 
 **Animation** (`.pt-anim`, `Anim`, `use:anim`, `anim()`). The offsets,
