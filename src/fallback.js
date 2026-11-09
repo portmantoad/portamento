@@ -49,26 +49,37 @@ function inViewFallback(root, selector, rootMargin) {
 }
 
 function stackFallback(root) {
-  const stops = [];
+  const queries = new Map(); // width -> [query, groups]
+  const px = new Map(); // the value as written -> px, so each is measured once
   const groups = root.querySelectorAll(
     ".pt-group, .pt-section, .pt-row, pt-group, pt-section, pt-row",
   );
   for (const group of groups) {
-    const width = lengthToPx(getComputedStyle(group).getPropertyValue("--pt-stack-below"));
+    const value = getComputedStyle(group).getPropertyValue("--pt-stack-below").trim();
+    if (!value) continue;
+    if (!px.has(value)) px.set(value, lengthToPx(value));
+    const width = px.get(value);
     if (!(width > 0)) continue;
-    const isRow = group.matches(".pt-row, pt-row");
-    const query = matchMedia(`(max-width: ${width - 0.02}px)`);
+    if (!queries.has(width)) queries.set(width, [matchMedia(`(max-width: ${width - 0.02}px)`), []]);
+    queries.get(width)[1].push(group);
+  }
+  const stops = [];
+  for (const [query, members] of queries.values()) {
     const sync = () => {
-      group.toggleAttribute("data-pt-stacked", query.matches);
-      // rows stack at 900px by default; this lets one stay side by side below that
-      if (isRow) group.toggleAttribute("data-pt-unstacked", !query.matches);
+      for (const group of members) {
+        group.toggleAttribute("data-pt-stacked", query.matches);
+        // rows stack at 900px by default; this lets one stay side by side below that
+        if (group.matches(".pt-row, pt-row")) group.toggleAttribute("data-pt-unstacked", !query.matches);
+      }
     };
     sync();
     query.addEventListener("change", sync);
     stops.push(() => {
       query.removeEventListener("change", sync);
-      group.removeAttribute("data-pt-stacked");
-      group.removeAttribute("data-pt-unstacked");
+      for (const group of members) {
+        group.removeAttribute("data-pt-stacked");
+        group.removeAttribute("data-pt-unstacked");
+      }
     });
   }
   return () => stops.forEach((stop) => stop());

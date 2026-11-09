@@ -24,6 +24,7 @@
       "default": "./src/elements.js"
     },
     "./standalone": "./dist/portamento.js",
+    "./bundle.css": "./dist/portamento.css",
     "./svelte": {
       "types": "./src/svelte/index.d.ts",
       "svelte": "./src/svelte/index.js",
@@ -46,7 +47,7 @@
   ],
   "scripts": {
     "demo": "vite",
-    "build": "vite build -c vite.standalone.config.js",
+    "build": "vite build -c vite.standalone.config.js && node scripts/bundle-css.mjs",
     "typecheck": "tsc -p test"
   },
   "peerDependencies": {

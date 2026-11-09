@@ -130,7 +130,13 @@ export function parseWidthMap(value) {
   return stops.sort((a, b) => a[0] - b[0]);
 }
 
-const isResponsive = (key, value) => RESPONSIVE_KEYS.has(key) && parseWidthMap(value) !== null;
+// Each key list as a set, made once per list.
+const keySets = new WeakMap();
+const keySet = (keys) => {
+  let set = keySets.get(keys);
+  if (!set) keySets.set(keys, (set = new Set(keys)));
+  return set;
+};
 
 // First value, plus (next - this) × progress per segment; tan(atan2(a, b)) is a / b as a number.
 export function widthMapValue(stops) {
@@ -159,7 +165,9 @@ export function widthMapStep(stops, width) {
 
 export function toVars(options, keys, { width } = {}) {
   const vars = {};
-  for (const key of keys) {
+  const wanted = keySet(keys);
+  for (const key in options) {
+    if (!wanted.has(key)) continue;
     const value = options[key];
     if (value == null || value === false) continue;
     if (key === "bleed" && (value === true || value === "")) continue; // a class, not a value
@@ -170,9 +178,10 @@ export function toVars(options, keys, { width } = {}) {
       vars["--pt-trigger-inset-bottom"] = bottom;
       continue;
     }
-    if (isResponsive(key, value)) {
+    const map = RESPONSIVE_KEYS.has(key) ? parseWidthMap(value) : null;
+    if (map) {
       const px = (v) => (key in STYLE_PROPS && /^-?[\d.]+$/.test(v) ? `${v}px` : v);
-      const stops = parseWidthMap(value).map(([w, v]) => [w, px(v)]);
+      const stops = map.map(([w, v]) => [w, px(v)]);
       vars[toCssName(key)] = width == null ? widthMapValue(stops) : widthMapStep(stops, width);
       if (key === "colStart" || key === "colEnd") vars["--_pt-fluid-cols"] = "1"; // rows keep these on mobile
       continue;
@@ -201,11 +210,10 @@ export function toStyle(options, keys) {
 }
 
 export function pick(props, keys) {
+  const wanted = keySet(keys);
   const picked = {};
   const rest = {};
-  for (const [key, value] of Object.entries(props)) {
-    (keys.includes(key) ? picked : rest)[key] = value;
-  }
+  for (const key in props) (wanted.has(key) ? picked : rest)[key] = props[key];
   return [picked, rest];
 }
 

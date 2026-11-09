@@ -127,10 +127,14 @@ into its inner wrapper confuses the framework. Use the components instead.
 
 Pages opened straight from disk (`file://`) can't load modules, so for those,
 or anywhere without a bundler, there's one classic script,
-`dist/portamento.js`. It defines the elements and puts the helpers on
-`window.portamento`. Put it at the end of the `<body>` (or give it `defer`):
+`dist/portamento.js` (minified, about 4KB gzipped). It defines the elements
+and puts the helpers on `window.portamento`. Put it at the end of the
+`<body>` (or give it `defer`). `dist/portamento.css` is the CSS in one file,
+so the browser doesn't fetch `src/index.css` and then its three imports:
 
 ```html
+<link rel="stylesheet" href="portamento/dist/portamento.css" />
+
 <script src="portamento/dist/portamento.js"></script>
 <script>
   portamento.initScrollFallback();
@@ -517,12 +521,13 @@ The channels run at the same time:
 
 Each of those also takes an optional `-mid` (see below).
 
-The filter and opacity channels only run on elements that use them: a
-running filter animation, even from `none` to `none`, costs as much as a
-real filter, and on a page with a thousand animated elements that's a third
-of the frame rate. Variables in the element's inline style switch them on
-by themselves, which covers the components, `use:anim`, `anim()`,
+Each channel only runs on elements that use it: an animation from nothing
+to nothing still updates every frame, and a filter one costs as much as a
+real filter, which on a page with a thousand animated elements is a third
+of the frame rate. Variables in the element's inline style switch their
+channel on by themselves, which covers the components, `use:anim`, `anim()`,
 `<pt-anim>` and inline `style="…"`. Set from a stylesheet, they also need
+the channel's class: `.pt-anim--transform`, `.pt-anim--parallax`,
 `.pt-anim--filter` or `.pt-anim--opacity` (a channel's `-mid` class, below,
 does it too).
 - **Parallax:** `--pt-parallax`
@@ -614,7 +619,7 @@ measures the difference.
 `-hard-light`, `-difference`, `-exclusion`, `-luminosity`, `-plus-lighter`,
 and the rest set `mix-blend-mode`. An element only blends with what's behind
 it *inside its stacking context*, and pinned layers and `.pt-anim` elements
-each create one. To blend a whole pinned layer with the page, put the blend
+that move, scale, rotate, filter or fade each create one. To blend a whole pinned layer with the page, put the blend
 on the layer, not on its child.
 
 Animation options never leak: a `.pt-anim` inside another doesn't pick up

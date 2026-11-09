@@ -10,6 +10,14 @@ export { defineWidths } from "./props.js";
 
 const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
+// Each element type's attribute name -> option, worked out once.
+const attrMaps = new WeakMap();
+const attrMap = (keys) => {
+  let map = attrMaps.get(keys);
+  if (!map) attrMaps.set(keys, (map = new Map(keys.map((key) => [toAttr(key), key]))));
+  return map;
+};
+
 // What each element set from attributes, so removing one never clears the author's own styles.
 const applied = new WeakMap();
 
@@ -28,11 +36,15 @@ if (!slides) {
   });
 }
 
+// Reads the attributes the element has (not every one it could have), writes
+// the custom properties that changed, removes the ones no longer set, and
+// returns the options it read.
 function syncVars(el, keys) {
+  const names = attrMap(keys);
   const options = {};
-  for (const key of keys) {
-    const value = el.getAttribute(toAttr(key));
-    if (value != null) options[key] = value;
+  for (const { name, value } of el.attributes) {
+    const key = names.get(name);
+    if (key) options[key] = value;
   }
   const vars = toVars(options, keys, slides ? {} : { width: innerWidth });
   if (!slides) {
@@ -47,14 +59,40 @@ function syncVars(el, keys) {
       mine.delete(name);
     }
   }
-  for (const [name, value] of Object.entries(vars)) {
-    el.style.setProperty(name, value);
+  for (const name in vars) {
+    if (el.style.getPropertyValue(name) !== vars[name]) el.style.setProperty(name, vars[name]);
     mine.add(name);
   }
+  return options;
 }
 
 const isBlankText = (node) =>
   node.nodeType === Node.TEXT_NODE && !node.textContent.trim();
+
+// A layer's content goes in a .pt-layer__inner wrapper, including content
+// added later: one observer watches every layer, and layers that connect while
+// the page is still parsing (before their children exist) wrap once it's done.
+function wrap(layer) {
+  let inner = null;
+  for (const child of layer.children) {
+    if (child.classList.contains("pt-layer__inner")) {
+      inner = child;
+      break;
+    }
+  }
+  const strays = Array.from(layer.childNodes).filter(
+    (node) => node !== inner && !isBlankText(node),
+  );
+  if (inner && strays.length === 0) return;
+  if (!inner) {
+    inner = document.createElement("div");
+    inner.className = "pt-layer__inner";
+  }
+  inner.append(...strays);
+  if (inner.parentNode !== layer) layer.append(inner);
+}
+let layerObserver = null;
+const waiting = new Set();
 
 // The elements are hidden until defined; fade them in rather than snap
 // (layout.css), for as long as --pt-reveal-duration, then drop the transition.
@@ -71,46 +109,49 @@ export function defineElements() {
   if (typeof customElements === "undefined") return;
   reveal();
 
-  class PtSection extends HTMLElement {
-    static observedAttributes = SECTION_KEYS.map(toAttr);
+  // While upgrading, the browser reports every attribute one by one and then
+  // connects; reading them all once, on connect, does the same work once.
+  class PtElement extends HTMLElement {
+    #connected = false;
     connectedCallback() {
-      syncVars(this, SECTION_KEYS);
+      this.#connected = true;
+      this.sync();
     }
     attributeChangedCallback() {
-      syncVars(this, SECTION_KEYS);
+      if (this.#connected) this.sync();
+    }
+    sync() {
+      syncVars(this, this.constructor.keys);
     }
   }
+  const observing = (keys) => [...attrMap(keys).keys()];
 
-  class PtGroup extends HTMLElement {
-    static observedAttributes = GROUP_KEYS.map(toAttr);
-    connectedCallback() {
-      syncVars(this, GROUP_KEYS);
-    }
-    attributeChangedCallback() {
-      syncVars(this, GROUP_KEYS);
-    }
+  class PtSection extends PtElement {
+    static keys = SECTION_KEYS;
+    static observedAttributes = observing(SECTION_KEYS);
   }
 
-  class PtRow extends HTMLElement {
-    static observedAttributes = ROW_KEYS.map(toAttr);
-    connectedCallback() {
-      syncVars(this, ROW_KEYS);
-    }
-    attributeChangedCallback() {
-      syncVars(this, ROW_KEYS);
-    }
+  class PtGroup extends PtElement {
+    static keys = GROUP_KEYS;
+    static observedAttributes = observing(GROUP_KEYS);
   }
 
-  class PtLayer extends HTMLElement {
-    static observedAttributes = LAYER_ALL_KEYS.map(toAttr);
-    #observer = null;
+  class PtRow extends PtElement {
+    static keys = ROW_KEYS;
+    static observedAttributes = observing(ROW_KEYS);
+  }
+
+  const LAYER_ANIM_SET = new Set(LAYER_ANIM_KEYS);
+  class PtLayer extends PtElement {
+    static keys = LAYER_ALL_KEYS;
+    static observedAttributes = observing(LAYER_ALL_KEYS);
     #animClass = false;
 
     // Animation attributes animate the layer itself, through .pt-anim
     // (added here, and removed only if it was added here).
-    #sync() {
-      syncVars(this, LAYER_ALL_KEYS);
-      const animated = LAYER_ANIM_KEYS.some((key) => this.hasAttribute(toAttr(key)));
+    sync() {
+      const options = syncVars(this, LAYER_ALL_KEYS);
+      const animated = Object.keys(options).some((key) => LAYER_ANIM_SET.has(key));
       if (animated && !this.classList.contains("pt-anim")) {
         this.classList.add("pt-anim");
         this.#animClass = true;
@@ -121,53 +162,28 @@ export function defineElements() {
     }
 
     connectedCallback() {
-      this.#sync();
-      // While parsing, children may not exist yet when the layer connects.
+      super.connectedCallback();
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => this.#wrap(), {
-          once: true,
-        });
+        if (waiting.size === 0) {
+          document.addEventListener("DOMContentLoaded", () => {
+            for (const layer of waiting) wrap(layer);
+            waiting.clear();
+          }, { once: true });
+        }
+        waiting.add(this);
       } else {
-        this.#wrap();
+        wrap(this);
       }
-      this.#observer = new MutationObserver(() => this.#wrap());
-      this.#observer.observe(this, { childList: true });
-    }
-
-    disconnectedCallback() {
-      this.#observer?.disconnect();
-      this.#observer = null;
-    }
-
-    attributeChangedCallback() {
-      this.#sync();
-    }
-
-    #wrap() {
-      let inner = Array.from(this.children).find((child) =>
-        child.classList.contains("pt-layer__inner"),
-      );
-      const strays = Array.from(this.childNodes).filter(
-        (node) => node !== inner && !isBlankText(node),
-      );
-      if (inner && strays.length === 0) return;
-      if (!inner) {
-        inner = document.createElement("div");
-        inner.className = "pt-layer__inner";
-      }
-      inner.append(...strays);
-      if (inner.parentNode !== this) this.append(inner);
+      layerObserver ??= new MutationObserver((records) => {
+        for (const layer of new Set(records.map((record) => record.target))) wrap(layer);
+      });
+      layerObserver.observe(this, { childList: true });
     }
   }
 
-  class PtAnim extends HTMLElement {
-    static observedAttributes = ANIM_KEYS.map(toAttr);
-    connectedCallback() {
-      syncVars(this, ANIM_KEYS);
-    }
-    attributeChangedCallback() {
-      syncVars(this, ANIM_KEYS);
-    }
+  class PtAnim extends PtElement {
+    static keys = ANIM_KEYS;
+    static observedAttributes = observing(ANIM_KEYS);
   }
 
   for (const [name, ctor] of [
