@@ -1,8 +1,8 @@
 /*
  * pt-anim: declarative scroll-driven animations.
  *
- * Put `.pt-anim` on an element and describe the animation with custom
- * properties. Five animations run at once:
+ * Put `.pt-anim` on an element (or use <pt-anim>) and describe the
+ * animation with custom properties. Five animations run at once:
  *
  *   1. transform  (--pt-x-*, --pt-y-*, --pt-scale-*, --pt-rotate-*, --pt-skew-*)
  *   2. filter     (--pt-filter-start / --pt-filter-end)
@@ -155,9 +155,15 @@
 @property --pt-extra-timeline { syntax: "*"; inherits: false; }
 @property --pt-extra-composition { syntax: "*"; inherits: false; }
 
+/* <pt-anim> (custom elements) is a block, like a div; transforms don't
+   apply to inline boxes. */
+pt-anim {
+  display: block;
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .pt-anim {
+    :is(.pt-anim, pt-anim) {
       /* Context set by .pt-layer--pinned (layout.css): 1 when pinned, and
          the timeline to use by default. */
       --_pt-p: var(--_pt-pinned, 0);
@@ -238,7 +244,7 @@
 
     /* A mid in the inline style, or the channel's class, switches that
        channel to its in-hold-out keyframes. */
-    .pt-anim:is(
+    :is(.pt-anim, pt-anim):is(
         .pt-anim--transform-mid,
         [style*="--pt-x-mid"],
         [style*="--pt-y-mid"],
@@ -248,17 +254,17 @@
       ) {
       --_pt-tk: pt-transform-mid;
     }
-    .pt-anim:is(.pt-anim--filter-mid, [style*="--pt-filter-mid"]) {
+    :is(.pt-anim, pt-anim):is(.pt-anim--filter-mid, [style*="--pt-filter-mid"]) {
       --_pt-fk: pt-filter-mid;
     }
-    .pt-anim:is(.pt-anim--opacity-mid, [style*="--pt-opacity-mid"]) {
+    :is(.pt-anim, pt-anim):is(.pt-anim--opacity-mid, [style*="--pt-opacity-mid"]) {
       --_pt-ok: pt-opacity-mid;
     }
 
     /* Custom in/out ranges or easings: mid channels run the in and the
        out as two animations, so each gets its own range and easing. The
        out fills forwards only, so before its range the in shows through. */
-    .pt-anim:is(
+    :is(.pt-anim, pt-anim):is(
         .pt-anim--transform-mid,
         [style*="--pt-x-mid"],
         [style*="--pt-y-mid"],
@@ -277,7 +283,7 @@
       --_pt-tr: var(--pt-in-range, entry);
       --_pt-te: var(--pt-in-ease, var(--pt-transform-ease, var(--pt-ease, linear)));
     }
-    .pt-anim:is(.pt-anim--filter-mid, [style*="--pt-filter-mid"]):is(
+    :is(.pt-anim, pt-anim):is(.pt-anim--filter-mid, [style*="--pt-filter-mid"]):is(
         .pt-anim--in-out,
         [style*="--pt-in-range"],
         [style*="--pt-out-range"],
@@ -289,7 +295,7 @@
       --_pt-fr: var(--pt-in-range, entry);
       --_pt-fe: var(--pt-in-ease, var(--pt-filter-ease, var(--pt-ease, linear)));
     }
-    .pt-anim:is(.pt-anim--opacity-mid, [style*="--pt-opacity-mid"]):is(
+    :is(.pt-anim, pt-anim):is(.pt-anim--opacity-mid, [style*="--pt-opacity-mid"]):is(
         .pt-anim--in-out,
         [style*="--pt-in-range"],
         [style*="--pt-out-range"],

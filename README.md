@@ -2,8 +2,10 @@
 
 _In music, a portamento is a smooth slide from one note to the next._
 
-Declarative scroll-driven animation and layout for scrollytelling, in plain
-CSS. No scroll listeners, no framework, no JS required.
+Declarative scroll-driven animation and layout for scrollytelling. The
+effects run entirely in CSS: no scroll listeners, and no JavaScript while
+you scroll. Write it with Svelte or React components, or with custom
+elements in plain HTML.
 
 Built on CSS scroll-driven animations (`animation-timeline: view()`), which
 are Baseline in Chrome/Edge 115+, Safari 26+ and Firefox 159+. In older
@@ -12,10 +14,11 @@ script keeps the section fades working.
 
 ```html
 <link rel="stylesheet" href="portamento/src/index.css" />
+<script type="module" src="portamento/src/elements.js"></script>
 
-<p class="pt-anim" style="--pt-x-start: -30vw; --pt-range: entry">
-  slides in from the left as it enters the viewport
-</p>
+<pt-anim x-start="xs:-10vw xl:-30vw" range="entry">
+  slides in from the left as it enters the viewport, further on wide screens
+</pt-anim>
 ```
 
 Run the demos locally:
@@ -25,46 +28,14 @@ npm install && npm run demo   # then open http://localhost:4321/demo/
 ```
 
 `demo/index.html` is the showcase. `demo/compare/` builds the same scene
-four ways (classes, custom elements, Svelte, React), and they render
+four ways (custom elements, Svelte, React, and bare classes), and they render
 identically. Every option and its default is listed in the
 [reference](#reference) at the end.
 
 ## 1. Setup in your stack
 
-The CSS is the whole library. Pick whichever way of writing the markup suits
-you; they all produce the same classes and custom properties.
-
-**Plain HTML with classes.** Options are custom properties in `style`:
-
-```html
-<section class="pt-section">
-  <div class="pt-layer pt-layer--pinned" style="--pt-col-start: 2; --pt-col-end: 9; --pt-align-x: 0.2">
-    <div class="pt-layer__inner">
-      <h1 class="pt-anim" style="--pt-parallax: 0.4">…</h1>
-    </div>
-  </div>
-</section>
-```
-
-**Custom elements.** Options are attributes, and the inner wrapper is added
-for you:
-
-```html
-<script type="module" src="portamento/src/elements.js"></script>
-
-<pt-section>
-  <pt-layer pinned col-start="2" col-end="9" align-x="0.2">
-    <h1 class="pt-anim" style="--pt-parallax: 0.4">…</h1>
-  </pt-layer>
-</pt-section>
-```
-
-They use light DOM, so your CSS and the scroll timelines reach inside. Until
-the script runs, horizontal alignment can be briefly off, so load it early.
-Don't render Svelte or React children into `<pt-layer>`, because moving them
-into the wrapper confuses the framework. Use the components below instead.
-There's no custom element for `.pt-anim`: it goes on any element, so keep
-using the class.
+Every way of writing it produces the same classes and custom properties,
+and the CSS does the rest.
 
 **Svelte** (written in Svelte 4 syntax, so it works in 4 and 5):
 
@@ -93,6 +64,43 @@ import { Section, Layer, Anim, anim } from "portamento/react";
   </Layer>
 </Section>;
 ```
+
+**Plain HTML, with custom elements.** Options are attributes, and one script
+tag (no build step) turns them into styles:
+
+```html
+<script type="module" src="portamento/src/elements.js"></script>
+
+<pt-section>
+  <pt-layer pinned col-start="2" col-end="9" align-x="0.2">
+    <pt-anim parallax="0.4"><h1>…</h1></pt-anim>
+  </pt-layer>
+</pt-section>
+```
+
+`<pt-section>`, `<pt-group>`, `<pt-row>`, `<pt-layer>` and `<pt-anim>` use
+light DOM, so your CSS and the scroll timelines reach inside. Until the
+script runs, horizontal alignment can be briefly off, so load it early.
+Don't render Svelte or React children into `<pt-layer>`, because moving them
+into its inner wrapper confuses the framework. Use the components instead.
+
+**Under the hood: classes and custom properties.** This is what all of the
+above write, and it works with no JavaScript at all:
+
+```html
+<section class="pt-section">
+  <div class="pt-layer pt-layer--pinned" style="--pt-col-start: 2; --pt-col-end: 9; --pt-align-x: 0.2">
+    <div class="pt-layer__inner">
+      <h1 class="pt-anim" style="--pt-parallax: 0.4">…</h1>
+    </div>
+  </div>
+</section>
+```
+
+Everything works this way, but [width maps](#fluid-layouts) become long
+`calc()`s, so this is better generated than written by hand. For pages that
+ship no script, render the Svelte or React components on the server: the
+output is exactly this, options and width maps included as inline styles.
 
 How the names map: `colStart` (prop) = `col-start` (attribute) =
 `--pt-col-start` (CSS). Components take an `as` prop for the element type
@@ -221,9 +229,9 @@ the same at every width.
   `alignY="900:0.2 900:0.7"` is 0.2 below 900px and 0.7 from there up.
 - **Rows:** a child with width-mapped columns keeps them below 900px, where
   other row children switch to the body width. Children still stack there.
-- **Plain HTML:** `<pt-layer>`, `<pt-group>`, `<pt-row>` and `<pt-section>`
-  take width maps as attributes. For a `.pt-anim` in plain HTML, there's no
-  element to read them, so write the `calc()` below yourself.
+- **Plain HTML:** the custom elements take width maps as attributes
+  (`<pt-anim x-start="xs:-10vw xl:-30vw">`). With bare classes you'd write
+  the `calc()` below yourself, which is why that's better generated.
 
 [`demo/fluid`](demo/fluid/index.html) shows it; resize the window.
 

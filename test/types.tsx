@@ -58,4 +58,5 @@ Svelte.anim(node, { parallax: 0.4, opacityStart: 0 });
 const stop: () => void = initScrollFallback({ rootMargin: "-25% 0px" });
 const el: HTMLElement = document.createElement("pt-layer");
 const row: HTMLElement = document.createElement("pt-row");
-export { rowProps, layerProps, badSvelte, stop, el, row };
+const ptAnim: HTMLElement = document.createElement("pt-anim");
+export { rowProps, layerProps, badSvelte, stop, el, row, ptAnim };

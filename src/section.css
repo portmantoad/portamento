@@ -53,7 +53,7 @@ pt-section {
 /* Any element can follow its section's in-view state (`fade` attribute on
    the custom elements). */
 .pt-fade,
-:is(pt-layer, pt-group, pt-section)[fade] {
+:is(pt-layer, pt-group, pt-section, pt-row, pt-anim)[fade] {
   opacity: var(--pt-in-view);
 }
 

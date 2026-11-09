@@ -1,4 +1,4 @@
-/** Defines <pt-section>, <pt-group>, <pt-row> and <pt-layer>. Runs automatically on import. */
+/** Defines <pt-section>, <pt-group>, <pt-row>, <pt-layer> and <pt-anim>. Runs automatically on import. */
 export function defineElements(): void;
 
 declare global {
@@ -7,5 +7,6 @@ declare global {
     "pt-group": HTMLElement;
     "pt-row": HTMLElement;
     "pt-layer": HTMLElement;
+    "pt-anim": HTMLElement;
   }
 }

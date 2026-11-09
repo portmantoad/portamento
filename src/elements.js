@@ -7,8 +7,8 @@
  *     </pt-layer>
  *   </pt-section>
  *
- * Importing this module defines <pt-section>, <pt-group>, <pt-row> and
- * <pt-layer>.
+ * Importing this module defines <pt-section>, <pt-group>, <pt-row>,
+ * <pt-layer> and <pt-anim>.
  * They use light DOM (no shadow root), so scroll timelines and your own CSS
  * reach inside, and the CSS styles the tags exactly like the classes.
  *
@@ -25,7 +25,7 @@
  * or portamento/react components instead.
  */
 import {
-  GROUP_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS,
+  ANIM_KEYS, GROUP_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS,
   toVars,
 } from "./props.js";
 
@@ -138,11 +138,24 @@ export function defineElements() {
     }
   }
 
+  // <pt-anim x-start="xs:-10vw xl:-30vw" opacity-start="0">: .pt-anim with
+  // its options (and width maps) as attributes.
+  class PtAnim extends HTMLElement {
+    static observedAttributes = ANIM_KEYS.map(toAttr);
+    connectedCallback() {
+      syncVars(this, ANIM_KEYS);
+    }
+    attributeChangedCallback() {
+      syncVars(this, ANIM_KEYS);
+    }
+  }
+
   for (const [name, ctor] of [
     ["pt-section", PtSection],
     ["pt-group", PtGroup],
     ["pt-row", PtRow],
     ["pt-layer", PtLayer],
+    ["pt-anim", PtAnim],
   ]) {
     if (!customElements.get(name)) customElements.define(name, ctor);
   }
