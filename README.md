@@ -27,8 +27,10 @@ Run the demos locally:
 npm install && npm run demo   # then open http://localhost:4321/demo/
 ```
 
-`demo/index.html` is the showcase. `demo/compare/` builds the same scene
-four ways (custom elements, Svelte, React, and bare classes), and they render
+`demo/index.html` is the showcase. `demo/gauntlet/` is a real photo essay,
+ported from a hand-built site to custom elements, with rows, collages, pinned
+backgrounds and a phone layout. `demo/compare/` builds the same scene four
+ways (custom elements, Svelte, React, and bare classes), and they render
 identically. Every option and its default is listed in the
 [reference](#reference) at the end.
 

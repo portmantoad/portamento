@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Throwing Down the Gauntlet</title>
+    <link rel="stylesheet" href="../../src/index.css" />
+    <script type="module" src="../../src/elements.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inconsolata:wdth,wght@50..200,200..900&display=swap" />
+    <style>
+      /* page basics, from the original site */
+      html {
+        font-size: 16px;
+        line-height: 1.5;
+        background: #fff;
+        box-sizing: border-box;
+        /* the original's grid: a wider body than portamento's default */
+        --pt-body-width: min(75rem, 100vw);
+      }
+      *, *::before, *::after { box-sizing: inherit; }
+      body { margin: 0; overflow-x: hidden; font-family: system-ui, sans-serif; }
+      img { display: block; max-width: 100%; height: auto; }
+      .fill { width: 100vw; max-width: 100%; object-fit: cover; }
+      .bg { width: 100vw; object-fit: cover; }
+
+      header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: center;
+        border-bottom: 1px solid #000;
+        margin: 1rem;
+        font-family: Iowan Old Style, Apple Garamond, Baskerville, Times New Roman, serif;
+        text-align: center;
+        text-wrap: balance;
+      }
+      header h1 { font-size: 1rem; font-weight: bold; margin: 0; }
+      header p { margin: 0 0 1.5rem; }
+
+      /* The text boxes */
+      .gloomtext {
+        --font-scale: 0.75;
+        background: #f0f0f0;
+        padding: 1rem;
+        font-family: "Inconsolata", serif;
+        font-variation-settings: "wdth" 125;
+        width: min(30em, 90vw);
+        max-width: 100%;
+        border: 1px solid #bbb;
+        mix-blend-mode: luminosity;
+        font-size: max(12px, calc(2vw * var(--font-scale)), calc((1vw + 12px) * var(--font-scale)));
+        line-height: 1.5;
+      }
+      .gloomtext p { margin: 0; }
+      .gloomtext::first-letter { font-variation-settings: "wdth" 200; }
+      .gloomtext span:nth-child(2n) { font-variation-settings: "wdth" 115; }
+      .gloomtext span:nth-child(3n) { font-variation-settings: "wdth" 130; }
+      .gloomtext span:nth-child(5n) { font-variation-settings: "wdth" 150; }
+      .gloomtext span:nth-child(7n) { font-variation-settings: "wdth" 110; letter-spacing: 0.08em; background: #f0f0f0; }
+
+      /*
+       * The gloom: each text box comes up out of black and sharpens as it
+       * scrolls in, holds, then blurs and fades out as it leaves. That's a
+       * mid on the filter and opacity channels, with custom in/out ranges and
+       * easings. They're set here for every box, so the classes on each
+       * element switch those channels on (portamento can only see a mid by
+       * itself when it's in the inline style).
+       */
+      .gloomtext {
+        --pt-filter-start: blur(3px) brightness(0) contrast(2.5);
+        --pt-filter-mid: blur(0px) brightness(0.95) contrast(1);
+        --pt-filter-end: blur(3px) brightness(1.5) contrast(1);
+        --pt-opacity-start: 0;
+        --pt-opacity-mid: 1;
+        --pt-opacity-end: 0;
+        --pt-in-range: entry-crossing 0% cover 35%;
+        --pt-out-range: cover 65% exit-crossing 100%;
+        --pt-in-ease: ease-out;
+        --pt-out-ease: ease-in;
+        /* the letters also widen as it comes in */
+        --pt-extra: ease-out gloom-width both;
+        --pt-extra-range: entry-crossing 0% cover 35%;
+      }
+      @keyframes gloom-width { from { font-variation-settings: "wdth" 100; } }
+
+      .endtext {
+        font-family: "Inconsolata", serif;
+        font-variation-settings: "wdth" 200;
+        font-size: calc(9vw + 32px);
+        font-weight: bold;
+        padding: 1rem;
+        margin: 0;
+        color: #fff;
+        filter: blur(2px);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>1. Throwing Down the Gauntlet • <time datetime="2025-01-09">1/9/2025</time></h1>
+      <p>The path may be unclear, but the destination is always the same</p>
+    </header>
+
+    <!--
+      Phone layouts: widths like col-start="xs:1 md:4" are the phone column
+      (375px) and the desktop one (768px and up), sliding between. Images
+      that sit beside or behind text on desktop widen on phones, behind the
+      text, so the collages still read at 375px.
+    -->
+
+    <!-- Fog, the poster, and the cats -->
+    <pt-section timed fade-duration="500ms">
+      <pt-layer overlap col-start="xs:1 md:4" col-end="xs:14 md:12" align-y="0">
+        <img class="fill" style="height: calc(100lvh + 13rem)" src="img/fog.jpg" alt="Fog at the end of a street" />
+      </pt-layer>
+      <pt-layer pinned col-start="2" col-end="xs:13 md:8">
+        <pt-anim y-start="25lvh" y-end="-15lvh" range="contain 0% cover 100%">
+          <img class="fill" style="opacity: 0.15" src="img/blurposter.jpg" alt="" />
+        </pt-anim>
+      </pt-layer>
+      <pt-layer pinned col-start="2" col-end="xs:13 md:8" blend="color-burn">
+        <pt-anim y-start="25lvh" y-end="-15lvh" range="contain 0% cover 100%">
+          <img class="fill" src="img/blurposter.jpg" alt="A blurred, faded missing-cat poster" />
+        </pt-anim>
+      </pt-layer>
+
+      <pt-layer align-x=".75" align-y=".8" min-height="80lvh">
+        <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>In BC in the winter, the short dim days bleed into long nights, and streets end abruptly in undrawn fog banks like a misty ps1 horror game.</p></pt-anim>
+      </pt-layer>
+
+      <!-- text beside the cat poster, with the poster's text drifting across both -->
+      <pt-row min-height="80lvh">
+        <!-- first, so the text paints over it -->
+        <pt-layer overlap col-start="xs:2 md:6" col-end="xs:13 md:10">
+          <pt-anim parallax="1.2"><img class="fill" src="img/cattext.webp" alt="" /></pt-anim>
+        </pt-layer>
+        <pt-layer col-start="2" col-end="7" align-x=".3">
+          <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>There is apparently an epidemic of missing cats whose signs are themselves missing the information you'd need to be able to help in any way. Ink bleeding... blurred out and faded away.</p></pt-anim>
+        </pt-layer>
+        <pt-layer col-start="8" col-end="13">
+          <img class="fill" src="img/cat.jpg" alt="A missing-cat poster" />
+        </pt-layer>
+      </pt-row>
+
+      <!-- The house: fades in at a quarter of the way up the screen -->
+      <pt-section timed trigger-inset="25dvh">
+        <pt-layer pinned style="z-index: -100; --pt-fade-duration: 1s">
+          <pt-anim y-end="-40lvh"><img class="bg" style="height: 140lvh" src="img/house.jpg" alt="The house" /></pt-anim>
+        </pt-layer>
+        <pt-layer align-x=".75" align-y="0" min-height="40lvh">
+          <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>The damp sticks to your skin, goes in and out of your lungs with every breath.</p></pt-anim>
+        </pt-layer>
+
+        <pt-row min-height="80lvh" style="margin-top: 50lvh">
+          <pt-layer col-start="2" col-end="7" align-x=".5">
+            <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Elija's family of craftspeople built his late grandparent's house sometime in the 70's, and due to an ongoing dispute between its inheritors it is now held in a purgatory of complex legal escrow.</p></pt-anim>
+          </pt-layer>
+          <pt-layer col-start="8" col-end="13">
+            <pt-anim parallax="1.15"><img class="fill" src="img/housepainting.jpg" alt="A painting of the house" /></pt-anim>
+          </pt-layer>
+        </pt-row>
+      </pt-section>
+    </pt-section>
+
+    <!-- The basement, and Gauntlet -->
+    <pt-section timed fade-duration="500ms">
+      <pt-layer pinned>
+        <img class="bg" style="height: 100lvh" src="img/wideroom.jpg" alt="The basement" />
+      </pt-layer>
+      <pt-layer align-x=".35" min-height="80lvh">
+        <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>He and his father mostly live out of the basement, consuming from a bottomless well of coffee and maintaining a deep, unrelenting keto: A piece of dark chocolate with butter on it here, a sliver of a protein bar there, and one big meal a day consisting of a plate with 12 hot dogs on it or a deeply discounted pot roast.</p></pt-anim>
+      </pt-layer>
+
+      <pt-section timed>
+        <pt-layer pinned blend="hard-light" style="--pt-fade-duration: 1s">
+          <pt-anim y-end="-10lvh"><img class="bg" style="height: 110lvh" src="img/gauntlet.jpg" alt="The Gauntlet AI website" /></pt-anim>
+        </pt-layer>
+        <pt-layer align-x=".75" align-y=".8" min-height="80lvh">
+          <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>I came here to try to force myself to do something. I signed up for a 3 month coding bootcamp called GAUNTLET AI where I had to score above the 97th percentile on an IQ test and solve 2 leetcode easys to get in. I thought having somebody somewhere expect literally anything of me might make for a good change of pace, but in addition to having no intake interview, there was a strange absence of human involvement at any stage of the process.</p></pt-anim>
+        </pt-layer>
+
+        <!-- collage: the screenshot blends over the text on purpose -->
+        <pt-group>
+          <pt-layer overlap col-start="xs:1 md:4" col-end="xs:14 md:11" blend="exclusion">
+            <pt-anim timeline="--pt-group" parallax="1.25"><img class="fill" src="img/pleaseclaude.jpg" alt="A chat begging Claude to fix the code" /></pt-anim>
+          </pt-layer>
+          <pt-layer align-x=".85" align-y=".2" min-height="80lvh">
+            <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Begging Claude to painstakingly construct mediocre clones of existing projects step by step is a remarkably low dopamine way of building software. Like babysitting a turtle that's running a race and poking it with a stick every time it starts to veer off course. I dropped out after 24 hours.</p></pt-anim>
+          </pt-layer>
+        </pt-group>
+      </pt-section>
+    </pt-section>
+
+    <!-- The stuff, salvage, and the beard -->
+    <pt-section timed fade-duration="500ms" trigger-inset="0dvh">
+      <pt-layer pinned col-end="xs:14 md:12" style="z-index: -100">
+        <img class="bg" style="height: 100lvh; max-width: 100%" src="img/livingroom.jpg" alt="The living room, full of stuff" />
+      </pt-layer>
+
+      <pt-row min-height="80lvh">
+        <pt-layer col-start="2" col-end="7">
+          <pt-anim parallax="1.25"><img class="fill" src="img/drugs.jpg" alt="A shelf of supplements" /></pt-anim>
+        </pt-layer>
+        <pt-layer col-start="8" col-end="13" align-x=".5" align-y=".8">
+          <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Even after quitting, work is all that exists here. Work, a set of free weights, a comical amount of supplements and, of course, the mostly untouched remains of his grandparent's STUFF and THINGS.</p></pt-anim>
+        </pt-layer>
+      </pt-row>
+
+      <!-- collage: two blended images under the text -->
+      <pt-group>
+        <pt-layer overlap col-start="1" col-end="xs:12 md:10" blend="difference">
+          <pt-anim timeline="--pt-group" parallax="1.1"><img class="fill" src="img/tiger.jpg" alt="A tiger print" /></pt-anim>
+        </pt-layer>
+        <pt-layer overlap col-start="xs:4 md:7" col-end="14" blend="hard-light">
+          <img class="fill" src="img/wall.jpg" alt="A cluttered wall" />
+        </pt-layer>
+        <pt-layer align-x=".85" align-y=".9" min-height="30lvh">
+          <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Something that fundamentally sets my aesthetic sensibilities apart from other people, rendering me tragically unhirable as a designer for the last decade, is what Paul Fussel might describe as a prototypically lower-middle-class sensibility that I inherited from my mother: a fascination with salvage.</p></pt-anim>
+        </pt-layer>
+      </pt-group>
+
+      <pt-row min-height="30lvh">
+        <pt-layer col-start="2" col-end="5">
+          <pt-anim parallax="1.2"><img class="fill" src="img/wasp.jpg" alt="A wasp nest" /></pt-anim>
+        </pt-layer>
+        <pt-layer col-start="6" col-end="13" align-x="1">
+          <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>I like collecting things that are already here, unusual because they forgotten and unloved (even unlovable at times), and giving them a new home.</p></pt-anim>
+        </pt-layer>
+      </pt-row>
+
+      <pt-layer align-x=".65" min-height="xs:40lvh md:0px">
+        <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Living, ostentatiously at times, with bizarre mismatched combinations.</p></pt-anim>
+      </pt-layer>
+
+      <pt-layer col-start="xs:2 md:6" col-end="13">
+        <pt-anim parallax="1.5"><img class="fill" src="img/chillax.jpg" alt="A sign reading chillax" /></pt-anim>
+      </pt-layer>
+
+      <pt-section timed>
+        <pt-layer pinned col-start="xs:1 md:4" style="--pt-fade-duration: 1s">
+          <pt-anim y-end="-10lvh"><img class="bg" style="height: 110lvh; image-rendering: pixelated" src="img/henson.jpg" alt="A Henson safety razor" /></pt-anim>
+        </pt-layer>
+        <pt-layer overlap col-start="2" col-end="xs:13 md:7" align-y="0" blend="difference">
+          <pt-anim timeline="--pt-group" parallax="1.1"><img class="fill" src="img/twitter.png" alt="The tweets" /></pt-anim>
+        </pt-layer>
+        <pt-layer overlap col-start="1" col-end="xs:10 md:7">
+          <pt-anim timeline="--pt-group" parallax="1.4"><img class="fill" src="img/beard.jpg" alt="A half-shaved beard" /></pt-anim>
+        </pt-layer>
+        <pt-layer align-x=".75" align-y=".8" min-height="80lvh">
+          <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>After I was kicked out of the course (instead of leaving gracefully I complained publicly on twitter until Austen Allred saw my tweets), I decided to shave off my beard in a desperate bid for narrative clarity. But I dramatically overestimated the abilities of my Henson brand safety razor, and after 10 minutes of struggle I was left with a patchy mange-like appearance on my right hand side. I will be stuck like this for 3 days waiting for the electric clippers to arrive.</p></pt-anim>
+        </pt-layer>
+
+        <pt-group min-height="80lvh">
+          <pt-layer overlap col-start="xs:2 md:4" col-end="xs:13 md:12" blend="hard-light">
+            <pt-anim timeline="--pt-group" parallax="1.1"><img class="fill" src="img/amazon.jpg" alt="An Amazon order for electric clippers" /></pt-anim>
+          </pt-layer>
+          <pt-layer overlap col-start="xs:6 md:9" col-end="13" blend="hard-light">
+            <pt-anim timeline="--pt-group" parallax="1.3"><img class="fill" src="img/wirecutter.jpg" alt="A Wirecutter review of clippers" /></pt-anim>
+          </pt-layer>
+        </pt-group>
+      </pt-section>
+    </pt-section>
+
+    <!-- Limbo -->
+    <pt-section timed>
+      <pt-layer pinned style="--pt-fade-duration: 2s">
+        <pt-anim y-end="-10lvh"><img class="bg" style="height: 110lvh" src="img/onthetable.jpg" alt="Things on the table" /></pt-anim>
+      </pt-layer>
+      <pt-layer align-x=".25" min-height="125lvh">
+        <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out" style="width: auto"><p>Such is life in limbo.</p></pt-anim>
+      </pt-layer>
+      <pt-layer overlap align-x="1" align-y="1">
+        <pt-anim timeline="--pt-group" parallax="1.5"><p class="endtext">END</p></pt-anim>
+      </pt-layer>
+    </pt-section>
+
+    <script type="module">
+      // Each word in its own span, so the nth-child widths vary word by word.
+      for (const p of document.querySelectorAll(".gloomtext p")) {
+        const words = p.textContent.trim().split(/\s+/);
+        p.replaceChildren(...words.flatMap((word, i) => {
+          const span = Object.assign(document.createElement("span"), { textContent: word });
+          return i ? [" ", span] : [span];
+        }));
+      }
+
+      import { initScrollFallback } from "../../src/fallback.js";
+      initScrollFallback();
+    </script>
+  </body>
+</html>

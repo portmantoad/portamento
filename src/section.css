@@ -41,6 +41,8 @@ pt-section {
   }
 
   :is(.pt-section--timed, pt-section[timed]) {
+    /* off unless its own animation says on, never inherited from an outer section */
+    --_pt-on: 0;
     animation-name: pt-on;
     animation-timing-function: linear;
     animation-fill-mode: none;
