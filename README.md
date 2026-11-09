@@ -192,6 +192,24 @@ There are 14 tracks: 1 is the left gutter, 2 to 13 are the body columns,
 **Phones and wide screens.** Columns and alignment take a value per screen
 width, a *width map*; see [Fluid layouts](#fluid-layouts).
 
+**Hanging off the edge.** `translateX` / `translateY` (`translate-x`,
+`--pt-translate-x`) move a layer, in any unit: a percentage is of the
+layer's own size. To have just the tip of an image poke in from the edge on
+phones, give it a full-bleed layer there and push most of it off:
+
+```html
+<pt-layer col-start="700:1 700:3" col-end="700:14 700:9" translate-x="700:70% 700:0%">
+  <img src="pizza.jpg" alt="A slice of pizza">
+</pt-layer>
+```
+
+Sections, groups and rows clip what sticks out sideways (`overflow-x: clip`,
+which, unlike `hidden`, leaves scroll timelines alone), so the page doesn't
+scroll sideways. The translate is only set when you use it, since any
+translate makes the layer a stacking context. To send phones a cropped
+image instead of hiding most of a big one, use `<picture>` with a
+`media` source.
+
 **Width.** Set `--pt-body-width` (default `min(50rem, 100vw)`) and
 `--pt-col-gap` (default `min(1rem, 3.5vw)`) on `:root`.
 
@@ -632,6 +650,7 @@ except where noted.
 | --- | ---- | ------- |
 | `--pt-col-start` / `--pt-col-end` | `colStart` / `colEnd` (width map ok) | `1` / `14` |
 | `--pt-align-x` / `--pt-align-y` | `alignX` / `alignY` (width map ok) | `0.5` |
+| `--pt-translate-x` / `--pt-translate-y` | `translateX` / `translateY` (width map ok) | none |
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
 | `--pt-fluid` (`.pt-fluid` from a stylesheet; not sections or `.pt-anim`) | `fluid` | none |

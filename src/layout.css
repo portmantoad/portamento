@@ -4,6 +4,8 @@
 @property --pt-col-end { syntax: "<number>"; inherits: false; initial-value: 14; }
 @property --pt-align-x { syntax: "<number>"; inherits: false; initial-value: 0.5; }
 @property --pt-align-y { syntax: "<number>"; inherits: false; initial-value: 0.5; }
+@property --pt-translate-x { syntax: "*"; inherits: false; }
+@property --pt-translate-y { syntax: "*"; inherits: false; }
 
 .pt-layer,
 pt-layer {
@@ -35,6 +37,11 @@ pt-layer {
       var(--_pt-colw) * max(var(--_pt-ce-clean) - 2, 0) +
       var(--_pt-gap) * (var(--_pt-ce-clean) - 1)
   );
+}
+
+/* only when set: any translate makes a stacking context and a containing block */
+:is(.pt-layer, pt-layer):is([style*="--pt-translate-x"], [style*="--pt-translate-y"]) {
+  translate: var(--pt-translate-x, 0px) var(--pt-translate-y, 0px);
 }
 
 /* whole grid lines; round() is missing before Chrome 125 */
@@ -93,6 +100,7 @@ pt-row {
   column-gap: var(--_pt-gap);
   row-gap: var(--pt-row-gap, 2rem);
   position: relative;
+  overflow-x: clip;
   /* 1 below --pt-stack-below (default: the 900px media query, which includes 900) */
   --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below, 900.02px) - 100vw, 1px)) * 1e5, 1);
 }

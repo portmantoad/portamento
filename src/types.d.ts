@@ -65,6 +65,14 @@ export interface LayerOptions extends StyleShortcuts, FluidOptions {
   alignX?: Responsive<number>;
   /** Vertical alignment of the content: 0 = top, 0.5 = middle, 1 = bottom. Default 0.5. Takes a width map. */
   alignY?: Responsive<number>;
+  /**
+   * Moves the layer, e.g. `"70%"` (of the layer's own width) or `"-3rem"`.
+   * Hangs things off the screen edge; sections, groups and rows clip what
+   * sticks out. Takes a width map.
+   */
+  translateX?: Responsive<string>;
+  /** Moves the layer vertically. Takes a width map. */
+  translateY?: Responsive<string>;
 }
 
 export interface SectionOptions extends StyleShortcuts {

@@ -15,6 +15,9 @@ pt-section {
   display: block;
   position: relative;
   view-timeline: --pt-group block;
+  /* translated layers can hang off the screen without widening the page
+     (clip, unlike hidden, doesn't make a scroll container) */
+  overflow-x: clip;
 }
 
 .pt-section,

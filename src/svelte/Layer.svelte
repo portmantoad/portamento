@@ -7,6 +7,8 @@
   export let colEnd = undefined;
   export let alignX = undefined;
   export let alignY = undefined;
+  export let translateX = undefined;
+  export let translateY = undefined;
   export let fluid = undefined;
   export let fluidFrom = undefined;
   export let fluidTo = undefined;
@@ -20,7 +22,7 @@
   export let style = "";
 
   $: options = {
-    colStart, colEnd, alignX, alignY,
+    colStart, colEnd, alignX, alignY, translateX, translateY,
     fluid, fluidFrom, fluidTo,
     minHeight, blend,
   };

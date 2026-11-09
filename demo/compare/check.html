@@ -270,6 +270,28 @@
         check(`${W}px: row with stack-below ${below ?? "(default)"} ${stacked ? "stacks" : "stays side by side"}`, isStacked === stacked, `a ${Math.round(a.getBoundingClientRect().top)}, b ${Math.round(b.getBoundingClientRect().top)}`);
       }
 
+      // A translated layer hangs off the edge without widening the page, and
+      // its translate width-maps; an untranslated layer has none at all.
+      for (const W of [375, 1000]) {
+        frame.style.width = `${W}px`;
+        frame.style.transform = `scale(${640 / W})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `../fluid/index.html?translate=${Date.now()}`;
+        await loaded;
+        await sleep(300);
+        const doc = frame.contentDocument;
+        const sec = doc.createElement("pt-section");
+        sec.innerHTML = `<pt-layer id="hang" col-start="1" col-end="14" translate-x="700:70% 700:0%"><div style="height:40px;background:#f60"></div></pt-layer><pt-layer id="plain"><div>x</div></pt-layer>`;
+        doc.querySelector("main").prepend(sec);
+        await sleep(100);
+        const left = doc.getElementById("hang").getBoundingClientRect().left;
+        const want = W < 700 ? 0.7 * doc.documentElement.clientWidth : 0;
+        const plain = frame.contentWindow.getComputedStyle(doc.getElementById("plain")).translate;
+        const overflow = doc.documentElement.scrollWidth - doc.documentElement.clientWidth;
+        check(`${W}px: translated layer hangs off the edge (${W < 700 ? "70%" : "0%"})`, Math.abs(left - want) <= 1 && overflow <= 0 && plain === "none",
+          `left ${left.toFixed(1)}, want ${want.toFixed(1)}, page overflow ${overflow}px, untranslated layer: ${plain}`);
+      }
+
       // A section nested in one with trigger-inset 0dvh uses its own default (50dvh).
       {
         const outer = document.createElement("pt-section");
