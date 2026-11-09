@@ -274,6 +274,35 @@
           `a ${Math.round(a.getBoundingClientRect().top)}, b ${Math.round(b.getBoundingClientRect().top)}${below ? "" : `, media query ${mq}`}`);
       }
 
+      // A flowing row places its children like plain grid items: two that fit
+      // share a row, the next wraps below. A page's own margin on a layer in a
+      // row applies (the row only zeroes the layer's column margins).
+      {
+        frame.style.width = "1000px";
+        frame.style.transform = `scale(${640 / 1000})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `../fluid/index.html?flow=${Date.now()}`;
+        await loaded;
+        await sleep(300);
+        const doc = frame.contentDocument;
+        const style = doc.createElement("style");
+        style.textContent = ".flow-m { margin-top: 30px; }";
+        doc.head.append(style);
+        const row = doc.createElement("pt-row");
+        row.setAttribute("flow", "");
+        row.setAttribute("stack-below", "0px");
+        row.setAttribute("row-gap", "0px");
+        row.innerHTML = `<pt-layer col-start="2" col-end="7"><div style="height:50px">a</div></pt-layer>
+          <pt-layer col-start="8" col-end="13" class="flow-m"><div style="height:50px">b</div></pt-layer>
+          <pt-layer col-start="3" col-end="6"><div style="height:50px">c</div></pt-layer>`;
+        doc.querySelector("main").prepend(row);
+        await sleep(100);
+        const [a, b, c] = [...row.children].map((e) => e.getBoundingClientRect());
+        check("a flowing row wraps like a plain grid, and keeps a layer's own margin",
+          Math.abs(b.top - a.top - 30) <= 1 && Math.abs(c.top - (b.bottom)) <= 1 && c.left > a.left,
+          `a ${Math.round(a.top)}, b ${Math.round(b.top)} (30px margin), c ${Math.round(c.top)} below b's bottom ${Math.round(b.bottom)}`);
+      }
+
       // A translated layer hangs off the edge without widening the page, and
       // its translate width-maps; an untranslated layer has none at all.
       for (const W of [375, 1000]) {

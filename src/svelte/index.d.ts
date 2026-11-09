@@ -67,7 +67,14 @@ export type GroupProps = Base<GroupOptions> & {
   progress?: boolean;
 };
 /** Children side by side on desktop (at their columns), stacked in source order on mobile. */
-export type RowProps = Base<RowOptions>;
+export type RowProps = Base<RowOptions> & {
+  /**
+   * Children wrap onto new rows like plain grid items, each on the first row
+   * at or after the one before where its columns are free, instead of all
+   * sharing one row. Adds `.pt-row--flow`.
+   */
+  flow?: boolean;
+};
 export type AnimProps = Base<AnimOptions>;
 
 export class Layer extends SvelteComponent<LayerProps> {}

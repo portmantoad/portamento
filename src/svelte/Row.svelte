@@ -13,6 +13,7 @@
   export let fluidTo = undefined;
   export let blend = undefined;
   export let fade = false;
+  export let flow = false;
   let className = "";
   export { className as class };
   export let style = "";
@@ -25,6 +26,7 @@
   this={as}
   class="pt-row {className}"
   class:pt-fade={fade}
+  class:pt-row--flow={flow}
   style="{vars} {style}"
   {...$$restProps}
 >

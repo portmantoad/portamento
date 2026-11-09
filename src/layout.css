@@ -230,7 +230,9 @@ pt-row {
     grid-column: round(var(--_pt-cs)) / round(var(--_pt-ce) + 1);
   }
 }
-:is(.pt-row, pt-row) > :is(.pt-layer, pt-layer):not(.pt-layer--pinned, [pinned]) {
+/* a grid item needs none of a layer's column margins; as specific as the
+   layer's own rule (one class), so a page's margins on it still apply */
+:where(.pt-row, pt-row) > :is(.pt-layer, pt-layer):not(:where(.pt-layer--pinned, [pinned])) {
   margin: 0;
 }
 @media (max-width: 900px) {
@@ -274,6 +276,12 @@ pt-row {
 :is(.pt-row, pt-row)[data-pt-unstacked] > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
   --_pt-cs: var(--pt-col-start, 1);
   --_pt-ce: var(--pt-col-end, 14);
+}
+/* flow: children place themselves like plain grid items, each on the first
+   row at or after the one before where its columns are free, rather than
+   all sharing one row; --pt-row-gap spaces those rows */
+:is(.pt-row, pt-row):is(.pt-row--flow, [flow]) > * {
+  grid-row: auto;
 }
 
 @property --pt-fluid { syntax: "*"; inherits: false; }

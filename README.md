@@ -31,7 +31,7 @@ The custom-element demos also open straight from disk, except that browsers
 won't apply CSS mask images to a `file://` page, so the masked shapes in
 `lyra` and `bowman` only show through the server.
 
-`demo/index.html` is the showcase. Six real sites, first hand-built and
+`demo/index.html` is the showcase. Seven real sites, first hand-built and
 now ported to custom elements, each with a phone layout:
 
 - `demo/gauntlet/`: a photo essay with rows, collages and pinned backgrounds.
@@ -48,6 +48,11 @@ now ported to custom elements, each with a phone layout:
   (`port.py`) and checked against the original, element by element, at
   four scroll positions on desktop and phone; the original's audio is left
   out.
+- `demo/portfolio/`: a personal homepage built before portamento existed:
+  hand-written grids, blend modes everywhere and twenty scroll animations.
+  Each section's grid is now one `<pt-row flow>`, each grid item a layer
+  with its columns and motion as attributes, and it matches the original
+  element for element at every scroll position, from 390px to 1800px.
 
 `demo/swarm/` is a stress test: 250 shapes, each drifting, spinning,
 scaling, fading and (half of them) blurring or shifting colour its own way,
@@ -447,6 +452,13 @@ around it either way:
   `col-start="xs:2 700:7 700:8"`, so it doesn't jump to the full width.
 - A row is positioned, so an `overlap` layer inside it covers the row, which
   makes a background that follows the row's height.
+
+- **A grid that wraps:** `flow` (`.pt-row--flow`, `<pt-row flow>`) lets the
+  children fill rows the way plain grid items do. Each one goes on the first
+  row, at or after the one before it, where its columns are free, so two
+  that fit side by side share a row and the next one wraps below. Use it to
+  lay out a whole section as one grid. `--pt-row-gap` spaces those rows, and
+  the row still stacks on narrow screens unless `stack-below` says otherwise.
 
 Children don't have to be layers: any element with `--pt-col-start` /
 `--pt-col-end` is placed the same way. Use a layer when you want the
@@ -849,7 +861,8 @@ except where noted.
 
 | CSS | Prop | Default |
 | --- | ---- | ------- |
-| `--pt-row-gap` | `rowGap` (width map ok) | `2rem` (only used when stacked) |
+| `--pt-row-gap` | `rowGap` (width map ok) | `2rem` (between stacked or flowing rows) |
+| `.pt-row--flow` | `flow` | off (every child in one row on desktop) |
 | `--pt-stack-below` | `stackBelow` | `900px` (stacks at 900px and below) |
 | children's columns on mobile | width maps | body width, or full bleed if the desktop columns bleed |
 

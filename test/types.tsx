@@ -27,7 +27,7 @@ export const ok = (
       <Anim opacityMid={0.8} inRange="cover 0% cover 20%" outRange="cover 30% cover 50%" inEase="ease-out" outEase="ease-in" />
     </Layer>
     <Group fade progress fullWidthBelow="900.02px" minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="700px" />
-    <Row rowGap={{ xs: "1rem", "2xl": "3rem" }} minHeight={300}>
+    <Row rowGap={{ xs: "1rem", "2xl": "3rem" }} minHeight={300} flow>
       <Layer colStart={8} colEnd={13} alignY={0} />
       <Layer colStart={{ xs: 3, 900: 2 }} colEnd={7} alignX="xs:.5 xl:0" />
     </Row>

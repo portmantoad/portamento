@@ -88,13 +88,13 @@ export function Group({ as = "div", fade = false, progress = false, className, s
   );
 }
 
-export function Row({ as = "div", fade = false, className, style, children, ...props }) {
+export function Row({ as = "div", fade = false, flow = false, className, style, children, ...props }) {
   const [options, rest] = pick(props, ROW_KEYS);
   return createElement(
     as,
     {
       ...rest,
-      className: cx("pt-row", fade && "pt-fade", className),
+      className: cx("pt-row", fade && "pt-fade", flow && "pt-row--flow", className),
       style: { ...toReactStyle(options, ROW_KEYS), ...style },
     },
     children,
