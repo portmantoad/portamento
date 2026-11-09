@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-pt-widths="phone:700">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -96,65 +96,65 @@
 
     <!--
       Two layouts, switching at 700px, where the rows stack: values like
-      col-start="700:1 700:4" are the phone value below 700px and the desktop
-      one from 700px up. On phones the images stagger from side to side,
-      bleed off the screen edge where the desktop image touches the edge of
-      the grid, and mostly stay narrower than the screen; a couple keep a
-      bigger size and crop off the edge instead (bleed); the spacing is
-      tighter and the motion gentler. Backdrops crop to their subject
-      (object-position) on tall phone screens.
+      col-start="phone:1 phone:4" are the phone value and the desktop one
+      ("phone" is 700px, named on <html>). On phones the images stagger
+      from side to side, bleed off the screen edge where the desktop image
+      touches the edge of the grid, and mostly stay narrower than the
+      screen; a couple keep a bigger size and crop off the edge instead
+      (bleed); the spacing is tighter and the motion gentler. Backdrops
+      crop to their subject (object-position) on tall phone screens.
     -->
 
     <!-- Fog, the poster, and the cats -->
     <pt-section timed fade-duration="500ms">
-      <pt-layer overlap col-start="700:1 700:4" col-end="700:14 700:12" align-y="0">
+      <pt-layer overlap col-start="phone:1 phone:4" col-end="phone:14 phone:12" align-y="0">
         <img class="fill" style="height: calc(100lvh + 13rem)" src="img/fog.jpg" width="1446" height="1920" alt="Fog at the end of a street" />
       </pt-layer>
       <!-- on phones the poster sits low and rises, so the top of the screen is the fog -->
-      <pt-layer pinned col-start="700:1 700:2" col-end="700:11 700:8" align-y="700:1 700:.5">
-        <pt-anim y-start="25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%">
+      <pt-layer pinned col-start="phone:1 phone:2" col-end="phone:11 phone:8" align-y="phone:1 phone:.5">
+        <pt-anim y-start="25lvh" y-end="phone:-8lvh phone:-15lvh" range="contain 0% cover 100%">
           <img class="fill" style="opacity: 0.15" src="img/blurposter.jpg" width="1446" height="1920" alt="" />
         </pt-anim>
       </pt-layer>
-      <pt-layer pinned col-start="700:1 700:2" col-end="700:11 700:8" align-y="700:1 700:.5" blend="color-burn">
-        <pt-anim y-start="25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%">
+      <pt-layer pinned col-start="phone:1 phone:2" col-end="phone:11 phone:8" align-y="phone:1 phone:.5" blend="color-burn">
+        <pt-anim y-start="25lvh" y-end="phone:-8lvh phone:-15lvh" range="contain 0% cover 100%">
           <img class="fill" src="img/blurposter.jpg" width="1446" height="1920" alt="A blurred, faded missing-cat poster" />
         </pt-anim>
       </pt-layer>
 
       <!-- the first screen is this text alone, fading in as the page opens -->
-      <pt-layer align-x=".75" align-y="700:.5 700:.8" min-height="100lvh">
+      <pt-layer align-x=".75" align-y="phone:.5 phone:.8" min-height="100lvh">
         <div class="intro"><pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>In BC in the winter, the short dim days bleed into long nights, and streets end abruptly in undrawn fog banks like a misty ps1 horror game.</p></pt-anim></div>
       </pt-layer>
 
       <!-- text beside the cat poster, with the poster's text drifting across both -->
-      <pt-row stack-below="700px" min-height="700:0px 700:80lvh">
-        <pt-layer overlap col-start="700:1 700:6" col-end="700:10 700:10">
-          <pt-anim parallax="700:1.08 700:1.2"><img class="fill" src="img/cattext.webp" width="1898" height="2101" alt="" /></pt-anim>
+      <pt-row stack-below="700px" min-height="phone:0px phone:80lvh">
+        <pt-layer overlap col-start="phone:1 phone:6" col-end="phone:10 phone:10">
+          <pt-anim parallax="phone:1.08 phone:1.2"><img class="fill" src="img/cattext.webp" width="1898" height="2101" alt="" /></pt-anim>
         </pt-layer>
-        <pt-layer col-start="2" col-end="7" align-x=".3" min-height="700:50lvh 700:0px">
+        <pt-layer col-start="2" col-end="7" align-x=".3" min-height="phone:50lvh phone:0px">
           <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>There is apparently an epidemic of missing cats whose signs are themselves missing the information you'd need to be able to help in any way. Ink bleeding... blurred out and faded away.</p></pt-anim>
         </pt-layer>
-        <pt-layer col-start="700:6 700:8" col-end="700:14 700:13">
+        <pt-layer col-start="phone:6 phone:8" col-end="phone:14 phone:13">
           <img class="fill" src="img/cat.jpg" width="1417" height="1920" alt="A missing-cat poster" />
         </pt-layer>
       </pt-row>
 
       <!-- The house: fades in at a quarter of the way up the screen -->
       <pt-section timed trigger-inset="25dvh">
-        <pt-layer pinned style="z-index: -100; --pt-fade-duration: 1s">
-          <pt-anim y-end="700:-20lvh 700:-40lvh"><img class="bg" style="height: 140lvh; object-position: 40% 50%" src="img/house.jpg" width="1920" height="1830" alt="The house" /></pt-anim>
+        <pt-layer pinned fade-duration="1s" style="z-index: -100">
+          <pt-anim y-end="phone:-20lvh phone:-40lvh"><img class="bg" style="height: 140lvh; object-position: 40% 50%" src="img/house.jpg" width="1920" height="1830" alt="The house" /></pt-anim>
         </pt-layer>
-        <pt-layer align-x=".75" align-y="700:.5 700:0" min-height="700:45lvh 700:40lvh">
+        <pt-layer align-x=".75" align-y="phone:.5 phone:0" min-height="phone:45lvh phone:40lvh">
           <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>The damp sticks to your skin, goes in and out of your lungs with every breath.</p></pt-anim>
         </pt-layer>
 
-        <pt-row stack-below="700px" min-height="700:0px 700:80lvh" style="margin-top: min(50lvh, 25lvh + 20vw)">
-          <pt-layer col-start="2" col-end="7" align-x=".5" min-height="700:50lvh 700:0px">
+        <pt-row stack-below="700px" min-height="phone:0px phone:80lvh" style="margin-top: min(50lvh, 25lvh + 20vw)">
+          <pt-layer col-start="2" col-end="7" align-x=".5" min-height="phone:50lvh phone:0px">
             <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Elija's family of craftspeople built his late grandparent's house sometime in the 70's, and due to an ongoing dispute between its inheritors it is now held in a purgatory of complex legal escrow.</p></pt-anim>
           </pt-layer>
-          <pt-layer col-start="700:1 700:8" col-end="700:10 700:13">
-            <pt-anim parallax="700:1.06 700:1.15"><img class="fill" src="img/housepainting.jpg" width="1920" height="1184" alt="A painting of the house" /></pt-anim>
+          <pt-layer col-start="phone:1 phone:8" col-end="phone:10 phone:13">
+            <pt-anim parallax="phone:1.06 phone:1.15"><img class="fill" src="img/housepainting.jpg" width="1920" height="1184" alt="A painting of the house" /></pt-anim>
           </pt-layer>
         </pt-row>
       </pt-section>
@@ -165,24 +165,24 @@
       <pt-layer pinned>
         <img class="bg" style="height: 100lvh; object-position: 55% 50%" src="img/wideroom.jpg" width="1920" height="1446" alt="The basement" />
       </pt-layer>
-      <pt-layer align-x=".35" min-height="700:60lvh 700:80lvh">
+      <pt-layer align-x=".35" min-height="phone:60lvh phone:80lvh">
         <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>He and his father mostly live out of the basement, consuming from a bottomless well of coffee and maintaining a deep, unrelenting keto: A piece of dark chocolate with butter on it here, a sliver of a protein bar there, and one big meal a day consisting of a plate with 12 hot dogs on it or a deeply discounted pot roast.</p></pt-anim>
       </pt-layer>
 
       <pt-section timed>
-        <pt-layer pinned blend="hard-light" style="--pt-fade-duration: 1s">
+        <pt-layer pinned fade-duration="1s" blend="hard-light">
           <pt-anim y-end="-10lvh"><img class="bg" style="height: 110lvh; object-position: 25% 50%" src="img/gauntlet.jpg" width="1920" height="1446" alt="The Gauntlet AI website" /></pt-anim>
         </pt-layer>
-        <pt-layer align-x=".75" align-y="700:.5 700:.8" min-height="700:60lvh 700:80lvh">
+        <pt-layer align-x=".75" align-y="phone:.5 phone:.8" min-height="phone:60lvh phone:80lvh">
           <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>I came here to try to force myself to do something. I signed up for a 3 month coding bootcamp called GAUNTLET AI where I had to score above the 97th percentile on an IQ test and solve 2 leetcode easys to get in. I thought having somebody somewhere expect literally anything of me might make for a good change of pace, but in addition to having no intake interview, there was a strange absence of human involvement at any stage of the process.</p></pt-anim>
         </pt-layer>
 
         <!-- collage: the screenshot blends behind the text -->
         <pt-group>
-          <pt-layer overlap col-start="700:1 700:4" col-end="700:10 700:11" blend="exclusion">
-            <pt-anim timeline="--pt-group" parallax="700:1.1 700:1.25"><img class="fill" src="img/pleaseclaude.jpg" width="1446" height="1920" alt="A chat begging Claude to fix the code" /></pt-anim>
+          <pt-layer overlap col-start="phone:1 phone:4" col-end="phone:10 phone:11" blend="exclusion">
+            <pt-anim timeline="--pt-group" parallax="phone:1.1 phone:1.25"><img class="fill" src="img/pleaseclaude.jpg" width="1446" height="1920" alt="A chat begging Claude to fix the code" /></pt-anim>
           </pt-layer>
-          <pt-layer align-x=".85" align-y="700:.5 700:.2" min-height="700:60lvh 700:80lvh">
+          <pt-layer align-x=".85" align-y="phone:.5 phone:.2" min-height="phone:60lvh phone:80lvh">
             <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Begging Claude to painstakingly construct mediocre clones of existing projects step by step is a remarkably low dopamine way of building software. Like babysitting a turtle that's running a race and poking it with a stick every time it starts to veer off course. I dropped out after 24 hours.</p></pt-anim>
           </pt-layer>
         </pt-group>
@@ -191,71 +191,71 @@
 
     <!-- The stuff, salvage, and the beard -->
     <pt-section timed fade-duration="500ms" trigger-inset="0dvh">
-      <pt-layer pinned col-end="700:14 700:12" style="z-index: -100">
+      <pt-layer pinned col-end="phone:14 phone:12" style="z-index: -100">
         <img class="bg" style="height: 100lvh; max-width: 100%" src="img/livingroom.jpg" width="1920" height="1446" alt="The living room, full of stuff" />
       </pt-layer>
 
-      <pt-row stack-below="700px" min-height="700:0px 700:80lvh">
-        <pt-layer col-start="700:5 700:2" col-end="700:14 700:7">
-          <pt-anim parallax="700:1.1 700:1.25"><img class="fill" src="img/drugs.jpg" width="1920" height="1454" alt="A shelf of supplements" /></pt-anim>
+      <pt-row stack-below="700px" min-height="phone:0px phone:80lvh">
+        <pt-layer col-start="phone:5 phone:2" col-end="phone:14 phone:7">
+          <pt-anim parallax="phone:1.1 phone:1.25"><img class="fill" src="img/drugs.jpg" width="1920" height="1454" alt="A shelf of supplements" /></pt-anim>
         </pt-layer>
-        <pt-layer col-start="8" col-end="13" align-x=".5" align-y="700:.5 700:.8" min-height="700:50lvh 700:0px">
+        <pt-layer col-start="8" col-end="13" align-x=".5" align-y="phone:.5 phone:.8" min-height="phone:50lvh phone:0px">
           <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Even after quitting, work is all that exists here. Work, a set of free weights, a comical amount of supplements and, of course, the mostly untouched remains of his grandparent's STUFF and THINGS.</p></pt-anim>
         </pt-layer>
       </pt-row>
 
       <!-- collage: two blended images under the text -->
       <pt-group>
-        <pt-layer overlap col-start="1" col-end="700:11 700:10" blend="difference" bleed="700:1 700:0" align-x="700:1 700:.5">
-          <pt-anim timeline="--pt-group" parallax="700:1.04 700:1.1"><img class="fill phone-bleed" style="--phone-width: 150vw" src="img/tiger.jpg" width="1920" height="1446" alt="A tiger print" /></pt-anim>
+        <pt-layer overlap col-start="1" col-end="phone:11 phone:10" blend="difference" bleed="phone:1 phone:0" align-x="phone:1 phone:.5">
+          <pt-anim timeline="--pt-group" parallax="phone:1.04 phone:1.1"><img class="fill phone-bleed" style="--phone-width: 150vw" src="img/tiger.jpg" width="1920" height="1446" alt="A tiger print" /></pt-anim>
         </pt-layer>
-        <pt-layer overlap col-start="700:6 700:7" col-end="14" blend="hard-light">
+        <pt-layer overlap col-start="phone:6 phone:7" col-end="14" blend="hard-light">
           <img class="fill" src="img/wall.jpg" width="1446" height="1920" alt="A cluttered wall" />
         </pt-layer>
-        <pt-layer align-x=".85" align-y="700:.5 700:.9" min-height="700:60lvh 700:30lvh">
+        <pt-layer align-x=".85" align-y="phone:.5 phone:.9" min-height="phone:60lvh phone:30lvh">
           <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Something that fundamentally sets my aesthetic sensibilities apart from other people, rendering me tragically unhirable as a designer for the last decade, is what Paul Fussel might describe as a prototypically lower-middle-class sensibility that I inherited from my mother: a fascination with salvage.</p></pt-anim>
         </pt-layer>
       </pt-group>
 
       <pt-row stack-below="700px" min-height="30lvh">
-        <pt-layer col-start="700:1 700:2" col-end="350:10 700:7 700:5">
-          <pt-anim parallax="700:1.08 700:1.2"><img class="fill" src="img/wasp.jpg" width="1325" height="1920" alt="A wasp nest" /></pt-anim>
+        <pt-layer col-start="phone:1 phone:2" col-end="350:10 phone:7 phone:5">
+          <pt-anim parallax="phone:1.08 phone:1.2"><img class="fill" src="img/wasp.jpg" width="1325" height="1920" alt="A wasp nest" /></pt-anim>
         </pt-layer>
-        <pt-layer col-start="6" col-end="13" align-x="1" min-height="700:50lvh 700:0px">
+        <pt-layer col-start="6" col-end="13" align-x="1" min-height="phone:50lvh phone:0px">
           <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>I like collecting things that are already here, unusual because they forgotten and unloved (even unlovable at times), and giving them a new home.</p></pt-anim>
         </pt-layer>
       </pt-row>
 
-      <pt-layer align-x=".65" min-height="700:50lvh 700:0px">
+      <pt-layer align-x=".65" min-height="phone:50lvh phone:0px">
         <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Living, ostentatiously at times, with bizarre mismatched combinations.</p></pt-anim>
       </pt-layer>
 
-      <pt-layer col-start="700:5 700:6" col-end="700:14 700:13">
-        <pt-anim parallax="700:1.2 700:1.5"><img class="fill" src="img/chillax.jpg" width="1920" height="1446" alt="A sign reading chillax" /></pt-anim>
+      <pt-layer col-start="phone:5 phone:6" col-end="phone:14 phone:13">
+        <pt-anim parallax="phone:1.2 phone:1.5"><img class="fill" src="img/chillax.jpg" width="1920" height="1446" alt="A sign reading chillax" /></pt-anim>
       </pt-layer>
 
       <!-- on phones the tweets and the beard stack under the text instead of behind it -->
       <pt-section timed stack-below="700px">
-        <pt-layer pinned col-start="700:1 700:4" style="--pt-fade-duration: 1s">
+        <pt-layer pinned fade-duration="1s" col-start="phone:1 phone:4">
           <pt-anim y-end="-10lvh"><img class="bg" style="height: 110lvh; image-rendering: pixelated; object-position: 65% 50%" src="img/henson.jpg" width="1920" height="1882" alt="A Henson safety razor" /></pt-anim>
         </pt-layer>
-        <pt-layer align-x=".75" align-y="700:.5 700:.8" min-height="700:60lvh 700:80lvh">
+        <pt-layer align-x=".75" align-y="phone:.5 phone:.8" min-height="phone:60lvh phone:80lvh">
           <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>After I was officially kicked out of the course (instead of leaving gracefully I joked about continuing to extract alpha without participating on twitter until Austen Allred saw my tweets), I decided to shave off my beard in a desperate bid for narrative clarity. But I dramatically overestimated the abilities of my Henson brand safety razor, and after 10 minutes of struggle I was left with a patchy mange-like appearance on my right hand side. I will be stuck like this for 3 days waiting for the electric clippers to arrive.</p></pt-anim>
         </pt-layer>
 
-        <pt-layer overlap col-start="700:1 700:2" col-end="700:12 700:7" align-y="0" blend="difference">
-          <pt-anim timeline="--pt-group" parallax="700:1.04 700:1.1"><img class="fill" src="img/twitter.png" width="1184" height="670" alt="The tweets" /></pt-anim>
+        <pt-layer overlap col-start="phone:1 phone:2" col-end="phone:12 phone:7" align-y="0" blend="difference">
+          <pt-anim timeline="--pt-group" parallax="phone:1.04 phone:1.1"><img class="fill" src="img/twitter.png" width="1184" height="670" alt="The tweets" /></pt-anim>
         </pt-layer>
-        <pt-layer overlap col-start="700:5 700:1" col-end="700:14 700:7">
-          <pt-anim timeline="--pt-group" parallax="700:1.16 700:1.4"><img class="fill" src="img/beard.jpg" width="1920" height="1920" alt="A half-shaved beard" /></pt-anim>
+        <pt-layer overlap col-start="phone:5 phone:1" col-end="phone:14 phone:7">
+          <pt-anim timeline="--pt-group" parallax="phone:1.16 phone:1.4"><img class="fill" src="img/beard.jpg" width="1920" height="1920" alt="A half-shaved beard" /></pt-anim>
         </pt-layer>
         <!-- on phones the listing sits at the top and the review at the bottom, off its title and price -->
-        <pt-group min-height="700:80lvh 700:80lvh">
-          <pt-layer overlap col-start="700:1 700:4" col-end="700:10 700:12" blend="hard-light" bleed="700:1 700:0" align-x="700:0 700:.5" align-y="700:0 700:.5">
-            <pt-anim timeline="--pt-group" parallax="700:1.04 700:1.1"><img class="fill phone-bleed" style="--phone-width: 115vw" src="img/amazon.jpg" width="1446" height="1920" alt="An Amazon order for electric clippers" /></pt-anim>
+        <pt-group min-height="phone:80lvh phone:80lvh">
+          <pt-layer overlap col-start="phone:1 phone:4" col-end="phone:10 phone:12" blend="hard-light" bleed="phone:1 phone:0" align-x="phone:0 phone:.5" align-y="phone:0 phone:.5">
+            <pt-anim timeline="--pt-group" parallax="phone:1.04 phone:1.1"><img class="fill phone-bleed" style="--phone-width: 115vw" src="img/amazon.jpg" width="1446" height="1920" alt="An Amazon order for electric clippers" /></pt-anim>
           </pt-layer>
-          <pt-layer overlap col-start="700:7 700:9" col-end="700:14 700:13" blend="hard-light" align-y="700:1 700:.5">
-            <pt-anim timeline="--pt-group" parallax="700:1.12 700:1.3"><img class="fill" src="img/wirecutter.jpg" width="1446" height="1920" alt="A Wirecutter review of clippers" /></pt-anim>
+          <pt-layer overlap col-start="phone:7 phone:9" col-end="phone:14 phone:13" blend="hard-light" align-y="phone:1 phone:.5">
+            <pt-anim timeline="--pt-group" parallax="phone:1.12 phone:1.3"><img class="fill" src="img/wirecutter.jpg" width="1446" height="1920" alt="A Wirecutter review of clippers" /></pt-anim>
           </pt-layer>
         </pt-group>
       </pt-section>
@@ -263,14 +263,14 @@
 
     <!-- Limbo -->
     <pt-section timed>
-      <pt-layer pinned style="--pt-fade-duration: 2s">
+      <pt-layer pinned fade-duration="2s">
         <pt-anim y-end="-10lvh"><img class="bg" style="height: 110lvh; object-position: 58% 50%" src="img/onthetable.jpg" width="1920" height="1293" alt="Things on the table" /></pt-anim>
       </pt-layer>
-      <pt-layer align-x=".25" min-height="700:90lvh 700:125lvh">
+      <pt-layer align-x=".25" min-height="phone:90lvh phone:125lvh">
         <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out" style="width: auto"><p>Such is life in limbo.</p></pt-anim>
       </pt-layer>
       <pt-layer overlap align-x="1" align-y="1">
-        <pt-anim timeline="--pt-group" parallax="700:1.2 700:1.5"><p class="endtext">END</p></pt-anim>
+        <pt-anim timeline="--pt-group" parallax="phone:1.2 phone:1.5"><p class="endtext">END</p></pt-anim>
       </pt-layer>
     </pt-section>
 

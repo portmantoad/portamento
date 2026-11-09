@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-pt-widths="phone:700">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,11 +46,8 @@
         translate: 0 -25%;
         border-radius: 0.25em;
       }
-      .deranged { width: 100vw; object-fit: cover; object-position: 50% 0%; margin-bottom: 1.25rem; }
-      /* fill the overlapping layer */
-      @media (min-width: 700px) {
-        .deranged { position: absolute; inset: 0; width: 100%; height: 100%; }
-      }
+      /* as tall as the text beside it (fill), cropped from the top */
+      .deranged { width: 100vw; height: 100%; object-fit: cover; object-position: 50% 0%; margin-bottom: 1.25rem; }
       .introtext { padding: 2.5rem 1.25rem; }
       .introtext::first-letter {
         font-size: 10.5rem; line-height: 4.5rem; color: #00bcd4; font-style: italic; font-weight: 50;
@@ -83,12 +80,12 @@
           </pt-anim>
         </pt-layer>
         <!-- the logo, twice: the plain backing and the colour, which drift apart sideways -->
-        <pt-layer pinned col-start="2" col-end="700:11 700:9" align-x=".5" align-y=".3" style="--pt-fade-duration: 1500ms">
+        <pt-layer pinned fade-duration="1500ms" col-start="2" col-end="phone:11 phone:9" align-x=".5" align-y=".3">
           <pt-anim range="contain exit" ease="ease-out" x-end="calc(-2vw - .9%)">
             <img src="img/logo_bg.png" width="790" height="820" style="translate: -0.5% -0.8%; height: min(70lvh, calc(75vw * 790 / 820)); width: auto; object-fit: contain" alt="" />
           </pt-anim>
         </pt-layer>
-        <pt-layer pinned col-start="2" col-end="700:11 700:9" align-x=".5" align-y=".3" blend="multiply" style="--pt-fade-duration: 1500ms">
+        <pt-layer pinned fade-duration="1500ms" col-start="2" col-end="phone:11 phone:9" align-x=".5" align-y=".3" blend="multiply">
           <pt-anim range="contain exit" ease="ease-out" x-end="-2vw">
             <img src="img/logo_color.png" width="790" height="820" style="height: min(70lvh, calc(75vw * 790 / 820)); width: auto; object-fit: contain" alt="Ms Bowman's School for the Socially Inept" />
           </pt-anim>
@@ -104,11 +101,11 @@
       </pt-section>
 
       <pt-section timed trigger-inset="0dvh" stack-below="700px">
-        <pt-layer pinned class="rotato" style="z-index: -1; --pt-fade-duration: 1500ms; background-image: url(img/fleuronpattern_white.webp)"></pt-layer>
-        <pt-layer overlap align-y="1" col-start="700:1 700:2" col-end="700:11 700:8">
+        <pt-layer pinned fade-duration="1500ms" class="rotato" style="z-index: -1; background-image: url(img/fleuronpattern_white.webp)"></pt-layer>
+        <pt-layer overlap fill col-start="phone:1 phone:2" col-end="phone:11 phone:8">
           <img class="deranged" src="img/deranged.webp" width="2000" height="2453" alt="" />
         </pt-layer>
-        <pt-layer col-start="700:2 700:9" col-end="13" align-y=".5">
+        <pt-layer col-start="phone:2 phone:9" col-end="13" align-y=".5">
           <div class="introtext">
             <p>Here at <i>Ms. Bowman’s School for the Socially Inept</i> we aim to equip every shy lemur, hoodlum, ne'er-do-well, and autist that walks through the doors of our academy with the tools they need to go forth into the world and vibe: whether that means brushing up on social skills, learning how to increase their "rizz", or simply instilling the confidence to feel comfortable <em>just doing their thing.</em></p>
             <p>Our curriculum dives into the depths of communication theory and psychoanalysis to provide many opportunities for <i>even well-adjusted</i> potential students to attain higher levels of mastery.</p>
@@ -119,7 +116,7 @@
     </pt-section>
 
     <pt-section timed>
-      <pt-layer pinned class="rotato" style="z-index: -1; --pt-fade-duration: 1500ms; background-image: url(img/fleuronpattern_infrared.webp)"></pt-layer>
+      <pt-layer pinned fade-duration="1500ms" class="rotato" style="z-index: -1; background-image: url(img/fleuronpattern_infrared.webp)"></pt-layer>
       <pt-layer overlap class="platemask" style="top: calc(15vw + 5rem + (max((100vw / 4000 * 2668), min(47lvh, 90vw)) * 0.56)); background: #00bcd4"></pt-layer>
       <pt-layer blend="multiply" style="position: relative"><h1 style="line-height: 15vw; margin-top: 5rem; color: #ff0000; font-weight: 900; font-style: italic; font-size: 15vw">Curriculum</h1></pt-layer>
       <pt-layer style="position: relative">
@@ -141,7 +138,7 @@
     </pt-section>
 
     <pt-section timed trigger-inset="0dvh">
-      <pt-layer pinned class="rotato" style="z-index: -1; --pt-fade-duration: 1500ms; background-image: url(img/fleuronpattern_dark.webp)"></pt-layer>
+      <pt-layer pinned fade-duration="1500ms" class="rotato" style="z-index: -1; background-image: url(img/fleuronpattern_dark.webp)"></pt-layer>
       <pt-layer align-x=".35" align-y=".5" style="position: relative">
         <div class="moreinfo">
           <h1>More Info</h1>
@@ -159,7 +156,7 @@
     </pt-section>
 
     <pt-section timed trigger-inset="-5dvh" style="background: #fff">
-      <pt-layer min-height="50lvh" fade style="--pt-fade-duration: 1000ms; position: relative; text-align: center; font-style: italic">
+      <pt-layer fade-duration="1000ms" min-height="50lvh" fade style="position: relative; text-align: center; font-style: italic">
         <a href="https://lcc.solutions" style="color: #222; text-decoration: none">This website was brought to you by: <img src="img/lcc_palm.png" width="500" height="406" style="width: min(12em, 95vw); display: inline-block; vertical-align: middle; margin-bottom: 1em" alt="Lifestyle Computer Company" /></a>
       </pt-layer>
     </pt-section>

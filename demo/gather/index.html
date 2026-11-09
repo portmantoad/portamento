@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-pt-widths="phone:700" style="--pt-reveal-duration: 1.2s">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,109 +42,103 @@
       /* the size the embedded form took */
       .signup { min-height: 50lvh; margin-top: 3rem; background: var(--color-blue); color: #fff; text-align: center; }
       .signup .form { height: 600px; margin-top: 2rem; padding-top: 4rem; }
-      /* the opening screen fades in, so nothing pops in as it's set up and the images load */
-      @media (prefers-reduced-motion: no-preference) {
-        .intro { animation: intro 1.2s ease-out 0.2s backwards; }
-      }
-      @keyframes intro { from { opacity: 0; } }
     </style>
   </head>
   <body>
     <!--
-      Phone layout: values like col-start="700:2 700:7" are the phone value
-      below 700px and the desktop one from 700px up. On phones the people,
-      asides and copy get the full width, the dinner collage stacks, images
-      stagger and bleed off the edges, and the motion is gentler.
+      Phone layout: values like col-start="phone:2 phone:7" are the phone
+      value and the desktop one, switching at 700px ("phone", named on
+      <html>). On phones the people, asides and copy get the full width,
+      the dinner collage stacks, images stagger and bleed off the edges,
+      and the motion is gentler.
     -->
 
     <!-- Meeting -->
-    <div class="intro">
-      <pt-section timed fade-duration="500ms" style="z-index: 2">
-        <pt-layer pinned style="--pt-fade-duration: 1.5s">
-          <div style="width: 100vw; height: 100lvh; background: #fff"></div>
-        </pt-layer>
-        <!-- the old components' parallax 1.5 on a pinned layer: +50lvh to -50lvh across the section -->
-        <pt-layer pinned col-start="700:5 700:6" col-end="700:14 700:13" align-y="0">
-          <pt-anim y-start="700:25lvh 700:50lvh" y-end="700:-25lvh 700:-50lvh"><img style="border-radius: 50%" src="img/dancers.jpg" width="1000" height="1000" alt="Dancers" /></pt-anim>
-        </pt-layer>
+    <pt-section timed fade-duration="500ms" style="z-index: 2">
+      <pt-layer pinned fade-duration="1.5s">
+        <div style="width: 100vw; height: 100lvh; background: #fff"></div>
+      </pt-layer>
+      <!-- the old components' parallax 1.5 on a pinned layer: +50lvh to -50lvh across the section -->
+      <pt-layer pinned col-start="phone:5 phone:6" col-end="phone:14 phone:13" align-y="0">
+        <pt-anim y-start="phone:25lvh phone:50lvh" y-end="phone:-25lvh phone:-50lvh"><img style="border-radius: 50%" src="img/dancers.jpg" width="1000" height="1000" alt="Dancers" /></pt-anim>
+      </pt-layer>
 
+      <pt-group>
+        <pt-layer align-x="0" col-start="2" col-end="phone:11 phone:6">
+          <img style="width: min(85vw, 30rem)" src="img/logo.png" width="1476" height="488" alt="Gather" />
+        </pt-layer>
+        <pt-layer overlap col-start="phone:8 phone:7" col-end="phone:14 phone:13" align-y="1">
+          <div style="display: grid; grid-template-rows: 5fr 3fr 2fr; height: 100%">
+            <img style="grid-area: 2 / 1 / 3 / 2; height: 100%; width: 100vw" src="img/sheetmusic.svg" width="1600" height="127" alt="" />
+          </div>
+        </pt-layer>
+      </pt-group>
+
+      <!-- two spinning records, the second a little offset and bigger; placed
+           inline, since the pinned layer's own top/height would win over a class -->
+      <pt-layer pinned height="min(75rem, 75lvmax)" style="width: min(75rem, 75lvmax); top: 30lvh; right: 25vw; left: unset">
+        <pt-anim range="exit-crossing" y-end="-30lvh" rotate-end="480deg">
+          <div style="width: 500vw; aspect-ratio: 1; max-width: 100%; background: url(img/record.webp) 0 0 / 100%"></div>
+        </pt-anim>
+      </pt-layer>
+      <pt-layer pinned height="min(75rem, 75lvmax)" translate-x="1rem" translate-y="1rem" scale="1.05" style="width: min(75rem, 75lvmax); top: 30lvh; right: 25vw; left: unset">
+        <pt-anim range="exit-crossing" y-end="-30lvh" rotate-end="490deg">
+          <img style="width: 500vw" src="img/record_lines.webp" width="2500" height="2500" alt="" />
+        </pt-anim>
+      </pt-layer>
+
+      <!-- positioned, so it paints over the pinned white backdrop, as in the original -->
+      <pt-layer align-x=".3" col-start="2" col-end="12" style="padding-top: 5lvh; position: relative">
+        <p class="lead" style="margin-bottom: 0.75em">in the world before the internet...</p>
+      </pt-layer>
+
+      <pt-layer pinned height="max(calc(100lvh - 70vw), min(12rem, 40vw))" col-start="phone:2 phone:7" col-end="13" style="top: calc(min(70vw, calc(100lvh - min(12rem, 40vw))) - 1rem)">
+        <pt-anim range="exit-crossing" y-end="phone:-40lvh phone:-75lvh">
+          <div style="display: flex; width: 100vw; max-width: 100%">
+            <img style="width: min(12rem, 40vw); align-self: center" src="img/guy.png" width="808" height="808" alt="A guy" />
+            <div style="flex-grow: 1; margin: 4rem -3rem; border-top: 0.5rem dotted var(--color-green)"></div>
+            <img style="width: min(12rem, 40vw); align-self: center" src="img/lady.png" width="808" height="808" alt="A lady" />
+          </div>
+        </pt-anim>
+      </pt-layer>
+
+      <pt-group>
         <pt-group>
-          <pt-layer align-x="0" col-start="2" col-end="700:11 700:6">
-            <img style="width: min(85vw, 30rem)" src="img/logo.png" width="1476" height="488" alt="Gather" />
+          <pt-layer>
+            <div class="dating" style="color: #fff; translate: 0.025em 0.025em">DATING</div>
           </pt-layer>
-          <pt-layer overlap col-start="700:8 700:7" col-end="700:14 700:13" align-y="1">
-            <div style="display: grid; grid-template-rows: 5fr 3fr 2fr; height: 100%">
-              <img style="grid-area: 2 / 1 / 3 / 2; height: 100%; width: 100vw" src="img/sheetmusic.svg" width="1600" height="127" alt="" />
-            </div>
+          <pt-layer overlap>
+            <div class="dating" style="mix-blend-mode: multiply"><span style="color: var(--color-red)">D</span><span style="color: var(--color-blue)">A</span><span style="color: var(--color-green)">T</span><span style="color: var(--color-lightblue)">I</span><span style="color: var(--color-red)">N</span><span style="color: var(--color-blue)">G</span></div>
           </pt-layer>
         </pt-group>
+        <pt-layer align-x="1" col-start="2" col-end="12">
+          <p class="lead" style="text-align: center; line-height: 1; margin-top: 0.05em">came after you <span class="script" style="font-size: 2.5em; color: #000; margin-left: 0.1em">already</span><br />knew you got along</p>
+        </pt-layer>
+      </pt-group>
 
-        <!-- two spinning records, the second a little offset and bigger; placed
-             inline, since the pinned layer's own top/height would win over a class -->
-        <pt-layer pinned style="width: min(75rem, 75lvmax); height: min(75rem, 75lvmax); top: 30lvh; right: 25vw; left: unset">
-          <pt-anim range="exit-crossing" y-end="-30lvh" rotate-end="480deg">
-            <div style="width: 500vw; aspect-ratio: 1; max-width: 100%; background: url(img/record.webp) 0 0 / 100%"></div>
-          </pt-anim>
-        </pt-layer>
-        <pt-layer pinned translate-x="1rem" translate-y="1rem" scale="1.05" style="width: min(75rem, 75lvmax); height: min(75rem, 75lvmax); top: 30lvh; right: 25vw; left: unset">
-          <pt-anim range="exit-crossing" y-end="-30lvh" rotate-end="490deg">
-            <img style="width: 500vw" src="img/record_lines.webp" width="2500" height="2500" alt="" />
-          </pt-anim>
-        </pt-layer>
+      <pt-layer min-height="30lvh"></pt-layer>
+      <pt-layer col-start="phone:2 phone:8" col-end="phone:13 phone:12" align-x="0">
+        <pt-anim parallax="phone:1.32 phone:1.8"><p class="aside" style="color: var(--color-red)">(She looks cute)</p></pt-anim>
+      </pt-layer>
+      <pt-layer col-start="phone:2 phone:8" col-end="phone:13 phone:12" align-x="1">
+        <pt-anim parallax="phone:1.38 phone:1.95"><p class="aside" style="color: var(--color-blue)">(I like his hair)</p></pt-anim>
+      </pt-layer>
+      <pt-layer col-start="phone:2 phone:8" col-end="phone:13 phone:12" align-x=".3">
+        <pt-anim parallax="phone:1.26 phone:1.65"><p class="aside" style="color: var(--color-red)">(She laughs at my jokes)</p></pt-anim>
+      </pt-layer>
+      <pt-layer col-start="phone:2 phone:8" col-end="phone:13 phone:12" align-x=".7">
+        <pt-anim parallax="phone:1.3 phone:1.75"><p class="aside" style="color: var(--color-blue)">(He smells nice)</p></pt-anim>
+      </pt-layer>
 
-        <!-- positioned, so it paints over the pinned white backdrop, as in the original -->
-        <pt-layer align-x=".3" col-start="2" col-end="12" style="padding-top: 5lvh; position: relative">
-          <p class="lead" style="margin-bottom: 0.75em">in the world before the internet...</p>
+      <pt-group>
+        <pt-layer overlap align-x=".95" fade>
+          <p class="hey" style="color: #fff">“Hey, let me take you out sometime”</p>
         </pt-layer>
-
-        <pt-layer pinned col-start="700:2 700:7" col-end="13" style="top: calc(min(70vw, calc(100lvh - min(12rem, 40vw))) - 1rem); height: max(calc(100lvh - 70vw), min(12rem, 40vw))">
-          <pt-anim range="exit-crossing" y-end="700:-40lvh 700:-75lvh">
-            <div style="display: flex; width: 100vw; max-width: 100%">
-              <img style="width: min(12rem, 40vw); align-self: center" src="img/guy.png" width="808" height="808" alt="A guy" />
-              <div style="flex-grow: 1; margin: 4rem -3rem; border-top: 0.5rem dotted var(--color-green)"></div>
-              <img style="width: min(12rem, 40vw); align-self: center" src="img/lady.png" width="808" height="808" alt="A lady" />
-            </div>
-          </pt-anim>
+        <pt-layer align-x=".95" fade blend="multiply" translate-x="-.1em" translate-y="-.1em">
+          <p class="hey" style="color: var(--color-green)">“Hey, let me take you out sometime”</p>
         </pt-layer>
-
-        <pt-group>
-          <pt-group>
-            <pt-layer>
-              <div class="dating" style="color: #fff; translate: 0.025em 0.025em">DATING</div>
-            </pt-layer>
-            <pt-layer overlap>
-              <div class="dating" style="mix-blend-mode: multiply"><span style="color: var(--color-red)">D</span><span style="color: var(--color-blue)">A</span><span style="color: var(--color-green)">T</span><span style="color: var(--color-lightblue)">I</span><span style="color: var(--color-red)">N</span><span style="color: var(--color-blue)">G</span></div>
-            </pt-layer>
-          </pt-group>
-          <pt-layer align-x="1" col-start="2" col-end="12">
-            <p class="lead" style="text-align: center; line-height: 1; margin-top: 0.05em">came after you <span class="script" style="font-size: 2.5em; color: #000; margin-left: 0.1em">already</span><br />knew you got along</p>
-          </pt-layer>
-        </pt-group>
-
-        <pt-layer min-height="30lvh"></pt-layer>
-        <pt-layer col-start="700:2 700:8" col-end="700:13 700:12" align-x="0">
-          <pt-anim parallax="700:1.32 700:1.8"><p class="aside" style="color: var(--color-red)">(She looks cute)</p></pt-anim>
-        </pt-layer>
-        <pt-layer col-start="700:2 700:8" col-end="700:13 700:12" align-x="1">
-          <pt-anim parallax="700:1.38 700:1.95"><p class="aside" style="color: var(--color-blue)">(I like his hair)</p></pt-anim>
-        </pt-layer>
-        <pt-layer col-start="700:2 700:8" col-end="700:13 700:12" align-x=".3">
-          <pt-anim parallax="700:1.26 700:1.65"><p class="aside" style="color: var(--color-red)">(She laughs at my jokes)</p></pt-anim>
-        </pt-layer>
-        <pt-layer col-start="700:2 700:8" col-end="700:13 700:12" align-x=".7">
-          <pt-anim parallax="700:1.3 700:1.75"><p class="aside" style="color: var(--color-blue)">(He smells nice)</p></pt-anim>
-        </pt-layer>
-
-        <pt-group>
-          <pt-layer overlap align-x=".95" fade>
-            <p class="hey" style="color: #fff">“Hey, let me take you out sometime”</p>
-          </pt-layer>
-          <pt-layer align-x=".95" fade blend="multiply" translate-x="-.1em" translate-y="-.1em">
-            <p class="hey" style="color: var(--color-green)">“Hey, let me take you out sometime”</p>
-          </pt-layer>
-        </pt-group>
-      </pt-section>
-    </div>
+      </pt-group>
+    </pt-section>
 
     <!-- The dinner -->
     <pt-section timed trigger-inset="0dvh">
@@ -152,29 +146,29 @@
         <div style="width: 100vw; height: 100lvh; background: #f1ece8"></div>
       </pt-layer>
       <pt-section timed trigger-inset="25dvh">
-        <pt-layer pinned col-start="700:2 700:3" col-end="700:13 700:9" blend="color-burn">
-          <pt-anim y-start="700:25lvh 700:50lvh" y-end="700:-25lvh 700:-50lvh" rotate-start="-25deg" rotate-end="25deg">
+        <pt-layer pinned col-start="phone:2 phone:3" col-end="phone:13 phone:9" blend="color-burn">
+          <pt-anim y-start="phone:25lvh phone:50lvh" y-end="phone:-25lvh phone:-50lvh" rotate-start="-25deg" rotate-end="25deg">
             <div style="opacity: 0.15; width: 100vh; max-width: 100%; aspect-ratio: 1; border-radius: 50%; background: url(img/60sguys.webp) center / 100% 100%"></div>
           </pt-anim>
         </pt-layer>
-        <pt-layer col-start="700:2 700:3" col-end="700:13 700:12">
-          <pt-anim parallax="700:1.04 700:1.1"><p style="font-weight: 200; font-size: min(2.5rem, 7.5vw); line-height: 2; margin-bottom: 5rem">Meeting in real life, without any awkward expectations, is a crucial missing step that modern dating apps try to skip over. But without it, the dance just doesn't seem to quite work.</p></pt-anim>
+        <pt-layer col-start="phone:2 phone:3" col-end="phone:13 phone:12">
+          <pt-anim parallax="phone:1.04 phone:1.1"><p style="font-weight: 200; font-size: min(2.5rem, 7.5vw); line-height: 2; margin-bottom: 5rem">Meeting in real life, without any awkward expectations, is a crucial missing step that modern dating apps try to skip over. But without it, the dance just doesn't seem to quite work.</p></pt-anim>
         </pt-layer>
       </pt-section>
 
       <!-- the blob stays behind; the rest of the collage stacks on phones:
            photo, copy, then the logos -->
       <pt-group>
-        <pt-layer overlap col-start="700:2 700:8" blend="multiply">
-          <pt-anim timeline="scroll()" parallax-range="normal" parallax="700:1.08 700:1.2">
+        <pt-layer overlap col-start="phone:2 phone:8" blend="multiply">
+          <pt-anim timeline="scroll()" parallax-range="normal" parallax="phone:1.08 phone:1.2">
             <div style="scale: 1.3; translate: -10% -2.5%; background: var(--color-lightblue); border-radius: 50%; width: 100vw; max-width: 100%; aspect-ratio: 1"></div>
           </pt-anim>
         </pt-layer>
         <pt-group stack-below="700px">
-          <pt-layer overlap col-start="700:4 700:8" blend="multiply">
+          <pt-layer overlap col-start="phone:4 phone:8" blend="multiply">
             <img style="border-radius: 50%; width: 100vw; margin-bottom: 1rem" src="img/dinner.jpg" width="1210" height="1215" alt="A dinner" />
           </pt-layer>
-          <pt-layer col-start="700:2 700:3" col-end="700:13 700:7">
+          <pt-layer col-start="phone:2 phone:3" col-end="phone:13 phone:7">
             <div class="xl" style="font-weight: 200; line-height: 2.5rem">
               <p>That’s why we want to <span class="script" style="font-size: 1.5em">set you up for a small dinner&thinsp;</span> with 4–6 people around your age that you might be interested in dating, and a few new friends to swap war stories with.</p>
               <p>Not a job interview, not “speed dating”: a few drinks, a bite to eat, and some conversations for an hour or two. If you meet someone you click with you can ask them on a date. But if not there are worse ways to spend a night out.</p>
@@ -182,11 +176,11 @@
               <p>So roll the dice with us: get out there and start meeting people!</p>
             </div>
           </pt-layer>
-          <pt-layer overlap col-start="700:2 700:8" col-end="700:9 700:14" align-y=".7" blend="multiply" translate-y="700:0lvh 700:25lvh">
-            <pt-anim parallax="700:1.12 700:1.3"><img style="width: 100vw" src="img/logo_crappy-crop.png" width="562" height="333" alt="" /></pt-anim>
+          <pt-layer overlap col-start="phone:2 phone:8" col-end="phone:9 phone:14" align-y=".7" blend="multiply" translate-y="phone:0lvh phone:25lvh">
+            <pt-anim parallax="phone:1.12 phone:1.3"><img style="width: 100vw" src="img/logo_crappy-crop.png" width="562" height="333" alt="" /></pt-anim>
           </pt-layer>
-          <pt-layer overlap col-start="700:6 700:8" align-y=".9" blend="multiply" translate-y="700:0lvh 700:25lvh">
-            <pt-anim parallax="700:1.06 700:1.15"><img style="width: 100vw" src="img/chaoslogos-1.png" width="1166" height="743" alt="" /></pt-anim>
+          <pt-layer overlap col-start="phone:6 phone:8" align-y=".9" blend="multiply" translate-y="phone:0lvh phone:25lvh">
+            <pt-anim parallax="phone:1.06 phone:1.15"><img style="width: 100vw" src="img/chaoslogos-1.png" width="1166" height="743" alt="" /></pt-anim>
           </pt-layer>
         </pt-group>
       </pt-group>

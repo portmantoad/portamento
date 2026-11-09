@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-pt-widths="phone:700">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -82,16 +82,17 @@
   </head>
   <body>
     <!--
-      Phone layout: values like col-start="700:2 700:8" are the phone value
-      below 700px and the desktop one from 700px up. On phones the tagline
-      and copy get the full width, the hero stacks above its line, the
-      partner logos wrap below the copy, and the motion is gentler.
+      Phone layout: values like col-start="phone:2 phone:8" are the phone
+      value and the desktop one, switching at 700px ("phone", named on
+      <html>). On phones the tagline and copy get the full width, the hero
+      stacks above its line, the partner logos wrap below the copy, and
+      the motion is gentler.
     -->
 
     <!-- The cover: a second named timeline, --cover, so the wordmark can animate across the whole section -->
     <pt-section timed style="margin-bottom: 6rem; view-timeline: --pt-group block, --cover block">
-      <pt-layer col-start="2" col-end="700:13 700:8" align-x="0"><h1 class="amt-logo">AMT</h1></pt-layer>
-      <pt-layer col-start="700:2 700:8" col-end="13" align-x="0">
+      <pt-layer col-start="2" col-end="phone:13 phone:8" align-x="0"><h1 class="amt-logo">AMT</h1></pt-layer>
+      <pt-layer col-start="phone:2 phone:8" col-end="13" align-x="0">
         <p class="kosugi" style="text-transform: uppercase; text-wrap: balance; margin-bottom: 3rem; font-size: 1.3rem; line-height: 1.5rem; position: relative; left: 0.1em; letter-spacing: calc(1rem - 0.5em)">the agentic marketing technologies company presents:</p>
       </pt-layer>
       <pt-group>
@@ -106,15 +107,15 @@
         </pt-layer>
         <!-- on phones the hero stacks above its line instead of covering it -->
         <pt-group stack-below="700px">
-          <pt-layer col-start="700:5 700:8" col-end="700:14 700:13" align-y=".5" overlap>
-            <pt-anim timeline="--pt-group" parallax="700:1.04 700:1.1">
+          <pt-layer col-start="phone:5 phone:8" col-end="phone:14 phone:13" align-y=".5" overlap>
+            <pt-anim timeline="--pt-group" parallax="phone:1.04 phone:1.1">
               <div style="aspect-ratio: 1; position: relative">
                 <img src="img/hero.jpg" width="1500" height="1500" style="width: 100vw; object-fit: cover" alt="LYRA" />
                 <div style="position: absolute; top: 1rem; left: 1rem; width: 100%; aspect-ratio: 1; border: 0.5rem solid var(--spot-color)"></div>
               </div>
             </pt-anim>
           </pt-layer>
-          <pt-layer col-start="700:2 700:3" col-end="700:13 700:10" align-y="0" min-height="round(down, 50lvh, 1.5rem)" style="position: relative">
+          <pt-layer col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-y="0" min-height="round(down, 50lvh, 1.5rem)" style="position: relative">
             <p class="big-light" style="font-size: max(6vw, 2rem); text-shadow: 0.05em 0.05em 0 #000">the future of creator marketing is here... and she’s <span style="font-weight: bold; font-style: italic">beautiful!</span></p>
           </pt-layer>
         </pt-group>
@@ -124,8 +125,8 @@
     <!-- Overview, over a rocket drifting behind -->
     <pt-section timed trigger-inset="0dvh">
       <!-- the old components' parallax 1.1 on a pinned layer: +10lvh to -10lvh across the section -->
-      <pt-layer pinned col-start="700:5 700:8" col-end="14" blend="multiply" style="z-index: -5">
-        <pt-anim y-start="700:5lvh 700:10lvh" y-end="700:-5lvh 700:-10lvh">
+      <pt-layer pinned col-start="phone:5 phone:8" col-end="14" blend="multiply" style="z-index: -5">
+        <pt-anim y-start="phone:5lvh phone:10lvh" y-end="phone:-5lvh phone:-10lvh">
           <img src="img/rocket_noiz2.jpg" width="1422" height="2000" style="width: 100vw; height: round(90lvh, 1.5rem); object-fit: cover; object-position: 21% 50%; rotate: 180deg" alt="A rocket" />
         </pt-anim>
       </pt-layer>
@@ -139,7 +140,7 @@
             <p style="margin-bottom: 1.5rem">But theres a catch: it has always been a nightmare to scale because it requires you to build individual relationships with creators, which means you need to hire more people.</p>
             <p>That's where LYRA comes in:</p>
           </div>
-          <pt-anim class="logos" timeline="--pt-group" y-end="700:0px 700:round(-80lvh, 1.5rem)">
+          <pt-anim class="logos" timeline="--pt-group" y-end="phone:0px phone:round(-80lvh, 1.5rem)">
             <h2 style="font-size: calc(1rem + 6vw); color: var(--spot-color); margin-top: 6rem; margin-bottom: 1.5rem; font-weight: 100">Our Partners:</h2>
             <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/nsy.png)"></div></div>
             <div class="logo-wrap"><div class="logo" style="mask-image: url(img/logos/januus.png)"></div></div>
@@ -164,17 +165,17 @@
       <pt-layer col-start="4" col-end="14" overlap>
         <div style="position: absolute; inset: 0; background: url(img/galaxy.jpg) 50% 100% / cover"></div>
       </pt-layer>
-      <pt-layer pinned col-start="1" col-end="700:12 700:9" style="--pt-fade-duration: 2s">
-        <pt-anim y-start="700:5lvh 700:10lvh" y-end="700:-5lvh 700:-10lvh">
+      <pt-layer pinned fade-duration="2s" col-start="1" col-end="phone:12 phone:9">
+        <pt-anim y-start="phone:5lvh phone:10lvh" y-end="phone:-5lvh phone:-10lvh">
           <div class="mask" style="mask-size: 100% auto; mask-position: 50% 50%; mask-image: url(img/starina.webp); height: 110lvh; background: var(--bg-color); position: relative; top: -0.25rem; left: -0.25rem"></div>
         </pt-anim>
       </pt-layer>
-      <pt-layer pinned col-start="1" col-end="700:12 700:9" blend="multiply" style="--pt-fade-duration: 2s">
-        <pt-anim y-start="700:6lvh 700:12lvh" y-end="700:-6lvh 700:-12lvh">
+      <pt-layer pinned fade-duration="2s" col-start="1" col-end="phone:12 phone:9" blend="multiply">
+        <pt-anim y-start="phone:6lvh phone:12lvh" y-end="phone:-6lvh phone:-12lvh">
           <div class="mask" style="mask-size: 100% auto; mask-position: 50% 50%; mask-image: url(img/starina.webp); height: 110lvh; background: var(--spot-color)"></div>
         </pt-anim>
       </pt-layer>
-      <pt-layer min-height="100lvh" col-start="700:4 700:10" align-y="0" fade style="position: relative">
+      <pt-layer min-height="100lvh" col-start="phone:4 phone:10" align-y="0" fade style="position: relative">
         <p class="big-light" style="font-size: max(4vw, 2rem); text-shadow: 0.05em 0.05em 0 var(--spot-color); font-style: italic">Hey, is there anything else you need on our end?</p>
       </pt-layer>
     </pt-section>
