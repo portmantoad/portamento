@@ -77,8 +77,12 @@
       .checks li::marker {
         content: "✓";
         font-family: var(--font--mono);
-        font-size: var(--font-size--6xl);
+        font-size: 2.2em;
         color: #12e8b5;
+      }
+      /* between phone and desktop the column is narrow, so the words scale with it */
+      @media (min-width: 700px) and (max-width: 1199px) {
+        .checks { font-size: 3.3vw; line-height: 1.2; }
       }
       /* each line blurs in from the left as it comes up the screen */
       .checks li, .blur-in {
@@ -209,6 +213,22 @@
         color: #fff;
       }
 
+      .tagline-layer { min-height: max(75lvh, 38rem); }
+
+      /* phones: everything full width, the tagline under the logo, the
+         checklist above the white card, which drops its float */
+      @media (max-width: 699px) {
+        .tagline-layer { min-height: 100lvh; }
+        .car { min-height: 75lvh; }
+        .car img { min-height: 60lvh; object-fit: cover; object-position: 55% 50%; }
+        .overview { margin-top: 50lvh; padding: max(6vw, 1.5rem) max(6vw, 1.5rem) calc(max(6vw, 1.5rem) - 0.5rem); }
+        .overview__lead { font-size: 1.6rem; line-height: 2.5rem; }
+        .overview img { float: none; padding: 0 0 1rem; max-height: 19rem; margin: 0 auto; }
+        .waves { margin: 8rem 0; }
+        .waves::before, .waves::after { height: 6rem; }
+        .team h3 { font-size: 3.25rem; line-height: 3.75rem; }
+      }
+
       /* two layers of film grain over everything, jittering at 8 and 12 fps */
       .noizz {
         --fps: 12;
@@ -247,28 +267,28 @@
   <body>
     <pt-section timed class="intro">
       <!-- the sunset, twice (one blurring more), drifting right and down across the whole page -->
-      <pt-layer pinned col-start="3" col-end="8" class="sunset" style="height: max(75lvh, 38rem); z-index: 0">
+      <pt-layer pinned col-start="700:1 700:3" col-end="700:14 700:8" class="sunset" style="height: max(75lvh, 38rem); z-index: 0">
         <pt-anim range="exit-crossing 0% entry-crossing 100%" x-end="15vw" y-end="5lvh" filter-end="blur(2vw)">
           <img src="img/sunset.png" width="1904" height="1472" alt="" />
         </pt-anim>
       </pt-layer>
-      <pt-layer pinned col-start="3" col-end="8" class="sunset" style="height: max(75lvh, 38rem); z-index: 0">
+      <pt-layer pinned col-start="700:1 700:3" col-end="700:14 700:8" class="sunset" style="height: max(75lvh, 38rem); z-index: 0">
         <pt-anim range="exit-crossing 0% entry-crossing 100%" x-end="15vw" y-end="5lvh" filter-end="blur(3px)">
           <img src="img/sunset.png" width="1904" height="1472" alt="" />
         </pt-anim>
       </pt-layer>
 
       <pt-section timed>
-        <pt-layer pinned col-start="3" col-end="8" class="logo" style="height: max(75lvh, 38rem); z-index: 10000; --pt-fade-duration: 1s">
+        <pt-layer pinned col-start="700:1 700:3" col-end="700:14 700:8" class="logo" style="height: max(75lvh, 38rem); z-index: 10000; --pt-fade-duration: 1s">
           <img src="img/logo.png" width="2709" height="1889" alt="The Lifestyle Computer Company" />
         </pt-layer>
-        <pt-layer col-start="9" col-end="12" align-y=".6" min-height="max(75lvh, 38rem)">
+        <pt-layer col-start="700:2 700:9" col-end="700:13 700:12" align-y="700:.88 700:.6" class="tagline-layer">
           <div class="tagline">“We touch computers so you don’t have to”</div>
         </pt-layer>
       </pt-section>
 
       <pt-group>
-        <pt-layer col-start="4" col-end="14" rotate="-2deg">
+        <pt-layer col-start="700:1 700:4" col-end="14" rotate="-2deg">
           <pt-anim class="car" scale-end="1.2"><img src="img/car.webp" width="2200" height="2053" alt="A convertible" /></pt-anim>
         </pt-layer>
         <pt-layer overlap col-end="13" align-x=".1" align-y=".2" min-height="100lvh">
@@ -277,7 +297,7 @@
       </pt-group>
 
       <pt-group style="margin-bottom: 50lvh">
-        <pt-layer overlap col-start="2" col-end="5" min-height="50lvh">
+        <pt-layer overlap col-start="2" col-end="700:13 700:5" align-y="700:0 700:.5" min-height="50lvh">
           <ul class="checks">
             <li>hardware</li>
             <li>software</li>
@@ -285,7 +305,7 @@
             <li class="script">anywhere</li>
           </ul>
         </pt-layer>
-        <pt-layer col-start="6" col-end="13" min-height="100lvh">
+        <pt-layer col-start="700:2 700:6" col-end="13" min-height="100lvh">
           <div class="overview">
             <p class="overview__lead">Here at the <span class="script">Lifestyle</span><span style="top: -0.2em; right: -0.2em">™</span> Computer Company, we understand that time is valuable.</p>
             <img src="img/palmtree2.jpeg" width="506" height="459" alt="" />
@@ -297,7 +317,7 @@
       </pt-group>
 
       <pt-group class="waves">
-        <pt-layer overlap col-start="4" align-y="1">
+        <pt-layer overlap col-start="700:1 700:4" align-y="1">
           <img class="boat" src="img/boat.jpg" width="2000" height="1480" alt="" />
         </pt-layer>
         <pt-layer><h2>Our Team</h2></pt-layer>
@@ -329,7 +349,7 @@
         <pt-layer pinned col-start="7" align-x=".9" align-y="1" class="phone" blend="color-burn" style="z-index: 0; --pt-fade-duration: 1s">
           <pt-anim range="entry-crossing" y-start="5%"><img src="img/phone.jpg" width="1020" height="966" alt="" /></pt-anim>
         </pt-layer>
-        <pt-layer col-start="3" col-end="9" align-x="0" min-height="75lvh">
+        <pt-layer col-start="700:2 700:3" col-end="700:13 700:9" align-x="0" min-height="75lvh">
           <div>
           <ul class="functions">
             <li>Consulting</li>
