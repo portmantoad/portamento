@@ -106,7 +106,9 @@
       Phone layouts: widths like col-start="xs:1 md:4" are the phone column
       (375px) and the desktop one (768px and up), sliding between. Images
       that sit beside or behind text on desktop widen on phones, behind the
-      text, so the collages still read at 375px.
+      text, so the collages still read at 375px. Row images do the same:
+      rows stack below 900px, so without their own widths they'd span the
+      whole body there and be enormous.
     -->
 
     <!-- Fog, the poster, and the cats -->
@@ -138,7 +140,7 @@
         <pt-layer col-start="2" col-end="7" align-x=".3">
           <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>There is apparently an epidemic of missing cats whose signs are themselves missing the information you'd need to be able to help in any way. Ink bleeding... blurred out and faded away.</p></pt-anim>
         </pt-layer>
-        <pt-layer col-start="8" col-end="13">
+        <pt-layer col-start="xs:2 md:8" col-end="13">
           <img class="fill" src="img/cat.jpg" alt="A missing-cat poster" />
         </pt-layer>
       </pt-row>
@@ -156,7 +158,7 @@
           <pt-layer col-start="2" col-end="7" align-x=".5">
             <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>Elija's family of craftspeople built his late grandparent's house sometime in the 70's, and due to an ongoing dispute between its inheritors it is now held in a purgatory of complex legal escrow.</p></pt-anim>
           </pt-layer>
-          <pt-layer col-start="8" col-end="13">
+          <pt-layer col-start="xs:2 md:8" col-end="13">
             <pt-anim parallax="1.15"><img class="fill" src="img/housepainting.jpg" alt="A painting of the house" /></pt-anim>
           </pt-layer>
         </pt-row>
@@ -199,7 +201,7 @@
       </pt-layer>
 
       <pt-row min-height="80lvh">
-        <pt-layer col-start="2" col-end="7">
+        <pt-layer col-start="2" col-end="xs:13 md:7">
           <pt-anim parallax="1.25"><img class="fill" src="img/drugs.jpg" alt="A shelf of supplements" /></pt-anim>
         </pt-layer>
         <pt-layer col-start="8" col-end="13" align-x=".5" align-y=".8">
@@ -221,7 +223,7 @@
       </pt-group>
 
       <pt-row min-height="30lvh">
-        <pt-layer col-start="2" col-end="5">
+        <pt-layer col-start="2" col-end="xs:13 md:5">
           <pt-anim parallax="1.2"><img class="fill" src="img/wasp.jpg" alt="A wasp nest" /></pt-anim>
         </pt-layer>
         <pt-layer col-start="6" col-end="13" align-x="1">
