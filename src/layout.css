@@ -119,6 +119,17 @@ pt-layer::after {
   }
 }
 
+/* Custom elements only take their attributes once elements.js defines them,
+   so until then they'd paint in the wrong place and jump; keep them hidden
+   (but laid out), and show them anyway after 3s if the script never runs. */
+:is(pt-section, pt-group, pt-row, pt-layer, pt-anim):not(:defined) {
+  opacity: 0;
+  animation: pt-reveal 0s 3s forwards;
+}
+@keyframes pt-reveal {
+  to { opacity: 1; }
+}
+
 @property --pt-row-gap { syntax: "*"; inherits: false; }
 
 .pt-row,

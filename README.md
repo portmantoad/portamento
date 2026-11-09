@@ -81,8 +81,12 @@ tag (no build step) turns them into styles:
 ```
 
 `<pt-section>`, `<pt-group>`, `<pt-row>`, `<pt-layer>` and `<pt-anim>` use
-light DOM, so your CSS and the scroll timelines reach inside. Until the
-script runs, horizontal alignment can be briefly off, so load it early.
+light DOM, so your CSS and the scroll timelines reach inside. Their
+attributes only take effect once the script defines them, so until then
+they're laid out but invisible, and appear in place a moment later instead
+of jumping into it; if the script never runs, they show anyway after 3
+seconds. Load it early, in the `<head>`. To avoid layout shifts while
+images load, give images their `width` and `height`.
 Don't render Svelte or React children into `<pt-layer>`, because moving them
 into its inner wrapper confuses the framework. Use the components instead.
 
