@@ -11,15 +11,15 @@
   export let translateY = undefined;
   export let rotate = undefined;
   export let scale = undefined;
-  export let fluid = undefined;
-  export let fluidFrom = undefined;
-  export let fluidTo = undefined;
+  export let widthKeyframes = undefined;
+  export let widthKeyframesFrom = undefined;
+  export let widthKeyframesTo = undefined;
   export let fadeDuration = undefined;
   export let minHeight = undefined;
   export let height = undefined;
   export let blend = undefined;
   export let pinned = false;
-  export let fill = false;
+  export let stretch = false;
   export let bleed = false;
   export let overlap = false;
   export let fade = false;
@@ -29,7 +29,7 @@
 
   $: options = {
     colStart, colEnd, alignX, alignY, translateX, translateY, rotate, scale, bleed,
-    fadeDuration, fluid, fluidFrom, fluidTo,
+    fadeDuration, widthKeyframes, widthKeyframesFrom, widthKeyframesTo,
     minHeight, height, blend,
   };
   // animation options (xStart, parallax, …) animate the layer itself
@@ -43,7 +43,7 @@
   class="pt-layer {overlapClass(overlap)} {className}"
   class:pt-layer--pinned={pinned}
   class:pt-layer--bleed={bleed === true}
-  class:pt-layer--fill={fill}
+  class:pt-layer--stretch={stretch}
   class:pt-fade={fade}
   class:pt-anim={animated}
   style="{vars} {style}"

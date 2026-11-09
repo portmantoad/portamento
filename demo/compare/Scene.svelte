@@ -26,11 +26,11 @@
   </Layer>
 </Group>
 <Layer colStart={2} colEnd={13} minHeight="60lvh">
-  <Anim as="p" class="card" data-t="inout" xStart="-20vw" xMid="0px" xEnd="20vw" opacityStart={0} opacityMid={1} opacityEnd={0}>
+  <Anim as="p" class="card" data-t="inout" xStart="-20vw" xHold="0px" xEnd="20vw" opacityStart={0} opacityHold={1} opacityEnd={0}>
     In, hold, out.
   </Anim>
-  <Anim as="p" class="card" data-t="inout2" xStart="-20vw" xMid="0px" xEnd="20vw"
-    opacityStart={0} opacityMid={0.8} opacityEnd={0.2}
+  <Anim as="p" class="card" data-t="inout2" xStart="-20vw" xHold="0px" xEnd="20vw"
+    opacityStart={0} opacityHold={0.8} opacityEnd={0.2}
     inRange="cover 0% cover 20%" outRange="cover 30% cover 50%">
     Custom in and out.
   </Anim>

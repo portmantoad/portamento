@@ -201,7 +201,7 @@ Modifiers:
   above it on a phone, give the group or section a
   [`stack-below`](#stacking-a-collage). For an image *beside* the text, use
   a [row](#rows).
-- **`.pt-layer--fill`** (`fill`) gives the content the layer's full height:
+- **`.pt-layer--stretch`** (`fill`) gives the content the layer's full height:
   children stretch, and `height: 100%` inside works, e.g. an image cropped
   to the height of the text beside it. It needs a layer with a height of
   its own, like an overlap layer.
@@ -378,7 +378,7 @@ animations read it like any other value; the transform still runs on the
 compositor.
 
 For what width maps can't do, like easing between widths or sliding a
-filter, write width-driven keyframes and name them in `--pt-fluid` (`fluid`
+filter, write width-driven keyframes and name them in `--pt-width-keyframes` (`fluid`
 prop or attribute):
 
 ```css
@@ -389,14 +389,14 @@ prop or attribute):
 ```
 
 ```html
-<img class="pt-fluid" style="--pt-fluid: art-width">
+<img class="pt-width-keyframes" style="--pt-width-keyframes: art-width">
 ```
 
-0% is `--pt-fluid-from` (default `375px`) and 100% is `--pt-fluid-to`
+0% is `--pt-width-keyframes-from` (default `375px`) and 100% is `--pt-width-keyframes-to`
 (default `1536px`), so a stop for width *w* goes at
 (*w* − from) / (to − from). Values that can't slide (a keyword, say) switch
-halfway between their stops. Inline `--pt-fluid` switches it on by itself;
-from a stylesheet, add `.pt-fluid`. These run as a paused animation whose
+halfway between their stops. Inline `--pt-width-keyframes` switches it on by itself;
+from a stylesheet, add `.pt-width-keyframes`. These run as a paused animation whose
 position the viewport width sets, so they can't go on a section or a
 `.pt-anim`, which run animations of their own.
 
@@ -545,23 +545,23 @@ element enters the viewport, holds while it's in view, and animates out as
 it leaves:
 
 ```html
-<p class="pt-anim" style="--pt-opacity-start: 0; --pt-opacity-mid: 1; --pt-opacity-end: 0">
+<p class="pt-anim" style="--pt-opacity-start: 0; --pt-opacity-hold: 1; --pt-opacity-end: 0">
 ```
 
 ```svelte
-<Anim as="p" xStart="-20vw" xMid="0px" xEnd="20vw" opacityStart={0} opacityMid={1} opacityEnd={0}>
+<Anim as="p" xStart="-20vw" xHold="0px" xEnd="20vw" opacityStart={0} opacityHold={1} opacityEnd={0}>
 ```
 
 Every transform part, the filter and the opacity take a mid
-(`--pt-x-mid`, `--pt-filter-mid`, `--pt-opacity-mid`, …). Channels without
+(`--pt-x-hold`, `--pt-filter-hold`, `--pt-opacity-hold`, …). Channels without
 one keep going straight from start to end. A few details:
 
 - CSS can't add a keyframe only when a variable is set, so a mid switches its
   channel to a second set of keyframes. A mid in the element's inline style
   does this automatically, and that covers the components, `use:anim`,
   `anim()` and inline `style="…"`. A mid set from a stylesheet also needs the
-  channel's class: `.pt-anim--transform-mid`, `.pt-anim--filter-mid` or
-  `.pt-anim--opacity-mid`.
+  channel's class: `.pt-anim--transform-hold`, `.pt-anim--filter-hold` or
+  `.pt-anim--opacity-hold`.
 - By default the in and the out are the timeline's `entry` and `exit`, so
   mids need a view timeline (the default, or the section's when pinned). The
   channel's range clips them: at `contain` you'd only see the hold.
@@ -575,7 +575,7 @@ differently, set `inRange` / `outRange` (`--pt-in-range` / `--pt-out-range`)
 or `inEase` / `outEase`:
 
 ```svelte
-<Anim xStart="-30vw" xMid="0px" xEnd="30vw" opacityStart={0} opacityMid={1} opacityEnd={0}
+<Anim xStart="-30vw" xHold="0px" xEnd="30vw" opacityStart={0} opacityHold={1} opacityEnd={0}
       inRange="cover 0% cover 15%" outRange="cover 35% cover 50%"
       inEase="ease-out" outEase="ease-in">
 ```
@@ -594,7 +594,7 @@ on one property have costs:
   `add` composition does. Fades lose nothing; they're on the main thread
   anyway.
 - Opacity multiplies, so the out works as a fraction of the mid:
-  `opacityMid` must be a number above 0 and `opacityEnd` can't be above it.
+  `opacityHold` must be a number above 0 and `opacityEnd` can't be above it.
   Fading in, holding and fading out (0 → 1 → 0) is fine; dimming while in
   view and brightening after (1 → 0.5 → 1) isn't.
 - With `add` composition the out stacks on the mid, which is only right when
@@ -635,7 +635,7 @@ property. CSS can only *add* opacity values together, so animating `opacity`
 directly would fight any opacity the element already has. Filters multiply
 instead: an element with `opacity: 0.8` and `--pt-opacity-start: 0` fades
 from 0 up to 0.8. To fade in, stay, and fade out again, add
-`--pt-opacity-mid: 1` ([In, hold, out](#4-motion-and-effects)).
+`--pt-opacity-hold: 1` ([In, hold, out](#4-motion-and-effects)).
 
 **Things fading with their section:** `--pt-in-view`. Every section sets it
 from 0 to 1 for everything inside. Pinned layers and anything with
@@ -807,7 +807,7 @@ Notes for reading or changing the source; none of this is needed to use it.
   filter and opacity (each with a second slot, `none` unless an element
   uses custom in/out ranges), parallax, and the extra slot. Mids swap a
   channel's keyframes through an attribute selector on the inline style
-  (`[style*="--pt-x-mid"]`), since CSS can't test whether a variable is
+  (`[style*="--pt-x-hold"]`), since CSS can't test whether a variable is
   set. Custom in/out puts the out in the second slot, filling forwards
   only, so the in shows through before it.
 - **Parallax** is two formulas blended by a 0/1 "pinned" flag. In flow it
@@ -839,7 +839,7 @@ except where noted.
 
 **Classes:** `.pt-anim`, `.pt-group`, `.pt-section`, `.pt-section--timed`,
 `.pt-layer`, `.pt-layer__inner`, `.pt-layer--pinned`, `.pt-layer--overlap`,
-`.pt-layer--fill`, `.pt-layer--bleed`, `.pt-row`, `.pt-fade`,
+`.pt-layer--stretch`, `.pt-layer--bleed`, `.pt-row`, `.pt-fade`,
 `.pt-blend-<mode>`.
 
 **Layers** (`.pt-layer`, `<pt-layer>`, `Layer`)
@@ -853,12 +853,12 @@ except where noted.
 | `.pt-layer--bleed`, `--pt-bleed` (0 or 1) | `bleed` (`true`, or a width map) | off |
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap` | `overlap` | off (in flow; `stackBelow` on the group or section turns it off below a width) |
-| `.pt-layer--fill` | `fill` | off |
+| `.pt-layer--stretch` | `fill` | off |
 | `.pt-anim` and its options (the layer animates itself) | `xStart`, `parallax`, … as on `Anim` | off |
 | `--pt-full-width-below` (inherits; set on any ancestor) | `fullWidthBelow` on sections, groups, rows | none |
 | `--pt-fade-duration` | `fadeDuration` | the section's (`1s`) |
-| `--pt-fluid` (`.pt-fluid` from a stylesheet; not sections or `.pt-anim`) | `fluid` | none |
-| `--pt-fluid-from` / `--pt-fluid-to` | `fluidFrom` / `fluidTo` | `375px` / `1536px` |
+| `--pt-width-keyframes` (`.pt-width-keyframes` from a stylesheet; not sections or `.pt-anim`) | `fluid` | none |
+| `--pt-width-keyframes-from` / `--pt-width-keyframes-to` | `widthKeyframesFrom` / `widthKeyframesTo` | `375px` / `1536px` |
 | `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
 | `--pt-col-gap` (inherits) | n/a | `min(1rem, 3.5vw)` |
 
@@ -899,7 +899,7 @@ scale, rotate, skew, opacity and parallax take width maps.
 | `--pt-skew-start` / `--pt-skew-end` | `skewStart` / `skewEnd` | `0deg` |
 | `--pt-filter-start` / `--pt-filter-end` | `filterStart` / `filterEnd` | `none` |
 | `--pt-opacity-start` / `--pt-opacity-end` | `opacityStart` / `opacityEnd` | `1` |
-| `--pt-{x,y,scale,rotate,skew,filter,opacity}-mid` | e.g. `xMid`, `opacityMid` | none: start → end without a hold |
+| `--pt-{x,y,scale,rotate,skew,filter,opacity}-mid` | e.g. `xHold`, `opacityHold` | none: start → end without a hold |
 | `--pt-in-range` / `--pt-out-range` | `inRange` / `outRange` | `entry` / `exit` (setting either: separate in/out animations) |
 | `--pt-in-ease` / `--pt-out-ease` | `inEase` / `outEase` | the channel's easing (likewise) |
 | `--pt-parallax` | `parallax` | `1` (pinned: `0`) |

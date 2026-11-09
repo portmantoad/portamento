@@ -8,9 +8,9 @@
   export let fullWidthBelow = undefined;
   export let height = undefined;
   export let minHeight = undefined;
-  export let fluid = undefined;
-  export let fluidFrom = undefined;
-  export let fluidTo = undefined;
+  export let widthKeyframes = undefined;
+  export let widthKeyframesFrom = undefined;
+  export let widthKeyframesTo = undefined;
   export let blend = undefined;
   export let fade = false;
   export let flow = false;
@@ -18,7 +18,7 @@
   export { className as class };
   export let style = "";
 
-  $: options = { rowGap, stackBelow, fullWidthBelow, minHeight, height, blend, fluid, fluidFrom, fluidTo };
+  $: options = { rowGap, stackBelow, fullWidthBelow, minHeight, height, blend, widthKeyframes, widthKeyframesFrom, widthKeyframesTo };
   $: vars = toStyle(options, ROW_KEYS);
 </script>
 

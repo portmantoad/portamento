@@ -35,9 +35,9 @@ export type LayerProps = Base<LayerOptions & Omit<AnimOptions, "blend">> & {
   /**
    * The content gets the layer's full height: children stretch, and
    * `height: 100%` inside works. For a layer with a height of its own, such as
-   * an overlap layer. Adds `.pt-layer--fill`.
+   * an overlap layer. Adds `.pt-layer--stretch`.
    */
-  fill?: boolean;
+  stretch?: boolean;
   /**
    * The content keeps its own width, even wider than the layer, and alignX
    * places it: 1 pins its right edge to the layer's and the rest hangs out

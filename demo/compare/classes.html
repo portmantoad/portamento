@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="./scene.css" />
     <style>
       /* What the width maps in the other three pages generate, written out:
-         0% is 375px (xs) and 100% is 1280px (xl), set by --pt-fluid-to. */
+         0% is 375px (xs) and 100% is 1280px (xl), set by --pt-width-keyframes-to. */
       @keyframes card-cols { 0% { --pt-col-start: 3; } 100% { --pt-col-start: 7; } }
       @keyframes timed-align { 0% { --pt-align-y: 0.8; } 100% { --pt-align-y: 0.3; } }
     </style>
@@ -27,7 +27,7 @@
           <h1 class="pt-anim" data-t="title" style="--pt-parallax: 0.4">portamento</h1>
         </div>
       </div>
-      <div class="pt-layer pt-layer--overlap" style="--pt-col-end: 13; --pt-align-x: 1; --pt-align-y: 0.7; --pt-fluid: card-cols; --pt-fluid-to: 1280px">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-end: 13; --pt-align-x: 1; --pt-align-y: 0.7; --pt-width-keyframes: card-cols; --pt-width-keyframes-to: 1280px">
         <div class="pt-layer__inner">
           <p class="card pt-anim" data-t="card" style="--pt-parallax: 1.4">Same scene, four ways.</p>
         </div>
@@ -50,17 +50,17 @@
     </div>
     <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 13; min-height: 60lvh">
       <div class="pt-layer__inner">
-        <p class="card pt-anim" data-t="inout" style="--pt-x-start: -20vw; --pt-x-mid: 0px; --pt-x-end: 20vw; --pt-opacity-start: 0; --pt-opacity-mid: 1; --pt-opacity-end: 0">
+        <p class="card pt-anim" data-t="inout" style="--pt-x-start: -20vw; --pt-x-hold: 0px; --pt-x-end: 20vw; --pt-opacity-start: 0; --pt-opacity-hold: 1; --pt-opacity-end: 0">
           In, hold, out.
         </p>
-        <p class="card pt-anim" data-t="inout2" style="--pt-x-start: -20vw; --pt-x-mid: 0px; --pt-x-end: 20vw; --pt-opacity-start: 0; --pt-opacity-mid: 0.8; --pt-opacity-end: 0.2; --pt-in-range: cover 0% cover 20%; --pt-out-range: cover 30% cover 50%">
+        <p class="card pt-anim" data-t="inout2" style="--pt-x-start: -20vw; --pt-x-hold: 0px; --pt-x-end: 20vw; --pt-opacity-start: 0; --pt-opacity-hold: 0.8; --pt-opacity-end: 0.2; --pt-in-range: cover 0% cover 20%; --pt-out-range: cover 30% cover 50%">
           Custom in and out.
         </p>
       </div>
     </div>
 
     <section class="pt-section pt-section--timed" style="--pt-fade-duration: 1.2s; --pt-trigger-inset: 25dvh; --pt-stack-below: 900.02px; min-height: 120lvh">
-      <div class="pt-layer pt-layer--pinned" style="--pt-align-x: 0.8; --pt-fluid: timed-align; --pt-fluid-to: 1280px">
+      <div class="pt-layer pt-layer--pinned" style="--pt-align-x: 0.8; --pt-width-keyframes: timed-align; --pt-width-keyframes-to: 1280px">
         <div class="pt-layer__inner"><span class="tag" data-t="timed">timed fade</span></div>
       </div>
       <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 8; --pt-col-end: 13; --pt-align-y: 0.2">

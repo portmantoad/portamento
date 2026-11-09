@@ -1,4 +1,4 @@
-/* portamento: layers, rows, fluid layouts, overlap, pinning, blend modes. Docs: README.md. */
+/* portamento: layers, rows, screen widths, overlap, pinning, blend modes. Docs: README.md. */
 
 @property --pt-col-start { syntax: "<number>"; inherits: false; initial-value: 1; }
 @property --pt-col-end { syntax: "<number>"; inherits: false; initial-value: 14; }
@@ -66,13 +66,13 @@ pt-layer {
    layer's columns with it, so there initScrollFallback() sets
    data-pt-full-width instead. */
 @supports (width: calc(1px * tan(atan2(1px, 1px)))) {
-  :is(.pt-layer, pt-layer):not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+  :is(.pt-layer, pt-layer):not(.pt-width-keyframes, [style*="--pt-width-keyframes:"], [style*="--_pt-mapped-cols"]) {
     --_pt-fw: clamp(0, tan(atan2(var(--pt-full-width-below, 0px) - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
     --_pt-cs: calc(var(--pt-col-start, 1) * (1 - var(--_pt-fw)) + var(--_pt-fw));
     --_pt-ce: calc(var(--pt-col-end, 14) * (1 - var(--_pt-fw)) + 14 * var(--_pt-fw));
   }
 }
-:is(.pt-layer, pt-layer)[data-pt-full-width]:not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+:is(.pt-layer, pt-layer)[data-pt-full-width]:not(.pt-width-keyframes, [style*="--pt-width-keyframes:"], [style*="--_pt-mapped-cols"]) {
   --_pt-cs: 1;
   --_pt-ce: 14;
 }
@@ -146,11 +146,11 @@ pt-layer::after {
 
 /* Fill: the content gets the layer's full height (children stretch, and
    height: 100% works), e.g. an image covering an overlap layer. */
-:is(.pt-layer--fill, pt-layer[fill])::before,
-:is(.pt-layer--fill, pt-layer[fill])::after {
+:is(.pt-layer--stretch, pt-layer[stretch])::before,
+:is(.pt-layer--stretch, pt-layer[stretch])::after {
   display: none;
 }
-:is(.pt-layer--fill, pt-layer[fill]) > .pt-layer__inner {
+:is(.pt-layer--stretch, pt-layer[stretch]) > .pt-layer__inner {
   flex: 1 1 auto;
   min-height: 0; /* or an image's natural height would stretch it past the layer */
 }
@@ -239,7 +239,7 @@ pt-row {
   :is(.pt-row, pt-row) > * {
     grid-row: auto;
   }
-  :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+  :is(.pt-row, pt-row) > :not(.pt-width-keyframes, [style*="--pt-width-keyframes:"], [style*="--_pt-mapped-cols"]) {
     --_pt-cs: min(var(--pt-col-start, 1), 2);
     --_pt-ce: max(var(--pt-col-end, 14), 13);
   }
@@ -249,7 +249,7 @@ pt-row {
   :is(.pt-row, pt-row) > * {
     grid-row: auto;
   }
-  :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+  :is(.pt-row, pt-row) > :not(.pt-width-keyframes, [style*="--pt-width-keyframes:"], [style*="--_pt-mapped-cols"]) {
     --_pt-cs: min(var(--pt-col-start, 1), 2);
     --_pt-ce: max(var(--pt-col-end, 14), 13);
   }
@@ -258,7 +258,7 @@ pt-row {
   :is(.pt-row, pt-row) > * {
     grid-row: 1;
   }
-  :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+  :is(.pt-row, pt-row) > :not(.pt-width-keyframes, [style*="--pt-width-keyframes:"], [style*="--_pt-mapped-cols"]) {
     --_pt-cs: var(--pt-col-start, 1);
     --_pt-ce: var(--pt-col-end, 14);
   }
@@ -266,14 +266,14 @@ pt-row {
 :is(.pt-row, pt-row)[data-pt-stacked] > * {
   grid-row: auto;
 }
-:is(.pt-row, pt-row)[data-pt-stacked] > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+:is(.pt-row, pt-row)[data-pt-stacked] > :not(.pt-width-keyframes, [style*="--pt-width-keyframes:"], [style*="--_pt-mapped-cols"]) {
   --_pt-cs: min(var(--pt-col-start, 1), 2);
   --_pt-ce: max(var(--pt-col-end, 14), 13);
 }
 :is(.pt-row, pt-row)[data-pt-unstacked] > * {
   grid-row: 1;
 }
-:is(.pt-row, pt-row)[data-pt-unstacked] > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
+:is(.pt-row, pt-row)[data-pt-unstacked] > :not(.pt-width-keyframes, [style*="--pt-width-keyframes:"], [style*="--_pt-mapped-cols"]) {
   --_pt-cs: var(--pt-col-start, 1);
   --_pt-ce: var(--pt-col-end, 14);
 }
@@ -284,19 +284,19 @@ pt-row {
   grid-row: auto;
 }
 
-@property --pt-fluid { syntax: "*"; inherits: false; }
-@property --pt-fluid-from { syntax: "<length>"; inherits: false; initial-value: 375px; }
-@property --pt-fluid-to { syntax: "<length>"; inherits: false; initial-value: 1536px; }
+@property --pt-width-keyframes { syntax: "*"; inherits: false; }
+@property --pt-width-keyframes-from { syntax: "<length>"; inherits: false; initial-value: 375px; }
+@property --pt-width-keyframes-to { syntax: "<length>"; inherits: false; initial-value: 1536px; }
 
-:is(.pt-fluid, [style*="--pt-fluid:"]) {
-  animation: var(--pt-fluid, none) 1s linear both paused;
+:is(.pt-width-keyframes, [style*="--pt-width-keyframes:"]) {
+  animation: var(--pt-width-keyframes, none) 1s linear both paused;
   animation-timeline: auto;
   /* the viewport width picks the point in the paused animation */
   animation-delay: calc(
     -1s *
       clamp(
         0,
-        tan(atan2(var(--_pt-vw, 100vw) - var(--pt-fluid-from, 375px), var(--pt-fluid-to, 1536px) - var(--pt-fluid-from, 375px))),
+        tan(atan2(var(--_pt-vw, 100vw) - var(--pt-width-keyframes-from, 375px), var(--pt-width-keyframes-to, 1536px) - var(--pt-width-keyframes-from, 375px))),
         1
       )
   );

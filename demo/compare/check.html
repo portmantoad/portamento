@@ -87,7 +87,7 @@
         };
       }
 
-      // The -mid cards (<pt-anim> on the elements page), scrolled to a few
+      // The -hold cards (<pt-anim> on the elements page), scrolled to a few
       // points and read back. "inout" (x
       // -20vw → 0 → 20vw, opacity 0 → 1 → 0) at halfway through its entry,
       // the middle of the hold, and halfway through its exit. "inout2" (x the
@@ -155,7 +155,7 @@
         const want = { entry: [-v, 0.5], hold: [0, 1], exit: [v, 0.5] };
         const wrong = PAGES.filter((p) => Object.entries(want).some(([k, [x, o]]) =>
           Math.abs(inouts[`${w}/${p}`][k].x - x) > v * 0.1 || Math.abs(inouts[`${w}/${p}`][k].opacity - o) > 0.05));
-        check(`${w}px: -mid card goes in, holds, goes out`, wrong.length === 0,
+        check(`${w}px: -hold card goes in, holds, goes out`, wrong.length === 0,
           `${wrong.join(", ") || "all pages"}: ${JSON.stringify(inouts[`${w}/${wrong[0] ?? "classes"}`])}`);
         const want2 = { in: [-v, 0.4], hold: [0, 0.8], out: [v, 0.5], after: [2 * v, 0.2] };
         const wrong2 = PAGES.filter((p) => Object.entries(want2).some(([k, [x, o]]) =>
@@ -187,7 +187,7 @@
       const fluids = {};
       const fluidBoxes = (win) => {
         const box = (t) => { const r = win.document.querySelector(`[data-t=${t}]`).getBoundingClientRect(); return [r.left, r.right]; };
-        return { fluid: box("fluid"), row: box("rowfluid"), inner: win.document.documentElement.clientWidth };
+        return { fluid: box("widthKeyframes"), row: box("rowfluid"), inner: win.document.documentElement.clientWidth };
       };
       for (const W of FLUID_WIDTHS) {
         frame.style.width = `${W}px`;
@@ -458,7 +458,7 @@
         const sec = doc.createElement("pt-section");
         const bar = (w) => `<div style="width:${w}px;height:40px;background:#0af"></div>`;
         sec.innerHTML = `<pt-layer id="two" col-start="6" col-end="13" align-x="1">${bar(100)}${bar(200)}</pt-layer>
-          <pt-group style="height:300px"><pt-layer id="fill" overlap fill><img style="height:100%;width:200px;object-fit:cover" width="400" height="800" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800'/%3E"></pt-layer></pt-group>
+          <pt-group style="height:300px"><pt-layer id="fill" overlap stretch><img style="height:100%;width:200px;object-fit:cover" width="400" height="800" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800'/%3E"></pt-layer></pt-group>
           <pt-layer id="paren" min-height="700:100px 700:max(150px, 10px)"><div>p</div></pt-layer>
           <pt-layer id="named" col-start="phone:2 phone:8"><div>n</div></pt-layer>
           <pt-layer id="plain" col-start="700:2 700:8"><div>n</div></pt-layer>

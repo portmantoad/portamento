@@ -8,16 +8,16 @@
   export let progress = false;
   export let minHeight = undefined;
   export let height = undefined;
-  export let fluid = undefined;
-  export let fluidFrom = undefined;
-  export let fluidTo = undefined;
+  export let widthKeyframes = undefined;
+  export let widthKeyframesFrom = undefined;
+  export let widthKeyframesTo = undefined;
   export let blend = undefined;
   export let fade = false;
   let className = "";
   export { className as class };
   export let style = "";
 
-  $: options = { stackBelow, fullWidthBelow, minHeight, height, blend, fluid, fluidFrom, fluidTo };
+  $: options = { stackBelow, fullWidthBelow, minHeight, height, blend, widthKeyframes, widthKeyframesFrom, widthKeyframesTo };
   $: vars = toStyle(options, GROUP_KEYS);
 </script>
 

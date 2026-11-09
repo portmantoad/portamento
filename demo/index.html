@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="../src/index.css" />
     <style>
       /* Columns that move with the screen width, from 375px (0%) to 1280px
-         (100%, set by --pt-fluid-to on each layer), snapping to grid lines.
+         (100%, set by --pt-width-keyframes-to on each layer), snapping to grid lines.
          The components and <pt-layer> write these for you from width maps
          like col-start="xs:2 xl:6"; plain HTML writes them out. */
       @keyframes hero-cols { 0% { --pt-col-start: 2; } 100% { --pt-col-start: 6; } }
@@ -158,7 +158,7 @@
         </div>
       </div>
 
-      <div class="pt-layer" style="min-height: 100lvh; --pt-col-end: 14; --pt-align-x: 0.5; --pt-fluid: hero-cols; --pt-fluid-to: 1280px">
+      <div class="pt-layer" style="min-height: 100lvh; --pt-col-end: 14; --pt-align-x: 0.5; --pt-width-keyframes: hero-cols; --pt-width-keyframes-to: 1280px">
         <div class="pt-layer__inner">
           <div
             class="box pt-anim"
@@ -179,7 +179,7 @@
 
     <!-- Section 2: filter animation on a pinned layer, text on the right -->
     <section class="pt-section" style="min-height: 220lvh">
-      <div class="pt-layer pt-layer--pinned" style="z-index: -1; --pt-fluid: filter-cols; --pt-fluid-to: 1280px">
+      <div class="pt-layer pt-layer--pinned" style="z-index: -1; --pt-width-keyframes: filter-cols; --pt-width-keyframes-to: 1280px">
         <div class="pt-layer__inner">
           <div
             class="box pt-anim"
@@ -197,7 +197,7 @@
         </div>
       </div>
 
-      <div class="pt-layer" style="min-height: 100lvh; --pt-col-end: 13; --pt-align-x: 1; --pt-align-y: 0.3; --pt-fluid: text-cols; --pt-fluid-to: 1280px">
+      <div class="pt-layer" style="min-height: 100lvh; --pt-col-end: 13; --pt-align-x: 1; --pt-align-y: 0.3; --pt-width-keyframes: text-cols; --pt-width-keyframes-to: 1280px">
         <div class="pt-layer__inner">
           <p class="card">
             Anything inside a pinned layer animates against the section's

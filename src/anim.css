@@ -11,19 +11,19 @@
 @property --pt-skew-start { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @property --pt-skew-end { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
-@property --pt-x-mid { syntax: "*"; inherits: false; }
-@property --pt-y-mid { syntax: "*"; inherits: false; }
-@property --pt-scale-mid { syntax: "*"; inherits: false; }
-@property --pt-rotate-mid { syntax: "*"; inherits: false; }
-@property --pt-skew-mid { syntax: "*"; inherits: false; }
+@property --pt-x-hold { syntax: "*"; inherits: false; }
+@property --pt-y-hold { syntax: "*"; inherits: false; }
+@property --pt-scale-hold { syntax: "*"; inherits: false; }
+@property --pt-rotate-hold { syntax: "*"; inherits: false; }
+@property --pt-skew-hold { syntax: "*"; inherits: false; }
 
 @property --pt-filter-start { syntax: "*"; inherits: false; }
 @property --pt-filter-end { syntax: "*"; inherits: false; }
-@property --pt-filter-mid { syntax: "*"; inherits: false; }
+@property --pt-filter-hold { syntax: "*"; inherits: false; }
 
 @property --pt-opacity-start { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
 @property --pt-opacity-end { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
-@property --pt-opacity-mid { syntax: "*"; inherits: false; }
+@property --pt-opacity-hold { syntax: "*"; inherits: false; }
 
 @property --pt-parallax { syntax: "*"; inherits: false; }
 /* unset: the sentinel below; any real speed reads as "set" */
@@ -92,15 +92,15 @@ pt-anim {
       --_pt-tk2: none;
       --_pt-fk2: none;
       --_pt-ok2: none;
-      --_pt-tmid: skew(var(--pt-skew-mid, calc((var(--pt-skew-start, 0deg) + var(--pt-skew-end, 0deg)) / 2)))
-        translateX(var(--pt-x-mid, calc((var(--pt-x-start, 0px) + var(--pt-x-end, 0px)) / 2)))
-        translateY(var(--pt-y-mid, calc((var(--pt-y-start, 0px) + var(--pt-y-end, 0px)) / 2)))
-        scale(var(--pt-scale-mid, calc((var(--pt-scale-start, 1) + var(--pt-scale-end, 1)) / 2)))
-        rotate(var(--pt-rotate-mid, calc((var(--pt-rotate-start, 0deg) + var(--pt-rotate-end, 0deg)) / 2)));
+      --_pt-thold: skew(var(--pt-skew-hold, calc((var(--pt-skew-start, 0deg) + var(--pt-skew-end, 0deg)) / 2)))
+        translateX(var(--pt-x-hold, calc((var(--pt-x-start, 0px) + var(--pt-x-end, 0px)) / 2)))
+        translateY(var(--pt-y-hold, calc((var(--pt-y-start, 0px) + var(--pt-y-end, 0px)) / 2)))
+        scale(var(--pt-scale-hold, calc((var(--pt-scale-start, 1) + var(--pt-scale-end, 1)) / 2)))
+        rotate(var(--pt-rotate-hold, calc((var(--pt-rotate-start, 0deg) + var(--pt-rotate-end, 0deg)) / 2)));
 
       /* the fill mode before the name: "ease none both" would read none as
          the fill mode and run an animation named "both". Parallax first:
-         after the others, Safari 27 locks up when a mid, an eased curve and
+         after the others, Safari 27 locks up when a hold, an eased curve and
          a narrowed range meet on an element in view at load. */
       animation:
         linear both var(--_pt-pk),
@@ -169,29 +169,29 @@ pt-anim {
     }
 
     :is(.pt-anim, pt-anim):is(
-        .pt-anim--transform-mid,
-        [style*="--pt-x-mid"],
-        [style*="--pt-y-mid"],
-        [style*="--pt-scale-mid"],
-        [style*="--pt-rotate-mid"],
-        [style*="--pt-skew-mid"]
+        .pt-anim--transform-hold,
+        [style*="--pt-x-hold"],
+        [style*="--pt-y-hold"],
+        [style*="--pt-scale-hold"],
+        [style*="--pt-rotate-hold"],
+        [style*="--pt-skew-hold"]
       ) {
-      --_pt-tk: pt-transform-mid;
+      --_pt-tk: pt-transform-hold;
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--filter-mid, [style*="--pt-filter-mid"]) {
-      --_pt-fk: pt-filter-mid;
+    :is(.pt-anim, pt-anim):is(.pt-anim--filter-hold, [style*="--pt-filter-hold"]) {
+      --_pt-fk: pt-filter-hold;
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--opacity-mid, [style*="--pt-opacity-mid"]) {
-      --_pt-ok: pt-opacity-mid;
+    :is(.pt-anim, pt-anim):is(.pt-anim--opacity-hold, [style*="--pt-opacity-hold"]) {
+      --_pt-ok: pt-opacity-hold;
     }
 
     :is(.pt-anim, pt-anim):is(
-        .pt-anim--transform-mid,
-        [style*="--pt-x-mid"],
-        [style*="--pt-y-mid"],
-        [style*="--pt-scale-mid"],
-        [style*="--pt-rotate-mid"],
-        [style*="--pt-skew-mid"]
+        .pt-anim--transform-hold,
+        [style*="--pt-x-hold"],
+        [style*="--pt-y-hold"],
+        [style*="--pt-scale-hold"],
+        [style*="--pt-rotate-hold"],
+        [style*="--pt-skew-hold"]
       ):is(
         .pt-anim--in-out,
         [style*="--pt-in-range"],
@@ -204,7 +204,7 @@ pt-anim {
       --_pt-tr: var(--pt-in-range, entry);
       --_pt-te: var(--pt-in-ease, var(--pt-transform-ease, var(--pt-ease, linear)));
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--filter-mid, [style*="--pt-filter-mid"]):is(
+    :is(.pt-anim, pt-anim):is(.pt-anim--filter-hold, [style*="--pt-filter-hold"]):is(
         .pt-anim--in-out,
         [style*="--pt-in-range"],
         [style*="--pt-out-range"],
@@ -216,7 +216,7 @@ pt-anim {
       --_pt-fr: var(--pt-in-range, entry);
       --_pt-fe: var(--pt-in-ease, var(--pt-filter-ease, var(--pt-ease, linear)));
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--opacity-mid, [style*="--pt-opacity-mid"]):is(
+    :is(.pt-anim, pt-anim):is(.pt-anim--opacity-hold, [style*="--pt-opacity-hold"]):is(
         .pt-anim--in-out,
         [style*="--pt-in-range"],
         [style*="--pt-out-range"],
@@ -244,7 +244,7 @@ pt-anim {
   }
 }
 
-@keyframes pt-transform-mid {
+@keyframes pt-transform-hold {
   entry 0% {
     transform: skew(var(--pt-skew-start, 0deg)) translateX(var(--pt-x-start, 0px))
       translateY(var(--pt-y-start, 0px)) scale(var(--pt-scale-start, 1))
@@ -252,7 +252,7 @@ pt-anim {
   }
   entry 100%,
   exit 0% {
-    transform: var(--_pt-tmid);
+    transform: var(--_pt-thold);
   }
   exit 100% {
     transform: skew(var(--pt-skew-end, 0deg)) translateX(var(--pt-x-end, 0px))
@@ -268,12 +268,12 @@ pt-anim {
       rotate(var(--pt-rotate-start, 0deg));
   }
   to {
-    transform: var(--_pt-tmid);
+    transform: var(--_pt-thold);
   }
 }
 @keyframes pt-transform-out {
   from {
-    transform: var(--_pt-tmid);
+    transform: var(--_pt-thold);
   }
   to {
     transform: skew(var(--pt-skew-end, 0deg)) translateX(var(--pt-x-end, 0px))
@@ -291,13 +291,13 @@ pt-anim {
   }
 }
 
-@keyframes pt-filter-mid {
+@keyframes pt-filter-hold {
   entry 0% {
     filter: var(--pt-filter-start, none);
   }
   entry 100%,
   exit 0% {
-    filter: var(--pt-filter-mid, none);
+    filter: var(--pt-filter-hold, none);
   }
   exit 100% {
     filter: var(--pt-filter-end, none);
@@ -309,12 +309,12 @@ pt-anim {
     filter: var(--pt-filter-start, none);
   }
   to {
-    filter: var(--pt-filter-mid, none);
+    filter: var(--pt-filter-hold, none);
   }
 }
 @keyframes pt-filter-out {
   from {
-    filter: var(--pt-filter-mid, none);
+    filter: var(--pt-filter-hold, none);
   }
   to {
     filter: var(--pt-filter-end, none);
@@ -330,13 +330,13 @@ pt-anim {
   }
 }
 
-@keyframes pt-opacity-mid {
+@keyframes pt-opacity-hold {
   entry 0% {
     filter: opacity(var(--pt-opacity-start, 1));
   }
   entry 100%,
   exit 0% {
-    filter: opacity(var(--pt-opacity-mid, 1));
+    filter: opacity(var(--pt-opacity-hold, 1));
   }
   exit 100% {
     filter: opacity(var(--pt-opacity-end, 1));
@@ -348,16 +348,16 @@ pt-anim {
     filter: opacity(var(--pt-opacity-start, 1));
   }
   to {
-    filter: opacity(var(--pt-opacity-mid, 1));
+    filter: opacity(var(--pt-opacity-hold, 1));
   }
 }
-/* the in holds the mid, so the out runs as a fraction of it */
+/* the in stops at the hold value, so the out runs as a fraction of it */
 @keyframes pt-opacity-out {
   from {
     filter: opacity(1);
   }
   to {
-    filter: opacity(calc(var(--pt-opacity-end, 1) / var(--pt-opacity-mid, 1)));
+    filter: opacity(calc(var(--pt-opacity-end, 1) / var(--pt-opacity-hold, 1)));
   }
 }
 

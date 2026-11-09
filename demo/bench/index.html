@@ -26,7 +26,7 @@
     <script type="module">
       import { ANIM_KEYS, toStyle } from "../../src/props.js";
       // ?mode=add|replace  ?n=<cards>  ?own=1 gives every card its own translate,
-      // the case `add` exists for. ?mid=1 uses in-hold-out (-mid) keyframes.
+      // the case `add` exists for. ?mid=1 uses in-hold-out (-hold) keyframes.
       // ?wm=1 gives every card a width-mapped xStart (a calc() of 100vw). "Block 2s" busy-loops the main thread so you can
       // scroll and see which animations keep moving without it.
       const q = new URLSearchParams(location.search);
@@ -59,7 +59,7 @@
           "--pt-opacity-start: 0.3",
           own ? "translate: 0.5rem 0.5rem" : "",
           wm ? toStyle({ xStart: "xs:-1rem xl:-4rem" }, ANIM_KEYS) : "",
-          mid ? "--pt-x-start: -3rem; --pt-x-mid: 0px; --pt-x-end: 3rem; --pt-opacity-mid: 1; --pt-opacity-end: 0.3" : "",
+          mid ? "--pt-x-start: -3rem; --pt-x-hold: 0px; --pt-x-end: 3rem; --pt-opacity-hold: 1; --pt-opacity-end: 0.3" : "",
         ].filter(Boolean).join("; ");
         root.append(el);
       }

@@ -16,15 +16,15 @@ export const ok = (
         hi
       </Anim>
       <img alt="" {...anim({ parallax: 1.3, filterEnd: "blur(2px)" })} />
-      <Anim opacityStart={0} opacityMid={1} opacityEnd={0} xMid="0px" filterMid="none" />
+      <Anim opacityStart={0} opacityHold={1} opacityEnd={0} xHold="0px" filterHold="none" />
       <Anim xStart={{ xs: "-10vw", xl: "-30vw" }} parallax="xs:1 lg:1.4" scaleEnd={{ md: 0.8 }} />
-      <Layer fluid="hero-fluid" fluidFrom="320px" fluidTo="1440px" />
+      <Layer widthKeyframes="hero-cols" widthKeyframesFrom="320px" widthKeyframesTo="1440px" />
       <Layer colStart={1} colEnd={14} translateX="700:70% 700:0%" translateY="-2rem" rotate="xs:-4deg md:0deg" scale={0.9} />
       <Layer bleed colStart={1} colEnd={9} alignX={1} />
-      <Layer overlap fill colStart={{ phone: 1, 700.5: 2 }} height={400} />
+      <Layer overlap stretch colStart={{ phone: 1, 700.5: 2 }} height={400} />
       <Layer pinned sectionParallax={1.2} xStart="-10vw" range="entry" opacityStart={0} />
       <Layer bleed="700:1 700:0" colStart={1} colEnd={11} alignX={1} />
-      <Anim opacityMid={0.8} inRange="cover 0% cover 20%" outRange="cover 30% cover 50%" inEase="ease-out" outEase="ease-in" />
+      <Anim opacityHold={0.8} inRange="cover 0% cover 20%" outRange="cover 30% cover 50%" inEase="ease-out" outEase="ease-in" />
     </Layer>
     <Group fade progress fullWidthBelow="900.02px" minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="700px" />
     <Row rowGap={{ xs: "1rem", "2xl": "3rem" }} minHeight={300} flow>
@@ -52,10 +52,10 @@ export const bad8 = <Layer colStartMobile={3} />;
 export const bad12 = <Layer xStrat="10vw" />;
 // @ts-expect-error progress is a boolean
 export const bad13 = <Section progress="yes" />;
-// @ts-expect-error fill is a boolean
-export const bad9 = <Layer fill="yes" />;
-// @ts-expect-error sections run their own animations, so no fluid keyframes
-export const bad10 = <Section fluid="hero" />;
+// @ts-expect-error stretch is a boolean
+export const bad9 = <Layer stretch="yes" />;
+// @ts-expect-error sections run their own animations, so no width keyframes
+export const bad10 = <Section widthKeyframes="hero" />;
 // @ts-expect-error filters aren't numbers, so no width maps
 export const bad11 = <Anim filterStart={{ xs: "blur(2px)" }} />;
 // @ts-expect-error composition only takes add/replace/accumulate

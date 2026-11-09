@@ -9,7 +9,7 @@ const STYLE_KEYS = Object.keys(STYLE_PROPS);
 export const LAYER_KEYS = [
   "colStart", "colEnd", "alignX", "alignY",
   "translateX", "translateY", "rotate", "scale", "bleed", "fadeDuration",
-  "fluid", "fluidFrom", "fluidTo",
+  "widthKeyframes", "widthKeyframesFrom", "widthKeyframesTo",
   ...STYLE_KEYS,
 ];
 
@@ -18,15 +18,15 @@ export const SECTION_KEYS = [
   ...STYLE_KEYS,
 ];
 
-export const GROUP_KEYS = ["stackBelow", "fullWidthBelow", "fluid", "fluidFrom", "fluidTo", ...STYLE_KEYS];
+export const GROUP_KEYS = ["stackBelow", "fullWidthBelow", "widthKeyframes", "widthKeyframesFrom", "widthKeyframesTo", ...STYLE_KEYS];
 
-export const ROW_KEYS = ["rowGap", "stackBelow", "fullWidthBelow", "fluid", "fluidFrom", "fluidTo", ...STYLE_KEYS];
+export const ROW_KEYS = ["rowGap", "stackBelow", "fullWidthBelow", "widthKeyframes", "widthKeyframesFrom", "widthKeyframesTo", ...STYLE_KEYS];
 
 export const ANIM_KEYS = [
-  "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",
-  "scaleStart", "scaleMid", "scaleEnd", "rotateStart", "rotateMid", "rotateEnd",
-  "skewStart", "skewMid", "skewEnd",
-  "filterStart", "filterMid", "filterEnd", "opacityStart", "opacityMid", "opacityEnd",
+  "xStart", "xHold", "xEnd", "yStart", "yHold", "yEnd",
+  "scaleStart", "scaleHold", "scaleEnd", "rotateStart", "rotateHold", "rotateEnd",
+  "skewStart", "skewHold", "skewEnd",
+  "filterStart", "filterHold", "filterEnd", "opacityStart", "opacityHold", "opacityEnd",
   "parallax", "sectionParallax", "pinDistance",
   "range", "ease", "timeline", "composition",
   "inRange", "outRange", "inEase", "outEase",
@@ -101,9 +101,9 @@ function splitTopLevel(text) {
 export const RESPONSIVE_KEYS = new Set([
   "colStart", "colEnd", "alignX", "alignY", "translateX", "translateY", "rotate", "scale",
   "bleed", "minHeight", "height", "rowGap",
-  "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",
-  "scaleStart", "scaleMid", "scaleEnd", "rotateStart", "rotateMid", "rotateEnd",
-  "skewStart", "skewMid", "skewEnd", "opacityStart", "opacityMid", "opacityEnd",
+  "xStart", "xHold", "xEnd", "yStart", "yHold", "yEnd",
+  "scaleStart", "scaleHold", "scaleEnd", "rotateStart", "rotateHold", "rotateEnd",
+  "skewStart", "skewHold", "skewEnd", "opacityStart", "opacityHold", "opacityEnd",
   "parallax", "sectionParallax",
 ]);
 
@@ -183,7 +183,7 @@ export function toVars(options, keys, { width } = {}) {
       const px = (v) => (key in STYLE_PROPS && /^-?[\d.]+$/.test(v) ? `${v}px` : v);
       const stops = map.map(([w, v]) => [w, px(v)]);
       vars[toCssName(key)] = width == null ? widthMapValue(stops) : widthMapStep(stops, width);
-      if (key === "colStart" || key === "colEnd") vars["--_pt-fluid-cols"] = "1"; // rows keep these on mobile
+      if (key === "colStart" || key === "colEnd") vars["--_pt-mapped-cols"] = "1"; // rows keep these on mobile
       continue;
     }
     const bare = typeof value === "number" || /^-?[\d.]+$/.test(value);

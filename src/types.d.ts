@@ -47,13 +47,13 @@ export interface StyleShortcuts {
  * Your own width-driven keyframes, for what width maps don't cover (easing,
  * filters). They run as an animation, so not on a section or a .pt-anim.
  */
-export interface FluidOptions {
-  /** Name of @keyframes run by viewport width: 0% at fluidFrom, 100% at fluidTo. Width maps set this for you. */
-  fluid?: string;
-  /** Width at 0% of the fluid keyframes. Default `375px`. */
-  fluidFrom?: string;
-  /** Width at 100% of the fluid keyframes. Default `1536px`. */
-  fluidTo?: string;
+export interface WidthKeyframesOptions {
+  /** Name of @keyframes run by viewport width: 0% at widthKeyframesFrom, 100% at widthKeyframesTo. Width maps set this for you. */
+  widthKeyframes?: string;
+  /** Width at 0% of the width keyframes. Default `375px`. */
+  widthKeyframesFrom?: string;
+  /** Width at 100% of the width keyframes. Default `1536px`. */
+  widthKeyframesTo?: string;
 }
 
 /**
@@ -63,7 +63,7 @@ export interface FluidOptions {
  */
 export type Overlap = boolean;
 
-export interface LayerOptions extends StyleShortcuts, FluidOptions {
+export interface LayerOptions extends StyleShortcuts, WidthKeyframesOptions {
   /** First track the layer covers. 1 = left gutter, 2–13 = body columns, 14 = right gutter. Default 1. Takes a width map. */
   colStart?: Responsive<number>;
   /** Last track the layer covers (inclusive). Default 14. Takes a width map. */
@@ -113,7 +113,7 @@ export interface SectionOptions extends StyleShortcuts {
   triggerInset?: string;
 }
 
-export interface GroupOptions extends StyleShortcuts, FluidOptions {
+export interface GroupOptions extends StyleShortcuts, WidthKeyframesOptions {
   /**
    * Below this viewport width, the layers inside span the full width
    * (tracks 1 to 14), unless their columns have a width map, e.g.
@@ -128,7 +128,7 @@ export interface GroupOptions extends StyleShortcuts, FluidOptions {
   stackBelow?: string;
 }
 
-export interface RowOptions extends StyleShortcuts, FluidOptions {
+export interface RowOptions extends StyleShortcuts, WidthKeyframesOptions {
   /**
    * Below this viewport width, the layers inside span the full width
    * (tracks 1 to 14), unless their columns have a width map, e.g.
@@ -148,38 +148,38 @@ export interface AnimOptions {
    * take width maps, e.g. `xStart={{ xs: "-10vw", xl: "-30vw" }}`.
    *
    * Each channel animates start → end across its range. Give a channel a
-   * mid (xMid, opacityMid, …) and it goes start → mid while the element
-   * enters the viewport, holds mid while it's in view, and goes mid → end
-   * while it leaves. Mids need a view timeline (the default), not scroll().
-   * In the transform channel, parts without a mid hold halfway.
+   * hold value (xHold, opacityHold, …) and it goes start → hold while the
+   * element enters the viewport, stays there while it's in view, and goes
+   * hold → end while it leaves. Holds need a view timeline (the default), not
+   * scroll(). In the transform channel, parts without a hold stop halfway.
    */
   /** Horizontal offset at the start / end of the range, e.g. `"-30vw"`. Default `0px`. */
   xStart?: Responsive<CssValue>;
-  xMid?: Responsive<CssValue>;
+  xHold?: Responsive<CssValue>;
   xEnd?: Responsive<CssValue>;
   /** Vertical offset at the start / end. Default `0px`. */
   yStart?: Responsive<CssValue>;
-  yMid?: Responsive<CssValue>;
+  yHold?: Responsive<CssValue>;
   yEnd?: Responsive<CssValue>;
   /** Scale at the start / end. Default 1. */
   scaleStart?: Responsive<CssValue>;
-  scaleMid?: Responsive<CssValue>;
+  scaleHold?: Responsive<CssValue>;
   scaleEnd?: Responsive<CssValue>;
   /** Rotation, e.g. `"-40deg"`. Default `0deg`. */
   rotateStart?: Responsive<CssValue>;
-  rotateMid?: Responsive<CssValue>;
+  rotateHold?: Responsive<CssValue>;
   rotateEnd?: Responsive<CssValue>;
   /** Skew, e.g. `"20deg"`. Default `0deg`. */
   skewStart?: Responsive<CssValue>;
-  skewMid?: Responsive<CssValue>;
+  skewHold?: Responsive<CssValue>;
   skewEnd?: Responsive<CssValue>;
   /** Filter list, e.g. `"blur(20px) hue-rotate(0deg)"`. Default `none`. */
   filterStart?: string;
-  filterMid?: string;
+  filterHold?: string;
   filterEnd?: string;
   /** Opacity, multiplied with the element's own. Default 1. */
   opacityStart?: Responsive<CssValue>;
-  opacityMid?: Responsive<CssValue>;
+  opacityHold?: Responsive<CssValue>;
   opacityEnd?: Responsive<CssValue>;
   /**
    * Apparent speed relative to the page. 1 = normal, 2 = twice as fast,
@@ -201,13 +201,13 @@ export interface AnimOptions {
   /** Easing for every channel. Default `linear`. */
   ease?: string;
   /**
-   * Where the in of the mid channels happens, e.g. `"cover 0% cover 15%"`.
+   * Where the in of the channels with a hold happens, e.g. `"cover 0% cover 15%"`.
    * Default `entry`. Setting this, outRange, inEase or outEase runs the in and
-   * the out as separate animations, which takes a transform mid off the
-   * compositor and needs opacityMid > 0 and opacityEnd <= opacityMid.
+   * the out as separate animations, which takes a transform hold off the
+   * compositor and needs opacityHold > 0 and opacityEnd <= opacityHold.
    */
   inRange?: string;
-  /** Where the out of the mid channels happens. Default `exit`. */
+  /** Where the out of the channels with a hold happens. Default `exit`. */
   outRange?: string;
   /** Easing of the in. Default the channel's easing. */
   inEase?: string;
