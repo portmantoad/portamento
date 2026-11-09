@@ -31,7 +31,7 @@ The custom-element demos also open straight from disk, except that browsers
 won't apply CSS mask images to a `file://` page, so the masked shapes in
 `lyra` and `bowman` only show through the server.
 
-`demo/index.html` is the showcase. Five real sites, first hand-built and
+`demo/index.html` is the showcase. Six real sites, first hand-built and
 now ported to custom elements, each with a phone layout:
 
 - `demo/gauntlet/`: a photo essay with rows, collages and pinned backgrounds.
@@ -43,6 +43,11 @@ now ported to custom elements, each with a phone layout:
   two-layer logo and parallax photos.
 - `demo/lcc/`: a company homepage with a sunset drifting across the whole
   page, a pinned logo and film grain over everything.
+- `demo/rooster-king/`: a nine-page multimedia memoir: pinned backdrops,
+  lyric videos and poems typed out on brush strokes. Ported by a script
+  (`port.py`) and checked against the original, element by element, at
+  four scroll positions on desktop and phone; the original's audio is left
+  out.
 
 `demo/compare/` builds the same scene four
 ways (custom elements, Svelte, React, and bare classes), and they render

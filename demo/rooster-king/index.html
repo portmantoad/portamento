@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-pt-widths="mobile:900.02">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rooster King</title>
+    <link rel="stylesheet" href="../../src/index.css" />
+    <link rel="stylesheet" href="rk.css" />
+    <style>
+  body,
+  html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    --frames: 20;
+    --fps: 16;
+    background: url("img/title/out_mid.jpg");
+    background-size: auto calc(var(--frames) * 100%);
+    background-position: center 0%;
+
+    animation: calc(var(--frames) / var(--fps) * 1000ms)
+      steps(calc(var(--frames) - 1)) 0s infinite alternate filmstrip;
+  }
+
+  @keyframes filmstrip {
+    0% {
+      background-position: center 0%;
+    }
+    100% {
+      background-position: center 100%;
+    }
+  }
+
+  .face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    object-fit: cover;
+    object-position: 39% 43%;
+    mix-blend-mode: color-burn;
+  }
+
+  .eye {
+    position: absolute;
+    top: 39%;
+    left: 43%;
+    width: 15vmax;
+    height: auto;
+    transform: translate(-50%, -40%);
+  }
+
+  .eye_anim {
+    aspect-ratio: 545 / 1878;
+    background: url("img/title/eye_anim.png");
+    --frames: 6;
+    --fps: 9;
+    background-size: auto calc(var(--frames) * 100%);
+    background-position: center 0%;
+
+    animation: calc(var(--frames) / var(--fps) * 1000ms)
+      steps(calc(var(--frames) - 1)) 0s infinite filmstrip;
+    position: fixed;
+    top: 39%;
+    left: 43%;
+    height: 90vh;
+    transform: translate(-50%, -40%);
+  }
+
+  .eye_anim__2 {
+    background: url("img/title/eye_anim.png");
+    --frames: 13;
+    --fps: 6;
+    background-size: auto calc(var(--frames) * 100%);
+    background-position: center 0%;
+    animation: calc(var(--frames) / var(--fps) * 1000ms)
+      steps(calc(var(--frames) - 1)) 0s infinite filmstrip;
+    width: calc(13 / 9 * 100vh / 1878 * 545);
+    height: 100vh;
+    background-repeat: no-repeat;
+    mix-blend-mode: difference;
+    will-change: transform;
+  }
+
+  .scribble {
+    position: fixed;
+    top: 95%;
+    left: 95%;
+    width: 30vmax;
+    height: auto;
+    transform: translate(-100%, -100%);
+    mix-blend-mode: plus-lighter;
+  }
+
+  content {
+    max-width: calc(100vw - 5rem);
+  }
+
+  h1.title {
+    text-indent: -0.7em;
+    font-size: max(3.2vw, 22px);
+    letter-spacing: 1em;
+    font-family:
+      american typewriter,
+      monospace;
+    animation: 3s linear fadein both;
+    color: #b7955f;
+    animation:
+      10s linear infinite alternate hueshift,
+      5s title__blurin both;
+    background: #000;
+  }
+
+  @keyframes hueshift {
+    0% {
+      color: oklch(0.8 0.17 0);
+    }
+    25% {
+      color: oklch(0.8 0.17 120);
+    }
+    50% {
+      color: oklch(0.8 0.17 240);
+    }
+    100% {
+      color: oklch(0.8 0.17 360);
+    }
+  }
+  @keyframes title__blurin {
+    0% {
+      filter: blur(0.15em);
+    }
+    100% {
+      filter: blur(0.03em);
+    }
+  }
+
+  span.subtitle {
+    color: #fff;
+    letter-spacing: 0.3em;
+    animation: 1.2s linear 3s infinite both blink;
+    font-smooth: never;
+    -webkit-font-smoothing: none;
+    font-size: 10px;
+    font-family: system-ui, sans-serif;
+    text-align: center;
+  }
+
+  @keyframes blink {
+    0% {
+      opacity: 0;
+    }
+    39% {
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .cover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+  }
+    </style>
+  </head>
+  <body class="page-index">
+    <div class="navScrim"></div>
+    <nav>
+      <a href="index.html">ROOSTER KING</a>
+      <ul>
+        <li><a href="lighthouse.html">1. Lighthouse</a></li>
+        <li><a href="train.html">2. Sky Train</a></li>
+        <li><a href="cherry-coke.html">3. Cherry Coke</a></li>
+        <li><a href="dog-bed.html">4. Dog Bed</a></li>
+        <li><a href="funnel.html">5. Funnel</a></li>
+        <li><a href="factory.html">6. The Factory That Produces Factories</a></li>
+        <li><a href="sky.html">7. Sky Writing</a></li>
+        <li><a href="about.html">/// about</a></li>
+      </ul>
+      <button class="hamburger" aria-label="Menu"><svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path fill="currentColor" d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z" /></svg></button>
+    </nav>
+
+    <main>
+<div class="bg"></div>
+<img class="face" src="img/title/face_optim.jpg" />
+<div class="eye_anim"></div>
+<div
+  class="cover autolayout"
+  style="--left:.5fr; width:calc(43% - 5vw); overflow: hidden;"
+>
+  <div class="eye_anim__2"></div>
+</div>
+<pt-layer overlap align-x=".9" align-y=".6" style="mix-blend-mode: hard-light">
+  <h1 class="title">Rooster <br />King</h1>
+</pt-layer>
+
+<pt-layer overlap align-x="1" align-y="1" style="pointer-events: none; z-index: 1000"><a href="lighthouse.html" class="link">1. The Lighthouse</a></pt-layer>
+    </main>
+
+    <div class="scrollnag">Scroll<span class="arrow" style="--duration: 900ms"></span><span class="arrow" style="--duration: 800ms"></span><span class="arrow" style="--duration: 700ms"></span></div>
+
+    <script src="../../dist/portamento.js"></script>
+    <script src="rk.js"></script>
+  </body>
+</html>
