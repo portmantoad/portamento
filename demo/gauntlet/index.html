@@ -122,13 +122,16 @@
       <pt-layer overlap col-start="700:1 700:4" col-end="700:14 700:12" align-y="0">
         <img class="fill" style="height: calc(100lvh + 13rem)" src="img/fog.jpg" alt="Fog at the end of a street" />
       </pt-layer>
+      <!-- on phones the poster fades and rises in after the fog has had the screen to itself -->
       <pt-layer pinned col-start="700:1 700:2" col-end="700:11 700:8">
-        <pt-anim y-start="700:12lvh 700:25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%">
+        <pt-anim y-start="25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%"
+          opacity-start="700:0 700:1" opacity-range="contain 0% contain 20%">
           <img class="fill" style="opacity: 0.15" src="img/blurposter.jpg" alt="" />
         </pt-anim>
       </pt-layer>
       <pt-layer pinned col-start="700:1 700:2" col-end="700:11 700:8" blend="color-burn">
-        <pt-anim y-start="700:12lvh 700:25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%">
+        <pt-anim y-start="25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%"
+          opacity-start="700:0 700:1" opacity-range="contain 0% contain 20%">
           <img class="fill" src="img/blurposter.jpg" alt="A blurred, faded missing-cat poster" />
         </pt-anim>
       </pt-layer>
