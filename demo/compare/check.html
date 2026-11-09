@@ -601,6 +601,21 @@
         }
         const span = at.start.width - innerWidth; // 100vw - 100%
         const ok = onTop && Math.abs(at.start.left) <= 2 && Math.abs(at.middle.left + span / 2) <= 3 && Math.abs(at.end.left + span) <= 3;
+        // debug markers: lines where the hscroll section comes in and goes out
+        const { showMarkers } = await import("../../src/markers.js");
+        sec.setAttribute("trigger-inset", "25dvh 10dvh");
+        const stopMarkers = showMarkers({ root: box });
+        await sleep(300);
+        const markLabels = [...document.querySelectorAll(".pt-markers > div")].map((d) => d.textContent);
+        const markLines = [...document.querySelectorAll(".pt-markers > div")]
+          .filter((d) => d.style.borderTop.includes("dashed")).map((d) => Math.round(parseFloat(d.style.top)));
+        const vh = innerHeight;
+        const markersOk = markLabels.includes("in: top of section 2") && markLabels.includes("out: bottom of section 2") &&
+          markLines.some((y) => Math.abs(y - vh * 0.9) <= 1) && markLines.some((y) => Math.abs(y - vh * 0.25) <= 1);
+        stopMarkers();
+        const markersGone = !document.querySelector(".pt-markers");
+        check("debug markers draw a section's own trigger lines, and go away when stopped", markersOk && markersGone,
+          `lines at ${markLines.join(", ")}px (want ${Math.round(vh * 0.9)} and ${Math.round(vh * 0.25)} for 25dvh 10dvh), removed ${markersGone}`);
         check("recipes: a pinned hero's text shows over it, and a horizontal strip slides by its width less the screen's", ok,
           `title on top ${onTop}; strip left ${Math.round(at.start.left)} → ${Math.round(at.middle.left)} → ${Math.round(at.end.left)} (want 0 → ${Math.round(-span / 2)} → ${Math.round(-span)}), screen ${W}px`);
         scrollTo(0, 0);

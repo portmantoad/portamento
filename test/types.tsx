@@ -4,6 +4,7 @@ import { Layer, Section, Group, Row, Anim, anim, defineWidths } from "portamento
 import * as Svelte from "portamento/svelte";
 import { initScrollFallback } from "portamento/fallback";
 import { keepPlaceOnResize } from "portamento/anchor";
+import { showMarkers } from "portamento/markers";
 import { defineWidths as defineElementWidths } from "portamento/elements";
 
 defineWidths({ phone: 700 });
@@ -74,3 +75,8 @@ const el: HTMLElement = document.createElement("pt-layer");
 const row: HTMLElement = document.createElement("pt-row");
 const ptAnim: HTMLElement = document.createElement("pt-anim");
 export { rowProps, layerProps, badSvelte, stop, stopKeeping, el, row, ptAnim };
+
+const stopMarkers: () => void = showMarkers({ root: document });
+stopMarkers();
+// @ts-expect-error root is a node, not a selector
+showMarkers({ root: ".page" });

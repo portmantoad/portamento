@@ -19,6 +19,10 @@
       "types": "./src/anchor.d.ts",
       "default": "./src/anchor.js"
     },
+    "./markers": {
+      "types": "./src/markers.d.ts",
+      "default": "./src/markers.js"
+    },
     "./elements": {
       "types": "./src/elements.d.ts",
       "default": "./src/elements.js"
@@ -43,11 +47,12 @@
   ],
   "sideEffects": [
     "*.css",
-    "./src/elements.js"
+    "./src/elements.js",
+    "./src/markers.js"
   ],
   "scripts": {
     "demo": "vite",
-    "build": "vite build -c vite.standalone.config.js && node scripts/bundle-css.mjs",
+    "build": "vite build -c vite.standalone.config.js && vite build -c vite.markers.config.js && node scripts/bundle-css.mjs",
     "typecheck": "tsc -p test"
   },
   "peerDependencies": {

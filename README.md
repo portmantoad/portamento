@@ -142,7 +142,7 @@ so the browser doesn't fetch `src/index.css` and then its three imports:
 </script>
 ```
 
-`npm run build` rebuilds both, and `npm run demo` keeps the script current
+`npm run build` rebuilds them (and `dist/markers.js`), and `npm run demo` keeps the script current
 while you work.
 
 **Under the hood: classes and custom properties.** This is what all of the
@@ -771,6 +771,23 @@ of the way up the screen, and goes out when its bottom passes the middle.
 <section class="pt-section pt-section--timed"
          style="--pt-trigger-inset: 0dvh; --pt-fade-duration: 1.5s">
 ```
+
+**Seeing the trigger lines.** The markers draw each section's lines on the
+page while you build it: green where a section's top brings it into view,
+pink where its bottom takes it out, a shaded band over each scroll-linked
+fade, and a badge on each section with its live `--pt-in-view`. Sections
+that share lines share a label. Turn them on with `?pt-markers` in the URL
+or `<html data-pt-markers>`, which also lets a tool that can't watch the
+page scroll check where triggers fall, and load them only while building:
+
+```html
+<script src="portamento/dist/markers.js"></script>  <!-- or: import "portamento/markers"; -->
+```
+
+From code, `showMarkers()` (from `portamento/markers`, or
+`portamentoMarkers.showMarkers()` with the script tag) turns them on and
+returns a function that removes them. They run a frame loop while they're
+on, so leave them out of the page you ship.
 
 **Progress.** A section or group with `progress` (`.pt-progress`) exposes
 `--pt-progress` inside it: 0 as its top enters the bottom of the screen, 1
