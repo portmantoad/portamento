@@ -24,14 +24,17 @@
     <div id="hud"></div>
     <main id="root"></main>
     <script type="module">
+      import { ANIM_KEYS, toStyle } from "../../src/props.js";
       // ?mode=add|replace  ?n=<cards>  ?own=1 gives every card its own translate,
-      // the case `add` exists for. ?mid=1 uses in-hold-out (-mid) keyframes. "Block 2s" busy-loops the main thread so you can
+      // the case `add` exists for. ?mid=1 uses in-hold-out (-mid) keyframes.
+      // ?wm=1 gives every card a width-mapped xStart (a calc() of 100vw). "Block 2s" busy-loops the main thread so you can
       // scroll and see which animations keep moving without it.
       const q = new URLSearchParams(location.search);
       const mode = q.get("mode") ?? "replace";
       const n = Number(q.get("n") ?? 300);
       const own = q.get("own") === "1";
       const mid = q.get("mid") === "1";
+      const wm = q.get("wm") === "1";
 
       const root = document.getElementById("root");
       // ?probe=1: a fixed white bar that only moves because of the scroll animation,
@@ -55,6 +58,7 @@
           "--pt-rotate-end: 8deg",
           "--pt-opacity-start: 0.3",
           own ? "translate: 0.5rem 0.5rem" : "",
+          wm ? toStyle({ xStart: "xs:-1rem xl:-4rem" }, ANIM_KEYS) : "",
           mid ? "--pt-x-start: -3rem; --pt-x-mid: 0px; --pt-x-end: 3rem; --pt-opacity-mid: 1; --pt-opacity-end: 0.3" : "",
         ].filter(Boolean).join("; ");
         root.append(el);

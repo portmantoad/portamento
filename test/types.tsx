@@ -6,13 +6,14 @@ import { initScrollFallback } from "portamento/fallback";
 import "portamento/elements";
 
 export const ok = (
-  <Section timed fadeDuration="1.5s" triggerInset="25dvh" minHeight={400} blend="multiply">
+  <Section timed fadeDuration="1.5s" triggerInset="25dvh" minHeight={{ xs: 400, xl: "120lvh" }} blend="multiply">
     <Layer pinned colStart={2} colEnd={9} alignX={0.2} alignY={{ xs: 0.8, xl: 0.3 }} overlap="desktop" fade data-x="1">
       <Anim as="h1" parallax={0.4} xStart="-30vw" opacityStart={0} range="entry" composition="replace">
         hi
       </Anim>
       <img alt="" {...anim({ parallax: 1.3, filterEnd: "blur(2px)" })} />
       <Anim opacityStart={0} opacityMid={1} opacityEnd={0} xMid="0px" filterMid="none" />
+      <Anim xStart={{ xs: "-10vw", xl: "-30vw" }} parallax="xs:1 lg:1.4" scaleEnd={{ md: 0.8 }} />
       <Layer fluid="hero-fluid" fluidFrom="320px" fluidTo="1440px" />
       <Anim opacityMid={0.8} inRange="cover 0% cover 20%" outRange="cover 30% cover 50%" inEase="ease-out" outEase="ease-in" />
     </Layer>
@@ -40,8 +41,10 @@ export const bad6 = <Row rowGap={false} />;
 export const bad8 = <Layer colStartMobile={3} />;
 // @ts-expect-error not a width preset
 export const bad9 = <Layer colStart={{ phone: 2 }} />;
-// @ts-expect-error sections run their own animations, so no width maps
-export const bad10 = <Section minHeight={{ xs: 300 }} />;
+// @ts-expect-error sections run their own animations, so no fluid keyframes
+export const bad10 = <Section fluid="hero" />;
+// @ts-expect-error filters aren't numbers, so no width maps
+export const bad11 = <Anim filterStart={{ xs: "blur(2px)" }} />;
 // @ts-expect-error composition only takes add/replace/accumulate
 export const bad5 = anim({ composition: "multiply" });
 

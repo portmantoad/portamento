@@ -187,18 +187,24 @@ width, a *width map*; see [Fluid layouts](#fluid-layouts).
 
 ### Fluid layouts
 
-Columns, alignment and `minHeight` (and a row's `rowGap`) can take a value
-per screen width instead of one value. In between those widths the layout
-slides from one to the next; below the narrowest and above the widest, it
-holds.
+Numeric options can take a value per screen width instead of one value: a
+*width map*. In between those widths the value slides from one to the next;
+below the narrowest and above the widest, it holds.
 
 ```svelte
 <Layer colStart={{ xs: 2, 900: 3, "2xl": 5 }} colEnd={{ xs: 13, 900: 10, "2xl": 9 }} alignX={{ xs: 0.5, 900: 0, "2xl": 1 }}>
+  <Anim xStart={{ xs: "-10vw", xl: "-30vw" }} parallax="xs:1 lg:1.4">…</Anim>
+</Layer>
 ```
 
 ```html
 <pt-layer col-start="xs:2 900:3 2xl:5" col-end="xs:13 900:10 2xl:9" align-x="xs:.5 900:0 2xl:1">
 ```
+
+That works for columns, alignment, `minHeight` (layers, sections, groups,
+rows), `rowGap`, and the animation numbers: offsets, scale, rotate, skew,
+opacity (start, mid and end) and `parallax`. Filters, ranges, easings and
+other non-numeric options don't slide, so they take one value.
 
 Widths are px numbers or presets. The presets are Tailwind's breakpoints,
 `sm` 640, `md` 768, `lg` 1024, `xl` 1280 and `2xl` 1536, plus `xs` 375 for
@@ -211,25 +217,35 @@ the same at every width.
 
 - **Columns land on whole grid lines,** so a layer's edges jump from line to
   line as the width changes. For smooth movement, slide the alignment.
-- **For a hard switch at one width,** put two widths next to each other:
-  `alignY="899:0.2 900:0.7"`.
+- **For a hard switch,** give one width two values (in the string form):
+  `alignY="900:0.2 900:0.7"` is 0.2 below 900px and 0.7 from there up.
 - **Rows:** a child with width-mapped columns keeps them below 900px, where
   other row children switch to the body width. Children still stack there.
-- Sections can't take width maps, since they run their own animations; put
-  the `minHeight` on a group or layer inside instead.
+- **Plain HTML:** `<pt-layer>`, `<pt-group>`, `<pt-row>` and `<pt-section>`
+  take width maps as attributes. For a `.pt-anim` in plain HTML, there's no
+  element to read them, so write the `calc()` below yourself.
 
 [`demo/fluid`](demo/fluid/index.html) shows it; resize the window.
 
 #### Under the hood
 
-Each element's width maps become one `@keyframes`, a stop per width, which
-runs as a paused animation whose position the viewport width sets. So the
-browser does the blending, and only on resize. The components render the
-keyframes in a `<style>` (which also works when rendered on the server);
-`<pt-layer>` adds them to the page.
+A width map becomes one `calc()` of the viewport width, written to the
+option's usual property:
 
-You can write your own, for anything width maps don't cover: a child's
-`width`, a font size, per-segment easing. Name them in `--pt-fluid` (`fluid`
+```css
+/* xStart="xs:-10vw xl:-30vw": -10vw up to 375px, sliding to -30vw at 1280px */
+--pt-x-start: calc(-10vw + (-30vw - -10vw) * clamp(0, tan(atan2(100vw - 375px, 905px)), 1));
+```
+
+Each further width adds one more `+ (next - this) * clamp(…)` term.
+(`tan(atan2(a, b))` is `a / b` as a plain number, which dividing two lengths
+isn't yet in every browser.) It's an ordinary computed value, so there's no
+animation, nothing to inject, server rendering just works, and the scroll
+animations read it like any other value; the transform still runs on the
+compositor.
+
+For what width maps can't do, like easing between widths or sliding a
+filter, write width-driven keyframes and name them in `--pt-fluid` (`fluid`
 prop or attribute):
 
 ```css
@@ -247,8 +263,9 @@ prop or attribute):
 (default `1536px`), so a stop for width *w* goes at
 (*w* − from) / (to − from). Values that can't slide (a keyword, say) switch
 halfway between their stops. Inline `--pt-fluid` switches it on by itself;
-from a stylesheet, add `.pt-fluid`. It sets `animation` on the element, so
-a fluid element can't also be a `.pt-anim`; animate something inside it.
+from a stylesheet, add `.pt-fluid`. These run as a paused animation whose
+position the viewport width sets, so they can't go on a section or a
+`.pt-anim`, which run animations of their own.
 
 ### Rows
 
@@ -518,7 +535,7 @@ except where noted.
 | `--pt-align-x` / `--pt-align-y` | `alignX` / `alignY` (width map ok) | `0.5` |
 | `.pt-layer--pinned` | `pinned` | off |
 | `.pt-layer--overlap[-desktop/-mobile]` | `overlap` (`true`, `"desktop"`, `"mobile"`) | off |
-| `--pt-fluid` (`.pt-fluid` from a stylesheet; any element) | `fluid` (set for you by width maps) | none |
+| `--pt-fluid` (`.pt-fluid` from a stylesheet; not sections or `.pt-anim`) | `fluid` | none |
 | `--pt-fluid-from` / `--pt-fluid-to` | `fluidFrom` / `fluidTo` | `375px` / `1536px` |
 | `--pt-body-width` (inherits) | n/a | `min(50rem, 100vw)` |
 | `--pt-col-gap` (inherits) | n/a | `min(1rem, 3.5vw)` |
@@ -541,7 +558,8 @@ except where noted.
 | `--pt-stack-below` (also on groups) | `stackBelow` | never |
 | `--pt-in-view` (output, inherits) | n/a | `1` outside any section |
 
-**Animation** (`.pt-anim`, `Anim`, `use:anim`, `anim()`)
+**Animation** (`.pt-anim`, `Anim`, `use:anim`, `anim()`). The offsets,
+scale, rotate, skew, opacity and parallax take width maps.
 
 | CSS | Prop | Default |
 | --- | ---- | ------- |
@@ -571,7 +589,7 @@ except where noted.
 
 | CSS | Prop / attribute | Default |
 | --- | ---------------- | ------- |
-| `min-height` | `minHeight` / `min-height` (width map ok, except on sections) | n/a |
+| `min-height` | `minHeight` / `min-height` (width map ok) | n/a |
 | `mix-blend-mode` (`.pt-blend-<mode>`) | `blend` | n/a |
 | `.pt-fade` | `fade` | off |
 

@@ -175,8 +175,9 @@ pt-row {
   :is(.pt-row, pt-row) > * {
     grid-row: auto;
   }
-  /* A fluid child already says where it goes at every width. */
-  :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"]) {
+  /* A child with width-mapped columns (marked by --_pt-fluid-cols) or its
+     own fluid keyframes already says where it goes at every width. */
+  :is(.pt-row, pt-row) > :not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
     --_pt-cs: min(var(--pt-col-start), 2);
     --_pt-ce: max(var(--pt-col-end), 13);
   }

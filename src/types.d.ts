@@ -34,21 +34,16 @@ export type Responsive<T> = T | WidthMap<T> | `${string}:${string}`;
 
 /** Shortcuts for plain CSS you'd otherwise write in `style`. */
 export interface StyleShortcuts {
-  /** Sets `min-height`. A number means px. */
-  minHeight?: CssValue;
-  /** Sets `mix-blend-mode`. */
-  blend?: BlendMode;
-}
-
-/** Like StyleShortcuts, with a min-height that can change with width. */
-export interface ResponsiveShortcuts {
   /** Sets `min-height`. A number means px. Takes a width map. */
   minHeight?: Responsive<CssValue>;
   /** Sets `mix-blend-mode`. */
   blend?: BlendMode;
 }
 
-/** Your own fluid keyframes, for what width maps don't cover. */
+/**
+ * Your own width-driven keyframes, for what width maps don't cover (easing,
+ * filters). They run as an animation, so not on a section or a .pt-anim.
+ */
 export interface FluidOptions {
   /** Name of @keyframes run by viewport width: 0% at fluidFrom, 100% at fluidTo. Width maps set this for you. */
   fluid?: string;
@@ -61,7 +56,7 @@ export interface FluidOptions {
 /** `true` overlaps always; `"desktop"` / `"mobile"` only on that side of 900px. */
 export type Overlap = boolean | "desktop" | "mobile";
 
-export interface LayerOptions extends ResponsiveShortcuts, FluidOptions {
+export interface LayerOptions extends StyleShortcuts, FluidOptions {
   /** First track the layer covers. 1 = left gutter, 2–13 = body columns, 14 = right gutter. Default 1. Takes a width map. */
   colStart?: Responsive<number>;
   /** Last track the layer covers (inclusive). Default 14. Takes a width map. */
@@ -86,7 +81,7 @@ export interface SectionOptions extends StyleShortcuts {
   triggerInset?: string;
 }
 
-export interface GroupOptions extends ResponsiveShortcuts, FluidOptions {
+export interface GroupOptions extends StyleShortcuts, FluidOptions {
   /**
    * Below this viewport width, the group's overlap layers drop into normal
    * flow, in source order, e.g. `"700px"`. Default: never.
@@ -94,13 +89,16 @@ export interface GroupOptions extends ResponsiveShortcuts, FluidOptions {
   stackBelow?: string;
 }
 
-export interface RowOptions extends ResponsiveShortcuts, FluidOptions {
+export interface RowOptions extends StyleShortcuts, FluidOptions {
   /** Space between children when they stack on mobile. Default `2rem`. Takes a width map. */
   rowGap?: Responsive<string>;
 }
 
 export interface AnimOptions {
   /*
+   * The numeric options (offsets, scale, rotate, skew, opacity, parallax)
+   * take width maps, e.g. `xStart={{ xs: "-10vw", xl: "-30vw" }}`.
+   *
    * Each channel animates start → end across its range. Give a channel a
    * mid (xMid, opacityMid, …) and it goes start → mid while the element
    * enters the viewport, holds mid while it's in view, and goes mid → end
@@ -108,39 +106,39 @@ export interface AnimOptions {
    * In the transform channel, parts without a mid hold halfway.
    */
   /** Horizontal offset at the start / end of the range, e.g. `"-30vw"`. Default `0px`. */
-  xStart?: CssValue;
-  xMid?: CssValue;
-  xEnd?: CssValue;
+  xStart?: Responsive<CssValue>;
+  xMid?: Responsive<CssValue>;
+  xEnd?: Responsive<CssValue>;
   /** Vertical offset at the start / end. Default `0px`. */
-  yStart?: CssValue;
-  yMid?: CssValue;
-  yEnd?: CssValue;
+  yStart?: Responsive<CssValue>;
+  yMid?: Responsive<CssValue>;
+  yEnd?: Responsive<CssValue>;
   /** Scale at the start / end. Default 1. */
-  scaleStart?: CssValue;
-  scaleMid?: CssValue;
-  scaleEnd?: CssValue;
+  scaleStart?: Responsive<CssValue>;
+  scaleMid?: Responsive<CssValue>;
+  scaleEnd?: Responsive<CssValue>;
   /** Rotation, e.g. `"-40deg"`. Default `0deg`. */
-  rotateStart?: CssValue;
-  rotateMid?: CssValue;
-  rotateEnd?: CssValue;
+  rotateStart?: Responsive<CssValue>;
+  rotateMid?: Responsive<CssValue>;
+  rotateEnd?: Responsive<CssValue>;
   /** Skew, e.g. `"20deg"`. Default `0deg`. */
-  skewStart?: CssValue;
-  skewMid?: CssValue;
-  skewEnd?: CssValue;
+  skewStart?: Responsive<CssValue>;
+  skewMid?: Responsive<CssValue>;
+  skewEnd?: Responsive<CssValue>;
   /** Filter list, e.g. `"blur(20px) hue-rotate(0deg)"`. Default `none`. */
   filterStart?: string;
   filterMid?: string;
   filterEnd?: string;
   /** Opacity, multiplied with the element's own. Default 1. */
-  opacityStart?: CssValue;
-  opacityMid?: CssValue;
-  opacityEnd?: CssValue;
+  opacityStart?: Responsive<CssValue>;
+  opacityMid?: Responsive<CssValue>;
+  opacityEnd?: Responsive<CssValue>;
   /**
    * Apparent speed relative to the page. 1 = normal, 2 = twice as fast,
    * 0.4 = 40%. Use values below 1 only inside a pinned layer. Default 1 in
    * normal flow, 0 when pinned.
    */
-  parallax?: CssValue;
+  parallax?: Responsive<CssValue>;
   /** How long pinned parallax keeps moving. Default `1000lvh`. */
   pinDistance?: string;
   /** Animation range for every channel, e.g. `"entry"` or `"contain 0% cover 50%"`. Default `cover`. */

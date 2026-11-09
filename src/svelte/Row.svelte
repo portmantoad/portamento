@@ -8,7 +8,7 @@
   Written in Svelte 4 syntax on purpose, so it works in Svelte 4 and 5.
 -->
 <script>
-  import { ROW_KEYS, toStyle, widthMapStyles } from "../props.js";
+  import { ROW_KEYS, toStyle } from "../props.js";
 
   /** @type {keyof HTMLElementTagNameMap} */
   export let as = "div";
@@ -16,7 +16,7 @@
   export let rowGap = undefined;
   /** min-height; takes a width map, e.g. {{ xs: "50lvh", xl: "80lvh" }} */
   export let minHeight = undefined;
-  /** name of your own fluid @keyframes (width maps set this for you) */
+  /** name of your own fluid @keyframes, for what width maps don't cover */
   export let fluid = undefined;
   export let fluidFrom = undefined;
   export let fluidTo = undefined;
@@ -30,15 +30,7 @@
 
   $: options = { rowGap, minHeight, blend, fluid, fluidFrom, fluidTo };
   $: vars = toStyle(options, ROW_KEYS);
-  $: keyframes = widthMapStyles(options, ROW_KEYS).css;
-  // Generated width-map keyframes, rendered into <head> so they also work
-  // when rendered on the server.
-  $: styleTag = keyframes ? "<style>" + keyframes + "</" + "style>" : "";
 </script>
-
-<svelte:head>
-  {#if keyframes}{@html styleTag}{/if}
-</svelte:head>
 
 <svelte:element
   this={as}

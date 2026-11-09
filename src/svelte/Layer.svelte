@@ -4,13 +4,13 @@
   Columns, alignment and minHeight take width maps: values per viewport
   width (px or a preset: xs, sm, md, lg, xl, 2xl) that the layout slides between.
   overlap: true, or "desktop" / "mobile" to overlap on one side of 900px only.
-  fluid: the name of @keyframes that set the layout by viewport width.
+  fluid: the name of your own width-driven @keyframes, for what width maps don't cover.
   fade: follow the section's in-view state (like .pt-fade).
 
   Written in Svelte 4 syntax on purpose, so it works in Svelte 4 and 5.
 -->
 <script>
-  import { LAYER_KEYS, overlapClass, toStyle, widthMapStyles } from "../props.js";
+  import { LAYER_KEYS, overlapClass, toStyle } from "../props.js";
 
   /** @type {keyof HTMLElementTagNameMap} */
   export let as = "div";
@@ -38,15 +38,7 @@
     minHeight, blend,
   };
   $: vars = toStyle(options, LAYER_KEYS);
-  $: keyframes = widthMapStyles(options, LAYER_KEYS).css;
-  // Generated width-map keyframes, rendered into <head> so they also work
-  // when rendered on the server.
-  $: styleTag = keyframes ? "<style>" + keyframes + "</" + "style>" : "";
 </script>
-
-<svelte:head>
-  {#if keyframes}{@html styleTag}{/if}
-</svelte:head>
 
 <svelte:element
   this={as}

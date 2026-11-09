@@ -67,14 +67,15 @@ export function attrToKey(attr) {
 
 /*
  * Width maps: a responsive option takes values per viewport width, and
- * slides between them (see "Fluid" in layout.css):
+ * slides between them:
  *
  *   colStart: { 375: 2, 900: 3, 1600: 5 }     or "375:2 900:3 1600:5"
- *   alignX: { xs: 0.5, xl: 0 }                or "xs:.5 xl:0"
+ *   xStart: { xs: "-10vw", xl: "-30vw" }      or "xs:-10vw xl:-30vw"
  *
- * Widths are numbers (px) or presets. The options become one @keyframes
- * per element, from its narrowest width to its widest; widthMapStyles()
- * returns that CSS and the --pt-fluid properties that run it.
+ * Widths are numbers (px) or presets. A map becomes one calc() that
+ * interpolates by viewport width (widthMapValue), written to the option's
+ * usual property, so it's a plain computed value: no animation, nothing to
+ * inject, and scroll animations read it like any other.
  */
 
 /**
@@ -86,18 +87,16 @@ export function attrToKey(attr) {
 export const WIDTH_PRESETS = { xs: 375, sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536 };
 
 /**
- * Options that take width maps, and the property their keyframes set.
- * Columns snap to grid lines; the rest slide. (Sections run their own
- * animations, so they can't take width maps.)
+ * Options that take width maps: the ones whose values are numbers or
+ * lengths. Columns still snap to grid lines; the rest slide.
  */
-export const RESPONSIVE_PROPS = {
-  colStart: "--pt-col-start",
-  colEnd: "--pt-col-end",
-  alignX: "--pt-align-x",
-  alignY: "--pt-align-y",
-  minHeight: "min-height",
-  rowGap: "row-gap",
-};
+export const RESPONSIVE_KEYS = new Set([
+  "colStart", "colEnd", "alignX", "alignY", "minHeight", "rowGap",
+  "xStart", "xMid", "xEnd", "yStart", "yMid", "yEnd",
+  "scaleStart", "scaleMid", "scaleEnd", "rotateStart", "rotateMid", "rotateEnd",
+  "skewStart", "skewMid", "skewEnd", "opacityStart", "opacityMid", "opacityEnd",
+  "parallax",
+]);
 
 /** `{ 375: 2, xl: 5 }` or `"375:2 xl:5"` → `[[375, "2"], [1280, "5"]]`, sorted; anything else → null. */
 export function parseWidthMap(value) {
@@ -123,92 +122,53 @@ export function parseWidthMap(value) {
   return stops.sort((a, b) => a[0] - b[0]);
 }
 
-const isResponsive = (key, value) => key in RESPONSIVE_PROPS && parseWidthMap(value) !== null;
-
-// A short stable name for a set of keyframes, so identical maps share one.
-function hash(text) {
-  let h = 5381;
-  for (let i = 0; i < text.length; i++) h = (h * 33) ^ text.charCodeAt(i);
-  return (h >>> 0).toString(36);
-}
+const isResponsive = (key, value) => RESPONSIVE_KEYS.has(key) && parseWidthMap(value) !== null;
 
 /**
- * The width maps among `options` as `{ css, vars }`: `css` is an @keyframes
- * rule, `vars` the --pt-fluid / -from / -to properties that run it. Both
- * null when there are no width maps.
+ * Sorted stops → one calc() that is the first value up to the first width,
+ * slides linearly to each next value by its width, and holds after the
+ * last. Each segment adds (next - this) × its progress, where progress is
+ * clamp(0, (100vw - from) / (to - from), 1); tan(atan2(a, b)) is a / b as a
+ * plain number, which plain division of two lengths isn't yet everywhere.
  */
-export function widthMapStyles(options, keys) {
-  const maps = [];
-  for (const key of keys) {
-    if (!isResponsive(key, options[key])) continue;
-    const css = (v) => (typeof v === "string" && /^-?[\d.]+$/.test(v) && STYLE_PROPS[key] ? `${v}px` : v);
-    maps.push([RESPONSIVE_PROPS[key], parseWidthMap(options[key]).map(([w, v]) => [w, css(v)])]);
+export function widthMapValue(stops) {
+  if (stops.length === 1) return stops[0][1];
+  let expr = stops[0][1];
+  for (let i = 1; i < stops.length; i++) {
+    const [w0, v0] = stops[i - 1];
+    const [w1, v1] = stops[i];
+    if (w1 === w0) {
+      // two values at one width: a hard switch there
+      expr += ` + (${v1} - ${v0}) * clamp(0, tan(atan2(100vw - ${w0}px, 1px)) * 1e5, 1)`;
+      continue;
+    }
+    expr += ` + (${v1} - ${v0}) * clamp(0, tan(atan2(100vw - ${w0}px, ${w1 - w0}px)), 1)`;
   }
-  if (maps.length === 0) return { css: null, vars: null };
-  const widths = maps.flatMap(([, stops]) => stops.map(([w]) => w));
-  const from = Math.min(...widths);
-  const to = Math.max(from + 1, ...widths);
-  // Each property gets a 0% and a 100% stop of its own, so it holds below
-  // its narrowest width and above its widest.
-  const frames = new Map();
-  const add = (pct, prop, v) => {
-    const at = +pct.toFixed(4);
-    if (!frames.has(at)) frames.set(at, new Map());
-    frames.get(at).set(prop, v);
-  };
-  for (const [prop, stops] of maps) {
-    add(0, prop, stops[0][1]);
-    for (const [w, v] of stops) add(((w - from) / (to - from)) * 100, prop, v);
-    add(100, prop, stops.at(-1)[1]);
-  }
-  const body = [...frames.entries()]
-    .sort((a, b) => a[0] - b[0])
-    .map(([pct, decls]) => `${pct}% { ${[...decls].map(([p, v]) => `${p}: ${v}`).join("; ")} }`)
-    .join(" ");
-  const name = `pt-fluid-${hash(body)}`;
-  return {
-    css: `@keyframes ${name} { ${body} }`,
-    vars: { "--pt-fluid": name, "--pt-fluid-from": `${from}px`, "--pt-fluid-to": `${to}px` },
-  };
-}
-
-/**
- * Add generated @keyframes to the page once (browser only), in a shared
- * <style id="pt-fluid-keyframes">. The custom elements use this; the Svelte
- * and React components render their <style> instead, so it also works
- * when rendered on the server.
- */
-const injected = new Set();
-export function ensureKeyframes(css) {
-  if (!css || typeof document === "undefined" || injected.has(css)) return;
-  injected.add(css);
-  let sheet = document.getElementById("pt-fluid-keyframes");
-  if (!sheet) {
-    sheet = document.createElement("style");
-    sheet.id = "pt-fluid-keyframes";
-    document.head.append(sheet);
-  }
-  sheet.append(`${css}\n`);
+  return `calc(${expr})`;
 }
 
 /**
  * Turn options into a `{ "--pt-…": "value", "mix-blend-mode": … }` object.
  * Keys not in `keys` and values that are null, undefined or false are
  * skipped. A bare number for a regular CSS property gets `px`, like React.
- * Width maps become the --pt-fluid properties; widthMapStyles() has their
- * keyframes.
+ * Width maps become a calc() that slides between their values.
  */
 export function toVars(options, keys) {
   const vars = {};
-  const fluid = widthMapStyles(options, keys).vars;
   for (const key of keys) {
     const value = options[key];
     if (value == null || value === false) continue;
-    if (isResponsive(key, value)) continue;
+    if (isResponsive(key, value)) {
+      const px = (v) => (key in STYLE_PROPS && /^-?[\d.]+$/.test(v) ? `${v}px` : v);
+      vars[toCssName(key)] = widthMapValue(parseWidthMap(value).map(([w, v]) => [w, px(v)]));
+      // Marks width-mapped columns, so a row keeps them on mobile.
+      if (key === "colStart" || key === "colEnd") vars["--_pt-fluid-cols"] = "1";
+      continue;
+    }
     vars[toCssName(key)] =
       typeof value === "number" && key in STYLE_PROPS ? `${value}px` : String(value);
   }
-  return fluid ? { ...vars, ...fluid } : vars;
+  return vars;
 }
 
 /** Same as toVars, but with camelCase names for regular properties (React). */
