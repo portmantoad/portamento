@@ -26,20 +26,6 @@
       @media (max-width: 699px) { .phone-bleed { width: var(--phone-width); max-width: none; } }
       .bg { width: 100vw; object-fit: cover; }
 
-      header {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        align-items: center;
-        border-bottom: 1px solid #000;
-        margin: 1rem;
-        font-family: Iowan Old Style, Apple Garamond, Baskerville, Times New Roman, serif;
-        text-align: center;
-        text-wrap: balance;
-      }
-      header h1 { font-size: 1rem; font-weight: bold; margin: 0; }
-      header p { margin: 0 0 1.5rem; }
-
       /* The text boxes */
       .gloomtext {
         --font-scale: 0.75;
@@ -88,6 +74,13 @@
       }
       @keyframes gloom-width { from { font-variation-settings: "wdth" 100; } }
 
+      /* the opening text fades in on load; its own stacking context, so it stays on top */
+      .intro { position: relative; z-index: 1; }
+      @media (prefers-reduced-motion: no-preference) {
+        .intro { animation: intro 1.8s ease-out 0.3s both; }
+      }
+      @keyframes intro { from { opacity: 0; filter: blur(4px); } }
+
       .endtext {
         font-family: "Inconsolata", serif;
         font-variation-settings: "wdth" 200;
@@ -101,10 +94,6 @@
     </style>
   </head>
   <body>
-    <header>
-      <h1>1. Throwing Down the Gauntlet • <time datetime="2025-01-09">1/9/2025</time></h1>
-      <p>The path may be unclear, but the destination is always the same</p>
-    </header>
 
     <!--
       Two layouts, switching at 700px, where the rows stack: values like
@@ -122,22 +111,21 @@
       <pt-layer overlap col-start="700:1 700:4" col-end="700:14 700:12" align-y="0">
         <img class="fill" style="height: calc(100lvh + 13rem)" src="img/fog.jpg" alt="Fog at the end of a street" />
       </pt-layer>
-      <!-- on phones the poster fades and rises in after the fog has had the screen to itself -->
-      <pt-layer pinned col-start="700:1 700:2" col-end="700:11 700:8">
-        <pt-anim y-start="25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%"
-          opacity-start="700:0 700:1" opacity-range="contain 0% contain 20%">
+      <!-- on phones the poster sits low and rises, so the top of the screen is the fog -->
+      <pt-layer pinned col-start="700:1 700:2" col-end="700:11 700:8" align-y="700:1 700:.5">
+        <pt-anim y-start="25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%">
           <img class="fill" style="opacity: 0.15" src="img/blurposter.jpg" alt="" />
         </pt-anim>
       </pt-layer>
-      <pt-layer pinned col-start="700:1 700:2" col-end="700:11 700:8" blend="color-burn">
-        <pt-anim y-start="25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%"
-          opacity-start="700:0 700:1" opacity-range="contain 0% contain 20%">
+      <pt-layer pinned col-start="700:1 700:2" col-end="700:11 700:8" align-y="700:1 700:.5" blend="color-burn">
+        <pt-anim y-start="25lvh" y-end="700:-8lvh 700:-15lvh" range="contain 0% cover 100%">
           <img class="fill" src="img/blurposter.jpg" alt="A blurred, faded missing-cat poster" />
         </pt-anim>
       </pt-layer>
 
-      <pt-layer align-x=".75" align-y="700:.5 700:.8" min-height="700:60lvh 700:80lvh">
-        <pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>In BC in the winter, the short dim days bleed into long nights, and streets end abruptly in undrawn fog banks like a misty ps1 horror game.</p></pt-anim>
+      <!-- the first screen is this text alone, fading in as the page opens -->
+      <pt-layer align-x=".75" align-y="700:.5 700:.8" min-height="100lvh">
+        <div class="intro"><pt-anim class="gloomtext pt-anim--filter-mid pt-anim--opacity-mid pt-anim--in-out"><p>In BC in the winter, the short dim days bleed into long nights, and streets end abruptly in undrawn fog banks like a misty ps1 horror game.</p></pt-anim></div>
       </pt-layer>
 
       <!-- text beside the cat poster, with the poster's text drifting across both -->
