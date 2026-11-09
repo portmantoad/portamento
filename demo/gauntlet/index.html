@@ -53,6 +53,8 @@
         line-height: 1.5;
       }
       .gloomtext p { margin: 0; }
+      /* a safeguard: the text always paints above the images, whatever the source order */
+      .gloomtext { position: relative; z-index: 1; }
       .gloomtext::first-letter { font-variation-settings: "wdth" 200; }
       .gloomtext span:nth-child(2n) { font-variation-settings: "wdth" 115; }
       .gloomtext span:nth-child(3n) { font-variation-settings: "wdth" 130; }

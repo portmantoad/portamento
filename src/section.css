@@ -4,6 +4,9 @@
 @property --_pt-enter { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --_pt-leave { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --_pt-on { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* a nested section uses its own defaults, not its parent's; fade duration inherits on purpose */
+@property --pt-trigger-inset { syntax: "*"; inherits: false; }
+@property --pt-fade-distance { syntax: "*"; inherits: false; }
 
 .pt-group,
 .pt-section,

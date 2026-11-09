@@ -574,8 +574,11 @@ section's `--pt-group` timeline that animations inside them run on.
 Notes for reading or changing the source; none of this is needed to use it.
 
 - **Everything is registered.** Every option is an `@property` with
-  `inherits: false`, so values never leak into nested elements, defaults
-  live in one place, and numbers and lengths interpolate.
+  `inherits: false`, so values never leak into nested elements (a section
+  inside a section uses its own trigger, not its parent's), defaults live in
+  one place, and numbers and lengths interpolate. The exceptions inherit on
+  purpose: `--pt-body-width`, `--pt-col-gap` and `--pt-fade-duration`, which
+  pinned layers read from their section.
 - **Layers place themselves.** A `.pt-layer` has no grid parent: its left
   and right margins are computed from its columns, the body width, the gap
   and the viewport, so any element can sit on the grid. It copies its

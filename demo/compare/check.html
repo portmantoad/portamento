@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>portamento: layout check</title>
+    <link rel="stylesheet" href="../../src/index.css" />
     <style>
       body { margin: 0; padding: 1rem; background: #111; color: #eee; font: 14px/1.5 system-ui, sans-serif; }
       h1 { font-size: 1.1rem; margin: 0 0 0.5rem; }
@@ -22,6 +23,7 @@
     <table id="results"></table>
     <script type="module">
       import { ANIM_KEYS, toStyle } from "../../src/props.js";
+      import "../../src/elements.js";
       // Loads each compare page into an iframe whose width is the viewport width
       // under test, measures the row and the stack-below collage, and checks that
       // all four ways of writing the scene agree and behave as documented.
@@ -266,6 +268,18 @@
         const [a, b] = row.children;
         const isStacked = b.getBoundingClientRect().top >= a.getBoundingClientRect().bottom;
         check(`${W}px: row with stack-below ${below ?? "(default)"} ${stacked ? "stacks" : "stays side by side"}`, isStacked === stacked, `a ${Math.round(a.getBoundingClientRect().top)}, b ${Math.round(b.getBoundingClientRect().top)}`);
+      }
+
+      // A section nested in one with trigger-inset 0dvh uses its own default (50dvh).
+      {
+        const outer = document.createElement("pt-section");
+        outer.setAttribute("trigger-inset", "0dvh");
+        outer.innerHTML = "<pt-section timed></pt-section>";
+        document.body.append(outer);
+        await sleep(50);
+        const inset = getComputedStyle(outer.firstElementChild).getPropertyValue("--_pt-inset").trim();
+        check("nested section keeps its own trigger", inset === "50dvh", `inner trigger ${inset}`);
+        outer.remove();
       }
 
       const passed = checks.filter((c) => c.ok).length;
