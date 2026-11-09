@@ -27,6 +27,10 @@ Run the demos locally:
 npm install && npm run demo   # then open http://localhost:4321/demo/
 ```
 
+The custom-element demos also open straight from disk, except that browsers
+won't apply CSS mask images to a `file://` page, so the masked shapes in
+`lyra` and `bowman` only show through the server.
+
 `demo/index.html` is the showcase. Four real sites, first hand-built and
 now ported to custom elements, each with a phone layout:
 
@@ -98,6 +102,22 @@ seconds. Load it early, in the `<head>`. To avoid layout shifts while
 images load, give images their `width` and `height`.
 Don't render Svelte or React children into `<pt-layer>`, because moving them
 into its inner wrapper confuses the framework. Use the components instead.
+
+Pages opened straight from disk (`file://`) can't load modules, so for those,
+or anywhere without a bundler, there's one classic script,
+`dist/portamento.js`. It defines the elements and puts the helpers on
+`window.portamento`. Put it at the end of the `<body>` (or give it `defer`):
+
+```html
+<script src="portamento/dist/portamento.js"></script>
+<script>
+  portamento.initScrollFallback();
+  portamento.keepPlaceOnResize();
+</script>
+```
+
+`npm run build` rebuilds it, and `npm run demo` keeps it current while you
+work.
 
 **Under the hood: classes and custom properties.** This is what all of the
 above write, and it works with no JavaScript at all:

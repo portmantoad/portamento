@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>portamento: fluid</title>
     <link rel="stylesheet" href="../../src/index.css" />
-    <script type="module" src="../../src/elements.js"></script>
     <style>
       body { margin: 0; background: #111; color: #eee; font: 15px/1.4 system-ui, sans-serif; }
       main { padding: 3rem 0 50vh; display: grid; gap: 1.5rem; }
@@ -78,5 +77,6 @@
       addEventListener("resize", show);
       customElements.whenDefined("pt-layer").then(() => requestAnimationFrame(show));
     </script>
+    <script src="../../dist/portamento.js"></script>
   </body>
 </html>

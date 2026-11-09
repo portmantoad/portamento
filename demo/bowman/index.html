@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ms Bowman's School for the Socially Inept</title>
     <link rel="stylesheet" href="../../src/index.css" />
-    <script type="module" src="../../src/elements.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Texturina:ital,opsz,wght@0,12..72,100..900;1,12..72,100..900&display=block" />
     <style>
@@ -165,11 +164,10 @@
       </pt-layer>
     </pt-section>
 
-    <script type="module">
-      import { initScrollFallback } from "../../src/fallback.js";
-      import { keepPlaceOnResize } from "../../src/anchor.js";
-      initScrollFallback();
-      keepPlaceOnResize();
+    <script src="../../dist/portamento.js"></script>
+    <script>
+      portamento.initScrollFallback();
+      portamento.keepPlaceOnResize();
     </script>
   </body>
 </html>

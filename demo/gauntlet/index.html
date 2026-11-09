@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Throwing Down the Gauntlet</title>
     <link rel="stylesheet" href="../../src/index.css" />
-    <script type="module" src="../../src/elements.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inconsolata:wdth,wght@50..200,200..900&display=block" />
     <style>
@@ -287,13 +286,12 @@
         }));
       }
     </script>
-    <script type="module">
-      import { initScrollFallback } from "../../src/fallback.js";
-      initScrollFallback();
+    <script src="../../dist/portamento.js"></script>
+    <script>
+      portamento.initScrollFallback();
 
       // keep the reader's place when the window is resized (?nokeep to compare without)
-      import { keepPlaceOnResize } from "../../src/anchor.js";
-      if (!new URLSearchParams(location.search).has("nokeep")) keepPlaceOnResize();
+      if (!new URLSearchParams(location.search).has("nokeep")) portamento.keepPlaceOnResize();
     </script>
   </body>
 </html>

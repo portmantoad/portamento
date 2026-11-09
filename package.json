@@ -23,6 +23,7 @@
       "types": "./src/elements.d.ts",
       "default": "./src/elements.js"
     },
+    "./standalone": "./dist/portamento.js",
     "./svelte": {
       "types": "./src/svelte/index.d.ts",
       "svelte": "./src/svelte/index.js",
@@ -36,6 +37,7 @@
   },
   "files": [
     "src",
+    "dist",
     "LICENSE"
   ],
   "sideEffects": [
@@ -44,6 +46,7 @@
   ],
   "scripts": {
     "demo": "vite",
+    "build": "vite build -c vite.standalone.config.js",
     "typecheck": "tsc -p test"
   },
   "peerDependencies": {
@@ -77,5 +80,7 @@
     "svelte",
     "react",
     "custom-elements"
-  ]
+  ],
+  "unpkg": "./dist/portamento.js",
+  "jsdelivr": "./dist/portamento.js"
 }

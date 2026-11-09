@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { defineConfig } from "vite";
+import { build, defineConfig } from "vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 
 // demo/compare/check.html posts its report here, so a run in any browser
@@ -24,8 +24,30 @@ function checkReports() {
   };
 }
 
-// Dev server for the demos only; the package itself ships unbuilt source.
+// The demos load dist/portamento.js (so they also open from disk); rebuild it
+// whenever a file it bundles changes.
+function standaloneBuild() {
+  let queue = Promise.resolve();
+  const rebuild = () =>
+    (queue = queue.then(() =>
+      build({ configFile: "vite.standalone.config.js", logLevel: "warn" }),
+    ));
+  return {
+    name: "pt-standalone",
+    apply: "serve",
+    async configureServer(server) {
+      await rebuild();
+      server.watcher.on("change", async (file) => {
+        if (!/[\\/]src[\\/][^\\/]+\.js$/.test(file)) return;
+        await rebuild();
+        server.ws.send({ type: "full-reload" });
+      });
+    },
+  };
+}
+
+// Dev server for the demos only; the package ships unbuilt source, plus dist/portamento.js.
 export default defineConfig({
-  plugins: [svelte(), checkReports()],
+  plugins: [svelte(), checkReports(), standaloneBuild()],
   server: { port: 4321, open: false },
 });

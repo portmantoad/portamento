@@ -1,0 +1,435 @@
+var portamento = (function(exports) {
+	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+	// src/props.js
+	var STYLE_PROPS = {
+		minHeight: "min-height",
+		blend: "mix-blend-mode"
+	};
+	var STYLE_KEYS = Object.keys(STYLE_PROPS);
+	var LAYER_KEYS = [
+		"colStart",
+		"colEnd",
+		"alignX",
+		"alignY",
+		"translateX",
+		"translateY",
+		"rotate",
+		"scale",
+		"bleed",
+		"fluid",
+		"fluidFrom",
+		"fluidTo",
+		...STYLE_KEYS
+	];
+	var SECTION_KEYS = [
+		"fadeDistance",
+		"fadeDuration",
+		"triggerInset",
+		"stackBelow",
+		...STYLE_KEYS
+	];
+	var GROUP_KEYS = [
+		"stackBelow",
+		"fluid",
+		"fluidFrom",
+		"fluidTo",
+		...STYLE_KEYS
+	];
+	var ROW_KEYS = [
+		"rowGap",
+		"stackBelow",
+		"fluid",
+		"fluidFrom",
+		"fluidTo",
+		...STYLE_KEYS
+	];
+	var ANIM_KEYS = [
+		"xStart",
+		"xMid",
+		"xEnd",
+		"yStart",
+		"yMid",
+		"yEnd",
+		"scaleStart",
+		"scaleMid",
+		"scaleEnd",
+		"rotateStart",
+		"rotateMid",
+		"rotateEnd",
+		"skewStart",
+		"skewMid",
+		"skewEnd",
+		"filterStart",
+		"filterMid",
+		"filterEnd",
+		"opacityStart",
+		"opacityMid",
+		"opacityEnd",
+		"parallax",
+		"pinDistance",
+		"range",
+		"ease",
+		"timeline",
+		"composition",
+		"inRange",
+		"outRange",
+		"inEase",
+		"outEase",
+		"transformRange",
+		"transformEase",
+		"transformTimeline",
+		"transformComposition",
+		"filterRange",
+		"filterEase",
+		"filterTimeline",
+		"filterComposition",
+		"opacityRange",
+		"opacityEase",
+		"opacityTimeline",
+		"parallaxRange",
+		"parallaxTimeline",
+		"parallaxComposition",
+		"extra",
+		"extraRange",
+		"extraTimeline",
+		"extraComposition",
+		"blend"
+	];
+	function toVarName(key) {
+		return "--pt-" + key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+	}
+	function toCssName(key) {
+		return STYLE_PROPS[key] ?? toVarName(key);
+	}
+	var WIDTH_PRESETS = {
+		xs: 375,
+		sm: 640,
+		md: 768,
+		lg: 1024,
+		xl: 1280,
+		"2xl": 1536
+	};
+	var RESPONSIVE_KEYS = /* @__PURE__ */ new Set([
+		"colStart",
+		"colEnd",
+		"alignX",
+		"alignY",
+		"translateX",
+		"translateY",
+		"rotate",
+		"scale",
+		"bleed",
+		"minHeight",
+		"rowGap",
+		"xStart",
+		"xMid",
+		"xEnd",
+		"yStart",
+		"yMid",
+		"yEnd",
+		"scaleStart",
+		"scaleMid",
+		"scaleEnd",
+		"rotateStart",
+		"rotateMid",
+		"rotateEnd",
+		"skewStart",
+		"skewMid",
+		"skewEnd",
+		"opacityStart",
+		"opacityMid",
+		"opacityEnd",
+		"parallax"
+	]);
+	function parseWidthMap(value) {
+		let entries;
+		if (value && typeof value === "object" && !Array.isArray(value)) entries = Object.entries(value);
+		else if (typeof value === "string" && value.includes(":")) entries = value.trim().split(/\s+/).map((part) => {
+			const at = part.indexOf(":");
+			return [part.slice(0, at), part.slice(at + 1)];
+		});
+		else return null;
+		const stops = [];
+		for (const [width, v] of entries) {
+			const px = WIDTH_PRESETS[width] ?? (/^\d+(\.\d+)?(px)?$/.test(width) ? parseFloat(width) : NaN);
+			if (!Number.isFinite(px)) throw new Error(`portamento: unknown width "${width}" in a width map (use px or ${Object.keys(WIDTH_PRESETS).join(", ")})`);
+			stops.push([px, String(v)]);
+		}
+		return stops.sort((a, b) => a[0] - b[0]);
+	}
+	var isResponsive = (key, value) => RESPONSIVE_KEYS.has(key) && parseWidthMap(value) !== null;
+	function widthMapValue(stops) {
+		if (stops.length === 1) return stops[0][1];
+		let expr = stops[0][1];
+		for (let i = 1; i < stops.length; i++) {
+			const [w0, v0] = stops[i - 1];
+			const [w1, v1] = stops[i];
+			if (w1 === w0) {
+				expr += ` + (${v1} - ${v0}) * clamp(0, tan(atan2(100vw - ${w0}px + 1px, 1px)) * 1e5, 1)`;
+				continue;
+			}
+			expr += ` + (${v1} - ${v0}) * clamp(0, tan(atan2(100vw - ${w0}px, ${w1 - w0}px)), 1)`;
+		}
+		return `calc(${expr})`;
+	}
+	function toVars(options, keys) {
+		const vars = {};
+		for (const key of keys) {
+			const value = options[key];
+			if (value == null || value === false) continue;
+			if (key === "bleed" && (value === true || value === "")) continue;
+			if (isResponsive(key, value)) {
+				const px = (v) => key in STYLE_PROPS && /^-?[\d.]+$/.test(v) ? `${v}px` : v;
+				vars[toCssName(key)] = widthMapValue(parseWidthMap(value).map(([w, v]) => [w, px(v)]));
+				if (key === "colStart" || key === "colEnd") vars["--_pt-fluid-cols"] = "1";
+				continue;
+			}
+			vars[toCssName(key)] = typeof value === "number" && key in STYLE_PROPS ? `${value}px` : String(value);
+		}
+		return vars;
+	}
+	// src/elements.js
+	var toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
+	var applied = /* @__PURE__ */ new WeakMap();
+	function syncVars(el, keys) {
+		const options = {};
+		for (const key of keys) {
+			const value = el.getAttribute(toAttr(key));
+			if (value != null) options[key] = value;
+		}
+		const vars = toVars(options, keys);
+		const mine = applied.get(el) ?? /* @__PURE__ */ new Set();
+		applied.set(el, mine);
+		for (const name of mine) if (!(name in vars)) {
+			el.style.removeProperty(name);
+			mine.delete(name);
+		}
+		for (const [name, value] of Object.entries(vars)) {
+			el.style.setProperty(name, value);
+			mine.add(name);
+		}
+	}
+	var isBlankText = (node) => node.nodeType === Node.TEXT_NODE && !node.textContent.trim();
+	function defineElements() {
+		if (typeof customElements === "undefined") return;
+		class PtSection extends HTMLElement {
+			static observedAttributes = SECTION_KEYS.map(toAttr);
+			connectedCallback() {
+				syncVars(this, SECTION_KEYS);
+			}
+			attributeChangedCallback() {
+				syncVars(this, SECTION_KEYS);
+			}
+		}
+		class PtGroup extends HTMLElement {
+			static observedAttributes = GROUP_KEYS.map(toAttr);
+			connectedCallback() {
+				syncVars(this, GROUP_KEYS);
+			}
+			attributeChangedCallback() {
+				syncVars(this, GROUP_KEYS);
+			}
+		}
+		class PtRow extends HTMLElement {
+			static observedAttributes = ROW_KEYS.map(toAttr);
+			connectedCallback() {
+				syncVars(this, ROW_KEYS);
+			}
+			attributeChangedCallback() {
+				syncVars(this, ROW_KEYS);
+			}
+		}
+		class PtLayer extends HTMLElement {
+			static observedAttributes = LAYER_KEYS.map(toAttr);
+			#observer = null;
+			connectedCallback() {
+				syncVars(this, LAYER_KEYS);
+				if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => this.#wrap(), { once: true });
+				else this.#wrap();
+				this.#observer = new MutationObserver(() => this.#wrap());
+				this.#observer.observe(this, { childList: true });
+			}
+			disconnectedCallback() {
+				this.#observer?.disconnect();
+				this.#observer = null;
+			}
+			attributeChangedCallback() {
+				syncVars(this, LAYER_KEYS);
+			}
+			#wrap() {
+				let inner = Array.from(this.children).find((child) => child.classList.contains("pt-layer__inner"));
+				const strays = Array.from(this.childNodes).filter((node) => node !== inner && !isBlankText(node));
+				if (inner && strays.length === 0) return;
+				if (!inner) {
+					inner = document.createElement("div");
+					inner.className = "pt-layer__inner";
+				}
+				inner.append(...strays);
+				if (inner.parentNode !== this) this.append(inner);
+			}
+		}
+		class PtAnim extends HTMLElement {
+			static observedAttributes = ANIM_KEYS.map(toAttr);
+			connectedCallback() {
+				syncVars(this, ANIM_KEYS);
+			}
+			attributeChangedCallback() {
+				syncVars(this, ANIM_KEYS);
+			}
+		}
+		for (const [name, ctor] of [
+			["pt-section", PtSection],
+			["pt-group", PtGroup],
+			["pt-row", PtRow],
+			["pt-layer", PtLayer],
+			["pt-anim", PtAnim]
+		]) if (!customElements.get(name)) customElements.define(name, ctor);
+	}
+	defineElements();
+	// src/fallback.js
+	function initScrollFallback({ root = document, rootMargin } = {}) {
+		if (typeof window === "undefined" || !("IntersectionObserver" in window)) return () => {};
+		const hasTimelines = CSS.supports("animation-timeline: view()");
+		const hasStyleQueries = supportsStyleQueries();
+		const cleanups = [];
+		if (!hasStyleQueries) cleanups.push(stackFallback(root));
+		if (!(hasTimelines && hasStyleQueries)) {
+			const selector = hasTimelines ? ".pt-section--timed, pt-section[timed]" : ".pt-section, pt-section";
+			cleanups.push(inViewFallback(root, selector, rootMargin));
+		}
+		return () => cleanups.forEach((stop) => stop());
+	}
+	function inViewFallback(root, selector, rootMargin) {
+		const observers = /* @__PURE__ */ new Map();
+		const observerFor = (margin) => {
+			if (!observers.has(margin)) observers.set(margin, new IntersectionObserver((entries) => {
+				for (const entry of entries) entry.target.dataset.ptInView = String(entry.isIntersecting);
+			}, { rootMargin: margin }));
+			return observers.get(margin);
+		};
+		for (const section of root.querySelectorAll(selector)) observerFor(rootMargin ?? insetToRootMargin(section)).observe(section);
+		return () => {
+			for (const observer of observers.values()) observer.disconnect();
+		};
+	}
+	function stackFallback(root) {
+		const stops = [];
+		const groups = root.querySelectorAll(".pt-group, .pt-section, .pt-row, pt-group, pt-section, pt-row");
+		for (const group of groups) {
+			const width = lengthToPx(getComputedStyle(group).getPropertyValue("--pt-stack-below"));
+			if (!(width > 0)) continue;
+			const isRow = group.matches(".pt-row, pt-row");
+			const query = matchMedia(`(max-width: ${width - .02}px)`);
+			const sync = () => {
+				group.toggleAttribute("data-pt-stacked", query.matches);
+				if (isRow) group.toggleAttribute("data-pt-unstacked", !query.matches);
+			};
+			sync();
+			query.addEventListener("change", sync);
+			stops.push(() => {
+				query.removeEventListener("change", sync);
+				group.removeAttribute("data-pt-stacked");
+				group.removeAttribute("data-pt-unstacked");
+			});
+		}
+		return () => stops.forEach((stop) => stop());
+	}
+	function lengthToPx(value) {
+		value = value.trim();
+		if (!value) return 0;
+		const probe = document.createElement("div");
+		probe.style.cssText = `position:absolute;visibility:hidden;height:0;width:${value}`;
+		document.body.append(probe);
+		const px = probe.getBoundingClientRect().width;
+		probe.remove();
+		return px;
+	}
+	function insetToRootMargin(section) {
+		const inset = getComputedStyle(section).getPropertyValue("--_pt-inset").trim();
+		const match = /^(-?[\d.]+)(d?vh|svh|lvh|px)?$/.exec(inset);
+		if (!match) return "-50% 0px";
+		const [, number, unit] = match;
+		return `${-parseFloat(number)}${unit === "px" ? "px" : "%"} 0px`;
+	}
+	function supportsStyleQueries() {
+		const style = document.createElement("style");
+		style.textContent = "@container style(--pt-probe: 1) { .pt-probe { --pt-probe-ok: 1; } }";
+		const parent = document.createElement("div");
+		parent.style.setProperty("--pt-probe", "1");
+		const child = parent.appendChild(document.createElement("div"));
+		child.className = "pt-probe";
+		document.head.append(style);
+		document.documentElement.append(parent);
+		const ok = getComputedStyle(child).getPropertyValue("--pt-probe-ok").trim() === "1";
+		parent.remove();
+		style.remove();
+		return ok;
+	}
+	// src/anchor.js
+	var CANDIDATES = [
+		".pt-layer:not(.pt-layer--pinned)",
+		"pt-layer:not([pinned])",
+		".pt-row",
+		"pt-row",
+		".pt-group",
+		"pt-group",
+		".pt-section",
+		"pt-section"
+	].join(", ");
+	function keepPlaceOnResize({ root = document } = {}) {
+		if (typeof window === "undefined") return () => {};
+		const html = document.documentElement;
+		const ownAnchoring = html.style.overflowAnchor;
+		html.style.overflowAnchor = "none";
+		let place = null;
+		let width = window.innerWidth;
+		let timer = 0;
+		let frame = 0;
+		const remember = () => {
+			const middle = window.innerHeight / 2;
+			let best = null;
+			for (const el of root.querySelectorAll(CANDIDATES)) {
+				const r = el.getBoundingClientRect();
+				if (r.height > 0 && r.top <= middle && r.bottom >= middle && (!best || r.height < best.height)) best = {
+					el,
+					height: r.height,
+					at: (middle - r.top) / r.height
+				};
+			}
+			place = best;
+		};
+		const restore = () => {
+			frame = 0;
+			if (!place?.el.isConnected) return;
+			const r = place.el.getBoundingClientRect();
+			const by = r.top + place.at * r.height - window.innerHeight / 2;
+			if (Math.abs(by) >= 1) window.scrollBy({
+				top: by,
+				behavior: "instant"
+			});
+		};
+		const onScroll = () => {
+			clearTimeout(timer);
+			timer = setTimeout(remember, 150);
+		};
+		const onResize = () => {
+			if (window.innerWidth === width) return;
+			width = window.innerWidth;
+			clearTimeout(timer);
+			if (!frame) frame = requestAnimationFrame(restore);
+		};
+		remember();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		window.addEventListener("resize", onResize);
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+			window.removeEventListener("resize", onResize);
+			clearTimeout(timer);
+			cancelAnimationFrame(frame);
+			html.style.overflowAnchor = ownAnchoring;
+		};
+	}
+	exports.initScrollFallback = initScrollFallback;
+	exports.keepPlaceOnResize = keepPlaceOnResize;
+	return exports;
+})({});
