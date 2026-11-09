@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lifestyle Computer Company</title>
+    <link rel="stylesheet" href="../../src/index.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mr+Dafoe&family=Neucha&display=block" />
+    <style>
+      /* page basics, from the original site */
+      :root {
+        --font-size--base: 1rem; --font-lh--base: 1.5rem;
+        --font-size--xl: 1.5rem; --font-lh--xl: 2.25rem;
+        --font-size--2xl: 2rem; --font-lh--2xl: 2.5rem;
+        --font-size--3xl: 2.5rem; --font-lh--3xl: 3rem;
+        --font-size--4xl: 3.25rem; --font-lh--4xl: 3.75rem;
+        --font-size--5xl: 4.25rem; --font-lh--5xl: 4.5rem;
+        --font-size--6xl: 5.5rem; --font-lh--6xl: 5.5rem;
+        --spacing--xl: 1.5rem; --spacing--2xl: 2rem; --spacing--4xl: 3.25rem;
+        --font--handwriting: "Neucha", cursive;
+        --font--script: "Mr Dafoe", cursive;
+        --font--sans: system-ui, -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
+        --font--serif: Iowan Old Style, Apple Garamond, Baskerville, Times New Roman, Droid Serif, Times, Source Serif Pro, serif;
+        --font--mono: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace;
+      }
+      html {
+        font-size: 16px;
+        line-height: 1.5;
+        background: #fff;
+        box-sizing: border-box;
+        --pt-body-width: min(75rem, 100vw);
+      }
+      *, *::before, *::after { box-sizing: inherit; }
+      body { margin: 0; overflow-x: hidden; font-family: var(--font--sans); }
+      img { display: block; max-width: 100%; height: auto; }
+      h2, h3 { font-family: var(--font--handwriting); font-weight: normal; }
+      h2, h3, p, ul { margin: 0 0 1.5rem; }
+      .script { font-family: var(--font--script); font-size: 1.5em; line-height: 1; }
+
+      /* the whole page runs from sky blue through purple to pink */
+      .intro {
+        background: linear-gradient(180deg, oklch(75% 0.15 210) 0%, oklch(71.875% 0.155 220) 6.25%, oklch(68.75% 0.16 230) 12.5%, oklch(65.625% 0.165 240) 18.75%, oklch(62.5% 0.17 250) 25%, oklch(59.375% 0.175 260) 31.25%, oklch(56.25% 0.18 270) 37.5%, oklch(53.125% 0.185 280) 43.75%, oklch(50% 0.19 290) 50%, oklch(51.25% 0.195 300) 56.25%, oklch(52.5% 0.2 310) 62.5%, oklch(53.75% 0.205 320) 68.75%, oklch(55% 0.21 330) 75%, oklch(56.25% 0.215 340) 81.25%, oklch(57.5% 0.22 350) 87.5%, oklch(58.75% 0.225 360) 93.75%, oklch(60% 0.23 370) 100%);
+      }
+
+      .sunset img, .logo img { width: 75vw; max-width: 100%; }
+      .logo img { margin-top: 19%; }
+      .tagline {
+        font-family: var(--font--handwriting);
+        font-size: min(var(--font-size--4xl), 10vw);
+        line-height: min(var(--font-lh--4xl), 130%);
+        max-width: 5em;
+        text-align: center;
+        text-wrap: balance;
+      }
+
+      .car { transform-origin: bottom center; min-height: 100lvh; display: flex; align-items: center; }
+      .car img { width: 100%; }
+      .fast {
+        text-align: center;
+        color: #fff;
+        font-size: min(var(--font-size--6xl), 11vw);
+        line-height: min(var(--font-lh--6xl), 130%);
+        font-family: var(--font--script);
+        text-shadow: 0.03em 0.03em #da1bb5;
+        rotate: -10deg;
+        max-width: 9em;
+      }
+
+      .checks {
+        font-size: var(--font-size--3xl);
+        line-height: var(--font-lh--3xl);
+        color: #fff;
+        font-family: var(--font--mono);
+        rotate: -2deg;
+      }
+      .checks li::marker {
+        content: "✓";
+        font-family: var(--font--mono);
+        font-size: var(--font-size--6xl);
+        color: #12e8b5;
+      }
+      /* each line blurs in from the left as it comes up the screen */
+      .checks li, .blur-in {
+        animation: ease blur-in both;
+        animation-timeline: view();
+        animation-range: contain 10% contain 40%;
+      }
+      @keyframes blur-in {
+        from { translate: -2vw 0; filter: blur(0.5vw); opacity: 0; }
+      }
+
+      .overview {
+        background: #fff;
+        padding: var(--spacing--4xl) var(--spacing--4xl) calc(var(--spacing--4xl) - 1.5rem);
+        color: #000;
+        font-size: var(--font-size--base);
+        line-height: var(--font-lh--base);
+        font-family: var(--font--serif);
+        position: relative;
+      }
+      .overview * { position: relative; }
+      .overview p { opacity: 0.85; }
+      .overview__lead { font-size: var(--font-size--2xl); line-height: var(--font-lh--4xl); font-family: var(--font--mono); }
+      .overview img { mix-blend-mode: multiply; max-height: 16rem; width: auto; float: right; padding: 0 0 1rem 2rem; aspect-ratio: 506 / 459; }
+
+      /* a navy band, with waves top and bottom */
+      .waves { background: #00209f; margin: 15rem 0; }
+      .waves::before, .waves::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 11rem;
+        background: url(img/waves_navy.webp) repeat-x;
+        background-size: auto 100%;
+      }
+      .waves::before { bottom: 100%; }
+      .waves::after { top: 100%; transform: scaleY(-1); }
+      .boat { width: 100vw; mix-blend-mode: screen; opacity: 0.1; }
+      .waves h2 { font-size: var(--font-size--4xl); line-height: var(--font-lh--4xl); text-align: center; color: #fff; }
+      .team {
+        display: flex;
+        margin: 10lvh auto;
+        justify-content: space-evenly;
+        width: calc(100vw - var(--spacing--2xl) * 2);
+        max-width: 100%;
+        flex-wrap: wrap;
+        gap: var(--spacing--2xl);
+      }
+      .team > div { width: 25rem; max-width: 90vw; position: relative; }
+      /* a glowing blob behind each portrait, warming in as it scrolls up */
+      .team > div::before {
+        content: "";
+        display: block;
+        width: 103%;
+        aspect-ratio: 6 / 5;
+        border-radius: 100%;
+        background: #96f8c3;
+        position: absolute;
+        z-index: 0;
+        mix-blend-mode: plus-lighter;
+        animation: ease teambg both;
+        animation-timeline: view();
+        animation-range: contain 5% contain 90%;
+      }
+      @keyframes teambg {
+        0% { background: oklch(75% 0.15 10); translate: -2vw 0; filter: blur(0.5vw); opacity: 0; }
+        50% { filter: blur(0); opacity: 1; }
+        100% { background: oklch(99% 0.15 210); translate: 0; }
+      }
+      .team > div:first-of-type::before { left: 5%; top: -10%; }
+      .team > div:last-of-type::before { aspect-ratio: 7 / 6; right: 10%; top: 5%; width: 100%; }
+      .team img { position: relative; mix-blend-mode: multiply; width: 100%; margin-bottom: var(--spacing--xl); }
+      .team h3 {
+        text-align: center;
+        font-size: var(--font-size--5xl);
+        line-height: var(--font-lh--5xl);
+        font-family: var(--font--script);
+        color: oklch(99% 0.15 210);
+        text-shadow: 0.05em 0.05em #000;
+      }
+      .team p { color: #fff; font-size: var(--font-size--xl); line-height: var(--font-lh--xl); text-wrap: balance; text-align: center; }
+      .exptag {
+        font-size: var(--font-size--xl);
+        line-height: var(--font-lh--xl);
+        font-family: var(--font--mono);
+        text-align: center;
+        width: 29em;
+        max-width: 100%;
+        padding: 0.5rem 1rem;
+        background: #fff;
+        color: rgb(0 0 0 / 0.85);
+        text-wrap: balance;
+      }
+
+      .calltagline {
+        margin-top: 25lvh;
+        font-size: min(var(--font-size--6xl), 16vw);
+        line-height: min(var(--font-lh--6xl), 110%);
+        text-align: center;
+        color: #000;
+        rotate: -10deg;
+        font-family: var(--font--script);
+      }
+      .calltagline span { display: inline-block; max-width: 24em; }
+      .calltagline a { color: #12e8b5; text-shadow: 0.03em 0.03em #000; }
+      .phone img { width: 100vw; max-height: 70lvh; object-fit: contain; object-position: bottom; }
+      .functions {
+        font-size: min(var(--font-size--xl), 4.5vw);
+        line-height: min(var(--font-lh--xl), 150%);
+        margin: 0 0 4rem;
+        padding: 0;
+        color: #fff;
+        text-wrap: balance;
+        max-width: 22em;
+        position: relative;
+      }
+      .functions li { display: inline-block; }
+      .functions li:not(:last-of-type)::after { content: " • "; }
+      .contact-link {
+        background: #12e8b5;
+        font-size: min(var(--font-size--2xl), 8vw);
+        padding: 1.5rem 2rem;
+        border-radius: 0.25rem;
+        font-family: var(--font--mono);
+        position: relative;
+        text-decoration: none;
+        color: #fff;
+      }
+
+      /* two layers of film grain over everything, jittering at 8 and 12 fps */
+      .noizz {
+        --fps: 12;
+        --width: 64px;
+        position: fixed;
+        top: calc(var(--width) * -1);
+        left: calc(var(--width) * -1);
+        right: calc(var(--width) * -1);
+        height: calc(var(--width) * 2 + 100lvh);
+        z-index: 100;
+        background-image: url(img/platenoise.webp);
+        background-size: var(--width) auto;
+        mix-blend-mode: plus-lighter;
+        pointer-events: none;
+        transform-origin: top left;
+        animation:
+          calc(1s / var(--fps) * 2) steps(2, end) infinite alternate noizz-scalex both,
+          calc(1s / var(--fps) * 3) steps(3, end) infinite alternate noizz-scalex both,
+          calc(1s / var(--fps) * 5) steps(5, end) infinite alternate noizz-scalex both,
+          calc(1s / var(--fps) * 7) steps(7, end) infinite alternate noizz-scalex both,
+          calc(1s / var(--fps) * 2) steps(2, end) infinite alternate noizz-scaley both,
+          calc(1s / var(--fps) * 3) steps(3, end) infinite alternate noizz-scaley both,
+          calc(1s / var(--fps) * 11) steps(11, end) infinite alternate noizz-y both,
+          calc(1s / var(--fps) * 13) steps(13, end) infinite alternate noizz-x both;
+        animation-composition: add;
+      }
+      @keyframes noizz-x { from { transform: translateX(calc(var(--width) / -4)); } to { transform: translateX(calc(var(--width) / 4)); } }
+      @keyframes noizz-y { from { transform: translateY(calc(var(--width) / -4)); } to { transform: translateY(calc(var(--width) / 4)); } }
+      @keyframes noizz-scalex { from { transform: scaleX(1); } to { transform: scaleX(1.5); } }
+      @keyframes noizz-scaley { from { transform: scaleY(1); } to { transform: scaleY(1.1); } }
+      @media (prefers-reduced-motion: reduce) {
+        .noizz { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <pt-section timed class="intro">
+      <!-- the sunset, twice (one blurring more), drifting right and down across the whole page -->
+      <pt-layer pinned col-start="3" col-end="8" class="sunset" style="height: max(75lvh, 38rem); z-index: 0">
+        <pt-anim range="exit-crossing 0% entry-crossing 100%" x-end="15vw" y-end="5lvh" filter-end="blur(2vw)">
+          <img src="img/sunset.png" width="1904" height="1472" alt="" />
+        </pt-anim>
+      </pt-layer>
+      <pt-layer pinned col-start="3" col-end="8" class="sunset" style="height: max(75lvh, 38rem); z-index: 0">
+        <pt-anim range="exit-crossing 0% entry-crossing 100%" x-end="15vw" y-end="5lvh" filter-end="blur(3px)">
+          <img src="img/sunset.png" width="1904" height="1472" alt="" />
+        </pt-anim>
+      </pt-layer>
+
+      <pt-section timed>
+        <pt-layer pinned col-start="3" col-end="8" class="logo" style="height: max(75lvh, 38rem); z-index: 10000; --pt-fade-duration: 1s">
+          <img src="img/logo.png" width="2709" height="1889" alt="The Lifestyle Computer Company" />
+        </pt-layer>
+        <pt-layer col-start="9" col-end="12" align-y=".6" min-height="max(75lvh, 38rem)">
+          <div class="tagline">“We touch computers so you don’t have to”</div>
+        </pt-layer>
+      </pt-section>
+
+      <pt-group>
+        <pt-layer col-start="4" col-end="14" rotate="-2deg">
+          <pt-anim class="car" scale-end="1.2"><img src="img/car.webp" width="2200" height="2053" alt="A convertible" /></pt-anim>
+        </pt-layer>
+        <pt-layer overlap col-end="13" align-x=".1" align-y=".2" min-height="100lvh">
+          <div class="fast">When you need us we’ll be there... Fast!</div>
+        </pt-layer>
+      </pt-group>
+
+      <pt-group style="margin-bottom: 50lvh">
+        <pt-layer overlap col-start="2" col-end="5" min-height="50lvh">
+          <ul class="checks">
+            <li>hardware</li>
+            <li>software</li>
+            <li>firmware</li>
+            <li class="script">anywhere</li>
+          </ul>
+        </pt-layer>
+        <pt-layer col-start="6" col-end="13" min-height="100lvh">
+          <div class="overview">
+            <p class="overview__lead">Here at the <span class="script">Lifestyle</span><span style="top: -0.2em; right: -0.2em">™</span> Computer Company, we understand that time is valuable.</p>
+            <img src="img/palmtree2.jpeg" width="506" height="459" alt="" />
+            <p>In <span class="year">2026</span> every business is a tech business, but not everybody has the budget for a full-time tech department. We help you fill in the gaps: from small one-off projects like marketing websites or upgrading your internal software, to permanently filling in as a part-time (“fractional”) CTO for your business. Stop pulling your hair out and let us take care of this stuff for you so that you have more time to spend doing what you do best (whether that means running your business or...)</p>
+            <p>We have a large network of highly skilled freelancers ready to go, so we can scale up our operations quickly to meet your needs. Our friends are highly talented and could easily be making >$200k working for big tech companies, but what we offer them is a steady stream of part-time gigs that they can use to pay rent and pursue their own side projects as writers, artists, creatives, hobbyists, and tinkerers.</p>
+            <p style="font-style: italic">Or maybe they just want to hit the beach!</p>
+          </div>
+        </pt-layer>
+      </pt-group>
+
+      <pt-group class="waves">
+        <pt-layer overlap col-start="4" align-y="1">
+          <img class="boat" src="img/boat.jpg" width="2000" height="1480" alt="" />
+        </pt-layer>
+        <pt-layer><h2>Our Team</h2></pt-layer>
+        <pt-layer min-height="60lvh">
+          <div class="team">
+            <div>
+              <img src="img/people_elija.jpg" width="700" height="700" alt="" />
+              <h3>Elija Sorensen</h3>
+              <p>Full Stack Development, Hardware, Firmware</p>
+            </div>
+            <div>
+              <img src="img/people_drew.jpg" width="700" height="700" alt="" />
+              <h3>Drew Schorno</h3>
+              <p>UX Design, Product Strategy, Front-End Development</p>
+            </div>
+          </div>
+        </pt-layer>
+        <pt-layer col-start="2" col-end="13" rotate="-2deg" style="z-index: 10">
+          <pt-anim parallax="1.05">
+            <div class="exptag">...and a team of 15 freelance technologists with <span class="script" style="color: oklch(75% 0.25 30)">over 100 years</span> of combined experience!</div>
+          </pt-anim>
+        </pt-layer>
+      </pt-group>
+
+      <pt-section timed>
+        <pt-layer align-x=".2" align-y=".2">
+          <p class="calltagline">We do it all... <span class="blur-in">give us <a href="mailto:inquiries@lcc.solutions">a call!</a></span></p>
+        </pt-layer>
+        <pt-layer pinned col-start="7" align-x=".9" align-y="1" class="phone" blend="color-burn" style="z-index: 0; --pt-fade-duration: 1s">
+          <pt-anim range="entry-crossing" y-start="5%"><img src="img/phone.jpg" width="1020" height="966" alt="" /></pt-anim>
+        </pt-layer>
+        <pt-layer col-start="3" col-end="9" align-x="0" min-height="75lvh">
+          <div>
+          <ul class="functions">
+            <li>Consulting</li>
+            <li>Full-Stack Development</li>
+            <li>Websites</li>
+            <li>Social Media</li>
+            <li>Digital Advertising</li>
+            <li>SEO</li>
+            <li>UX/UI &amp; Product Design</li>
+            <li>Smart Contracts</li>
+            <li>NFTs</li>
+            <li>AI</li>
+            <li>Machine Learning</li>
+            <li>Fractional CTO</li>
+            <li class="script">... and more!</li>
+          </ul>
+          <a href="mailto:inquiries@lcc.solutions" class="contact-link">Contact us</a>
+          </div>
+        </pt-layer>
+      </pt-section>
+    </pt-section>
+
+    <div class="noizz" style="--fps: 8; --width: 40rem; opacity: 0.4"></div>
+    <div class="noizz" style="--fps: 12; --width: 30rem; opacity: 0.3"></div>
+
+    <script src="../../dist/portamento.js"></script>
+    <script>
+      for (const year of document.querySelectorAll(".year")) year.textContent = new Date().getFullYear();
+      portamento.initScrollFallback();
+      portamento.keepPlaceOnResize();
+    </script>
+  </body>
+</html>
