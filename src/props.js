@@ -91,7 +91,7 @@ export function widthMapValue(stops) {
     const [w0, v0] = stops[i - 1];
     const [w1, v1] = stops[i];
     if (w1 === w0) {
-      expr += ` + (${v1} - ${v0}) * clamp(0, tan(atan2(100vw - ${w0}px, 1px)) * 1e5, 1)`;
+      expr += ` + (${v1} - ${v0}) * clamp(0, tan(atan2(100vw - ${w0}px + 1px, 1px)) * 1e5, 1)`;
       continue;
     }
     expr += ` + (${v1} - ${v0}) * clamp(0, tan(atan2(100vw - ${w0}px, ${w1 - w0}px)), 1)`;

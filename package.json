@@ -1,7 +1,9 @@
 {
   "name": "portamento",
   "version": "0.1.0",
-  "description": "Declarative, CSS-native scroll-driven animations and layout for scrollytelling. No scroll listeners.",
+  "description": "Declarative scroll-driven animation and fluid layout for scrollytelling. The effects run in CSS: no scroll listeners. Svelte, React and custom elements.",
+  "license": "MIT",
+  "author": "portmantoad",
   "type": "module",
   "style": "./src/index.css",
   "exports": {
@@ -29,7 +31,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "src"
+    "src",
+    "LICENSE"
   ],
   "sideEffects": [
     "*.css",
@@ -65,6 +68,10 @@
     "scroll-driven-animations",
     "animation-timeline",
     "parallax",
-    "css"
+    "fluid-layout",
+    "css",
+    "svelte",
+    "react",
+    "custom-elements"
   ]
 }

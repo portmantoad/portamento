@@ -320,17 +320,22 @@ nothing tells it when to stack. Each one stops reading at a different
 width, so give it its own:
 
 ```html
-<section class="pt-section" style="--pt-stack-below: 700px">
-  <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 8; --pt-col-end: 13">…image…</div>
-  <div class="pt-layer" style="--pt-align-x: 0.3; min-height: 50lvh">…text…</div>
-</section>
+<pt-section stack-below="700px">
+  <pt-layer overlap col-start="700:2 700:8" col-end="13">…image…</pt-layer>
+  <pt-layer align-x="0.3" min-height="50lvh">…text…</pt-layer>
+</pt-section>
 ```
 
 Below `--pt-stack-below` (`stackBelow`, `stack-below`), the overlap layers
 that are direct children of that group or section drop into normal flow, in
 source order, so here the image ends up above the text. It's like
 `overlap="desktop"`, with a width per composition instead of the fixed
-900px. Columns and alignment still follow the layer's own settings.
+900px.
+
+Stacking only changes how the layers flow; their columns stay whatever you
+set. So give a stacked layer its narrow-screen columns with a width map.
+The image above switches at the same width it stacks: body width (2 to 13)
+below 700px, columns 8 to 13 from there up.
 
 It works in CSS alone wherever container style queries do (Chrome 111+,
 Safari 18+, Firefox 151+). Media queries can't read custom properties, so
@@ -508,9 +513,23 @@ Each channel can override them, e.g. `--pt-transform-range`,
 animate at all, and elements stay in their resting state. Section fades
 still happen, because they're opacity changes, not motion.
 
+**Who gets what.** Shares of global traffic from caniuse (November 2026):
+
+| | Needs | Share |
+| --- | --- | --- |
+| Everything | Chrome/Edge 115, Safari 26, Firefox 159 (scroll-driven animations) | ~88% |
+| Correct layout, animations at rest | Chrome/Edge 111, Safari 16.4, Firefox 128 (`@property`, `tan()`/`atan2()`, `lvh`, `:is()`) | another ~5% |
+| Readable, layout degraded | older | ~2.5% (plus ~2% in browsers caniuse can't place) |
+
+The first row grows fast: most of the gap is iOS 18 users who haven't
+updated yet and Firefox 157–158, released weeks before 159. Below the
+second row, columns fall back to full bleed and alignment to left/top.
+`round()` (Chrome 125) is optional: without it, only fluid layouts lose
+their snapping to grid lines.
+
 **Older browsers.** Without scroll-driven animations, everything renders in
-its resting state. Timed fades also need container style queries. This
-optional script covers both cases:
+its resting state, so content never stays hidden. Timed fades also need
+container style queries. This script covers both cases:
 
 ```js
 import { initScrollFallback } from "portamento/fallback";
@@ -523,6 +542,22 @@ same place as the CSS. Without container style queries, it also sets
 `data-pt-stacked` on groups below their `--pt-stack-below`. Call it again
 after you add sections. Without it, `--pt-in-view` stays 1, so everything
 shows, and collages stay overlapped at every width.
+
+**If you use pinned layers, the script isn't optional** in those browsers:
+pinned layers are fixed to the viewport, and without the fades every one of
+them shows at once, stacked on top of each other.
+
+**Loading only part of the CSS.** `portamento` is all three files; each is
+also exported on its own:
+
+| File | Gives you | Needs |
+| --- | --- | --- |
+| `portamento/layout.css` | layers, rows, fluid layouts, overlap, pinning, blend modes | overlap layers need a positioned parent (`.pt-group` from `section.css`, or your own `position: relative`); pinned layers need `section.css` |
+| `portamento/anim.css` | `.pt-anim` and `<pt-anim>` | nothing |
+| `portamento/section.css` | groups, sections, in-view fades, `.pt-fade` | nothing |
+
+Pinned layers need `section.css` twice over: for their fade, and for the
+section's `--pt-group` timeline that animations inside them run on.
 
 ## How it works
 
@@ -648,4 +683,4 @@ scale, rotate, skew, opacity and parallax take width maps.
 
 `0.1.0`, pulled out of
 [Rooster King](https://roosterking.drewschorno.com) and the sites built on
-the same components. The license hasn't been chosen yet.
+the same components. MIT licensed.
