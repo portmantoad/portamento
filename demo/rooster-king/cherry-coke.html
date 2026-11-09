@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,7 +29,7 @@
 
     <main>
 <pt-section timed trigger-inset="0dvh">
-  <pt-layer pinned class="pt-anim" style="--pt-y-start: calc((2 - 1) * 100lvh); --pt-y-end: calc((1 - 2) * 100lvh)">
+  <pt-layer pinned section-parallax="2">
     <img
       style="
         width:100vw; 
@@ -50,7 +50,7 @@
     />
   </pt-layer>
 
-  <pt-layer pinned col-end="mobile:14 mobile:7" align-y="1" class="pt-anim" style="/* --pt-parallax: 1.25; */ --pt-fade-duration: 2s; mix-blend-mode: hard-light">
+  <pt-layer pinned col-end="7" align-y="1" class="pt-anim" style="/* --pt-parallax: 1.25; */ --pt-fade-duration: 2s; mix-blend-mode: hard-light">
     <img
       style="
         width:100vw;
@@ -65,7 +65,7 @@
     />
   </pt-layer>
 
-  <pt-layer overlap align-x=".7" align-y=".9" class="pt-anim" style="--pt-parallax: 1.5">
+  <pt-layer overlap align-x=".7" align-y=".9" parallax="1.5">
     <img
       style="
         width:10rem; 
@@ -77,7 +77,7 @@
   </pt-layer>
 </pt-section>
 <pt-section timed trigger-inset="0dvh">
-  <pt-layer pinned class="pt-anim" style="--pt-y-end: -10lvh; z-index: -100">
+  <pt-layer pinned y-end="-10lvh" style="z-index: -100">
     <img
       src="img/cherrycoke/treea.jpg"
       style="
@@ -89,7 +89,7 @@
   </pt-layer>
 
   <pt-section timed trigger-inset="0dvh">
-    <pt-layer pinned col-end="mobile:14 mobile:10" class="pt-fade pt-anim" style="--pt-y-end: -50lvh; z-index: -80; --pt-fade-duration: 1s">
+    <pt-layer pinned col-end="10" y-end="-50lvh" class="pt-fade" style="z-index: -80; --pt-fade-duration: 1s">
       <img
         style="
           width: 100vw;
@@ -106,7 +106,7 @@
     </pt-layer>
   </pt-section>
 
-  <pt-layer col-start="mobile:1 mobile:7" class="pt-anim" style="--pt-parallax: 1.2">
+  <pt-layer col-start="7" parallax="1.2">
     <img
       style="
       width:100vw; 
@@ -121,7 +121,7 @@
   </pt-layer>
 
   <pt-group>
-    <pt-layer overlap col-end="mobile:14 mobile:10" class="pt-anim" style="mix-blend-mode: multiply; --pt-y-end: -100lvh">
+    <pt-layer overlap col-end="10" y-end="-100lvh" style="mix-blend-mode: multiply">
       <img
         style="
           width:100vw; 
@@ -133,7 +133,7 @@
         src="img/cherrycoke/signs_crop.jpg"
       />
     </pt-layer>
-    <pt-layer overlap col-start="mobile:8 mobile:10" class="pt-anim" style="--pt-y-end: -50lvh">
+    <pt-layer overlap col-start="mobile:8 mobile:10" col-end="14" y-end="-50lvh">
       <img
         style="
           width:100vw; 
@@ -145,14 +145,14 @@
         src="img/cherrycoke/hostel.jpg"
       />
     </pt-layer>
-    <pt-layer col-end="mobile:14 mobile:10" min-height="80lvh">
+    <pt-layer col-end="10" min-height="80lvh">
       <div class="textblock"><span class="stroked medium-13" style="--indent: calc(0 * 2em)">We decided to move into a shared room at the hostel to save money</span></div>
     </pt-layer>
   </pt-group>
 </pt-section>
 
 <pt-section timed trigger-inset="0dvh">
-  <pt-layer pinned class="pt-anim pt-fade" style="--pt-y-end: -20lvh; z-index: -100; --pt-fade-duration: 1s">
+  <pt-layer pinned y-end="-20lvh" class="pt-fade" style="z-index: -100; --pt-fade-duration: 1s">
     <img
       style="
         width: 100vw; 

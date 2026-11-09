@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -72,7 +72,7 @@
       />
     </pt-layer>
 
-    <pt-layer pinned align-x=".9" align-y=".9" class="pt-anim pt-fade" style="background: #000; mix-blend-mode: color-dodge; --pt-filter-end: brightness(0.5); --pt-filter-range: contain 0% cover 100%; z-index: 6; max-width: unset; --pt-fade-duration: 1s; --pt-y-start: calc((1.1 - 1) * 100lvh); --pt-y-end: calc((1 - 1.1) * 100lvh)">
+    <pt-layer pinned align-x=".9" align-y=".9" section-parallax="1.1" filter-end="brightness(0.5)" filter-range="contain 0% cover 100%" class="pt-fade" style="background: #000; mix-blend-mode: color-dodge; z-index: 6; max-width: unset; --pt-fade-duration: 1s">
       <pre class="traintitle">
   ██     ██ ██   ██ ███████ ███    ██     ██     ███████ ██ ██████  ███████ ████████      ██████  █████  ███    ███ ███████ 
   ██     ██ ██   ██ ██      ████   ██     ██     ██      ██ ██   ██ ██         ██        ██      ██   ██ ████  ████ ██      
@@ -101,7 +101,7 @@
     </pt-layer>
   </pt-section>
 
-  <pt-layer pinned class="pt-anim" style="z-index: -10; --pt-filter-start: brightness(0.2) contrast(1.5); --pt-filter-end: brightness(0.8) contrast(0.8); --pt-range: contain; --pt-ease: ease-in; --pt-fade-duration: 2s">
+  <pt-layer pinned filter-start="brightness(0.2) contrast(1.5)" filter-end="brightness(0.8) contrast(0.8)" range="contain" ease="ease-in" style="z-index: -10; --pt-fade-duration: 2s">
     <img
       src="img/train/library_bw.jpg"
       style="width:100vw; height:100lvh; object-fit:cover;"
@@ -109,7 +109,7 @@
   </pt-layer>
 
   <pt-group style="margin: 0 0 20lvh;">
-    <pt-layer overlap col-start="mobile:1 mobile:2" col-end="mobile:14 mobile:8" align-y=".5" class="pt-anim" style="mix-blend-mode: hard-light; --pt-parallax: 1.4">
+    <pt-layer overlap col-start="2" col-end="8" align-y=".5" parallax="1.4" style="mix-blend-mode: hard-light">
       <img src="img/train/potato.webp" />
     </pt-layer>
 
@@ -133,13 +133,13 @@
     "
   />
 
-  <pt-layer min-height="100lvh" class="pt-anim" style="--pt-parallax: 1.2">
+  <pt-layer min-height="100lvh" parallax="1.2">
     <div class="textblock"><span class="stroked medium-3" style="--indent: calc(0 * 2em)">One day I stood by the side of the tracks</span><span class="stroked medium-5" style="--indent: calc(1 * 2em)">and thought of the skytrain barreling over me,</span><span class="stroked medium-9" style="--indent: calc(0 * 2em)">crushing my bones and spreading my gore along the rails</span><span class="stroked small-13" style="--indent: calc(1 * 2em)">like raspberry jam over toast.</span></div>
   </pt-layer>
 </pt-section>
 
 <pt-section timed trigger-inset="0dvh">
-  <pt-layer pinned class="pt-anim" style="--pt-y-end: -50lvh; --pt-transform-ease: ease-out; z-index: -10; --pt-filter-end: contrast(2) brightness(.7); --pt-filter-range: exit; --pt-filter-ease: ease-in">
+  <pt-layer pinned y-end="-50lvh" transform-ease="ease-out" filter-end="contrast(2) brightness(.7)" filter-range="exit" filter-ease="ease-in" style="z-index: -10">
     <img
       src="img/train/blurtrees.JPG"
       style="
@@ -156,7 +156,7 @@
   </pt-layer>
 
   <pt-section timed trigger-inset="0dvh">
-    <pt-layer pinned col-end="mobile:14 mobile:9" style="mix-blend-mode: color-burn; z-index: -10; --pt-fade-duration: 2s">
+    <pt-layer pinned col-end="9" style="mix-blend-mode: color-burn; z-index: -10; --pt-fade-duration: 2s">
       <style type="text/css">
         @keyframes glitch-x {
           from {
@@ -210,18 +210,18 @@
   </pt-section>
 </pt-section>
 <pt-section timed trigger-inset="0dvh">
-  <pt-layer pinned class="pt-anim" style="z-index: -50; --pt-y-end: -100lvh; --pt-range: cover 0% cover 60%">
+  <pt-layer pinned y-end="-100lvh" range="cover 0% cover 60%" style="z-index: -50">
     <img
       src="img/train/sunset.jpg"
       style="width: 100vw; height: calc(125lvh + 50lvh * var(--scroll-anim-toggle)); object-fit:cover;"
     />
   </pt-layer>
 
-  <pt-layer class="pt-anim" style="mix-blend-mode: multiply; --pt-scale-end: 1.2; --pt-x-end: 10%">
+  <pt-layer scale-end="1.2" x-end="10%" style="mix-blend-mode: multiply">
     <img src="img/train/raven.webp" style="width:100vw" />
   </pt-layer>
 
-  <pt-layer pinned align-x="0" align-y=".8" class="pt-anim pt-fade" style="--pt-x-start: -100%; --pt-x-end: 150vw; --pt-y-start: 50lvh; --pt-y-end: -150lvh; --pt-scale-end: 1.75; /* --pt-ease: ease-in; */ --pt-fade-duration: 1s; --pt-range: cover 0% cover 75%">
+  <pt-layer pinned align-x="0" align-y=".8" x-start="-100%" x-end="150vw" y-start="50lvh" y-end="-150lvh" scale-end="1.75" range="cover 0% cover 75%" class="pt-fade" style="/* --pt-ease: ease-in; */ --pt-fade-duration: 1s">
     <img src="img/train/ganbird.webp" />
   </pt-layer>
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,21 +29,21 @@
 
     <main>
 <pt-section timed trigger-inset="-20dvh">
-  <pt-layer pinned class="pt-anim" style="--pt-y-end: -20lvh; z-index: -200">
+  <pt-layer pinned y-end="-20lvh" style="z-index: -200">
     <img
       src="img/funnel/spaceneedle.jpg"
       style="width:100vw; height:120lvh; object-fit:cover; object-position: 75% 0%;"
     />
   </pt-layer>
 
-  <pt-layer pinned align-x=".95" align-y=".66" class="pt-anim" style="z-index: 500; --pt-y-start: calc((1.05 - 1) * 100lvh); --pt-y-end: calc((1 - 1.05) * 100lvh)">
+  <pt-layer pinned align-x=".95" align-y=".66" section-parallax="1.05" style="z-index: 500">
     <img
       src="img/funnel/dollar.gif"
       style="width:5rem; image-rendering: pixelated; object-fit:cover; translate: -94% -46%;"
     />
   </pt-layer>
 
-  <pt-layer pinned align-x=".5" align-y=".2" class="pt-anim" style="mix-blend-mode: multiply; --pt-y-start: calc((1.05 - 1) * 100lvh); --pt-y-end: calc((1 - 1.05) * 100lvh)">
+  <pt-layer pinned align-x=".5" align-y=".2" section-parallax="1.05" style="mix-blend-mode: multiply">
     <img src="img/funnel/funnel.webp" style="width:80lvh;" />
   </pt-layer>
 
@@ -68,7 +68,7 @@
   </pt-layer>
 
   <pt-section timed trigger-inset="0dvh 50dvh">
-    <pt-layer pinned class="pt-anim" style="--pt-y-end: -20lvh; z-index: -100">
+    <pt-layer pinned y-end="-20lvh" style="z-index: -100">
       
       <img
         src="img/funnel/street.jpg"
@@ -82,7 +82,7 @@
 </pt-section>
 
 <pt-section timed style="padding-bottom: 50lvh;">
-  <pt-layer pinned class="pt-anim" style="--pt-y-end: -20lvh; z-index: -100">
+  <pt-layer pinned y-end="-20lvh" style="z-index: -100">
     <img
       src="img/funnel/cars.jpg"
       style="width:100vw; height:120lvh; object-fit:cover;"
@@ -99,7 +99,7 @@
 </pt-section>
 
 <pt-section timed>
-  <pt-layer pinned class="pt-anim pt-fade" style="--pt-y-end: -20lvh; z-index: -100; --pt-fade-duration: 1s">
+  <pt-layer pinned y-end="-20lvh" class="pt-fade" style="z-index: -100; --pt-fade-duration: 1s">
     <img
       src="img/funnel/livingroom.jpg"
       style="width:100vw; height:120lvh; object-fit:cover;"
@@ -111,7 +111,7 @@
   </pt-layer>
 
   <pt-group>
-    <pt-layer overlap col-start="mobile:4 mobile:8" col-end="mobile:14 mobile:13" class="pt-anim" style="--pt-parallax: 1.2">
+    <pt-layer overlap col-start="mobile:4 mobile:8" col-end="mobile:14 mobile:13" parallax="1.2">
       <img src="img/funnel/hand.jpg" style="width:100vw;" />
     </pt-layer>
     <pt-layer align-x=".3" min-height="50lvh">
@@ -121,14 +121,14 @@
 </pt-section>
 
 <pt-section timed>
-  <pt-layer pinned class="pt-anim" style="--pt-y-end: -20lvh; z-index: -200">
+  <pt-layer pinned y-end="-20lvh" style="z-index: -200">
     <img
       src="img/funnel/nipples.jpg"
       style="width:100vw; height:120lvh; object-fit:cover;"
     />
   </pt-layer>
 
-  <pt-layer pinned class="pt-anim" style="--pt-y-start: -20lvh; mix-blend-mode: color-burn">
+  <pt-layer pinned y-start="-20lvh" style="mix-blend-mode: color-burn">
     <img
       src="img/funnel/skin.jpeg"
       style="width:100vw; height:120lvh; object-fit:cover;"
@@ -141,25 +141,25 @@
 </pt-section>
 
 <pt-section timed trigger-inset="25dvh">
-  <pt-layer pinned class="pt-anim" style="--pt-rotate-end: calc(1deg * pow(3, 0)); mix-blend-mode: difference">
+  <pt-layer pinned rotate-end="calc(1deg * pow(3, 0))" style="mix-blend-mode: difference">
     <img
       src="img/funnel/lobby.jpg"
       style="width:100vw; height:100lvh; object-fit:cover;"
     />
   </pt-layer>
-  <pt-layer pinned class="pt-anim" style="--pt-rotate-end: calc(1deg * pow(3, 1)); mix-blend-mode: difference">
+  <pt-layer pinned rotate-end="calc(1deg * pow(3, 1))" style="mix-blend-mode: difference">
     <img
       src="img/funnel/lobby.jpg"
       style="width:80vw; height:80lvh; object-fit:cover;"
     />
   </pt-layer>
-  <pt-layer pinned class="pt-anim" style="--pt-rotate-end: calc(1deg * pow(3, 2)); mix-blend-mode: difference">
+  <pt-layer pinned rotate-end="calc(1deg * pow(3, 2))" style="mix-blend-mode: difference">
     <img
       src="img/funnel/lobby.jpg"
       style="width:60vw; height:60lvh; object-fit:cover;"
     />
   </pt-layer>
-  <pt-layer pinned class="pt-anim" style="--pt-rotate-end: calc(1deg * pow(3, 3)); mix-blend-mode: difference">
+  <pt-layer pinned rotate-end="calc(1deg * pow(3, 3))" style="mix-blend-mode: difference">
     <img
       src="img/funnel/lobby.jpg"
       style="width:40vw; height:40lvh; object-fit:cover;"

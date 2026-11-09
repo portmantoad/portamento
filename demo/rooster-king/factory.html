@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px" class="pt-page-progress">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,17 +10,9 @@
 
 /* The original set the noise level from the scroll position in JS (and
    faded the soundtrack with it): nothing until halfway, then up to almost
-   full, and off again at the very end. A scroll timeline on the root does
-   the same, as a registered property everything inherits. */
-@property --rk-noise { syntax: "<number>"; inherits: true; initial-value: 0; }
+   full, and off again at the very end. From the page's progress: */
 html {
-  animation: linear rk-noise both;
-  animation-timeline: scroll(root);
-}
-@keyframes rk-noise {
-  0%, 50% { --rk-noise: 0; }
-  98% { --rk-noise: 0.96; }
-  98.01%, 100% { --rk-noise: 0; }
+  --rk-noise: calc(clamp(0, (var(--pt-page-progress) - 0.5) * 2, 1) * clamp(0, (0.98 - var(--pt-page-progress)) * 1e5, 1));
 }
   .noizz {
     --fps: 12;
@@ -144,7 +136,7 @@ html {
     </div>
   </pt-layer>
 
-  <pt-layer pinned col-start="mobile:4 mobile:6" col-end="mobile:11 mobile:9" class="pt-anim" style="mix-blend-mode: plus-lighter; --pt-range: contain 0% cover 50%; --pt-y-end: -75lvh; --pt-skew-end: 45deg; --pt-filter-end: brightness(0) sepia(5) saturate(5)">
+  <pt-layer pinned col-start="mobile:4 mobile:6" col-end="mobile:11 mobile:9" range="contain 0% cover 50%" y-end="-75lvh" skew-end="45deg" filter-end="brightness(0) sepia(5) saturate(5)" style="mix-blend-mode: plus-lighter">
     <img
       src="img/factory/netflix.jpg"
       style="
@@ -158,11 +150,11 @@ html {
   </pt-layer>
 
   <pt-group>
-    <pt-layer overlap col-start="mobile:1 mobile:4" col-end="mobile:14 mobile:9" class="pt-anim" style="--pt-parallax: 1.1; z-index: -10; mix-blend-mode: hard-light">
+    <pt-layer overlap col-start="4" col-end="9" parallax="1.1" style="z-index: -10; mix-blend-mode: hard-light">
       <img src="img/factory/meatplate.jpg" style="width: 100vw;" />
     </pt-layer>
 
-    <pt-layer overlap col-start="mobile:1 mobile:3" col-end="7" class="pt-anim" style="--pt-parallax: 1.6; z-index: -9">
+    <pt-layer overlap col-start="mobile:1 mobile:3" col-end="7" parallax="1.6" style="z-index: -9">
       <div style="color: #fff; letter-spacing: .2em; font-family: monospace;">
         Ingredients: Farm fresh arugula lettuce, organic whipping cream,
         ethically sourced corn flakes, hormone free human meat
@@ -174,7 +166,7 @@ html {
   </pt-group>
 
   <pt-group>
-    <pt-layer overlap col-start="mobile:1 mobile:6" style="mix-blend-mode: plus-lighter">
+    <pt-layer overlap col-start="6" style="mix-blend-mode: plus-lighter">
       <img src="img/factory/facebook.png" style="width: 100vw;" />
     </pt-layer>
     <pt-layer align-x=".1" min-height="100lvh">
@@ -183,7 +175,7 @@ html {
   </pt-group>
 
   <pt-section timed>
-    <pt-layer overlap col-end="mobile:14 mobile:10" align-y="0">
+    <pt-layer overlap col-end="10" align-y="0">
       <img
         src="img/factory/streetend.jpg"
         style="width:100vw; height:140lvh; object-fit:cover;"
@@ -195,7 +187,7 @@ html {
         <img src="img/factory/bloodegg2.jpg" style="width:100vw;" />
       </pt-layer>
 
-      <pt-layer overlap col-start="mobile:4 mobile:6" col-end="mobile:13 mobile:10" align-y="0.3" class="pt-anim" style="--pt-parallax: 1.2">
+      <pt-layer overlap col-start="mobile:4 mobile:6" col-end="mobile:13 mobile:10" align-y="0.3" parallax="1.2">
         <img src="img/factory/bloodegg.jpg" style="width:100vw;" />
       </pt-layer>
 
@@ -204,7 +196,7 @@ html {
       </pt-layer>
     </pt-group>
     <pt-group>
-      <pt-layer overlap col-end="mobile:14 mobile:11" style="mix-blend-mode: multiply; z-index: 10">
+      <pt-layer overlap col-end="11" style="mix-blend-mode: multiply; z-index: 10">
         <img src="img/factory/bird.jpg" style="width:100vw" />
       </pt-layer>
       <pt-layer align-x=".8" min-height="50lvh">
@@ -212,13 +204,13 @@ html {
       </pt-layer>
     </pt-group>
     <pt-group>
-      <pt-layer col-start="mobile:1 mobile:5">
+      <pt-layer col-start="5">
         <img
           src="img/factory/scribbles.jpg"
           style="width:100vw; min-height:100lvh; object-fit:cover; object-position: top;"
         />
       </pt-layer>
-      <pt-layer overlap col-start="mobile:1 mobile:0" col-end="mobile:14 mobile:8" class="pt-anim" style="--pt-parallax: 1.2; mix-blend-mode: hard-light">
+      <pt-layer overlap col-start="0" col-end="8" parallax="1.2" style="mix-blend-mode: hard-light">
         <img
           src="img/factory/scribbles-2.jpg"
           style="width:100vw; min-height:50lvh; object-fit:cover; object-position: top;"
@@ -229,13 +221,13 @@ html {
       </pt-layer>
     </pt-group>
     <pt-section timed style="margin-top:-50lvh;">
-      <pt-layer overlap col-start="mobile:1 mobile:2" col-end="10" class="pt-anim" style="--pt-parallax: 1.25; mix-blend-mode: exclusion">
+      <pt-layer overlap col-start="mobile:1 mobile:2" col-end="10" parallax="1.25" style="mix-blend-mode: exclusion">
         <img
           src="img/factory/messbed.jpg"
           style="width:100vw; height:80lvh; object-fit:cover;"
         />
       </pt-layer>
-      <pt-layer overlap col-start="mobile:1 mobile:7" align-y=".6" style="mix-blend-mode: hard-light">
+      <pt-layer overlap col-start="7" align-y=".6" style="mix-blend-mode: hard-light">
         <img src="img/factory/poem-1.jpg" style="width:100vw" />
       </pt-layer>
       <pt-layer align-x=".2" align-y=".4" min-height="100lvh">
@@ -246,7 +238,7 @@ html {
 </pt-section>
 
 <pt-section timed>
-  <pt-layer pinned col-end="mobile:14 mobile:10" class="pt-fade" style="--pt-fade-duration: 2s; mix-blend-mode: screen">
+  <pt-layer pinned col-end="10" class="pt-fade" style="--pt-fade-duration: 2s; mix-blend-mode: screen">
     <img
       src="img/factory/spin.webp"
       style="width:100vw; height: 100lvh; object-fit:cover;"
@@ -263,14 +255,14 @@ html {
   </pt-group>
 
   <pt-group>
-    <pt-layer overlap col-start="mobile:1 mobile:5" style="mix-blend-mode: screen">
+    <pt-layer overlap col-start="5" style="mix-blend-mode: screen">
       <img
         src="img/factory/Family%20Photos.jpg"
         style="width:100vw; height: 80lvh; object-fit:cover;"
       />
     </pt-layer>
 
-    <pt-layer overlap col-start="mobile:1 mobile:0" col-end="mobile:14 mobile:7" class="pt-anim" style="--pt-parallax: 1.4">
+    <pt-layer overlap col-start="0" col-end="7" parallax="1.4">
       <img
         src="img/factory/poem-2.jpg"
         style="width:100vw; object-fit:cover;"
@@ -282,7 +274,7 @@ html {
   </pt-group>
 
   <pt-group>
-    <pt-layer overlap col-start="mobile:1 mobile:5" col-end="mobile:14 mobile:10" class="pt-anim" style="--pt-filter-end: hue-rotate(1000deg)">
+    <pt-layer overlap col-start="5" col-end="10" filter-end="hue-rotate(1000deg)">
       <img
         src="img/factory/bookshelf.jpg"
         style="width:100vw; height: 27rem;"
@@ -307,7 +299,7 @@ html {
     <pt-layer align-x=".2" min-height="100lvh">
       <div class="textblock"><span class="stroked medium-1" style="--indent: calc(0 * 2em)">He begged me to let the universe end.</span></div>
     </pt-layer>
-    <pt-layer min-height="100lvh" class="pt-anim" style="--pt-parallax: 1.4; mix-blend-mode: color-burn; position: relative; z-index: 1000">
+    <pt-layer min-height="100lvh" parallax="1.4" style="mix-blend-mode: color-burn; position: relative; z-index: 1000">
       <img
         src="img/factory/poem-3_cropped.png"
         style="width:min(50vh, 100vw);"

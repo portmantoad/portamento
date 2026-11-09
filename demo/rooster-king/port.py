@@ -233,10 +233,25 @@ def wrap_attrs(attrs, page, is_section):
         if t: out.insert(0, f'trigger-inset="{t}"')
     return out
 
-def colmap(desk, mob, default):
-    if desk == mob:
-        return None if desk == default else desk
-    return f"mobile:{mob} mobile:{desk}"
+# The old Layer went full width below 900px unless told otherwise; the pages
+# set --pt-full-width-below to match, so phone columns are written out only
+# for layers that aren't simply full width there (both edges then, since a
+# width map opts a layer out of the full-width rule).
+def columns(a):
+    cs, ce = a.get("colStart", "1"), a.get("colEnd", "14")
+    mcs, mce = a.get("mColStart", "1"), a.get("mColEnd", "14")
+    if (mcs, mce) == ("1", "14"):
+        pairs = [(cs, "1"), (ce, "14")]
+        return [None if v == d else v for v, d in pairs]
+    return [v if v == m else f"mobile:{m} mobile:{v}" for v, m in ((cs, mcs), (ce, mce))]
+
+# The animation options, as the attributes a layer takes (from src/props.js).
+_props = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/props.js")).read()
+ANIM_ATTRS = {
+    "--pt-" + re.sub(r"[A-Z]", lambda m: "-" + m.group(0).lower(), k)
+    for k in re.findall(r'"(\w+)"', _props[_props.index("export const ANIM_KEYS"):_props.index("];", _props.index("export const ANIM_KEYS"))])
+    if k != "blend"
+}
 
 def layer(attrs, page, inside_pinned_count):
     a = {}
@@ -246,8 +261,7 @@ def layer(attrs, page, inside_pinned_count):
     pinned = bool(a.get("fixed"))
     if pinned: out.append("pinned")
     if a.get("overlap"): out.append("overlap")
-    cs = colmap(a.get("colStart", "1"), a.get("mColStart", "1"), "1")
-    ce = colmap(a.get("colEnd", "14"), a.get("mColEnd", "14"), "14")
+    cs, ce = columns(a)
     if cs: out.append(f'col-start="{cs}"')
     if ce: out.append(f'col-end="{ce}"')
     if "x" in a: out.append(f'align-x="{a["x"]}"')
@@ -258,6 +272,12 @@ def layer(attrs, page, inside_pinned_count):
     props = style_props(style)
     if "pt-anim" in classes:
         props = anim_fixups(props, pinned, page, "pinned layer" if pinned else "layer")
+        # a layer takes the animation options as attributes, and animates itself
+        anim = [(k, v) for k, v in props if k in ANIM_ATTRS]
+        if anim:
+            classes.remove("pt-anim")
+            props = [p for p in props if p[0] not in ANIM_ATTRS]
+            out += [f'{k[len("--pt-"):]}="{v}"' for k, v in anim]
     if classes: out.append(f'class="{" ".join(classes)}"')
     if props: out.append(f'style="{join_style(props)}"')
     for k in a:
@@ -272,18 +292,8 @@ def anim_fixups(props, pinned, page, what):
     if own and "--pt-composition" not in d:
         props.append(["--pt-composition", "add"])
     if pinned and "--pt-parallax" in d:
-        # old fixed-layer parallax: +/-100vh x (s - 1) across the section's cover range,
-        # which portamento's exact-speed pinned parallax doesn't do; use the y offsets
-        s = d["--pt-parallax"]
-        tr = d.get("--pt-transform-range", d.get("--pt-range", "cover"))
-        if tr.strip() != "cover":
-            warn(page, f"{what}: parallax {s} with transform range {tr}; check by hand")
-        ys, ye = d.get("--pt-y-start"), d.get("--pt-y-end")
-        props = [p for p in props if p[0] not in ("--pt-parallax", "--pt-y-start", "--pt-y-end")]
-        props.append(["--pt-y-start", f"calc({ys + ' + ' if ys else ''}({s} - 1) * 100lvh)"])
-        props.append(["--pt-y-end", f"calc({ye + ' + ' if ye else ''}(1 - {s}) * 100lvh)"])
-        if "--pt-range" in d and d["--pt-range"] != "cover" and "--pt-transform-range" not in d:
-            props.append(["--pt-transform-range", "cover"])
+        # the old fixed-layer parallax moved relative to the section, not at an exact speed
+        props = [["--pt-section-parallax" if k == "--pt-parallax" else k, v] for k, v in props]
     return props
 
 def element_tag(tag, page, pinned_depth):
@@ -399,7 +409,7 @@ NAV = [(p, t) for p, _, t in PAGES if p != "index"]
 def page_html(slug, title, body, css):
     nav = "\n".join(f'        <li><a{" class=\"active\"" if p == slug else ""} href="{p}.html">{t}</a></li>' for p, t in NAV)
     return f"""<!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px"{' class="pt-page-progress"' if slug == 'factory' else ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -436,17 +446,9 @@ def page_html(slug, title, body, css):
 NOISE_CSS = """
 /* The original set the noise level from the scroll position in JS (and
    faded the soundtrack with it): nothing until halfway, then up to almost
-   full, and off again at the very end. A scroll timeline on the root does
-   the same, as a registered property everything inherits. */
-@property --rk-noise { syntax: "<number>"; inherits: true; initial-value: 0; }
+   full, and off again at the very end. From the page's progress: */
 html {
-  animation: linear rk-noise both;
-  animation-timeline: scroll(root);
-}
-@keyframes rk-noise {
-  0%, 50% { --rk-noise: 0; }
-  98% { --rk-noise: 0.96; }
-  98.01%, 100% { --rk-noise: 0; }
+  --rk-noise: calc(clamp(0, (var(--pt-page-progress) - 0.5) * 2, 1) * clamp(0, (0.98 - var(--pt-page-progress)) * 1e5, 1));
 }
 """
 MANUAL = {

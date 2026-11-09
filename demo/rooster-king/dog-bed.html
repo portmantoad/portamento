@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -60,7 +60,7 @@
     />
   </pt-layer>
   <pt-group>
-    <pt-layer overlap col-start="mobile:1 mobile:2" col-end="mobile:14 mobile:7">
+    <pt-layer overlap col-start="2" col-end="7">
       <img
         src="img/dog-bed/collage-2.webp"
         style="
@@ -75,7 +75,7 @@
   </pt-group>
 
   <pt-group>
-    <pt-layer overlap align-x="1" class="pt-anim pt-fade" style="--pt-parallax: 1.25; margin-top: -50lvh">
+    <pt-layer overlap align-x="1" parallax="1.25" class="pt-fade" style="margin-top: -50lvh">
       <img
         src="img/dog-bed/collage-4.webp"
         style="
@@ -84,7 +84,7 @@
         "
       />
     </pt-layer>
-    <pt-layer overlap col-start="mobile:1 mobile:2" col-end="mobile:14 mobile:13">
+    <pt-layer overlap col-start="2" col-end="13">
       <img
         src="img/dog-bed/collage-3.webp"
         style="
@@ -98,7 +98,7 @@
   </pt-group>
 </pt-section>
 <pt-section timed trigger-inset="0px" style="margin-bottom: 20lvh;">
-  <pt-layer pinned col-end="mobile:14 mobile:13" class="pt-anim" style="--pt-y-end: -10lvh; z-index: -100">
+  <pt-layer pinned col-end="13" y-end="-10lvh" style="z-index: -100">
     <img
       src="img/dog-bed/noir.jpg"
       style="
@@ -109,10 +109,10 @@
     />
   </pt-layer>
   <pt-group>
-    <pt-layer overlap col-end="mobile:14 mobile:7" class="pt-anim" style="--pt-parallax: 1.25; rotate: 2deg">
+    <pt-layer overlap col-end="7" parallax="1.25" style="rotate: 2deg">
       <img src="img/dog-bed/painting_crop.jpg" style="width:100vw" />
     </pt-layer>
-    <pt-layer overlap col-start="mobile:1 mobile:5" col-end="mobile:14 mobile:9" align-y=".8" class="pt-anim" style="--pt-parallax: 1.5">
+    <pt-layer overlap col-start="5" col-end="9" align-y=".8" parallax="1.5">
       <img
         src="img/dog-bed/book.gif"
         style="width:100vw; image-rendering:pixelated;"
@@ -131,7 +131,7 @@
     <pt-layer align-x=".3" min-height="40lvh">
       <div class="textblock"><span class="stroked medium-1" style="--indent: calc(0 * 2em)">My job moved me from a “nice cubicle”,</span><span class="stroked medium-1" style="--indent: calc(1 * 2em)">to a cubicle with a pillar through it,</span><span class="stroked small-9" style="--indent: calc(2 * 2em)">to a shared cubicle,</span><span class="stroked small-12" style="--indent: calc(2 * 2em)">    to a desk in a hallway.</span><span class="spacer small-1" style="--indent: calc(0 * 2em)"></span><span class="stroked small-7" style="--indent: calc(0 * 2em)">I took the hint</span></div>
     </pt-layer>
-    <pt-layer overlap col-start="mobile:1 mobile:5" class="pt-anim" style="--pt-parallax: 1.25; z-index: 10">
+    <pt-layer overlap col-start="5" parallax="1.25" style="z-index: 10">
       <img src="img/dog-bed/pitbull2.webp" style="width:100vw" />
     </pt-layer>
   </pt-group>
@@ -148,7 +148,7 @@
             "
     />
   </pt-layer>
-  <pt-layer overlap col-start="2" col-end="mobile:10 mobile:7" class="pt-anim" style="--pt-parallax: 1.25">
+  <pt-layer overlap col-start="2" col-end="mobile:10 mobile:7" parallax="1.25">
     <img src="img/dog-bed/doggy.jpg" style="width:100vw" />
   </pt-layer>
   <pt-layer align-x=".5" min-height="50lvh">
@@ -160,7 +160,7 @@
   </pt-layer>
 </pt-section>
 <pt-section timed>
-  <pt-layer pinned class="pt-fade pt-anim" style="--pt-y-end: -10lvh; --pt-transform-range: entry-crossing; --pt-transform-ease: ease-out; --pt-filter-end: brightness(.3) contrast(1.5); --pt-fade-duration: 1s; --pt-filter-range: entry-crossing; mix-blend-mode: screen">
+  <pt-layer pinned y-end="-10lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-end="brightness(.3) contrast(1.5)" filter-range="entry-crossing" class="pt-fade" style="--pt-fade-duration: 1s; mix-blend-mode: screen">
     <img
       src="img/dog-bed/plane.jpg"
       style="
@@ -175,7 +175,7 @@
   </pt-layer>
 
   <pt-section timed trigger-inset="0dvh">
-    <pt-layer pinned class="pt-anim" style="mix-blend-mode: plus-lighter; --pt-y-start: 20lvh; --pt-transform-range: entry-crossing; --pt-transform-ease: ease-out; --pt-filter-start: brightness(0) sepia(1) hue-rotate(-55deg) saturate(3.5); --pt-filter-end: brightness(0.4) sepia(1) hue-rotate(-55deg) saturate(3.5); --pt-filter-range: entry-crossing">
+    <pt-layer pinned y-start="20lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-start="brightness(0) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-end="brightness(0.4) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-range="entry-crossing" style="mix-blend-mode: plus-lighter">
       <img
         src="img/dog-bed/hand.jpg"
         style="
