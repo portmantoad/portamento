@@ -13,13 +13,32 @@ const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 // What each element set from attributes, so removing one never clears the author's own styles.
 const applied = new WeakMap();
 
+// Before Chrome 111 there's no tan(), so a width map's calc() is invalid; there
+// each element with a width map works out its values for the current width,
+// and again on resize (old browsers only, so the cost doesn't matter).
+const slides = typeof CSS === "undefined" || CSS.supports("width", "calc(1px * tan(atan2(1px, 1px)))");
+const stepped = new Map(); // element -> its keys, for elements with width maps
+let resizing = 0;
+if (!slides) {
+  addEventListener("resize", () => {
+    cancelAnimationFrame(resizing);
+    resizing = requestAnimationFrame(() => {
+      for (const [el, keys] of stepped) el.isConnected ? syncVars(el, keys) : stepped.delete(el);
+    });
+  });
+}
+
 function syncVars(el, keys) {
   const options = {};
   for (const key of keys) {
     const value = el.getAttribute(toAttr(key));
     if (value != null) options[key] = value;
   }
-  const vars = toVars(options, keys);
+  const vars = toVars(options, keys, slides ? {} : { width: innerWidth });
+  if (!slides) {
+    if (Object.values(options).some((value) => value.includes(":"))) stepped.set(el, keys);
+    else stepped.delete(el);
+  }
   const mine = applied.get(el) ?? new Set();
   applied.set(el, mine);
   for (const name of mine) {

@@ -148,7 +148,16 @@ export function widthMapValue(stops) {
   return `calc(${expr})`;
 }
 
-export function toVars(options, keys) {
+// Without tan() (before Chrome 111) the calc() above is invalid; there a width
+// map steps instead: each value holds from its width up, and the first one
+// below that. Two values at one width switch there, as they do when sliding.
+export function widthMapStep(stops, width) {
+  let value = stops[0][1];
+  for (const [w, v] of stops) if (width >= w) value = v;
+  return value;
+}
+
+export function toVars(options, keys, { width } = {}) {
   const vars = {};
   for (const key of keys) {
     const value = options[key];
@@ -163,7 +172,8 @@ export function toVars(options, keys) {
     }
     if (isResponsive(key, value)) {
       const px = (v) => (key in STYLE_PROPS && /^-?[\d.]+$/.test(v) ? `${v}px` : v);
-      vars[toCssName(key)] = widthMapValue(parseWidthMap(value).map(([w, v]) => [w, px(v)]));
+      const stops = parseWidthMap(value).map(([w, v]) => [w, px(v)]);
+      vars[toCssName(key)] = width == null ? widthMapValue(stops) : widthMapStep(stops, width);
       if (key === "colStart" || key === "colEnd") vars["--_pt-fluid-cols"] = "1"; // rows keep these on mobile
       continue;
     }

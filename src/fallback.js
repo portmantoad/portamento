@@ -9,6 +9,7 @@ export function initScrollFallback({ root = document, rootMargin } = {}) {
   const cleanups = [];
 
   if (!hasStyleQueries) cleanups.push(stackFallback(root));
+  if (!CSS.supports("width", "calc(1px * tan(atan2(1px, 1px)))")) cleanups.push(fullWidthFallback(root));
   if (!(hasTimelines && hasStyleQueries)) {
     const selector = hasTimelines
       ? ".pt-section--timed, pt-section[timed]"
@@ -68,6 +69,33 @@ function stackFallback(root) {
       query.removeEventListener("change", sync);
       group.removeAttribute("data-pt-stacked");
       group.removeAttribute("data-pt-unstacked");
+    });
+  }
+  return () => stops.forEach((stop) => stop());
+}
+
+// Without tan() the CSS can't compare --pt-full-width-below with the window;
+// mark each layer below it instead.
+function fullWidthFallback(root) {
+  const queries = new Map(); // width -> [query, layers]
+  const px = new Map(); // the value as written -> px, so each is measured once
+  for (const layer of root.querySelectorAll(".pt-layer, pt-layer")) {
+    const value = getComputedStyle(layer).getPropertyValue("--pt-full-width-below").trim();
+    if (!value) continue;
+    if (!px.has(value)) px.set(value, lengthToPx(value));
+    const width = px.get(value);
+    if (!(width > 0)) continue;
+    if (!queries.has(width)) queries.set(width, [matchMedia(`(max-width: ${width - 0.02}px)`), []]);
+    queries.get(width)[1].push(layer);
+  }
+  const stops = [];
+  for (const [query, layers] of queries.values()) {
+    const sync = () => layers.forEach((layer) => layer.toggleAttribute("data-pt-full-width", query.matches));
+    sync();
+    query.addEventListener("change", sync);
+    stops.push(() => {
+      query.removeEventListener("change", sync);
+      layers.forEach((layer) => layer.removeAttribute("data-pt-full-width"));
     });
   }
   return () => stops.forEach((stop) => stop());

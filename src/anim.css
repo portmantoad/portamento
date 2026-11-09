@@ -68,10 +68,10 @@ pt-anim {
       --_pt-tl: var(--_pt-ctx-timeline, view());
       /* section parallax: a pinned element moves as if in flow, at that speed,
          across its section (the in-flow formula on the section's timeline) */
-      --_pt-sp: clamp(0, var(--pt-section-parallax) + 9999, 1);
+      --_pt-sp: clamp(0, var(--pt-section-parallax, -9999) + 9999, 1);
       --_pt-pp: calc(var(--_pt-p) * (1 - var(--_pt-sp)));
       --_pt-s: calc(
-        var(--_pt-sp) * var(--pt-section-parallax) +
+        var(--_pt-sp) * var(--pt-section-parallax, -9999) +
           (1 - var(--_pt-sp)) * var(--pt-parallax, calc(1 - var(--_pt-p)))
       );
       --_pt-d: var(--pt-pin-distance, 1000lvh);
@@ -88,11 +88,11 @@ pt-anim {
       --_pt-tk2: none;
       --_pt-fk2: none;
       --_pt-ok2: none;
-      --_pt-tmid: skew(var(--pt-skew-mid, calc((var(--pt-skew-start) + var(--pt-skew-end)) / 2)))
-        translateX(var(--pt-x-mid, calc((var(--pt-x-start) + var(--pt-x-end)) / 2)))
-        translateY(var(--pt-y-mid, calc((var(--pt-y-start) + var(--pt-y-end)) / 2)))
-        scale(var(--pt-scale-mid, calc((var(--pt-scale-start) + var(--pt-scale-end)) / 2)))
-        rotate(var(--pt-rotate-mid, calc((var(--pt-rotate-start) + var(--pt-rotate-end)) / 2)));
+      --_pt-tmid: skew(var(--pt-skew-mid, calc((var(--pt-skew-start, 0deg) + var(--pt-skew-end, 0deg)) / 2)))
+        translateX(var(--pt-x-mid, calc((var(--pt-x-start, 0px) + var(--pt-x-end, 0px)) / 2)))
+        translateY(var(--pt-y-mid, calc((var(--pt-y-start, 0px) + var(--pt-y-end, 0px)) / 2)))
+        scale(var(--pt-scale-mid, calc((var(--pt-scale-start, 1) + var(--pt-scale-end, 1)) / 2)))
+        rotate(var(--pt-rotate-mid, calc((var(--pt-rotate-start, 0deg) + var(--pt-rotate-end, 0deg)) / 2)));
 
       animation:
         var(--_pt-te) var(--_pt-tk) both,
@@ -204,39 +204,39 @@ pt-anim {
 
 @keyframes pt-transform {
   from {
-    transform: skew(var(--pt-skew-start)) translateX(var(--pt-x-start))
-      translateY(var(--pt-y-start)) scale(var(--pt-scale-start))
-      rotate(var(--pt-rotate-start));
+    transform: skew(var(--pt-skew-start, 0deg)) translateX(var(--pt-x-start, 0px))
+      translateY(var(--pt-y-start, 0px)) scale(var(--pt-scale-start, 1))
+      rotate(var(--pt-rotate-start, 0deg));
   }
   to {
-    transform: skew(var(--pt-skew-end)) translateX(var(--pt-x-end))
-      translateY(var(--pt-y-end)) scale(var(--pt-scale-end))
-      rotate(var(--pt-rotate-end));
+    transform: skew(var(--pt-skew-end, 0deg)) translateX(var(--pt-x-end, 0px))
+      translateY(var(--pt-y-end, 0px)) scale(var(--pt-scale-end, 1))
+      rotate(var(--pt-rotate-end, 0deg));
   }
 }
 
 @keyframes pt-transform-mid {
   entry 0% {
-    transform: skew(var(--pt-skew-start)) translateX(var(--pt-x-start))
-      translateY(var(--pt-y-start)) scale(var(--pt-scale-start))
-      rotate(var(--pt-rotate-start));
+    transform: skew(var(--pt-skew-start, 0deg)) translateX(var(--pt-x-start, 0px))
+      translateY(var(--pt-y-start, 0px)) scale(var(--pt-scale-start, 1))
+      rotate(var(--pt-rotate-start, 0deg));
   }
   entry 100%,
   exit 0% {
     transform: var(--_pt-tmid);
   }
   exit 100% {
-    transform: skew(var(--pt-skew-end)) translateX(var(--pt-x-end))
-      translateY(var(--pt-y-end)) scale(var(--pt-scale-end))
-      rotate(var(--pt-rotate-end));
+    transform: skew(var(--pt-skew-end, 0deg)) translateX(var(--pt-x-end, 0px))
+      translateY(var(--pt-y-end, 0px)) scale(var(--pt-scale-end, 1))
+      rotate(var(--pt-rotate-end, 0deg));
   }
 }
 
 @keyframes pt-transform-in {
   from {
-    transform: skew(var(--pt-skew-start)) translateX(var(--pt-x-start))
-      translateY(var(--pt-y-start)) scale(var(--pt-scale-start))
-      rotate(var(--pt-rotate-start));
+    transform: skew(var(--pt-skew-start, 0deg)) translateX(var(--pt-x-start, 0px))
+      translateY(var(--pt-y-start, 0px)) scale(var(--pt-scale-start, 1))
+      rotate(var(--pt-rotate-start, 0deg));
   }
   to {
     transform: var(--_pt-tmid);
@@ -247,9 +247,9 @@ pt-anim {
     transform: var(--_pt-tmid);
   }
   to {
-    transform: skew(var(--pt-skew-end)) translateX(var(--pt-x-end))
-      translateY(var(--pt-y-end)) scale(var(--pt-scale-end))
-      rotate(var(--pt-rotate-end));
+    transform: skew(var(--pt-skew-end, 0deg)) translateX(var(--pt-x-end, 0px))
+      translateY(var(--pt-y-end, 0px)) scale(var(--pt-scale-end, 1))
+      rotate(var(--pt-rotate-end, 0deg));
   }
 }
 
@@ -294,29 +294,29 @@ pt-anim {
 
 @keyframes pt-opacity {
   from {
-    filter: opacity(var(--pt-opacity-start));
+    filter: opacity(var(--pt-opacity-start, 1));
   }
   to {
-    filter: opacity(var(--pt-opacity-end));
+    filter: opacity(var(--pt-opacity-end, 1));
   }
 }
 
 @keyframes pt-opacity-mid {
   entry 0% {
-    filter: opacity(var(--pt-opacity-start));
+    filter: opacity(var(--pt-opacity-start, 1));
   }
   entry 100%,
   exit 0% {
     filter: opacity(var(--pt-opacity-mid, 1));
   }
   exit 100% {
-    filter: opacity(var(--pt-opacity-end));
+    filter: opacity(var(--pt-opacity-end, 1));
   }
 }
 
 @keyframes pt-opacity-in {
   from {
-    filter: opacity(var(--pt-opacity-start));
+    filter: opacity(var(--pt-opacity-start, 1));
   }
   to {
     filter: opacity(var(--pt-opacity-mid, 1));
@@ -328,7 +328,7 @@ pt-anim {
     filter: opacity(1);
   }
   to {
-    filter: opacity(calc(var(--pt-opacity-end) / var(--pt-opacity-mid, 1)));
+    filter: opacity(calc(var(--pt-opacity-end, 1) / var(--pt-opacity-mid, 1)));
   }
 }
 

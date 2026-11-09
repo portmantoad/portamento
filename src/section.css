@@ -39,18 +39,18 @@ pt-section {
 
 .pt-fade,
 :is(pt-layer, pt-group, pt-section, pt-row, pt-anim)[fade] {
-  opacity: var(--pt-in-view);
+  opacity: var(--pt-in-view, 1);
 }
 
 @supports (animation-timeline: view()) {
   :is(.pt-section, pt-section):not(.pt-section--timed, [timed]) {
     --_pt-half-fade: calc(var(--pt-fade-distance, 15dvh) / 2);
-    --pt-in-view: calc(var(--_pt-enter) - var(--_pt-leave));
+    --pt-in-view: calc(var(--_pt-enter, 0) - var(--_pt-leave, 0));
 
     animation:
       linear pt-enter both,
       linear pt-leave both,
-      linear var(--_pt-prog) both;
+      linear var(--_pt-prog, none) both;
     animation-timeline: view(), view(), view();
     animation-range:
       cover calc(var(--_pt-inset-bottom) - var(--_pt-half-fade))
@@ -63,7 +63,7 @@ pt-section {
   :is(.pt-section--timed, pt-section[timed]) {
     /* off unless its own animation says on, never inherited from an outer section */
     --_pt-on: 0;
-    animation-name: pt-on, var(--_pt-prog);
+    animation-name: pt-on, var(--_pt-prog, none);
     animation-timing-function: linear;
     animation-fill-mode: none, both;
     animation-timeline: view(), view();

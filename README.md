@@ -680,13 +680,22 @@ still happen, because they're opacity changes, not motion.
 | --- | --- | --- |
 | Everything | Chrome/Edge 115, Safari 26, Firefox 159 (scroll-driven animations) | ~88% |
 | Correct layout, animations at rest | Chrome/Edge 111, Safari 16.4, Firefox 128 (`@property`, `tan()`/`atan2()`, `lvh`, `:is()`) | another ~5% |
-| Readable, layout degraded | older | ~2.5% (plus ~2% in browsers caniuse can't place) |
+| Correct static layout, width maps step | older: no `@property` (Safari 15.4–16.3, Firefox 108–127) or no `tan()` (Chrome/Edge before 111) | ~2.5% (plus ~2% in browsers caniuse can't place) |
 
 The first row grows fast: most of the gap is iOS 18 users who haven't
-updated yet and Firefox 157–158, released weeks before 159. Below the
-second row, columns fall back to full bleed and alignment to left/top.
-`round()` (Chrome 125) is optional: without it, only fluid layouts lose
-their snapping to grid lines.
+updated yet and Firefox 157–158, released weeks before 159.
+
+In the last row, every option has its default written into the CSS
+(`var(--pt-col-start, 1)`), since without `@property` nothing registers
+one, and the layout is the same as in a current browser. Without `tan()`,
+a width map can't slide, so the custom elements give each one the value
+for the current width instead: each value holds from its width up (the
+first one below that too), switching when the window crosses a width,
+like breakpoints. The Svelte and React components write the sliding
+`calc()`, so their width maps need `tan()`. `full-width-below` there needs
+`initScrollFallback()`, which also covers stacking. `round()` (Chrome
+125) is optional: without it, only fluid layouts lose their snapping to
+grid lines.
 
 **Older browsers.** Without scroll-driven animations, everything renders in
 its resting state, so content never stays hidden. Timed fades also need
@@ -700,7 +709,9 @@ const stop = initScrollFallback(); // no-op where the CSS path works
 It uses IntersectionObserver to toggle `data-pt-in-view` on each section that
 needs it, reading each section's own `--pt-trigger-inset` so it flips at the
 same place as the CSS. Without container style queries, it also sets
-`data-pt-stacked` on groups below their `--pt-stack-below`. Call it again
+`data-pt-stacked` on groups below their `--pt-stack-below`, and without
+`tan()`, `data-pt-full-width` on layers below their
+`--pt-full-width-below`. Call it again
 after you add sections. Without it, `--pt-in-view` stays 1, so everything
 shows, and collages stay overlapped at every width.
 

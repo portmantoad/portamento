@@ -222,7 +222,12 @@ var portamento = (function(exports) {
 		}
 		return `calc(${expr})`;
 	}
-	function toVars(options, keys) {
+	function widthMapStep(stops, width) {
+		let value = stops[0][1];
+		for (const [w, v] of stops) if (width >= w) value = v;
+		return value;
+	}
+	function toVars(options, keys, { width } = {}) {
 		const vars = {};
 		for (const key of keys) {
 			const value = options[key];
@@ -236,7 +241,8 @@ var portamento = (function(exports) {
 			}
 			if (isResponsive(key, value)) {
 				const px = (v) => key in STYLE_PROPS && /^-?[\d.]+$/.test(v) ? `${v}px` : v;
-				vars[toCssName(key)] = widthMapValue(parseWidthMap(value).map(([w, v]) => [w, px(v)]));
+				const stops = parseWidthMap(value).map(([w, v]) => [w, px(v)]);
+				vars[toCssName(key)] = width == null ? widthMapValue(stops) : widthMapStep(stops, width);
 				if (key === "colStart" || key === "colEnd") vars["--_pt-fluid-cols"] = "1";
 				continue;
 			}
@@ -249,13 +255,26 @@ var portamento = (function(exports) {
 	var LAYER_ALL_KEYS = [...LAYER_KEYS, ...LAYER_ANIM_KEYS];
 	var toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 	var applied = /* @__PURE__ */ new WeakMap();
+	var slides = typeof CSS === "undefined" || CSS.supports("width", "calc(1px * tan(atan2(1px, 1px)))");
+	var stepped = /* @__PURE__ */ new Map();
+	var resizing = 0;
+	if (!slides) addEventListener("resize", () => {
+		cancelAnimationFrame(resizing);
+		resizing = requestAnimationFrame(() => {
+			for (const [el, keys] of stepped) el.isConnected ? syncVars(el, keys) : stepped.delete(el);
+		});
+	});
 	function syncVars(el, keys) {
 		const options = {};
 		for (const key of keys) {
 			const value = el.getAttribute(toAttr(key));
 			if (value != null) options[key] = value;
 		}
-		const vars = toVars(options, keys);
+		const vars = toVars(options, keys, slides ? {} : { width: innerWidth });
+		if (!slides) {
+			if (Object.values(options).some((value) => value.includes(":"))) stepped.set(el, keys);
+			else stepped.delete(el);
+		}
 		const mine = applied.get(el) ?? /* @__PURE__ */ new Set();
 		applied.set(el, mine);
 		for (const name of mine) if (!(name in vars)) {
@@ -372,6 +391,7 @@ var portamento = (function(exports) {
 		const hasStyleQueries = supportsStyleQueries();
 		const cleanups = [];
 		if (!hasStyleQueries) cleanups.push(stackFallback(root));
+		if (!CSS.supports("width", "calc(1px * tan(atan2(1px, 1px)))")) cleanups.push(fullWidthFallback(root));
 		if (!(hasTimelines && hasStyleQueries)) {
 			const selector = hasTimelines ? ".pt-section--timed, pt-section[timed]" : ".pt-section, pt-section";
 			cleanups.push(inViewFallback(root, selector, rootMargin));
@@ -409,6 +429,30 @@ var portamento = (function(exports) {
 				query.removeEventListener("change", sync);
 				group.removeAttribute("data-pt-stacked");
 				group.removeAttribute("data-pt-unstacked");
+			});
+		}
+		return () => stops.forEach((stop) => stop());
+	}
+	function fullWidthFallback(root) {
+		const queries = /* @__PURE__ */ new Map();
+		const px = /* @__PURE__ */ new Map();
+		for (const layer of root.querySelectorAll(".pt-layer, pt-layer")) {
+			const value = getComputedStyle(layer).getPropertyValue("--pt-full-width-below").trim();
+			if (!value) continue;
+			if (!px.has(value)) px.set(value, lengthToPx(value));
+			const width = px.get(value);
+			if (!(width > 0)) continue;
+			if (!queries.has(width)) queries.set(width, [matchMedia(`(max-width: ${width - .02}px)`), []]);
+			queries.get(width)[1].push(layer);
+		}
+		const stops = [];
+		for (const [query, layers] of queries.values()) {
+			const sync = () => layers.forEach((layer) => layer.toggleAttribute("data-pt-full-width", query.matches));
+			sync();
+			query.addEventListener("change", sync);
+			stops.push(() => {
+				query.removeEventListener("change", sync);
+				layers.forEach((layer) => layer.removeAttribute("data-pt-full-width"));
 			});
 		}
 		return () => stops.forEach((stop) => stop());

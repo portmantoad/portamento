@@ -521,6 +521,54 @@
         box.remove();
       }
 
+      // An older browser, simulated: the CSS without its @property rules
+      // (Safari before 16.4, Firefox before 128) and no tan() (Chrome before
+      // 111: the trig-guarded rules dropped, CSS.supports saying no). Layers
+      // should land where they do in a current browser; width maps step.
+      {
+        // ?raw: the dev server hands CSS to fetch() as a module otherwise
+        const css = (await Promise.all(["layout", "anim", "section"].map((f) => import(`../../src/${f}.css?raw`).then((m) => m.default)))).join("\n");
+        const legacy = css
+          .replace(/^@property[^}]*\}/gm, "")
+          .replaceAll("@supports (width: calc(1px * tan(atan2(1px, 1px))))", "@supports (not-a-property: 1)");
+        const body = `
+          <pt-layer id="a" col-start="3" col-end="8" align-x="1" align-y="0" min-height="60px"><div style="width:50px;height:20px"></div></pt-layer>
+          <pt-layer id="n" col-start="4" col-end="11"><div><pt-layer id="inner"><div style="width:30px;height:10px"></div></pt-layer></div></pt-layer>
+          <pt-layer id="hard" col-start="700:2 700:8"><div>x</div></pt-layer>
+          <pt-layer id="slide" col-start="375:2 1000:6"><div>x</div></pt-layer>
+          <pt-layer id="ref2" col-start="2"><div>x</div></pt-layer>
+          <pt-group full-width-below="2000px"><pt-layer id="fw" col-start="5" col-end="9"><div>f</div></pt-layer></pt-group>`;
+        const page = (styles, old) => `<!doctype html><html><head><style>${styles}</style>${old ? `<script>
+          const supports = CSS.supports.bind(CSS);
+          CSS.supports = (...args) => !args.join(" ").includes("tan(") && supports(...args);
+          </` + `script>` : ""}</head><body style="margin:0">${body}
+          <script src="../../dist/portamento.js"></` + `script><script>portamento.initScrollFallback();</` + `script></body></html>`;
+        const load = async (html, W) => {
+          frame.style.width = `${W}px`;
+          frame.style.transform = `scale(${640 / W})`;
+          const loaded = new Promise((r) => (frame.onload = r));
+          frame.srcdoc = html;
+          await loaded;
+          await sleep(300);
+          const doc = frame.contentDocument;
+          const rect = (id) => doc.getElementById(id).getBoundingClientRect();
+          const content = (id) => doc.querySelector(`#${id} > .pt-layer__inner > div`).getBoundingClientRect();
+          return { a: rect("a"), ac: content("a"), inner: rect("inner"), hard: rect("hard"), slide: rect("slide"), ref2: rect("ref2"), fw: rect("fw"), W: doc.documentElement.clientWidth };
+        };
+        const now = await load(page(css, false), 1000);
+        const old = await load(page(legacy, true), 1000);
+        const same = (k) => Math.abs(now[k].left - old[k].left) <= 1 && Math.abs(now[k].width - old[k].width) <= 1;
+        const sameContent = Math.abs(now.ac.left - old.ac.left) <= 1 && Math.abs(now.ac.top - old.ac.top) <= 1;
+        check("older browser: columns, alignment and nested layers as in a current one",
+          ["a", "inner", "hard", "fw"].every(same) && sameContent && Math.abs(old.fw.width - old.W) <= 1,
+          ["a", "inner", "hard", "fw"].map((k) => `${k} ${Math.round(old[k].left)}+${Math.round(old[k].width)} (now ${Math.round(now[k].left)}+${Math.round(now[k].width)})`).join(", ") +
+            `; aligned content ${Math.round(old.ac.left)},${Math.round(old.ac.top)} (now ${Math.round(now.ac.left)},${Math.round(now.ac.top)})`);
+        const mid = await load(page(legacy, true), 700);
+        check("older browser: a width map steps at its widths", Math.abs(mid.slide.left - mid.ref2.left) <= 1 && Math.abs(mid.hard.left - mid.ref2.left) > 10,
+          `at 700px the 375:2 1000:6 map holds 2 (left ${Math.round(mid.slide.left)}, column 2 at ${Math.round(mid.ref2.left)}); 700:2 700:8 has switched (left ${Math.round(mid.hard.left)})`);
+        frame.removeAttribute("srcdoc");
+      }
+
       const passed = checks.filter((c) => c.ok).length;
       document.getElementById("status").innerHTML =
         `<b class="${passed === checks.length ? "pass" : "fail"}">${passed}/${checks.length} checks passed</b>`;
