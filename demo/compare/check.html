@@ -292,6 +292,27 @@
           `left ${left.toFixed(1)}, want ${want.toFixed(1)}, page overflow ${overflow}px, untranslated layer: ${plain}`);
       }
 
+      // Like the orca in Rooster King: an element at the top of a section,
+      // moved up half its height into the section above, stays visible
+      // (sections clip sideways only).
+      {
+        frame.style.width = "1000px";
+        frame.style.transform = `scale(${640 / 1000})`;
+        const loaded = new Promise((r) => (frame.onload = r));
+        frame.src = `../fluid/index.html?straddle=${Date.now()}`;
+        await loaded;
+        await sleep(300);
+        const doc = frame.contentDocument;
+        const wrap = doc.createElement("div");
+        wrap.innerHTML = `<pt-section style="height:300px;background:#123"></pt-section>
+          <pt-section style="height:300px;background:#321"><div id="orca" style="position:absolute;top:0;left:40%;width:200px;height:200px;background:#0af;transform:translateY(-50%)"></div></pt-section>`;
+        doc.querySelector("main").prepend(wrap);
+        await sleep(100);
+        const orca = doc.getElementById("orca"), r = orca.getBoundingClientRect();
+        const hit = doc.elementFromPoint(r.left + 100, r.top + 20); // in the upper half, over the first section
+        check("an element straddling two sections stays visible", hit === orca, `hit ${hit?.id || hit?.localName}`);
+      }
+
       // A section nested in one with trigger-inset 0dvh uses its own default (50dvh).
       {
         const outer = document.createElement("pt-section");

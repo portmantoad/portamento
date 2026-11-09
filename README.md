@@ -205,7 +205,8 @@ phones, give it a full-bleed layer there and push most of it off:
 
 Sections, groups and rows clip what sticks out sideways (`overflow-x: clip`,
 which, unlike `hidden`, leaves scroll timelines alone), so the page doesn't
-scroll sideways. The translate is only set when you use it, since any
+scroll sideways. Only sideways: something placed across the boundary
+between two sections, half in each, still shows. The translate is only set when you use it, since any
 translate makes the layer a stacking context. To send phones a cropped
 image instead of hiding most of a big one, use `<picture>` with a
 `media` source.
