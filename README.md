@@ -347,12 +347,14 @@ option's usual property:
 
 ```css
 /* xStart="xs:-10vw xl:-30vw": -10vw up to 375px, sliding to -30vw at 1280px */
---pt-x-start: calc(-10vw + (-30vw - -10vw) * clamp(0, tan(atan2(100vw - 375px, 905px)), 1));
+--pt-x-start: calc(-10vw + (-30vw - -10vw) * clamp(0, tan(atan2(var(--_pt-vw, 100vw) - 375px, 905px)), 1));
 ```
 
 Each further width adds one more `+ (next - this) * clamp(…)` term.
 (`tan(atan2(a, b))` is `a / b` as a plain number, which dividing two lengths
-isn't yet in every browser.) It's an ordinary computed value, so there's no
+isn't yet in every browser. `--_pt-vw` is `100vw` registered as a `<length>`,
+so it reaches `atan2()` in px: Chrome up to at least 133 gets `atan2()` wrong
+with viewport units in it.) It's an ordinary computed value, so there's no
 animation, nothing to inject, server rendering just works, and the scroll
 animations read it like any other value; the transform still runs on the
 compositor.

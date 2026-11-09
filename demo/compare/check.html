@@ -267,7 +267,11 @@
         await sleep(100);
         const [a, b] = row.children;
         const isStacked = b.getBoundingClientRect().top >= a.getBoundingClientRect().bottom;
-        check(`${W}px: row with stack-below ${below ?? "(default)"} ${stacked ? "stacks" : "stays side by side"}`, isStacked === stacked, `a ${Math.round(a.getBoundingClientRect().top)}, b ${Math.round(b.getBoundingClientRect().top)}`);
+        // the default follows the 900px media query; on a phone a 900px frame
+        // can measure 900.19px (device pixels), and the query says no too
+        const mq = below ? stacked : frame.contentWindow.matchMedia("(max-width: 900px)").matches;
+        check(`${W}px: row with stack-below ${below ?? "(default)"} ${stacked ? "stacks" : "stays side by side"}`, isStacked === mq,
+          `a ${Math.round(a.getBoundingClientRect().top)}, b ${Math.round(b.getBoundingClientRect().top)}${below ? "" : `, media query ${mq}`}`);
       }
 
       // A translated layer hangs off the edge without widening the page, and
@@ -369,9 +373,14 @@
         const seen = [];
         win.addEventListener("resize", () => seen.push(`resize w${win.innerWidth} y${Math.round(win.scrollY)}`));
         win.addEventListener("scroll", () => seen.push(`scroll y${Math.round(win.scrollY)}`));
+        // the correction runs in the frame after the resize event, which a slow
+        // phone (or simulator) can deliver well after 400ms
+        const resized = new Promise((r) => { win.addEventListener("resize", r, { once: true }); setTimeout(r, 3000); });
         frame.style.width = "600px";
         frame.style.transform = `scale(${640 / 600})`;
-        await sleep(400);
+        await resized;
+        await new Promise((r) => win.requestAnimationFrame(() => win.requestAnimationFrame(r)));
+        await sleep(100);
         const after = where();
         const now = { y: Math.round(win.scrollY), h: doc.documentElement.scrollHeight, w: win.innerWidth };
         check("resizing keeps the reader's place", Math.abs(after - before) < 0.02,
@@ -500,6 +509,12 @@
         document.body.append(box);
         await sleep(150);
         const sec = document.getElementById("psec"), vh = innerHeight;
+        // the parallax is in lvh (steady as a phone's toolbar moves), not innerHeight
+        const lvhProbe = document.createElement("div");
+        lvhProbe.style.cssText = "position:absolute;height:100lvh;width:0";
+        document.body.append(lvhProbe);
+        const lvh = lvhProbe.offsetHeight;
+        lvhProbe.remove();
         const results = [];
         let ok = true;
         for (const at of [0.3, 0.5, 0.7]) {
@@ -508,7 +523,7 @@
           scrollTo(0, top - vh + at * (sec.offsetHeight + vh));
           await sleep(250);
           const ty = parseFloat(getComputedStyle(document.getElementById("spx")).translate.split(" ")[1] || "0");
-          const want = vh * 0.2 * (1 - 2 * at);
+          const want = lvh * 0.2 * (1 - 2 * at);
           const plain = getComputedStyle(document.getElementById("spx0")).translate;
           const prog = parseFloat(getComputedStyle(document.getElementById("prog")).getPropertyValue("--pt-progress"));
           const page = parseFloat(getComputedStyle(document.getElementById("pageprog")).getPropertyValue("--pt-page-progress"));

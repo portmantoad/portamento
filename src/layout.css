@@ -9,6 +9,12 @@
 @property --pt-rotate { syntax: "*"; inherits: false; }
 @property --pt-scale { syntax: "*"; inherits: false; }
 @property --pt-bleed { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* The window width in px for tan(atan2()): Chrome before (at least) 133 gets
+   atan2() wrong with vw in it, so width maps and these rules compare px only */
+@property --_pt-vw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+:root {
+  --_pt-vw: 100vw;
+}
 
 .pt-layer,
 pt-layer {
@@ -61,7 +67,7 @@ pt-layer {
    data-pt-full-width instead. */
 @supports (width: calc(1px * tan(atan2(1px, 1px)))) {
   :is(.pt-layer, pt-layer):not(.pt-fluid, [style*="--pt-fluid:"], [style*="--_pt-fluid-cols"]) {
-    --_pt-fw: clamp(0, tan(atan2(var(--pt-full-width-below, 0px) - 100vw, 1px)) * 1e5, 1);
+    --_pt-fw: clamp(0, tan(atan2(var(--pt-full-width-below, 0px) - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
     --_pt-cs: calc(var(--pt-col-start, 1) * (1 - var(--_pt-fw)) + var(--_pt-fw));
     --_pt-ce: calc(var(--pt-col-end, 14) * (1 - var(--_pt-fw)) + 14 * var(--_pt-fw));
   }
@@ -210,7 +216,7 @@ pt-row {
   overflow-x: clip;
   min-width: 0;
   /* 1 below --pt-stack-below (default: the 900px media query, which includes 900) */
-  --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below, 900.02px) - 100vw, 1px)) * 1e5, 1);
+  --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below, 900.02px) - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
 }
 :is(.pt-row, pt-row) > * {
   --_pt-cs: var(--pt-col-start, 1);
@@ -282,7 +288,7 @@ pt-row {
     -1s *
       clamp(
         0,
-        tan(atan2(100vw - var(--pt-fluid-from, 375px), var(--pt-fluid-to, 1536px) - var(--pt-fluid-from, 375px))),
+        tan(atan2(var(--_pt-vw, 100vw) - var(--pt-fluid-from, 375px), var(--pt-fluid-to, 1536px) - var(--pt-fluid-from, 375px))),
         1
       )
   );
@@ -299,7 +305,7 @@ pt-layer[overlap] {
 
 :is(.pt-group, .pt-section, pt-group, pt-section) {
   /* 1 below --pt-stack-below; tan(atan2(a, b)) is a / b as a number */
-  --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below, 0px) - 100vw, 1px)) * 1e5, 1);
+  --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below, 0px) - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
 }
 @container style(--_pt-stacked: 1) {
   :is(.pt-group, .pt-section, pt-group, pt-section)
