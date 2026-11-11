@@ -5,6 +5,7 @@
 import {
   BUILT_IN_BRUSHES, brushBoxes, brushStrokes, builtInBrush, imageStrokes, loadBrushes, strokeText,
 } from "./strokes.js";
+import { paperBoxes, paperStrokes, tapeBoxes, tapeStrokes } from "./surfaces.js";
 
 // The type scale's values, for pages without typography.css loaded.
 const SIZES = {
@@ -50,6 +51,12 @@ async function makeSet(kind, o) {
     const strokes = await imageStrokes(list);
     // as boxes, their tops and bottoms keep their shape too
     return kind === "box" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
+  }
+  // surfaces that aren't brushes: masking tape (cream unless a colour's given)
+  if (source === "tape" || source === "paper") {
+    const look = { seed: o.seed == null ? 1 : +o.seed, ...(o.color ? { color: o.color } : {}) };
+    if (source === "tape") return kind === "box" ? tapeBoxes(look) : tapeStrokes(look);
+    return kind === "box" ? paperBoxes(look) : paperStrokes(look);
   }
   let b;
   if (BUILT_IN_BRUSHES.includes(source)) b = builtInBrush(source);

@@ -116,9 +116,11 @@ A separate module, loaded only when a page uses it:
 2. **Boxes.** Brush boxes done: `box` and `pad`, each box painted to fit its
    element (not picked from a set: boxes are few, and all different sizes),
    lazily, near the screen; the nine-slice in two directions covers resizing
-   until it's painted again. Next: masking tape and torn paper, for lines and
-   boxes, with a realism pass against photographs; then try boxes on the
-   Gauntlet page, whose passages are in plain grey boxes now.
+   until it's painted again. Masking tape and torn paper done, for lines and
+   boxes (`src/surfaces.js`): a first pass, judged against Wikimedia Commons
+   photographs of masking tape. Next: a realism pass with Drew's own
+   photographs; a trial on Gauntlet looked right (tape over the collages,
+   paper beside the missing-cat poster), not adopted yet.
 3. **Packs.** The manifest for prerendered image sets (patina, scans).
 4. **WebGL effects**, for headers and hero images.
 

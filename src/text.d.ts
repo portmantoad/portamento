@@ -9,16 +9,17 @@ export interface TextOptions {
   /** Grid lines added to the line-height (a number, or "+2"); 2 with lines, else 0. */
   leading?: number | string;
   /**
-   * Strokes behind each line: a built-in brush ("marker", "crayon", "pen"), a
-   * Procreate .brush or .brushset URL, or "images" (with `images`).
+   * Strokes behind each line: a built-in brush ("marker", "crayon", "pen"),
+   * masking tape ("tape") or torn paper ("paper"), a Procreate .brush or
+   * .brushset URL, or "images" (with `images`).
    */
-  lines?: "marker" | "crayon" | "pen" | "images" | (string & {}) | boolean;
+  lines?: "marker" | "crayon" | "pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
   /**
    * A surface behind the whole passage: a built-in brush (a marker box is
    * marker strokes stacked down it; a pen scribbles it in), a brush file, or
    * "images" (picked by proportion). Painted to fit, once near the screen.
    */
-  box?: "marker" | "crayon" | "pen" | "images" | (string & {}) | boolean;
+  box?: "marker" | "crayon" | "pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
   /** A box's padding: a step of the spacing scale, a number of em, or "none" ("base"). */
   pad?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "10xl" | "none" | number;
   /** Image strokes: URLs, as a list or space-separated. */

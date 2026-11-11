@@ -995,9 +995,15 @@ script tag.
 - Texts with the same source and look share one set of strokes for the
   page: each stroke is painted once, and no text starts on a stroke the
   one before it ended on.
+- `lines="tape"` and `lines="paper"` aren't brushes: masking tape (a strip
+  per line, with fine crepe wrinkles across it, torn and toothed ends, a
+  little light through it) and torn paper (strips torn from a sheet, the
+  paper's paler, fibrous core showing along each tear). Drawn pixel by
+  pixel from noise and a little light; `color` sets the tape's or paper's.
 - `box` puts one surface behind the whole passage instead (or as well):
-  the same sources, a marker box being marker strokes stacked down it and a
-  pen box the pen scribbling it in. `pad` is its padding, a step of the
+  the same sources, a marker box being marker strokes stacked down it, a
+  pen box the pen scribbling it in, a tape box strips of tape laid down it
+  (overlaps darker), and a paper box a sheet torn on every side. `pad` is its padding, a step of the
   spacing scale (`base`, 1rem, unless you say). Each box is painted to fit
   its element once it comes within a screen of view, stretches while the
   page is resized, and is painted again to fit when the resize stops.
