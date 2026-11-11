@@ -437,6 +437,24 @@
           wrap.remove();
         }
 
+        // a pack: strokes made ahead of time, a sprite and a manifest, recoloured
+        {
+          const { packStrokes } = await import("../../src/strokes.js");
+          const pack = await packStrokes("../strokes/packs/wallcloud-pen/", { color: "#ff0000" });
+          const img = new Image();
+          img.src = await pack[3].url();
+          await img.decode();
+          const cv = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+          const cg = cv.getContext("2d");
+          cg.drawImage(img, 0, 0);
+          const px = cg.getImageData(0, 0, img.width, img.height).data;
+          let red = 0, other = 0;
+          for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200) (px[i] > 200 && px[i + 1] < 40 ? red++ : other++);
+          check("pack: the sprite's rows as strokes, as wide as the manifest says, in the colour asked",
+            pack.length === 26 && img.width === 249 && img.height === 100 && pack[3].left === 40 && red > 1000 && other === 0,
+            `${pack.length} strokes; the 4th ${img.width}×${img.height}, ends ${pack[3].left}px; ${red} red px, ${other} not`);
+        }
+
         let refused = "";
         try { brushStrokes(pen, { scribble: "spiral", steps: 1, variants: 1 }); } catch (e) { refused = e.message; }
         check("scribbles: an unknown style is refused by name", /spiral/.test(refused), refused);

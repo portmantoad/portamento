@@ -3,7 +3,7 @@
 // it. No side effects, so bundles that don't use it leave it out. Docs:
 // README.md (Brush strokes behind text) and docs/plans/text.md.
 import {
-  BUILT_IN_BRUSHES, brushBoxes, brushStrokes, builtInBrush, imageStrokes, loadBrushes, strokeText,
+  BUILT_IN_BRUSHES, brushBoxes, brushStrokes, builtInBrush, imageStrokes, loadBrushes, packStrokes, strokeText,
 } from "./strokes.js";
 import { paperBoxes, paperStrokes, tapeBoxes, tapeStrokes } from "./surfaces.js";
 
@@ -50,6 +50,11 @@ async function makeSet(kind, o) {
     if (!list.length) throw new Error(`portamento: ${kind}="images" needs images="…" (image URLs)`);
     const strokes = await imageStrokes(list);
     // as boxes, their tops and bottoms keep their shape too
+    return kind === "box" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
+  }
+  // a pack: strokes made ahead of time, as a sprite and a manifest
+  if (typeof source === "string" && source.startsWith("pack:")) {
+    const strokes = await packStrokes(source.slice(5), { color: o.color });
     return kind === "box" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
   }
   // surfaces that aren't brushes: masking tape (cream unless a colour's given)

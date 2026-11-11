@@ -1000,6 +1000,16 @@ script tag.
   little light through it) and torn paper (strips torn from a sheet, the
   paper's paler, fibrous core showing along each tear). Drawn pixel by
   pixel from noise and a little light; `color` sets the tape's or paper's.
+- `lines="pack:strokes/inkwash/"` uses a **pack**: strokes made ahead of
+  time (scanned, painted by hand, rendered elsewhere) as one sprite and a
+  `pack.json`: `{ "sprite": "strokes.png", "height": 100, "widths": [143,
+  177, …], "cap": 0.4 }`, each stroke a 100px row as wide as its entry, its
+  ends `cap` of the height that don't stretch (or `"files"`, one image
+  each). With `color` each stroke is a shape filled with that colour, so one
+  pack is any colour. `demo/strokes/packs/` has two, hand-made for Wall
+  Cloud (2013).
+- Strokes reach past the text, and on a narrow screen past the window: give
+  the page `overflow-x: clip` so it doesn't scroll sideways to show them.
 - `box` puts one surface behind the whole passage instead (or as well):
   the same sources, a marker box being marker strokes stacked down it, a
   pen box the pen scribbling it in, a tape box strips of tape laid down it

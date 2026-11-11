@@ -161,6 +161,15 @@ export function brushBoxes(
 ): BoxMaker;
 
 /**
+ * A pack of strokes made ahead of time: `url` is its folder (with a
+ * pack.json) or the manifest. The manifest gives a sprite, each stroke a
+ * `height`-px row as wide as its entry in `widths` (or `files`, one image
+ * each), and `cap`, the share of the height at each end that shouldn't
+ * stretch. With `color`, each stroke is used as a shape and filled with it.
+ */
+export function packStrokes(url: string, options?: { color?: string }): Promise<Stroke[]>;
+
+/**
  * Strokes from images you have: URLs, or { src, cap } where cap is how much
  * of each end, as a share of the image's height, shouldn't stretch (0.12).
  */

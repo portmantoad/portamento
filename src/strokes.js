@@ -243,6 +243,50 @@ export function brushBoxes(brush, { color = "#fff", size, scribble, coverage, se
 }
 
 /**
+ * A pack: a set of strokes made ahead of time (scanned, painted by hand,
+ * rendered elsewhere), as one sprite with a manifest. `url` is the pack's
+ * folder (with a pack.json in it) or the manifest itself:
+ *
+ *   { "name": "…", "sprite": "strokes.png", "height": 100,
+ *     "widths": [143, 177, …], "cap": 0.4 }
+ *
+ * The strokes are the sprite's rows, `height` px each, each as wide as its
+ * entry in `widths`; `cap` is how much of each end, as a share of the
+ * height, is brushy and shouldn't stretch. (Or "files": [{ "src", "width"
+ * }] for one image each.) With `color`, each stroke is used as a shape and
+ * filled with it, so one pack can be any colour.
+ */
+export async function packStrokes(url, { color } = {}) {
+  const at = new URL(url.endsWith(".json") ? url : url.replace(/\/?$/, "/pack.json"), location.href);
+  const pack = await (await fetch(at)).json();
+  const load = async (src) => {
+    const img = new Image();
+    img.src = new URL(src, at).href;
+    await img.decode();
+    return img;
+  };
+  const h = pack.height;
+  const pieces = pack.files
+    ? await Promise.all(pack.files.map(async (f) => ({ img: await load(f.src), x: 0, y: 0, w: f.width })))
+    : await load(pack.sprite).then((sprite) => pack.widths.map((w, i) => ({ img: sprite, x: 0, y: i * h, w })));
+  const ends = Math.round((pack.cap ?? 0.12) * h);
+  return Promise.all(
+    pieces.map(async ({ img, x, y, w }, id) => {
+      const c = canvas(w, h);
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, x, y, w, h, 0, 0, w, h);
+      if (color) {
+        g.globalCompositeOperation = "source-in";
+        g.fillStyle = color;
+        g.fillRect(0, 0, w, h);
+      }
+      const url = await toURL(c);
+      return { id, height: h, ratio: w / h, left: ends, right: ends, ink: inkOf(c), url: () => Promise.resolve(url) };
+    }),
+  );
+}
+
+/**
  * Strokes from images you have, such as Rooster King's: an image URL, or
  * { src, cap } where cap is how much of each end (as a share of the image's
  * height) is brushy and shouldn't stretch.

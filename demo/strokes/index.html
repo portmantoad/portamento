@@ -9,7 +9,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:ital,wght@1,400;1,600&display=swap" />
     <style>
       html { background: #1d1c22; color: #f2efe8; font: 18px/1.55 system-ui, sans-serif; }
-      body { margin: 0; padding: 0 1rem 40vh; }
+      /* strokes reach past the text; on a narrow screen past the window too, so
+         the page mustn't scroll sideways to show their tips */
+      body { margin: 0; padding: 0 1rem 40vh; overflow-x: clip; }
       main { max-width: 38rem; margin: 0 auto; }
       header { min-height: 70vh; display: grid; align-content: end; padding-bottom: 3rem; }
       h1 { font-size: clamp(2.6rem, 9vw, 5rem); line-height: 1; margin: 0 0 1rem; }
@@ -97,6 +99,23 @@
         This paragraph has no line breaks written into it. It wraps wherever the column ends, and each line it
         wraps into is measured, given the stroke closest to its length that the last few lines (here or in the
         poem above) haven't used, and given a new one only if it no longer fits when the column changes.
+      </pt-text>
+
+      <h2>Wall Cloud's strokes</h2>
+      <p class="note">
+        Hand-painted strokes from Wall Cloud (2013), which did this same thing a decade earlier: each line measured,
+        the nearest stroke the lines around it hadn't used, the tips kept and the middle stretched. They come as
+        packs, a sprite of strokes and a small manifest (<code>lines="pack:packs/wallcloud-paint/"</code>), and as
+        shapes they take any colour.
+      </p>
+      <pt-text class="poem" size="lg" lines="pack:packs/wallcloud-paint/" color="#efe8d6" stagger="1.5">
+        the house on the hill had a door that stuck<br />
+        and a window nobody opened<br />
+        we used to say the wind lived there
+      </pt-text>
+      <pt-text class="prose" size="base" lines="pack:packs/wallcloud-pen/" color="#f4d03f">
+        The pen strokes, in yellow: a paragraph with no line breaks written into it, wrapping wherever the column
+        ends, each line on the nearest of twenty-six pen strokes it hasn't just used.
       </pt-text>
 
       <h2>Masking tape and torn paper</h2>

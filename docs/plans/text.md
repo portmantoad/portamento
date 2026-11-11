@@ -121,7 +121,10 @@ A separate module, loaded only when a page uses it:
    photographs of masking tape. Next: a realism pass with Drew's own
    photographs; a trial on Gauntlet looked right (tape over the collages,
    paper beside the missing-cat poster), not adopted yet.
-3. **Packs.** The manifest for prerendered image sets (patina, scans).
+3. **Packs.** Done, early: `packStrokes()` and `lines="pack:…"`, a sprite
+   and a pack.json (or one file per stroke), recolourable. The first two are
+   Drew's hand-made Wall Cloud strokes (pen and paint), in the demo for now,
+   not the library.
 4. **WebGL effects**, for headers and hero images.
 
 ## Still open

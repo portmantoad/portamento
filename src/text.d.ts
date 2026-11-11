@@ -10,8 +10,9 @@ export interface TextOptions {
   leading?: number | string;
   /**
    * Strokes behind each line: a built-in brush ("marker", "crayon", "pen"),
-   * masking tape ("tape") or torn paper ("paper"), a Procreate .brush or
-   * .brushset URL, or "images" (with `images`).
+   * masking tape ("tape") or torn paper ("paper"), a pack of strokes made
+   * ahead of time ("pack:" and its folder), a Procreate .brush or .brushset
+   * URL, or "images" (with `images`).
    */
   lines?: "marker" | "crayon" | "pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
   /**
