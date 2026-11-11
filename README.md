@@ -1109,8 +1109,12 @@ whole number of grid lines:
 - **Spaces** are powers of √φ from 1rem, rounded to the grid (to half rems
   from 4rem up): 0.5rem to 14rem, `--spacing--xs` to `--spacing--10xl`.
 
-`.pt-font-lg` and the rest set a size with its line-height. 1rem is whatever
-html's font-size is (16px unless you set it), so the grid scales with it.
+`.pt-font-lg` and the rest set a size with its line-height. 1rem grows
+gently with the screen, from the reader's own font size (usually 16px) on
+phones to 125% of it (20px) on very wide screens, `clamp(100%, 87.5% +
+0.25vw, 125%)`, so the whole design scales in proportion and a reader's
+bigger font setting makes everything bigger. It leans on the screen width
+only a little, so zoom still works. Set html's font-size to change it.
 The values are worked out with `round()` and `pow()` where the browser has
 them, and given as plain values where it doesn't. It also sets `--pt-grid`,
 so strokes on the page snap to the grid.

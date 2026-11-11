@@ -15,15 +15,20 @@
    portamento's strokes too (--pt-grid). The variables keep the names the
    sites this came from use (--font-size--lg, --font-lh--lg, --spacing--lg).
 
-   Set 1rem with html's font-size as you like (a fixed 16px or 20px, or a
-   fluid size): the grid scales with it. Everything here has zero
-   specificity, so your own rules win.
+   1rem grows gently with the screen, from the reader's own font size (100%,
+   usually 16px) on phones to 125% (20px) on very wide screens, so the whole
+   design, grid and all, scales in proportion, and a reader who has set a
+   bigger size gets everything bigger. It leans on the screen width only a
+   little, so browser zoom still roughly doubles text at 200%. Set html's
+   font-size yourself to change it (a fixed 20px, say): everything here has
+   zero specificity, so your own rules win.
 
    The formulas need round() and pow() (Chrome 125, Safari 15.4, Firefox
    118); before those, the same values, worked out, apply. */
 
 :where(:root) {
-  font-size: 16px;
+  /* the reader's size up to about 800px wide, 125% of it by about 2500px */
+  font-size: clamp(100%, 87.5% + 0.25vw, 125%);
   --pt-grid: 0.25rem;
   --font-scale: 1.27201964951; /* √φ */
   --font-lead: 1.61803398875; /* φ: the leading at the smallest size */
