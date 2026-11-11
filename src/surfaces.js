@@ -88,94 +88,100 @@ function inkOf(c, level = 0.5) {
 
 // ---------------------------------------------------------- masking tape --
 
-const TAPE = "#e9dcb8";
+const TAPE = "#ece6d2";
 
-// One strip of masking tape, drawn onto `g` (premultiplied pixels in
-// `data`): `x0`–`x1` its torn ends, `y0`–`y1` its edges, turned by `slope`
-// (px down per px along), in colour `base`. Pixels it covers get its colour;
-// where it lies over tape already down, the two darken together.
-function tapeStrip(data, W, H, { x0, x1, y0, y1, slope = 0, base, seed }) {
+// One strip of masking tape, drawn into `data`: `x0`–`x1` its ends, `y0`–`y1`
+// its edges, turned by `slope` (px down per px along), in colour `base`.
+// What a strip looks like, from photographs: a pale ivory paper, nearly
+// smooth at reading size, with a fine broken crinkle (the crepe) and soft,
+// uneven mottling where it's thinner and lets a little light through. Its
+// long edges are cut clean, with a faint line of adhesive. Its ends are
+// mostly torn, irregularly, the tear paler and fibrous, with loose fibres
+// past it; now and then one is cut straight. Where it lies over another
+// strip it's darker, and the top strip's edge casts a thin line.
+function tapeStrip(data, W, H, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1 }) {
   const rand = random(seed);
-  const crepe = noise2(seed + 1);
-  const warp = fbm(seed + 2, 3);
-  const mottle = fbm(seed + 3, 3);
+  const crinkle = fbm(seed + 1, 4);
+  const crinkle2 = fbm(seed + 2, 3);
+  const mottle = fbm(seed + 3, 4);
   const grain = noise2(seed + 4);
-  const tearL = fbm(seed + 5, 4);
-  const tearR = fbm(seed + 6, 4);
+  const tears = [fbm(seed + 5, 5), fbm(seed + 6, 5)];
   const fibre = noise2(seed + 7);
-  const crepe2 = noise2(seed + 8);
-  const strength = fbm(seed + 9, 3);
+  const edgeWobble = fbm(seed + 8, 3);
   const width = y1 - y0;
-  // a tear runs across at a slant, with small teeth along it
-  const leanL = (rand() - 0.5) * width * 0.5;
-  const leanR = (rand() - 0.5) * width * 0.5;
-  const tooth = 2 + rand() * 2;
-  const teeth = (y, seedShift) => {
-    const t = (y + seedShift) / tooth;
-    const f = t - Math.floor(t);
-    return (f < 0.5 ? f : 1 - f) * 2; // a sawtooth, 0–1
-  };
-  // where each crepe wrinkle crosses: fine wrinkles run across the tape,
-  // wavering, with a coarser, fainter set among them
-  const crepeAt = (u, v) => {
-    const w = warp(u * 0.012, v * 0.05) * 9;
-    return crepe(u * 0.6 + w, v * 0.09) * 0.7 + crepe2(u * 0.23 + w * 0.6, v * 0.05) * 0.3;
-  };
+  // each end: torn (most of the time), or cut straight across at a slant
+  const ends = [0, 1].map(() => {
+    const cut = rand() < 0.2;
+    return {
+      cut,
+      lean: (rand() - 0.5) * width * (cut ? 0.25 : 0.55),
+      depth: width * (0.08 + rand() * 0.1), // how far the tear wanders
+      rim: (1 + rand() * 1.5) * scale, // the pale torn edge
+    };
+  });
   const cx = (x0 + x1) / 2;
-  const top = Math.max(0, Math.floor(Math.min(y0, y0 + slope * (x0 - cx), y0 + slope * (x1 - cx)) - 4));
-  const bottom = Math.min(H, Math.ceil(Math.max(y1, y1 + slope * (x0 - cx), y1 + slope * (x1 - cx)) + 4));
-  const left = Math.max(0, Math.floor(x0 - width * 0.4 - 8));
-  const right = Math.min(W, Math.ceil(x1 + width * 0.4 + 8));
+  const reach = width * 0.6 + 8 * scale;
+  const top = Math.max(0, Math.floor(Math.min(y0, y0 + slope * (x0 - cx), y0 + slope * (x1 - cx)) - 3));
+  const bottom = Math.min(H, Math.ceil(Math.max(y1, y1 + slope * (x0 - cx), y1 + slope * (x1 - cx)) + 3));
+  const left = Math.max(0, Math.floor(x0 - reach));
+  const right = Math.min(W, Math.ceil(x1 + reach));
+  // an end's position at a point across the strip
+  const endAt = (k, v) => {
+    const e = ends[k];
+    const across = (v - y0) / width - 0.5;
+    if (e.cut) return e.lean * across;
+    return e.lean * across + tears[k](v * 0.045 / scale, k * 5) * e.depth * 2 + tears[k](v * 0.4 / scale, k * 5 + 3) * 1.6 * scale;
+  };
   for (let y = top; y < bottom; y++) {
     for (let x = left; x < right; x++) {
-      // along (u) and across (v) the strip
       const u = x - cx;
       const v = y - slope * u;
-      const fromTop = v - y0;
-      const fromBottom = y1 - v;
-      if (fromTop < -1.5 || fromBottom < -1.5) continue;
-      // the torn ends: slanted, wobbling, toothed
-      const across = (v - y0) / width - 0.5;
-      const endL = x0 + leanL * across + tearL(v * 0.06, 0) * 10 + teeth(v, 0) * 2.2;
-      const endR = x1 + leanR * across + tearR(v * 0.06, 9) * 10 - teeth(v, 7) * 2.2;
-      const inL = x - endL;
-      const inR = endR - x;
-      // fibres stick out of a tear: fine threads, mostly along the tape
+      // the long edges: cut, a hair wavy
+      const wob = edgeWobble(u * 0.01 / scale, 0) * 0.8 * scale;
+      const fromTop = v - (y0 + wob);
+      const fromBottom = y1 + wob - v;
+      if (fromTop < -1 || fromBottom < -1) continue;
+      const inL = x - (x0 + endAt(0, v));
+      const inR = x1 + endAt(1, v) - x;
+      const inEnd = Math.min(inL, inR);
+      const end = ends[inL < inR ? 0 : 1];
       let cover;
-      if (inL < 0 || inR < 0) {
-        const out = -Math.min(inL, inR);
-        if (out > 5) continue;
-        const f = fibre(x * 0.9, v * 0.25);
-        cover = f > 0.72 ? (1 - out / 5) * (f - 0.72) * 3 : 0;
-        if (cover <= 0.02) continue;
+      let pale = 0;
+      if (inEnd < 0) {
+        // past a torn end, a few loose fibres
+        if (end.cut || inEnd < -4 * scale) continue;
+        const f = fibre(x * 0.8 / scale, v * 0.3 / scale);
+        cover = f > 0.7 ? (1 + inEnd / (4 * scale)) * (f - 0.7) * 2.5 : 0;
+        if (cover < 0.03) continue;
+        pale = 1;
       } else {
-        // the long edges: cut clean, a soft pixel wide
-        cover = clamp(Math.min(fromTop, fromBottom) + 0.5, 0, 1);
+        cover = clamp(Math.min(fromTop, fromBottom) + 0.5, 0, 1) * clamp(inEnd + 0.6, 0, 1);
         if (cover <= 0) continue;
+        // the torn edge, paler and fibrous
+        if (!end.cut && inEnd < end.rim) pale = (1 - inEnd / end.rim) * (0.6 + fibre(x * 0.9 / scale, v * 0.9 / scale) * 0.4);
       }
-      // the surface: crepe lit from above left, a little mottling and grain
-      // (faint, and stronger in patches, as crepe is)
-      const slopeX = crepeAt(u + 0.7, v) - crepeAt(u - 0.7, v);
-      const depth = 0.12 + clamp(strength(u * 0.008, v * 0.02) + 0.5, 0, 1) * 0.16;
-      const light = 1 + slopeX * depth + mottle(u * 0.004, v * 0.01) * 0.1 + (grain(x * 0.7, y * 0.7) - 0.5) * 0.04;
-      // the long edges a touch darker, where the tape curls up from the page
-      const edge = 1 - 0.08 * clamp(1 - Math.min(fromTop, fromBottom) / 2.5, 0, 1);
-      // the tape is paper: a little light comes through
-      const alpha = 0.9 * cover;
+      // the surface: a fine broken crinkle running across the tape, faint
+      // mottling, and a little grain
+      // (at reading size it's nearly smooth: the crinkle only just shows)
+      const c = crinkle(u * 0.3 / scale, v * 0.11 / scale) * 0.7 + crinkle2(u * 0.8 / scale, v * 0.3 / scale) * 0.3;
+      const cNext = crinkle((u + 1) * 0.3 / scale, v * 0.11 / scale) * 0.7 + crinkle2((u + 1) * 0.8 / scale, v * 0.3 / scale) * 0.3;
+      const m = mottle(u * 0.01 / scale, v * 0.02 / scale);
+      const light = 1 + (cNext - c) * 0.35 + m * 0.07 + (grain(x * 0.8 / scale, y * 0.8 / scale) - 0.5) * 0.03;
+      // the adhesive's faint line along each long edge
+      const edgeLine = 1 - 0.07 * clamp(1 - Math.min(fromTop, fromBottom) / (1.6 * scale), 0, 1);
+      // thinner where it's mottled lighter: a little more light comes through
+      // (real tape takes on a hint of what's under it; dark text still reads on it)
+      const alpha = cover * clamp(0.84 - m * 0.12, 0.7, 0.92);
       const i = (y * W + x) * 4;
-      const [r, g, b] = [base[0] * light * edge, base[1] * light * edge, base[2] * light * edge];
+      const tone = (ch) => clamp(base[ch] * light * edgeLine * (1 - pale) + 250 * pale * light, 0, 255);
       const under = data[i + 3] / 255;
       if (under > 0) {
-        // over tape already down: the colours multiply, so overlaps darken
-        const m = 0.86;
-        data[i] = clamp(data[i] * (1 - alpha) + r * m * alpha, 0, 255);
-        data[i + 1] = clamp(data[i + 1] * (1 - alpha) + g * m * alpha, 0, 255);
-        data[i + 2] = clamp(data[i + 2] * (1 - alpha) + b * m * alpha, 0, 255);
+        // over a strip already down: darker, and this strip's edge casts a line
+        const shade = 0.9 - 0.12 * clamp(1 - Math.min(fromTop, fromBottom, inEnd) / (2 * scale), 0, 1);
+        for (let ch = 0; ch < 3; ch++) data[i + ch] = data[i + ch] * (1 - alpha) + tone(ch) * shade * alpha;
         data[i + 3] = 255 * (under + alpha * (1 - under));
       } else {
-        data[i] = clamp(r, 0, 255);
-        data[i + 1] = clamp(g, 0, 255);
-        data[i + 2] = clamp(b, 0, 255);
+        for (let ch = 0; ch < 3; ch++) data[i + ch] = tone(ch);
         data[i + 3] = 255 * alpha;
       }
     }
@@ -246,6 +252,8 @@ export function tapeStrokes({ color = TAPE, height = 96, shortest = 1.6, longest
           const pad = H * 0.07;
           const maxSlope = (H * 0.05) / Math.max(W, 1);
           tapeStrip(data, W, H, {
+            // drawn at about twice the size it's shown, as a box is on a sharp screen
+            scale: 2,
             x0: H * 0.3 + rand() * H * 0.15,
             x1: W - H * 0.3 - rand() * H * 0.15,
             y0: pad,
@@ -290,6 +298,7 @@ export function tapeBoxes({ color = TAPE, seed = 1, scale = Math.min(2, globalTh
             for (let r = 0; r < rows; r++) {
               const y0 = step * r + (rand() - 0.5) * tape * 0.08;
               tapeStrip(data, W, H, {
+                scale,
                 x0: rand() * unit * 0.5,
                 x1: W - rand() * unit * 0.5,
                 y0: clamp(y0, 0, H - tape),
