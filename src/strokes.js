@@ -42,10 +42,12 @@ export async function loadBrushes(source) {
  * stamped along the stroke. Every setting is 0 to 1 unless noted:
  *   size          the brush's own thickness, as a share of the line's height.
  *                 From 0.6 up it covers the line in one pass, scaled to fit;
- *                 below that (a pen, a pencil) it scribbles the line in
- *   scribble      how: "along" (rows back and forth, the default), "zigzag",
- *                 "loops", "hatch" (separate marks across), "dashes" (separate
- *                 marks along), a list of these to pick from, or "mixed"
+ *                 below that it keeps its thickness and fills the line in
+ *   scribble      how it fills the line in: "auto" (the default: two or three
+ *                 strokes stacked from 0.25 up, "along" below), "stacked",
+ *                 "along" (rows back and forth), "zigzag", "loops", "hatch"
+ *                 (separate marks across), "dashes" (separate marks along), a
+ *                 list of these to pick from, or "mixed"
  *   coverage      how much of the line behind the text to ink (0.92): the
  *                 brush goes over it again until it's covered, up to a limit
  *   spacing       gap between stamps, as a share of the tip's size
@@ -63,7 +65,7 @@ export async function loadBrushes(source) {
  *                 same texture; otherwise it falls anew with each mark
  */
 export function brush({
-  name = "brush", tip = null, grain = null, invertTip = false, invertGrain = false, size = 1, scribble = "along", coverage = 0.92,
+  name = "brush", tip = null, grain = null, invertTip = false, invertGrain = false, size = 1, scribble = "auto", coverage = 0.92,
   spacing = 0.08, jitter = 0, scatter = 0, follow = 0, randomTurn = false, roundness = 1,
   sizeJitter = 0, opacityJitter = 0, taper = 0.4, endOpacity = 0, grainDepth = 0.5, grainScale = 1, grainFixed = false,
 } = {}) {
@@ -126,7 +128,7 @@ export function brushStrokes(
       const n = strokes.length;
       const stroke = paintedStroke(
         brush, width, height, color, seed * 7919 + n,
-        size ?? brush.settings.size ?? 1, scribble ?? brush.settings.scribble ?? "along",
+        size ?? brush.settings.size ?? 1, scribble ?? brush.settings.scribble ?? "auto",
         coverage ?? brush.settings.coverage ?? 0.92,
       );
       strokes.push({ id: n, ...stroke, ratio: width / height });
@@ -170,10 +172,17 @@ function paintedStroke(brush, width, height, color, seed, size, scribble, covera
   let shape;
   if (!scribbles) shape = sweepPath(width, height, reach);
   else {
-    const styles = [scribble].flat().flatMap((style) => (style === "mixed" ? SCRIBBLES : [style]));
+    // auto: a pen scribbles; a brush between a pen and a marker takes two or
+    // three strokes, stacked
+    const styles = [scribble].flat().flatMap((style) =>
+      style === "mixed" ? SCRIBBLES : style === "auto" ? [size < 0.25 ? "along" : "stacked"] : [style],
+    );
     const style = styles[Math.floor(random(seed + 101)() * styles.length)];
-    if (!SCRIBBLES.includes(style)) throw new Error(`portamento: no "${style}" scribble (${SCRIBBLES.join(", ")})`);
-    shape = scribblePath(width, height, vis, style);
+    if (!SCRIBBLES.includes(style)) throw new Error(`portamento: no "${style}" scribble (auto, mixed, ${SCRIBBLES.join(", ")})`);
+    // how thick a line the tip draws as it moves along: a flat chisel draws a
+    // thinner line than its size
+    const across = turns ? vis : vis * (brush.tall / brush.extent);
+    shape = scribblePath(width, height, vis, style, across);
   }
   let url;
   return {
@@ -181,7 +190,7 @@ function paintedStroke(brush, width, height, color, seed, size, scribble, covera
     left: Math.round(shape.left),
     right: Math.round(shape.right),
     // a pen may go over the line several times; a broad brush rarely needs to
-    url: () => (url ??= toURL(paint(brush, width, height, vis, reach, shape, color, seed, coverage, scribbles ? 5 : 3))),
+    url: () => (url ??= toURL(paint(brush, width, height, vis, reach, shape, color, seed, coverage, !scribbles ? 3 : size < 0.25 ? 5 : 3))),
   };
 }
 
@@ -213,7 +222,7 @@ function sweepPath(width, height, reach) {
   };
 }
 
-const SCRIBBLES = ["along", "zigzag", "loops", "hatch", "dashes"];
+const SCRIBBLES = ["along", "stacked", "zigzag", "loops", "hatch", "dashes"];
 
 // A pen filling the line in. Each style is how a hand moves doing it, with
 // its unevenness: passes that end short or overshoot, rows that drift, gaps.
@@ -222,9 +231,9 @@ const SCRIBBLES = ["along", "zigzag", "loops", "hatch", "dashes"];
 //   loops   cursive loops running along it
 //   hatch   separate marks across it, each a flick of the pen
 //   dashes  separate short marks along it, in staggered rows
-function scribblePath(width, height, pen, style) {
-  const top = height * 0.09 + pen / 2;
-  const bottom = height * 0.91 - pen / 2;
+function scribblePath(width, height, pen, style, across = pen) {
+  const top = height * 0.09 + across / 2;
+  const bottom = height * 0.91 - across / 2;
   const band = Math.max(1, bottom - top);
   const mid = (top + bottom) / 2;
   const margin = pen / 2 + height * 0.03;
@@ -233,6 +242,37 @@ function scribblePath(width, height, pen, style) {
     for (let i = 0; i <= n; i++) out.push(at(from + ((to - from) * i) / n, i / n));
     return out;
   };
+
+  if (style === "stacked") {
+    const ragged = height * 0.14; // how unevenly the strokes start and end
+    const x0 = Math.max(pen * 0.35, height * 0.04);
+    const x1 = width - x0;
+    return {
+      left: x0 + ragged + pen * 1.3,
+      right: x0 + ragged + pen * 1.8,
+      taper: [pen * 1.2, pen * 1.8],
+      strokes(rand) {
+        // enough strokes, overlapping a little, to cover the line top to bottom
+        const count = Math.max(2, Math.round(band / (across * (0.65 + rand() * 0.15))) + 1);
+        const downward = rand() < 0.75; // most hands work down the line
+        const marks = [];
+        for (let i = 0; i < count; i++) {
+          const k = downward ? i : count - 1 - i;
+          const centre = top + (band * k) / (count - 1) + (rand() - 0.5) * across * 0.25;
+          const a = x0 + rand() * ragged;
+          const b = x1 - rand() * ragged * (rand() < 0.15 ? 2 : 1); // one now and then stops short
+          const tilt = (rand() - 0.5) * pen * 0.5;
+          const wave = { a: pen * (0.04 + rand() * 0.06), f: (b - a) / (height * (3 + rand() * 4)), p: rand() * Math.PI * 2 };
+          const mark = line(a, b, Math.max(2, Math.ceil((b - a) / 2)), (x, t) => [
+            x,
+            centre + tilt * (t - 0.5) + wave.a * Math.sin(wave.p + Math.PI * 2 * wave.f * t),
+          ]);
+          marks.push(rand() < 0.88 ? mark : mark.reverse());
+        }
+        return marks;
+      },
+    };
+  }
 
   if (style === "along") {
     const ragged = height * 0.22; // how unevenly the rows end
@@ -254,7 +294,7 @@ function scribblePath(width, height, pen, style) {
         for (let k = 0; k < bursts; k++) {
           const from = x0 + span * k - (k ? span * (0.1 + rand() * 0.15) : 0);
           const to = x0 + span * (k + 1);
-          const rows = Math.max(2, Math.round(band / (pen * (0.55 + rand() * 0.3))) + 1);
+          const rows = Math.max(2, Math.round(band / (across * (0.55 + rand() * 0.3))) + 1);
           const gap = band / (rows - 1);
           const downward = rand() < 0.6;
           const slant = (rand() - 0.5) * gap * 1.6;
@@ -409,7 +449,7 @@ function scribblePath(width, height, pen, style) {
     right: x0 + height * 0.35,
     taper: [pen * 1.5, pen * 2.5],
     strokes(rand) {
-      const rows = Math.max(2, Math.round(band / (pen * (0.6 + rand() * 0.25))) + 1);
+      const rows = Math.max(2, Math.round(band / (across * (0.6 + rand() * 0.25))) + 1);
       const gap = band / (rows - 1);
       const marks = [];
       for (let r = 0; r < rows; r++) {
@@ -783,7 +823,8 @@ function softRound(size) {
 
 // How much of its square a tip fills: extent is its larger side, so tips
 // drawn small in a big square come out the same size as others, and wide is
-// its width, the part that runs along the stroke.
+// its width, the part that runs along the stroke, and tall its height, the
+// thickness of the line it draws.
 function extent(tip) {
   const { width: n } = tip;
   const p = tip.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, n, n).data;
@@ -794,8 +835,12 @@ function extent(tip) {
         x0 = Math.min(x0, x); x1 = Math.max(x1, x);
         y0 = Math.min(y0, y); y1 = Math.max(y1, y);
       }
-  if (x1 < x0) return { extent: 1, wide: 1 };
-  return { extent: clamp(Math.max(x1 - x0, y1 - y0) / n, 0.05, 1), wide: clamp((x1 - x0) / n, 0.02, 1) };
+  if (x1 < x0) return { extent: 1, wide: 1, tall: 1 };
+  return {
+    extent: clamp(Math.max(x1 - x0, y1 - y0) / n, 0.05, 1),
+    wide: clamp((x1 - x0) / n, 0.02, 1),
+    tall: clamp((y1 - y0) / n, 0.02, 1),
+  };
 }
 
 // ------------------------------------------------------------ file formats --

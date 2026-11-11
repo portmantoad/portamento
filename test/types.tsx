@@ -85,6 +85,7 @@ showMarkers({ root: ".page" });
 const marker = brush({ tip: document.createElement("canvas"), spacing: 0.05, taper: 0.4 });
 const painted = brushStrokes(marker, { color: "#fd0", variants: 3 });
 const scribbled = brushStrokes(brush({ size: 0.1, scribble: ["along", "loops"] }), { scribble: "mixed" });
+brushStrokes(brush({ size: 0.4 }), { scribble: ["auto", "stacked"] });
 // @ts-expect-error not a scribble
 brushStrokes(marker, { scribble: "spiral" });
 const fromFile = loadBrushes("brushes/ink.brushset").then((all) => brushStrokes(all[0]));

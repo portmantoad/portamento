@@ -179,11 +179,16 @@
           return inked / (px.length / 4);
         };
         const coverage = [];
-        for (const style of ["along", "zigzag", "loops", "hatch", "dashes"]) coverage.push([style, await behindText(style, undefined), await behindText(style, 0)]);
+        for (const style of ["along", "stacked", "zigzag", "loops", "hatch", "dashes"]) coverage.push([style, await behindText(style, undefined), await behindText(style, 0)]);
         check("scribbles: each style covers the part behind the text (default 0.92)",
           coverage.every(([, c]) => c > 0.85), coverage.map(([n, c]) => `${n} ${Math.round(c * 100)}%`).join(", "));
         check("scribbles: going over again only adds; the sparser styles take more than one pass",
           coverage.every(([, c, one]) => one <= c) && coverage.some(([, c, one]) => one < c - 0.05), coverage.map(([n, , one]) => `${n} ${Math.round(one * 100)}%`).join(", "));
+        // auto: by size, a pen scribbles along and a crayon-sized brush stacks
+        const autoOf = (size) => brushStrokes(brush({ size }), { steps: 1, variants: 1 })[0];
+        const [thin, crayon] = [autoOf(0.1), autoOf(0.4)];
+        check("auto: a pen scribbles, a crayon-sized brush stacks two or three strokes",
+          thin.left !== crayon.left && (await crayon.url()).startsWith("blob:"), `pen ends ${thin.left}px, crayon ends ${crayon.left}px`);
         let refused = "";
         try { brushStrokes(pen, { scribble: "spiral", steps: 1, variants: 1 }); } catch (e) { refused = e.message; }
         check("scribbles: an unknown style is refused by name", /spiral/.test(refused), refused);

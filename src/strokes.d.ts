@@ -1,9 +1,10 @@
 /**
- * How a pen fills a line in: rows back and forth along it, leaning passes
- * up and down, cursive loops, separate marks across it, or separate marks
- * along it.
+ * How a brush thinner than the line fills it in: two or three separate
+ * strokes along it, stacked; rows back and forth along it; leaning passes up
+ * and down; cursive loops; separate marks across it; or separate marks along
+ * it.
  */
-export type Scribble = "along" | "zigzag" | "loops" | "hatch" | "dashes";
+export type Scribble = "stacked" | "along" | "zigzag" | "loops" | "hatch" | "dashes";
 
 /** A brush, ready to paint strokes with. Made by `brush()` or `loadBrushes()`. */
 export interface Brush {
@@ -13,6 +14,8 @@ export interface Brush {
   extent: number;
   /** what share of its square the tip fills along the stroke */
   wide: number;
+  /** what share of its square the tip fills across the stroke: the line's thickness */
+  tall: number;
 }
 
 /** One stroke a line can be given. */
@@ -42,8 +45,11 @@ export interface BrushOptions {
    * up it covers a line in one pass; below, it scribbles the line in
    */
   size?: number;
-  /** how it scribbles ("along"); a list is picked from per stroke */
-  scribble?: Scribble | "mixed" | Array<Scribble | "mixed">;
+  /**
+   * how it fills the line in: "auto" (stacked from size 0.25 up, along below),
+   * a style, a list to pick from per stroke, or "mixed"
+   */
+  scribble?: Scribble | "auto" | "mixed" | Array<Scribble | "auto" | "mixed">;
   /**
    * how much of the line behind the text to ink, 0–1 (0.92): the brush goes
    * over the line again until it's covered, up to a few times
@@ -103,7 +109,7 @@ export function brushStrokes(
     /** overrides the brush's size */
     size?: number;
     /** overrides the brush's scribble */
-    scribble?: Scribble | "mixed" | Array<Scribble | "mixed">;
+    scribble?: Scribble | "auto" | "mixed" | Array<Scribble | "auto" | "mixed">;
     /** overrides the brush's coverage */
     coverage?: number;
   },

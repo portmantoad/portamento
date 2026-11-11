@@ -81,15 +81,15 @@
       <h2>Painted from a brush</h2>
       <p class="note">
         These strokes are painted in the browser by stamping a brush's tip along a wavering line, with its
-        spacing, jitter, scatter, taper and grain. A broad brush covers a line in one pass; a pen or pencil keeps
-        its own thickness and scribbles the line in, in whichever way you pick. Both brushes here are made up;
-        drop in a Procreate brush to use yours.
+        spacing, jitter, scatter, taper and grain. A broad brush covers a line in one pass; a crayon-sized one
+        takes two or three strokes, stacked; a pen or pencil keeps its own thickness and scribbles the line in,
+        in whichever way you pick. These brushes are made up; drop in a Procreate brush to use yours.
       </p>
       <div class="controls">
         <div class="drop" id="drop">Drop a <code>.brush</code> or <code>.brushset</code> here, or <input type="file" id="file" accept=".brush,.brushset" /></div>
         <label>Brush <select id="pick"></select></label>
         <label>Scribble <select id="scribble">
-          <option>along</option><option>zigzag</option><option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
+          <option>auto</option><option>stacked</option><option>along</option><option>zigzag</option><option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
         </select></label>
         <label>Coverage <input type="range" id="coverage" min="0" max="1" step="0.01" value="0.92" /></label>
         <label>Colour <input type="color" id="color" value="#f4d03f" /></label>
@@ -159,19 +159,21 @@
 
       // a made-up felt pen: a small round tip, a little uneven, that scribbles
       const pen = brush({ name: "Felt pen (made up)", size: 0.1, spacing: 0.1, sizeJitter: 0.1, opacityJitter: 0.15, taper: 0.5, grain: paperGrain(), grainDepth: 0.25 });
+      // a made-up crayon: between the two, so it takes two or three strokes
+      const crayon = brush({ name: "Crayon (made up)", size: 0.38, spacing: 0.04, jitter: 0.03, sizeJitter: 0.1, opacityJitter: 0.2, taper: 0.35, grain: paperGrain(), grainDepth: 0.7, grainScale: 0.6 });
 
       const pick = document.getElementById("pick");
       const scribble = document.getElementById("scribble");
       const coverage = document.getElementById("coverage");
       const color = document.getElementById("color");
-      let brushes = [marker, pen];
+      let brushes = [marker, crayon, pen];
       let undo = [];
       function restroke() {
         undo.forEach((stop) => stop());
         const chosen = brushes[pick.selectedIndex] ?? marker;
         const strokes = brushStrokes(chosen, { color: color.value, seed: pick.selectedIndex + 1, scribble: scribble.value, coverage: +coverage.value });
         undo = [...document.querySelectorAll(".painted")].map((el) => strokeText(el, { strokes }));
-        status.textContent = `${chosen.name}: ${chosen.settings.size < 0.6 ? `scribbles (${scribble.value})` : "one pass"}, coverage ${coverage.value}`;
+        status.textContent = `${chosen.name}: ${chosen.settings.size < 0.6 ? `fills the line in (${scribble.value})` : "one pass"}, coverage ${coverage.value}`;
       }
       function list(next) {
         brushes = next;
@@ -187,8 +189,8 @@
         status.textContent = `reading ${label}…`;
         try {
           const found = await loadBrushes(source);
-          list([marker, pen, ...found]);
-          pick.selectedIndex = found.length ? 2 : 0;
+          list([marker, crayon, pen, ...found]);
+          pick.selectedIndex = found.length ? 3 : 0;
           restroke();
         } catch (error) {
           status.textContent = String(error.message ?? error);
@@ -205,7 +207,7 @@
       };
       document.getElementById("file").onchange = (e) => e.target.files[0] && open(e.target.files[0], e.target.files[0].name);
 
-      list([marker, pen]);
+      list([marker, crayon, pen]);
       // ?brush=url loads one (for local testing with your own brushes)
       if (params.get("brush")) open(params.get("brush"), params.get("brush"));
 

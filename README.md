@@ -1016,13 +1016,23 @@ any program can be added. `brushStrokes` paints `steps` lengths (18) with
 it; `seed` paints the same ones every time.
 
 How a brush covers a line depends on its `size`, its own thickness as a
-share of the line's height. A broad brush (0.6 and up, the default 1) is
-scaled to the line and covers it in one pass. A pen or pencil keeps its
-thickness and scribbles the line in, as a hand would; `scribble` says how:
+share of the line's height:
+
+- A broad brush, a paintbrush or a marker (0.6 and up; the default is 1),
+  is scaled to the line and covers it in one pass.
+- A crayon or a charcoal stick (0.25 to 0.6) keeps its thickness and takes
+  two or three strokes along the line, stacked, each starting and ending
+  raggedly.
+- A pen or pencil (under 0.25) keeps its thickness and scribbles the line
+  in.
+
+That's `scribble: "auto"`, the default; any of these styles can be asked
+for instead:
 
 | `scribble` | |
 |---|---|
-| `along` | rows back and forth along the line, in bursts, joined by tight turns (the default) |
+| `stacked` | separate strokes along the line, stacked to cover it (auto, from 0.25 up) |
+| `along` | rows back and forth along the line, in bursts, joined by tight turns (auto, under 0.25) |
 | `zigzag` | leaning passes up and down |
 | `loops` | cursive loops |
 | `hatch` | separate marks across the line |
@@ -1031,11 +1041,13 @@ thickness and scribbles the line in, as a hand would; `scribble` says how:
 
 Every stroke is uneven in its own way: rows drift and cross, passes end
 short or overshoot, the pressure wavers. Procreate brushes get their size
-from the brush's own size setting, so pens scribble and broad brushes don't.
+from the brush's own size setting, so pens scribble, charcoal stacks, and
+broad brushes take one pass. The rows go by the thickness of line the tip
+draws, so a flat chisel that draws a thin line takes more of them.
 
 So the text stays readable, a brush goes over the line again, as a hand
 would, until `coverage` (0.92) of the part behind the text is inked, up to
-five times for a pen and three for a broad brush. Each mark is its own touch
+five times for a pen and three for stacked strokes or a broad brush. Each mark is its own touch
 of the pen, with the grain falling somewhere new each time, so overlapping
 marks fill each other's gaps. A Procreate brush with its grain's offset
 jitter off keeps the grain fixed to the paper instead (`grainFixed`), and
