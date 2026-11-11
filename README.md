@@ -992,11 +992,17 @@ strokeText(document.querySelector(".poem"), { strokes });
   `"draw"` draws a painted stroke the way the pen made it (see below), and
   `false` shows it as it is. Like the rest, it's off with reduced motion,
   and without scroll timelines the strokes simply show.
+- **The text arrives with the ink.** While a reveal runs, the text is only
+  seen where the stroke has got to (`clipText`, on by default): the
+  element's own text is hidden, though still there to read, select and
+  click, and each line shows a copy of it cut to the line and uncovered as
+  the ink arrives.
 - **Behind the text, not in it.** The strokes sit in a layer at the back of
   the element (which becomes `position: relative` unless it's positioned
-  already). The text isn't touched. `padX` and `padY` (0.45em, 0.3em) are
-  the room around each line; give the lines enough `line-height` that
-  strokes don't touch.
+  already). `padX` and `padY` (0.6em, 0.3em) are the room around each
+  line's text, and a stroke's brushy ends reach out past that, so the text
+  sits on solid ink. Give the lines enough `line-height` that strokes don't
+  touch.
 
 ### Painting strokes from a brush
 
@@ -1061,15 +1067,18 @@ brush's.
 `reveal: "draw"` draws each line's stroke as the pen made it, as the line
 scrolls in: a scribble going back and forth, stacked strokes going down one
 after another, hatch marks landing one by one. The stroke is painted again
-(the same seed paints the same stroke) with a snapshot every so many
-stamps, `frames` of them (12), and the line steps through them on its own
-scroll timeline, like stop-motion: CSS runs it, and the nine-slice still
-fits the stroke to the line. A line's frames are painted when it comes
-within a screen of view, and only where the reveal runs. Image strokes
-have no pen to follow, so they wipe.
+(the same seed paints the same stroke) and cut into about `pieces` pieces
+(24) as the pen goes, at least wherever it turns back after a long run, so
+each piece is the pen moving one way. On the line's own scroll timeline
+each piece is uncovered from where the pen started in it, the way it went,
+one after another, so the ink grows continuously; CSS runs it, and no image
+is swapped mid-scroll. Each piece gets time for the ink it adds, so going
+back over ink that's already down is quick. A line's pieces are painted
+when it comes within a screen of view, and only where the reveal runs.
+Image strokes have no pen to follow, so they wipe.
 
 ```js
-strokeText(poem, { strokes: brushStrokes(pen), reveal: "draw", frames: 16 });
+strokeText(poem, { strokes: brushStrokes(pen), reveal: "draw" });
 ```
 
 ## How it works

@@ -30,11 +30,22 @@ export interface Stroke {
   right: number;
   /** the image's URL (painted strokes are painted the first time it's asked for) */
   url(): Promise<string>;
+  /** how far into each end, in px of the image, the ink is solid enough to sit text on */
+  solid: [number, number];
   /**
-   * painted strokes only: `n` frames (12) of the stroke as the pen made it,
-   * the last the finished stroke
+   * painted strokes only: the stroke cut into about `n` pieces (24) as the pen
+   * made it, in order: each piece's image and box in the stroke's image, where
+   * the pen started and ended in it, and when it's drawn (0 to 1), paced by
+   * the ink it adds
    */
-  frames?(n?: number): Promise<string[]>;
+  film?(n?: number): Promise<Array<{
+    url: string;
+    box: [number, number, number, number];
+    from: [number, number];
+    to: [number, number];
+    start: number;
+    end: number;
+  }>>;
 }
 
 export interface BrushOptions {
@@ -137,7 +148,10 @@ export function strokeText(
   element: HTMLElement,
   options: {
     strokes: Stroke[];
-    /** padding around each line, in em (0.45 and 0.3) */
+    /**
+     * room around each line's text, in em (0.6 and 0.3); a stroke's brushy
+     * ends reach out past it
+     */
     padX?: number;
     padY?: number;
     /** how many lines back a stroke isn't reused (3) */
@@ -148,7 +162,9 @@ export function strokeText(
      * as the pen made it (painted strokes; image strokes wipe)
      */
     reveal?: "wipe" | "fade" | "draw" | false;
-    /** how many steps "draw" takes (12) */
-    frames?: number;
+    /** how many pieces "draw" cuts a stroke into, about (24) */
+    pieces?: number;
+    /** show the text only where the ink has arrived (true; only while a reveal runs) */
+    clipText?: boolean;
   },
 ): () => void;

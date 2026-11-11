@@ -190,74 +190,84 @@
         const [thin, crayon] = [autoOf(0.1), autoOf(0.4)];
         check("auto: a pen scribbles, a crayon-sized brush stacks two or three strokes",
           thin.left !== crayon.left && (await crayon.url()).startsWith("blob:"), `pen ends ${thin.left}px, crayon ends ${crayon.left}px`);
-        // draw: frames of the stroke as it's made, ink only ever added, the last the finished stroke
+        // draw: the stroke cut into pieces as the pen made it, in order, paced
+        // by the ink each adds, and together the finished stroke
         {
           const [s] = brushStrokes(brush({ size: 0.1 }), { steps: 1, variants: 1, shortest: 5, longest: 5, height: 60, color: "#ff0000" });
-          const urls = await s.frames(6);
-          const inks = [];
-          for (const u of urls) {
-            const im = new Image();
-            im.src = u;
-            await im.decode();
-            const cv = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height });
+          const film = await s.film(8);
+          const ordered = film.every((p, i) => p.end > p.start && (!i || Math.abs(p.start - film[i - 1].end) < 1e-9));
+          const fin = await s.url();
+          const im = new Image();
+          im.src = fin;
+          await im.decode();
+          const [W, H] = [im.width, im.height];
+          const inkOf = async (draw) => {
+            const cv = Object.assign(document.createElement("canvas"), { width: W, height: H });
             const cg = cv.getContext("2d");
-            cg.drawImage(im, 0, 0);
-            const px = cg.getImageData(0, 0, im.width, im.height).data;
+            await draw(cg);
+            const px = cg.getImageData(0, 0, W, H).data;
             let ink = 0;
-            for (let i = 3; i < px.length; i += 4) ink += px[i];
-            inks.push(ink);
-          }
-          check("draw: six frames, each with more ink, the last the finished stroke",
-            urls.length === 6 && inks.every((v, i) => !i || v >= inks[i - 1]) && inks[0] < inks[5] * 0.5 && urls[5] === (await s.url()),
-            inks.map((v) => Math.round((v / inks[5]) * 100) + "%").join(" → "));
-
-          // and on the page: each line near view steps through its own frames
-          const p = document.createElement("p");
-          p.className = "text";
-          p.textContent = "A line drawn on as it scrolls in, the way the pen made it, and another under it.";
-          document.body.insertBefore(p, document.getElementById("rk"));
-          strokeText(p, { strokes: brushStrokes(brush({ size: 0.1 }), { color: "#fd0" }), reveal: "draw", frames: 8 });
-          await settled(p);
-          let names = [];
-          for (let i = 0; i < 60; i++) {
-            await wait(100);
-            names = [...p.querySelectorAll(".pt-stroke")].map((l) => getComputedStyle(l).animationName);
-            if (names.every((n) => n.startsWith("pt-stroke-draw-"))) break;
-          }
-          const runs = CSS.supports("animation-timeline: view()") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-          check("draw: lines step through their frames where scroll timelines run, none where not",
-            runs ? names.length > 0 && names.every((n) => n.startsWith("pt-stroke-draw-")) : names.every((n) => n === "none"),
-            `timelines ${runs}, ${names.join(", ")}`);
+            for (let i = 3; i < px.length; i += 4) ink += px[i] > 96 ? 1 : 0;
+            return ink;
+          };
+          const whole = await inkOf((cg) => cg.drawImage(im, 0, 0));
+          const pieced = await inkOf(async (cg) => {
+            for (const p of film) {
+              const pi = new Image();
+              pi.src = p.url;
+              await pi.decode();
+              cg.drawImage(pi, p.box[0], p.box[1]);
+            }
+          });
+          check("draw: pieces in order, paced 0 to 1, together the finished stroke",
+            ordered && Math.abs(film.at(-1).end - 1) < 1e-9 && Math.abs(pieced - whole) / whole < 0.05,
+            `${film.length} pieces, ink ${pieced} of ${whole}px`);
         }
 
-        // and mid-way through its range a line shows a frame partway through
+        // on the page, with room to scroll: a line placed partway through its
+        // range is partway drawn, partway uncovered, its text partway shown
         if (CSS.supports("animation-timeline: view()") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           const before = Object.assign(document.createElement("div"), { style: "height: 150vh" });
           const after = Object.assign(document.createElement("div"), { style: "height: 150vh" });
-          const p = document.createElement("p");
-          p.className = "text";
-          p.textContent = "Partway.";
-          document.body.append(before, p, after);
-          strokeText(p, { strokes: brushStrokes(brush({ size: 0.1 }), { color: "#fd0", seed: 5 }), reveal: "draw", frames: 8 });
-          await settled(p);
-          const line = p.querySelector(".pt-stroke");
-          // its range is cover 4% to 36% (plus up to 6%): put it about 20% through cover
-          const place = () => {
+          const drawn = document.createElement("p");
+          drawn.className = "text";
+          drawn.textContent = "Partway drawn.";
+          const wiped = document.createElement("p");
+          wiped.className = "text";
+          wiped.textContent = "Partway wiped.";
+          document.body.append(before, drawn, wiped, after);
+          strokeText(drawn, { strokes: brushStrokes(brush({ size: 0.1 }), { color: "#fd0", seed: 5 }), reveal: "draw", pieces: 12 });
+          strokeText(wiped, { strokes: rk, reveal: "wipe" });
+          await settled(drawn);
+          await settled(wiped);
+          const dLine = drawn.querySelector(".pt-stroke");
+          const wLine = wiped.querySelector(".pt-stroke");
+          // put a line about `at` of the way through cover
+          const put = (line, at) => {
             const r = line.getBoundingClientRect();
-            const H = innerHeight;
-            document.scrollingElement.scrollTop += r.top - (H - 0.2 * (H + r.height));
+            document.scrollingElement.scrollTop += r.top - (innerHeight - at * (innerHeight + r.height));
           };
-          place();
-          for (let i = 0; i < 60 && !line.style.getPropertyValue("--pt-stroke-draw").startsWith("pt-stroke-draw-"); i++) await wait(100);
-          place();
+          put(dLine, 0.2);
+          for (let i = 0; i < 60 && !dLine.classList.contains("pt-stroke--pieces"); i++) await wait(100);
+          put(dLine, 0.2);
           await wait(300);
-          const shown = getComputedStyle(line).borderImageSource;
-          const finished = line.style.borderImageSource;
-          check("draw: a line partway through its range shows a frame partway through",
-            /blob:/.test(shown) && shown.replace(/"/g, "") !== finished.replace(/"/g, ""),
-            `showing ${shown.slice(-14)}, finished ${finished.slice(-14)}`);
+          const open = [...dLine.querySelectorAll(".pt-stroke-piece")].map((p) => getComputedStyle(p).clipPath);
+          // fully drawn: every inset 0
+          const done = open.filter((c) => /^inset\(/.test(c) && (c.match(/-?[\d.]+/g) || []).every((n) => +n === 0)).length;
+          const textClip = getComputedStyle(dLine.querySelector(".pt-stroke-text")).clipPath;
+          const own = getComputedStyle(dLine).borderImageSource;
+          check("draw: partway through its range, some pieces drawn, the rest to come, the text partway shown",
+            open.length > 2 && done > 0 && done < open.length && /inset/.test(textClip) && own === "none",
+            `${done} of ${open.length} pieces drawn; text ${textClip}; own image ${own}`);
+
+          put(wLine, (0.06 + 0.28) / 2 + 0.03);
+          await wait(300);
+          const wipe = getComputedStyle(wLine).clipPath;
+          const right = parseFloat((/inset\([^ ]+ ([\d.]+)%/.exec(wipe) || [])[1]);
+          check("wipe: partway through its range, partway uncovered (not flipped)",
+            right > 5 && right < 95, `clip ${wipe}`);
           document.scrollingElement.scrollTop = 0;
-          before.remove(); p.remove(); after.remove();
+          before.remove(); drawn.remove(); wiped.remove(); after.remove();
         }
 
         let refused = "";
