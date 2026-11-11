@@ -177,7 +177,7 @@ function tapeStrip(data, W, H, { x0, x1, y0, y1, slope = 0, base, seed, scale = 
       const under = data[i + 3] / 255;
       if (under > 0) {
         // over a strip already down: darker, and this strip's edge casts a line
-        const shade = 0.9 - 0.12 * clamp(1 - Math.min(fromTop, fromBottom, inEnd) / (2 * scale), 0, 1);
+        const shade = 0.955 - 0.05 * clamp(1 - Math.min(fromTop, fromBottom, inEnd) / (1.5 * scale), 0, 1);
         for (let ch = 0; ch < 3; ch++) data[i + ch] = data[i + ch] * (1 - alpha) + tone(ch) * shade * alpha;
         data[i + 3] = 255 * (under + alpha * (1 - under));
       } else {
@@ -308,7 +308,7 @@ export function tapeBoxes({ color = TAPE, seed = 1, scale = Math.min(2, globalTh
                 seed: s + r * 17,
               });
             }
-          }, 0.22),
+          }, 0.12),
         );
         cache.set(key, Object.assign(stroke, { id: `tape-${variant}` }));
       }
