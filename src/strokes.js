@@ -151,8 +151,9 @@ export async function imageStrokes(images, { cap = 0.12 } = {}) {
       await img.decode();
       const h = img.naturalHeight;
       const ends = Math.round((own ?? cap) * h);
-      const solid = Math.round(ends * 0.5);
-      return { id, height: h, ratio: img.naturalWidth / h, left: ends, right: ends, solid: [solid, solid], url: () => Promise.resolve(src) };
+      const c = canvas(img.naturalWidth, h);
+      c.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
+      return { id, height: h, ratio: img.naturalWidth / h, left: ends, right: ends, ink: inkOf(c), url: () => Promise.resolve(src) };
     }),
   );
 }
@@ -197,14 +198,15 @@ function paintedStroke(brush, width, height, color, seed, size, scribble, covera
       const done = run();
       stamps = done.stamped;
       passesUsed = done.passes;
+      stroke.ink = inkOf(done.out);
       return toURL(done.out);
     })());
-  return {
+  const stroke = {
     height,
     left: Math.round(shape.left),
     right: Math.round(shape.right),
-    // how far into each end the ink is solid enough to sit text on
-    solid: [Math.round(shape.left * 0.7), Math.round(shape.right * 0.7)],
+    // where the ink is, until it's painted: a guess from the path
+    ink: { left: shape.left * 0.45, right: width - shape.right * 0.45, top: height * 0.1, bottom: height * 0.9 },
     url: finished,
     // the stroke cut into about `n` pieces as the pen made it, in order, each
     // with where it sits in the image, which way the pen went in it, and when
@@ -229,6 +231,7 @@ function paintedStroke(brush, width, height, color, seed, size, scribble, covera
       return films.get(n);
     },
   };
+  return stroke;
 }
 
 // One pass along the line: a slight slope and two slow waves, as a hand
@@ -744,7 +747,7 @@ const STYLE = `
   border: 0 solid transparent; border-image-repeat: stretch;
 }
 .pt-stroke-piece { position: absolute; background: no-repeat 0 0 / 100% 100%; }
-.pt-stroke-text { position: absolute; inset: 0; overflow: clip; }
+.pt-stroke-text { position: absolute; left: 0; right: 0; overflow: clip; }
 .pt-stroke-copy { position: absolute; margin: 0; padding: 0; -webkit-text-fill-color: currentcolor; }
 /* both ends given: clip-path can't blend into none, it would flip halfway */
 @keyframes pt-stroke-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
@@ -776,6 +779,8 @@ const STYLE = `
       animation-timeline: --pt-stroke-line;
       animation-range: var(--pt-stroke-range);
     }
+    /* keeping pace with the stroke's own wipe or fade */
+    :where([data-pt-stroke-reveal="wipe"], [data-pt-stroke-reveal="fade"]) .pt-stroke-text { animation-timing-function: ease-out; }
   }
 }`;
 
@@ -821,8 +826,12 @@ function filmOf(stroke, n) {
  * Puts a stroke behind each line of an element's text, and does it again
  * when the element changes size. Lines keep their stroke while it still
  * fits, and no line gets a stroke used in the `avoid` lines before it
- * unless nothing else comes close. Each stroke reaches `padX` (em) past its
- * line's text before its brushy end starts.
+ * unless nothing else comes close. Strokes are placed by their ink: with
+ * `padY: "touch"` each line's ink fills its line-height, so lines' strokes
+ * touch (or a number of em above and below the text), and `padX: "auto"`
+ * leaves as much room beside the text as above it (or a number of em).
+ * `stagger` (em) indents lines by a step or two, now and then, text and
+ * stroke together, as Rooster King's poems were set (with clipText only).
  *
  * `reveal` brings each line's stroke in as it scrolls into view: "wipe"
  * uncovers it left to right, "fade" fades it in, "draw" draws it as the pen
@@ -833,7 +842,7 @@ function filmOf(stroke, n) {
  */
 export function strokeText(
   element,
-  { strokes, padX = 0.6, padY = 0.3, avoid = 3, reveal = "wipe", pieces = 24, clipText = true } = {},
+  { strokes, padX = "auto", padY = "touch", stagger = 0, avoid = 3, reveal = "wipe", pieces = 24, clipText = true } = {},
 ) {
   if (!document.getElementById("pt-strokes-style")) {
     const style = document.createElement("style");
@@ -887,10 +896,14 @@ export function strokeText(
     }
     const copy = line.querySelector(".pt-stroke-copy");
     if (copy) {
+      // the copy shows through a window just its own line tall, so the lines
+      // above and below (shifted, if indented) don't show
+      const { band } = state.get(line);
+      Object.assign(copy.parentNode.style, { top: `${band[0] - box.y}px`, height: `${band[1] - band[0]}px` });
       const cs = getComputedStyle(element);
       Object.assign(copy.style, {
-        left: `${parseFloat(cs.paddingLeft) - box.x}px`,
-        top: `${parseFloat(cs.paddingTop) - box.y}px`,
+        left: `${parseFloat(cs.paddingLeft) - (box.x - state.get(line).indent)}px`,
+        top: `${parseFloat(cs.paddingTop) - band[0]}px`,
         width: `${element.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)}px`,
       });
     }
@@ -948,36 +961,65 @@ export function strokeText(
 
   const draw = async () => {
     const current = ++version;
-    const boxes = lines(element, layer, padX, padY);
+    const cs = getComputedStyle(element);
+    const em = parseFloat(cs.fontSize);
+    const lineHeight = cs.lineHeight === "normal" ? em * 1.2 : parseFloat(cs.lineHeight);
+    const contentRight = element.clientWidth - parseFloat(cs.paddingRight);
+    // where each line's ink should be: as tall as the line-height (touching
+    // the next) or padY above and below; as much room beside as above
+    const targets = lines(element, layer).map((row) => {
+      const middle = (row.top + row.bottom) / 2;
+      const [top, bottom] = padY === "touch"
+        ? [middle - lineHeight * 0.53, middle + lineHeight * 0.53]
+        : [row.top - padY * em, row.bottom + padY * em];
+      // the room above the capitals, roughly: the text's own height is about 0.7em
+      const side = padX === "auto" ? Math.max(em * 0.2, (bottom - top - em * 0.7) / 2) : padX * em;
+      const band = [middle - lineHeight / 2, middle + lineHeight / 2];
+      return { row, band, x: row.left - side, y: top, w: row.right - row.left + 2 * side, h: bottom - top };
+    });
     const next = [];
-    boxes.forEach((box, i) => {
+    targets.forEach((t, i) => {
       const recent = next.slice(Math.max(0, i - avoid));
       const kept = chosen[i];
-      next.push(kept && !recent.includes(kept) && miss(kept, box) < Math.log(1.25) ? kept : choose(strokes, box, recent));
+      next.push(kept && !recent.includes(kept) && miss(kept, t) < Math.log(1.25) ? kept : choose(strokes, t, recent));
     });
     const urls = await Promise.all(next.map((s) => s.url()));
     if (current !== version) return;
     chosen = next;
-    while (layer.children.length > boxes.length) layer.lastChild.remove();
-    while (layer.children.length < boxes.length) {
+    while (layer.children.length > targets.length) layer.lastChild.remove();
+    while (layer.children.length < targets.length) {
       const line = document.createElement("span");
       line.className = "pt-stroke";
       if (clipping) line.append(copyText());
       layer.append(line);
     }
-    boxes.forEach((inner, i) => {
+    targets.forEach((t, i) => {
       const s = next[i];
-      const k = inner.h / s.height; // the ends keep their shape: scaled with the height
-      // the brushy ends go past the padding
-      const box = { ...inner, x: inner.x - s.solid[0] * k, w: inner.w + (s.solid[0] + s.solid[1]) * k };
+      const { ink } = s;
+      const W = s.ratio * s.height;
+      // scaled so the ink is as tall as the target, and placed so it lands on it
+      const k = t.h / (ink.bottom - ink.top);
+      // an indent now and then, never past the element's edge nor more than a
+      // fifth of its width, so narrow columns aren't eaten up
+      const r = random(1009 + i)();
+      const steps = !clipping || !stagger || !i ? 0 : r < 0.45 ? 0 : r < 0.8 ? 1 : r < 0.95 ? 2 : 3;
+      const indent = Math.max(0, Math.min(steps * stagger * em, contentRight - t.row.right, element.clientWidth * 0.2));
+      const box = {
+        x: t.x - ink.left * k + indent,
+        y: t.y - ink.top * k,
+        w: t.w + (ink.left + W - ink.right) * k,
+        h: s.height * k,
+      };
       const line = layer.children[i];
       const delay = (i * 37) % 7;
       const range = reveal === "draw" ? [4 + delay, 40 + delay] : [6 + delay, 28 + delay];
       line.style.setProperty("--pt-stroke-range", `cover ${range[0]}% cover ${range[1]}%`);
       line.dataset.stroke = s.id;
+      // where its ink is in the line: top, bottom, left, right
+      line.dataset.ink = [t.y - box.y, t.y + t.h - box.y, ink.left * k, box.w - (W - ink.right) * k].map(Math.round).join(" ");
       const before = state.get(line);
       if (!before || before.stroke !== s) {
-        state.set(line, { stroke: s, box, range, film: null });
+        state.set(line, { stroke: s, box, range, indent, band: t.band, film: null });
         line.classList.remove("pt-stroke--pieces");
         line.querySelectorAll(".pt-stroke-piece").forEach((p) => p.remove());
         const text = line.querySelector(".pt-stroke-text");
@@ -987,7 +1029,7 @@ export function strokeText(
           near.unobserve(line);
           near.observe(line);
         } else if (drawing) line.style.animationName = "pt-stroke-wipe"; // images have no pen to follow
-      } else Object.assign(before, { box, range });
+      } else Object.assign(before, { box, range, indent, band: t.band });
       Object.assign(line.style, {
         left: `${box.x}px`,
         top: `${box.y}px`,
@@ -1019,31 +1061,33 @@ export function strokeText(
   };
 }
 
-// How far a stroke is from a line's length, counting the brushy ends it will
-// reach out past the padding.
-function miss(stroke, box) {
-  const wants = box.w / box.h + (stroke.solid[0] + stroke.solid[1]) / stroke.height;
-  return Math.abs(Math.log(stroke.ratio / wants));
+// How far a stroke is from fitting a line: the image width its ink would need
+// to cover the target at the target's height, against the width it has.
+function miss(stroke, target) {
+  const { ink } = stroke;
+  const W = stroke.ratio * stroke.height;
+  const k = target.h / (ink.bottom - ink.top);
+  const needs = target.w / k + ink.left + (W - ink.right);
+  return Math.abs(Math.log(W / needs));
 }
 
 // The closest stroke in length, passing over the recent ones: a recent one
 // only wins when every other is more than about 1.6 times off.
-function choose(strokes, box, recent) {
+function choose(strokes, target, recent) {
   let best = strokes[0];
   let score = Infinity;
   for (const stroke of strokes) {
-    const off = miss(stroke, box) + (recent.includes(stroke) ? 0.5 : 0);
+    const off = miss(stroke, target) + (recent.includes(stroke) ? 0.5 : 0);
     if (off < score) [best, score] = [stroke, off];
   }
   return best;
 }
 
-// The element's lines of text, as boxes in its padding box: every text
+// The element's lines of text, as rows in its padding box: every text
 // node's line boxes, merged by line, so markup inside the text is fine.
-function lines(element, layer, padX, padY) {
+function lines(element, layer) {
   const base = element.getBoundingClientRect();
   const scale = base.width / element.offsetWidth || 1; // under a scale transform
-  const em = parseFloat(getComputedStyle(element).fontSize);
   const range = document.createRange();
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) =>
@@ -1066,12 +1110,9 @@ function lines(element, layer, padX, padY) {
     }
   }
   rows.sort((a, b) => a.top - b.top || a.left - b.left);
-  return rows.map((r) => ({
-    x: (r.left - base.left) / scale - element.clientLeft - padX * em,
-    y: (r.top - base.top) / scale - element.clientTop - padY * em,
-    w: (r.right - r.left) / scale + 2 * padX * em,
-    h: (r.bottom - r.top) / scale + 2 * padY * em,
-  }));
+  const x = (v) => (v - base.left) / scale - element.clientLeft;
+  const y = (v) => (v - base.top) / scale - element.clientTop;
+  return rows.map((r) => ({ left: x(r.left), right: x(r.right), top: y(r.top), bottom: y(r.bottom) }));
 }
 
 // ---------------------------------------------------------------- helpers --
@@ -1149,6 +1190,25 @@ function extent(tip) {
     wide: clamp((x1 - x0) / n, 0.02, 1),
     tall: clamp((y1 - y0) / n, 0.02, 1),
   };
+}
+
+// Where a stroke's ink is, in px of its image: the first and last columns
+// (across the middle rows) and rows (across the middle columns) that are at
+// least a fifth inked, so a ragged edge counts where it starts to read.
+function inkOf(c) {
+  const { width: W, height: H } = c;
+  const px = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+  const inked = (x, y) => px[(y * W + x) * 4 + 3] > 96;
+  const [y0, y1] = [Math.floor(H * 0.3), Math.ceil(H * 0.7)];
+  const [x0, x1] = [Math.floor(W * 0.3), Math.ceil(W * 0.7)];
+  const col = (x) => { let n = 0; for (let y = y0; y < y1; y++) n += inked(x, y); return n / (y1 - y0); };
+  const row = (y) => { let n = 0; for (let x = x0; x < x1; x += 2) n += inked(x, y); return n / ((x1 - x0) / 2); };
+  let left = 0, right = W, top = 0, bottom = H;
+  while (left < W - 1 && col(left) < 0.2) left++;
+  while (right > left + 1 && col(right - 1) < 0.2) right--;
+  while (top < H - 1 && row(top) < 0.2) top++;
+  while (bottom > top + 1 && row(bottom - 1) < 0.2) bottom--;
+  return { left, right, top, bottom };
 }
 
 // ------------------------------------------------------------ file formats --

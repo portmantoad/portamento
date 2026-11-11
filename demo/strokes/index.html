@@ -16,12 +16,12 @@
       .tag { font: 12px/1.4 ui-monospace, monospace; color: #9cf; }
       code { font: 0.85em ui-monospace, monospace; }
 
-      /* the stroked text: dark on the strokes, lines spaced so they don't touch */
+      /* the stroked text: dark on the strokes, which fill the line-height and touch */
       .poem, .prose {
         font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
         font-style: italic;
         color: #141318;
-        line-height: 2.3;
+        line-height: 1.9;
         margin: 0 0 2.5rem;
       }
       .poem { font-size: 1.25rem; }
@@ -124,7 +124,9 @@
         461, 492, 501, 530, 545, 555, 578, 632, 675, 725, 818, 830, 850, 860, 908, 929, 935, 958, 977, 983, 990,
         1117, 1196, 1322];
       const rk = await imageStrokes(widths.map((w) => `../rooster-king/img/strokes/${w}.png`));
-      for (const el of document.querySelectorAll(".rk")) strokeText(el, { strokes: rk });
+      // poems indented now and then, as Rooster King set them
+      const stagger = (el) => (el.classList.contains("poem") ? 1.5 : 0);
+      for (const el of document.querySelectorAll(".rk")) strokeText(el, { strokes: rk, stagger: stagger(el) });
 
       // a made-up dry marker: a speckled oval tip and a soft paper grain
       // a chisel tip: a tall column of bristles with gaps, so stamping it
@@ -176,7 +178,7 @@
         undo.forEach((stop) => stop());
         const chosen = brushes[pick.selectedIndex] ?? marker;
         const strokes = brushStrokes(chosen, { color: color.value, seed: pick.selectedIndex + 1, scribble: scribble.value, coverage: +coverage.value });
-        undo = [...document.querySelectorAll(".painted")].map((el) => strokeText(el, { strokes, reveal: reveal.value || false }));
+        undo = [...document.querySelectorAll(".painted")].map((el) => strokeText(el, { strokes, reveal: reveal.value || false, stagger: stagger(el) }));
         status.textContent = `${chosen.name}: ${chosen.settings.size < 0.6 ? `fills the line in (${scribble.value})` : "one pass"}, coverage ${coverage.value}`;
       }
       function list(next) {

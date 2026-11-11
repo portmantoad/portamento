@@ -30,8 +30,11 @@ export interface Stroke {
   right: number;
   /** the image's URL (painted strokes are painted the first time it's asked for) */
   url(): Promise<string>;
-  /** how far into each end, in px of the image, the ink is solid enough to sit text on */
-  solid: [number, number];
+  /**
+   * where the ink is in the image, in px: the first and last columns and rows
+   * at least a fifth inked (for a painted stroke, a guess until it's painted)
+   */
+  ink: { left: number; right: number; top: number; bottom: number };
   /**
    * painted strokes only: the stroke cut into about `n` pieces (24) as the pen
    * made it, in order: each piece's image and box in the stroke's image, where
@@ -148,12 +151,19 @@ export function strokeText(
   element: HTMLElement,
   options: {
     strokes: Stroke[];
+    /** room beside each line's text, in em; "auto" (the default) matches the room above it */
+    padX?: number | "auto";
     /**
-     * room around each line's text, in em (0.6 and 0.3); a stroke's brushy
-     * ends reach out past it
+     * "touch" (the default): each line's ink fills its line-height, so lines'
+     * strokes touch; or room above and below the text, in em
      */
-    padX?: number;
-    padY?: number;
+    padY?: number | "touch";
+    /**
+     * indent lines now and then by this many em a step (up to three steps,
+     * never past the edge nor more than a fifth of the width), text and
+     * stroke together; 0 (the default) for none. Needs clipText.
+     */
+    stagger?: number;
     /** how many lines back a stroke isn't reused (3) */
     avoid?: number;
     /**

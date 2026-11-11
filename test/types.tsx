@@ -92,6 +92,9 @@ const fromFile = loadBrushes("brushes/ink.brushset").then((all) => brushStrokes(
 const fromImages = imageStrokes(["a.png", { src: "b.png", cap: 0.2 }]);
 const unstroke: () => void = strokeText(document.body, { strokes: painted, reveal: "fade", avoid: 4 });
 strokeText(document.body, { strokes: painted, reveal: "draw", pieces: 32, clipText: false });
+strokeText(document.body, { strokes: painted, padX: "auto", padY: 0.3, stagger: 2 });
+// @ts-expect-error padY is touch or a number
+strokeText(document.body, { strokes: painted, padY: "auto" });
 const firstFilm = painted[0].film?.(8).then((pieces) => pieces.map((p) => p.end - p.start));
 unstroke();
 // @ts-expect-error a reveal is wipe, fade or false

@@ -129,6 +129,35 @@
         await settled(small);
         fits(small, "inside scale(0.5)");
 
+        // touching: each line's ink meets the next line's
+        {
+          const ls = [...el.querySelectorAll(".pt-stroke")];
+          const ink = ls.map((l) => {
+            const [top, bottom] = l.dataset.ink.split(" ").map(Number);
+            return [parseFloat(l.style.top) + top, parseFloat(l.style.top) + bottom];
+          });
+          const gaps = ink.slice(1).map(([top], i) => Math.round(top - ink[i][1]));
+          check("lines' strokes touch: each line's ink reaches the next's", gaps.every((g) => g <= 0 && g > -12), `gaps ${gaps.join(", ")}px`);
+          // and the room beside the text is about the room above it: from the
+          // ink's left edge to the first letter, against from the ink's top to
+          // the tops of the capitals (about 0.35em above the text's middle)
+          const line = ls[0];
+          const lr = line.getBoundingClientRect();
+          const [inkTop, , inkLeft] = line.dataset.ink.split(" ").map(Number);
+          const range = document.createRange();
+          const first = [...el.childNodes].find((n) => n.nodeType === 3 && n.data.trim());
+          const at = first.data.search(/\S/);
+          range.setStart(first, at);
+          range.setEnd(first, at + 1);
+          const text = range.getClientRects()[0];
+          const em = parseFloat(getComputedStyle(el).fontSize);
+          const above = (text.top + text.bottom) / 2 - 0.35 * em - (lr.top + inkTop);
+          const beside = text.left - (lr.left + inkLeft);
+          check("auto padding: about as much room beside the text as above it",
+            above > 4 && Math.abs(beside - above) < Math.max(6, above * 0.35),
+            `beside ${Math.round(beside)}px, above the capitals ${Math.round(above)}px`);
+        }
+
         // the reveal
         const timelines = CSS.supports("animation-timeline: view()");
         const name = getComputedStyle(wide[0]).animationName;
@@ -268,6 +297,29 @@
             right > 5 && right < 95, `clip ${wipe}`);
           document.scrollingElement.scrollTop = 0;
           before.remove(); drawn.remove(); wiped.remove(); after.remove();
+        }
+
+        // stagger: some lines indented, text and stroke together, inside the
+        // element; each line's text seen only through its own line's window
+        {
+          const p = document.createElement("p");
+          p.className = "text";
+          p.innerHTML = "one line here<br>and another<br>a third<br>and a fourth<br>a fifth<br>and the sixth line";
+          document.body.insertBefore(p, document.getElementById("rk"));
+          strokeText(p, { strokes: rk, stagger: 1.5 });
+          await settled(p);
+          const ls = [...p.querySelectorAll(".pt-stroke")];
+          const shifts = ls.map((l) => Math.round(parseFloat(l.style.left) + parseFloat(l.querySelector(".pt-stroke-copy").style.left)));
+          const lineHeight = parseFloat(getComputedStyle(p).lineHeight);
+          const windows = ls.map((l) => Math.round(parseFloat(l.querySelector(".pt-stroke-text").style.height)));
+          const runs = CSS.supports("animation-timeline: view()") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const inside = ls.every((l) => l.getBoundingClientRect().left >= p.getBoundingClientRect().left - 40);
+          check("stagger: some lines indented, text with them, each seen through its own line",
+            runs
+              ? shifts[0] === 0 && shifts.some((x) => x > 0) && shifts.every((x) => x <= p.clientWidth * 0.2 + 1) && windows.every((h) => Math.abs(h - lineHeight) <= 1) && inside
+              : shifts.length === 0 || shifts.every((x) => x === 0),
+            `text shifted ${shifts.join(", ")}px; windows ${windows.join(", ")}px (line-height ${lineHeight}px)`);
+          p.remove();
         }
 
         let refused = "";

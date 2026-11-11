@@ -997,12 +997,18 @@ strokeText(document.querySelector(".poem"), { strokes });
   element's own text is hidden, though still there to read, select and
   click, and each line shows a copy of it cut to the line and uncovered as
   the ink arrives.
-- **Behind the text, not in it.** The strokes sit in a layer at the back of
-  the element (which becomes `position: relative` unless it's positioned
-  already). `padX` and `padY` (0.6em, 0.3em) are the room around each
-  line's text, and a stroke's brushy ends reach out past that, so the text
-  sits on solid ink. Give the lines enough `line-height` that strokes don't
-  touch.
+- **Placed by their ink.** Each stroke's ink is measured, and it's set so
+  the ink, not the image, lands where it should. By default (`padY:
+  "touch"`) the ink fills each line's line-height, so lines' strokes touch
+  like strips of tape; set the gap with `line-height`. `padX: "auto"` leaves
+  as much room beside the text as above it. Either can be a number of em
+  instead. The strokes sit in a layer at the back of the element (which
+  becomes `position: relative` unless it's positioned already).
+- **Staggered, if you like.** `stagger` (em) indents lines a step or two
+  now and then, text and stroke together, as Rooster King's poems were set:
+  never past the element's edge, and never more than a fifth of its width.
+  It moves each line's copy of the text, so it needs `clipText`; the
+  element's own text stays where it is, for reading and selecting.
 
 ### Painting strokes from a brush
 
