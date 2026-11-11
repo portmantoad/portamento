@@ -184,13 +184,38 @@ function paintedStroke(brush, width, height, color, seed, size, scribble, covera
     const across = turns ? vis : vis * (brush.tall / brush.extent);
     shape = scribblePath(width, height, vis, style, across);
   }
+  // a pen may go over the line several times; a broad brush rarely needs to
+  const passes = !scribbles ? 3 : size < 0.25 ? 5 : 3;
+  const run = (film) => paint(brush, width, height, vis, reach, shape, color, seed, coverage, passes, film);
   let url;
+  let stamps = 0;
+  const films = new Map();
+  const finished = () =>
+    (url ??= (() => {
+      const { out, stamped } = run();
+      stamps = stamped;
+      return toURL(out);
+    })());
   return {
     height,
     left: Math.round(shape.left),
     right: Math.round(shape.right),
-    // a pen may go over the line several times; a broad brush rarely needs to
-    url: () => (url ??= toURL(paint(brush, width, height, vis, reach, shape, color, seed, coverage, !scribbles ? 3 : size < 0.25 ? 5 : 3))),
+    url: finished,
+    // the stroke as it's being drawn, `n` frames of it, the last the finished
+    // stroke: painted again (the same seed paints the same stroke), with a
+    // snapshot every so many stamps
+    frames(n = 12) {
+      if (!films.has(n)) {
+        films.set(n, (async () => {
+          const last = await finished();
+          const film = { every: stamps / n, next: stamps / n, shots: [] };
+          run(film);
+          const shots = await Promise.all(film.shots.slice(0, n - 1).map(toURL));
+          return [...shots, last];
+        })());
+      }
+      return films.get(n);
+    },
   };
 }
 
@@ -489,7 +514,7 @@ function curve(path, a, b, c, d, n) {
 // part behind the text is covered (to `coverage`), each mark its own touch of
 // the pen with the grain wherever it fell that time (unless the grain is
 // fixed to the paper), so overlapping marks fill each other's gaps.
-function paint(brush, width, height, vis, reach, shape, color, seed, coverage, passes) {
+function paint(brush, width, height, vis, reach, shape, color, seed, coverage, passes, film) {
   const s = brush.settings;
   const rand = random(seed);
   const out = canvas(width, height);
@@ -532,6 +557,30 @@ function paint(brush, width, height, vis, reach, shape, color, seed, coverage, p
     w: Math.max(1, Math.round(width - Math.min(shape.left, width * 0.3) - Math.min(shape.right, width * 0.3))),
     h: Math.round(height * 0.6),
   };
+  // a snapshot of the stroke so far: what's down, plus the mark under way with
+  // its grain, in the stroke's colour
+  const snapshot = (box, at) => {
+    const shot = canvas(width, height);
+    const sg = shot.getContext("2d");
+    sg.drawImage(out, 0, 0);
+    const part = canvas(box[2], box[3]);
+    const pg = part.getContext("2d");
+    pg.drawImage(mark, box[0], box[1], box[2], box[3], 0, 0, box[2], box[3]);
+    if (grain) {
+      const pattern = pg.createPattern(brush.texture, "repeat");
+      pattern.setTransform(new DOMMatrix().translate(at[0] - box[0], at[1] - box[1]).scale(grainScale));
+      pg.globalCompositeOperation = "destination-in";
+      pg.fillStyle = pattern;
+      pg.fillRect(0, 0, box[2], box[3]);
+    }
+    sg.drawImage(part, box[0], box[1]);
+    sg.globalCompositeOperation = "source-in";
+    sg.fillStyle = color;
+    sg.fillRect(0, 0, width, height);
+    return shot;
+  };
+  let stamped = 0;
+
   const covered = () => {
     const px = g.getImageData(core.x, core.y, core.w, core.h).data;
     let inked = 0;
@@ -560,6 +609,8 @@ function paint(brush, width, height, vis, reach, shape, color, seed, coverage, p
       m.setTransform(1, 0, 0, 1, 0, 0);
       m.globalCompositeOperation = "source-over";
       m.clearRect(...box);
+      // where the grain falls for this touch of the pen
+      const at = s.grainFixed ? paper : [rand() * 512, rand() * 512];
 
       const taperIn = Math.min(shape.taper[0], total * 0.35);
       const taperOut = Math.min(shape.taper[1], total * 0.4);
@@ -586,6 +637,11 @@ function paint(brush, width, height, vis, reach, shape, color, seed, coverage, p
           m.rotate(turn + follow * direction + (rand() - 0.5) * scatter);
           m.scale(k, k * roundness);
           m.drawImage(tip, -d / 2, -d / 2);
+          if (film && ++stamped >= film.next) {
+            m.setTransform(1, 0, 0, 1, 0, 0);
+            film.shots.push(snapshot(box, at));
+            film.next += film.every;
+          } else if (!film) stamped++;
         }
         walked += length;
       }
@@ -594,8 +650,7 @@ function paint(brush, width, height, vis, reach, shape, color, seed, coverage, p
 
       // the grain, where it fell for this touch of the pen
       if (grain) {
-        const [gx, gy] = s.grainFixed ? paper : [rand() * 512, rand() * 512];
-        grain.setTransform(new DOMMatrix().translate(gx, gy).scale(grainScale));
+        grain.setTransform(new DOMMatrix().translate(at[0], at[1]).scale(grainScale));
         m.globalCompositeOperation = "destination-in";
         m.fillStyle = grain;
         m.fillRect(...box);
@@ -609,7 +664,7 @@ function paint(brush, width, height, vis, reach, shape, color, seed, coverage, p
   g.globalCompositeOperation = "source-in";
   g.fillStyle = color;
   g.fillRect(0, 0, width, height);
-  return out;
+  return { out, stamped };
 }
 
 // ------------------------------------------------------------------- text --
@@ -631,18 +686,51 @@ const STYLE = `
       animation-range: cover calc(6% + var(--pt-stroke-delay, 0%)) cover calc(28% + var(--pt-stroke-delay, 0%));
     }
     :where([data-pt-stroke-reveal="fade"]) > .pt-stroke-layer > .pt-stroke { animation-name: pt-stroke-fade; }
+    /* draw: the stroke's own frames, as the pen made it, at the pen's pace */
+    :where([data-pt-stroke-reveal="draw"]) > .pt-stroke-layer > .pt-stroke {
+      animation-name: var(--pt-stroke-draw, none);
+      animation-timing-function: linear;
+      animation-range: cover calc(4% + var(--pt-stroke-delay, 0%)) cover calc(36% + var(--pt-stroke-delay, 0%));
+    }
   }
 }`;
+
+// Each painted stroke's frames as keyframes that step its border image
+// through them, made once per stroke and frame count.
+const drawings = new WeakMap();
+let drawSheet = null;
+let drawCount = 0;
+function drawKeyframes(stroke, n) {
+  let byCount = drawings.get(stroke);
+  if (!byCount) drawings.set(stroke, (byCount = new Map()));
+  if (!byCount.has(n)) {
+    byCount.set(n, stroke.frames(n).then((urls) => {
+      if (!drawSheet) {
+        const style = document.createElement("style");
+        style.id = "pt-strokes-draw";
+        document.head.append(style);
+        drawSheet = style.sheet;
+      }
+      const name = `pt-stroke-draw-${++drawCount}`;
+      const steps = urls.map((url, i) => `${(((i + 1) / urls.length) * 100).toFixed(2)}% { border-image-source: url("${url}"); }`);
+      drawSheet.insertRule(`@keyframes ${name} { 0% { border-image-source: none; } ${steps.join(" ")} }`, drawSheet.cssRules.length);
+      return name;
+    }));
+  }
+  return byCount.get(n);
+}
 
 /**
  * Puts a stroke behind each line of an element's text, and does it again
  * when the element changes size. Lines keep their stroke while it still
  * fits, and no line gets a stroke used in the `avoid` lines before it
- * unless nothing else comes close. `reveal` ("wipe", "fade" or false) draws
- * each line's stroke in as it scrolls into view. Returns a function that
- * takes the strokes away.
+ * unless nothing else comes close. `reveal` brings each line's stroke in as
+ * it scrolls into view: "wipe" uncovers it left to right, "fade" fades it in,
+ * "draw" draws it as the pen made it (painted strokes; image strokes wipe),
+ * in `frames` steps; false shows it as it is. Returns a function that takes
+ * the strokes away.
  */
-export function strokeText(element, { strokes, padX = 0.45, padY = 0.3, avoid = 3, reveal = "wipe" } = {}) {
+export function strokeText(element, { strokes, padX = 0.45, padY = 0.3, avoid = 3, reveal = "wipe", frames = 12 } = {}) {
   if (!document.getElementById("pt-strokes-style")) {
     const style = document.createElement("style");
     style.id = "pt-strokes-style";
@@ -659,6 +747,22 @@ export function strokeText(element, { strokes, padX = 0.45, padY = 0.3, avoid = 
   let chosen = [];
   let version = 0;
   let frame = 0;
+
+  // draw: a line's frames are painted when it comes within a screen of view,
+  // and only where the reveal will run
+  const drawing = reveal === "draw" && CSS.supports("animation-timeline: view()") &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const drawn = new WeakMap(); // line → the stroke its frames are for
+  const near = drawing && new IntersectionObserver((entries) => {
+    for (const { target: line, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      near.unobserve(line);
+      const stroke = drawn.get(line);
+      drawKeyframes(stroke, frames).then((name) => {
+        if (drawn.get(line) === stroke) line.style.setProperty("--pt-stroke-draw", name);
+      });
+    }
+  }, { rootMargin: "0px 0px 100% 0px" });
 
   const draw = async () => {
     const current = ++version;
@@ -689,6 +793,14 @@ export function strokeText(element, { strokes, padX = 0.45, padY = 0.3, avoid = 
       const k = box.h / s.height; // the ends keep their shape: scaled with the height
       const line = layer.children[i];
       line.dataset.stroke = s.id;
+      if (drawing && drawn.get(line) !== s) {
+        drawn.set(line, s);
+        if (s.frames) {
+          line.style.setProperty("--pt-stroke-draw", "none");
+          near.unobserve(line);
+          near.observe(line);
+        } else line.style.setProperty("--pt-stroke-draw", "pt-stroke-wipe"); // images have no pen to follow
+      }
       Object.assign(line.style, {
         left: `${box.x}px`,
         top: `${box.y}px`,
@@ -710,6 +822,7 @@ export function strokeText(element, { strokes, padX = 0.45, padY = 0.3, avoid = 
 
   return () => {
     observer.disconnect();
+    if (near) near.disconnect();
     cancelAnimationFrame(frame);
     version++;
     layer.remove();

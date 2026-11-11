@@ -91,9 +91,11 @@ brushStrokes(marker, { scribble: "spiral" });
 const fromFile = loadBrushes("brushes/ink.brushset").then((all) => brushStrokes(all[0]));
 const fromImages = imageStrokes(["a.png", { src: "b.png", cap: 0.2 }]);
 const unstroke: () => void = strokeText(document.body, { strokes: painted, reveal: "fade", avoid: 4 });
+strokeText(document.body, { strokes: painted, reveal: "draw", frames: 16 });
+const firstFrames: Promise<string[]> | undefined = painted[0].frames?.(8);
 unstroke();
 // @ts-expect-error a reveal is wipe, fade or false
 strokeText(document.body, { strokes: painted, reveal: "slide" });
 // @ts-expect-error strokes are required
 strokeText(document.body, {});
-export { fromFile, fromImages, scribbled };
+export { fromFile, fromImages, scribbled, firstFrames };

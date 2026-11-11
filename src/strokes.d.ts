@@ -30,6 +30,11 @@ export interface Stroke {
   right: number;
   /** the image's URL (painted strokes are painted the first time it's asked for) */
   url(): Promise<string>;
+  /**
+   * painted strokes only: `n` frames (12) of the stroke as the pen made it,
+   * the last the finished stroke
+   */
+  frames?(n?: number): Promise<string[]>;
 }
 
 export interface BrushOptions {
@@ -137,7 +142,13 @@ export function strokeText(
     padY?: number;
     /** how many lines back a stroke isn't reused (3) */
     avoid?: number;
-    /** draw each line's stroke in as it scrolls into view ("wipe") */
-    reveal?: "wipe" | "fade" | false;
+    /**
+     * bring each line's stroke in as it scrolls into view: "wipe" (the
+     * default) uncovers it left to right, "fade" fades it in, "draw" draws it
+     * as the pen made it (painted strokes; image strokes wipe)
+     */
+    reveal?: "wipe" | "fade" | "draw" | false;
+    /** how many steps "draw" takes (12) */
+    frames?: number;
   },
 ): () => void;

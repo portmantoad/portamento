@@ -989,6 +989,7 @@ strokeText(document.querySelector(".poem"), { strokes });
   is kept.
 - **Drawn in as it scrolls into view.** `reveal: "wipe"` (the default)
   wipes each line's stroke in left to right, `"fade"` fades and slides it,
+  `"draw"` draws a painted stroke the way the pen made it (see below), and
   `false` shows it as it is. Like the rest, it's off with reduced motion,
   and without scroll timelines the strokes simply show.
 - **Behind the text, not in it.** The strokes sit in a layer at the back of
@@ -1054,6 +1055,22 @@ jitter off keeps the grain fixed to the paper instead (`grainFixed`), and
 its gaps stay. Lower `coverage` for a sparser, more scribbly look; 0 is one
 pass. `size`, `scribble` and `coverage` on `brushStrokes` override the
 brush's.
+
+### Drawing them on
+
+`reveal: "draw"` draws each line's stroke as the pen made it, as the line
+scrolls in: a scribble going back and forth, stacked strokes going down one
+after another, hatch marks landing one by one. The stroke is painted again
+(the same seed paints the same stroke) with a snapshot every so many
+stamps, `frames` of them (12), and the line steps through them on its own
+scroll timeline, like stop-motion: CSS runs it, and the nine-slice still
+fits the stroke to the line. A line's frames are painted when it comes
+within a screen of view, and only where the reveal runs. Image strokes
+have no pen to follow, so they wipe.
+
+```js
+strokeText(poem, { strokes: brushStrokes(pen), reveal: "draw", frames: 16 });
+```
 
 ## How it works
 

@@ -63,7 +63,8 @@
         for (let i = 0; i < 100; i++) {
           await wait(50);
           const strokes = el.querySelectorAll(".pt-stroke");
-          if (strokes.length && [...strokes].every((s) => s.style.borderImageSource.includes("url"))) {
+          // one stroke per line, each with its image: the redraw after a resize has run
+          if (strokes.length === wordLines(el).length && [...strokes].every((s) => s.style.borderImageSource.includes("url"))) {
             await wait(150);
             return [...el.querySelectorAll(".pt-stroke")];
           }
@@ -189,6 +190,76 @@
         const [thin, crayon] = [autoOf(0.1), autoOf(0.4)];
         check("auto: a pen scribbles, a crayon-sized brush stacks two or three strokes",
           thin.left !== crayon.left && (await crayon.url()).startsWith("blob:"), `pen ends ${thin.left}px, crayon ends ${crayon.left}px`);
+        // draw: frames of the stroke as it's made, ink only ever added, the last the finished stroke
+        {
+          const [s] = brushStrokes(brush({ size: 0.1 }), { steps: 1, variants: 1, shortest: 5, longest: 5, height: 60, color: "#ff0000" });
+          const urls = await s.frames(6);
+          const inks = [];
+          for (const u of urls) {
+            const im = new Image();
+            im.src = u;
+            await im.decode();
+            const cv = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height });
+            const cg = cv.getContext("2d");
+            cg.drawImage(im, 0, 0);
+            const px = cg.getImageData(0, 0, im.width, im.height).data;
+            let ink = 0;
+            for (let i = 3; i < px.length; i += 4) ink += px[i];
+            inks.push(ink);
+          }
+          check("draw: six frames, each with more ink, the last the finished stroke",
+            urls.length === 6 && inks.every((v, i) => !i || v >= inks[i - 1]) && inks[0] < inks[5] * 0.5 && urls[5] === (await s.url()),
+            inks.map((v) => Math.round((v / inks[5]) * 100) + "%").join(" → "));
+
+          // and on the page: each line near view steps through its own frames
+          const p = document.createElement("p");
+          p.className = "text";
+          p.textContent = "A line drawn on as it scrolls in, the way the pen made it, and another under it.";
+          document.body.insertBefore(p, document.getElementById("rk"));
+          strokeText(p, { strokes: brushStrokes(brush({ size: 0.1 }), { color: "#fd0" }), reveal: "draw", frames: 8 });
+          await settled(p);
+          let names = [];
+          for (let i = 0; i < 60; i++) {
+            await wait(100);
+            names = [...p.querySelectorAll(".pt-stroke")].map((l) => getComputedStyle(l).animationName);
+            if (names.every((n) => n.startsWith("pt-stroke-draw-"))) break;
+          }
+          const runs = CSS.supports("animation-timeline: view()") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+          check("draw: lines step through their frames where scroll timelines run, none where not",
+            runs ? names.length > 0 && names.every((n) => n.startsWith("pt-stroke-draw-")) : names.every((n) => n === "none"),
+            `timelines ${runs}, ${names.join(", ")}`);
+        }
+
+        // and mid-way through its range a line shows a frame partway through
+        if (CSS.supports("animation-timeline: view()") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          const before = Object.assign(document.createElement("div"), { style: "height: 150vh" });
+          const after = Object.assign(document.createElement("div"), { style: "height: 150vh" });
+          const p = document.createElement("p");
+          p.className = "text";
+          p.textContent = "Partway.";
+          document.body.append(before, p, after);
+          strokeText(p, { strokes: brushStrokes(brush({ size: 0.1 }), { color: "#fd0", seed: 5 }), reveal: "draw", frames: 8 });
+          await settled(p);
+          const line = p.querySelector(".pt-stroke");
+          // its range is cover 4% to 36% (plus up to 6%): put it about 20% through cover
+          const place = () => {
+            const r = line.getBoundingClientRect();
+            const H = innerHeight;
+            document.scrollingElement.scrollTop += r.top - (H - 0.2 * (H + r.height));
+          };
+          place();
+          for (let i = 0; i < 60 && !line.style.getPropertyValue("--pt-stroke-draw").startsWith("pt-stroke-draw-"); i++) await wait(100);
+          place();
+          await wait(300);
+          const shown = getComputedStyle(line).borderImageSource;
+          const finished = line.style.borderImageSource;
+          check("draw: a line partway through its range shows a frame partway through",
+            /blob:/.test(shown) && shown.replace(/"/g, "") !== finished.replace(/"/g, ""),
+            `showing ${shown.slice(-14)}, finished ${finished.slice(-14)}`);
+          document.scrollingElement.scrollTop = 0;
+          before.remove(); p.remove(); after.remove();
+        }
+
         let refused = "";
         try { brushStrokes(pen, { scribble: "spiral", steps: 1, variants: 1 }); } catch (e) { refused = e.message; }
         check("scribbles: an unknown style is refused by name", /spiral/.test(refused), refused);
