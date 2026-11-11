@@ -1,0 +1,123 @@
+# Plan: text treatments
+
+What portamento does to text beyond laying it out: surfaces behind it
+(strokes behind each line, a box behind a passage) and effects on it (WebGL,
+on headers, and on hero images too). Agreed November 2026; nothing here is
+built yet except the stroke engine in `src/strokes.js`.
+
+## Decisions so far
+
+- **One element**, `<pt-text>`, with the treatments as attributes, since they
+  combine (a header can have strokes and an effect). Svelte and React get the
+  same options, as everything else in portamento does.
+- **It's part of the type scale.** `size="lg"` sets the font size and
+  line-height from `typography.css`; `leading` adds grid lines to the
+  line-height. **Lines add leading by default** (two grid lines, 0.5rem, as
+  the demo does by hand), so touching strokes have room.
+- **Torn paper and masking tape** are the surfaces to make next, for lines
+  and boxes, if they can be made to look real (see below).
+- **The WebGL engine is for hero images too**, not just headers.
+- **patina only as prerendered images.** Its renders are very high quality
+  and take minutes each, so patina output comes in as image sets, never
+  rendered in the page.
+
+## The element
+
+```html
+<pt-text size="lg" lines="pen" reveal="draw" stagger="1.5">…</pt-text>
+<pt-text size="base" box="tape" pad="sm">…</pt-text>
+<pt-text size="6xl" effect="ink-bleed" lines="marker">…</pt-text>
+```
+
+- `size`: a step of the type scale (`xs` … `8xl`).
+- `leading`: grid lines added to the line-height (`+2`); lines default to +2.
+- `lines`: a surface behind each line. `box`: a surface behind the passage.
+  Either takes a built-in (`marker`, `crayon`, `pen`, `tape`, `paper`), a
+  brush file (`brushes/ink.brushset`, with `pick` for one brush in a set),
+  or images (`images="…"`, or a pack).
+- `pad`: a box's padding from the spacing scale, so its edges are on the
+  grid.
+- Everything the stroke engine takes already: `color`, `scribble`,
+  `coverage`, `reveal`, `pieces`, `stagger`, `grid`, `clip-text`, `seed`.
+- Strokes with the same source and colour are one set for the page: painted
+  once, and the no-repeat rule runs across the page.
+- Importing `portamento/strokes` defines it; `dist/strokes.js` for a script
+  tag.
+
+## Surfaces: lines and boxes are one engine
+
+A box is a tall line. Everything the line strokes do carries over: painted
+paths (a box fill is "along" with more rows, or "stacked" with more
+strokes), measuring the ink, picking by proportion with no repeats, the
+reveals and the text arriving with the ink, the grid. What's new is the
+nine-slice in two directions: corners and edges fixed, the middle
+stretched.
+
+Sources, all making nine-sliceable images:
+
+- **Brushes**: the built-ins and Procreate files, as now.
+- **Images**: your own, or a prerendered **pack** (patina output, scans): a
+  folder of images and a small manifest (caps, and the ink bounds, which can
+  be measured as now). `lines="pack:inkwash/"`.
+- **Generators**: torn paper and masking tape first; a pencil outline that
+  overshoots its corners, hatch and halftone fills later.
+
+### Making tape and paper look real
+
+Painted in canvas, like the strokes, from noise and a little lighting:
+
+- **Masking tape**: warm cream, slightly translucent, so what's behind shows
+  a little. Crepe texture: fine wrinkles running across the tape, from
+  noise stretched one way, lit so they read as relief. Now and then a larger
+  crease, a light and dark pair. Torn ends: small serrated teeth with loose
+  fibres, as masking tape tears. Edges a touch darker; where strips overlap,
+  darker (they multiply); a soft shadow underneath. A strip per line, turned
+  a degree or so; for a box, strips side by side, or a sheet held at the
+  corners.
+- **Torn paper**: a paper colour and grain (fibres). The torn edge: a noisy,
+  fractal outline, and a thin lighter rim of fuzzy fibres where the tear
+  shows the paper's core. A soft shadow; a little crumple, optionally, lit
+  from a height map. Lines as torn strips (ransom-note collage); boxes as a
+  torn sheet.
+- **Turned slightly**: a strip turned a degree needs the line element
+  rotated (the nine-slice can't rotate), and a choice of whether the text
+  turns with it.
+- **Judging realism**: side by side with photographs of real tape and torn
+  paper (yours, or scans), and against a patina render of the same thing.
+  If procedural can't get close enough, the fallback is a pack of
+  prerendered strips and sheets.
+
+## Effects: WebGL, for headers and hero images
+
+A separate module, loaded only when a page uses it:
+
+- **One shared WebGL context** for every effect on the page (browsers cap
+  how many a page may have), drawing into each element's box.
+- **Text stays text**: the header remains in the page for reading, selecting
+  and search; the canvas is decoration over it, `aria-hidden`. Text gets
+  into a texture by drawing it with the same font; images come in as they
+  are.
+- **Driven by scroll**: the same timelines and reveal words as everything
+  else, read from the element's own scroll-driven animation each frame, only
+  while it's on screen.
+- **Fallback**: no WebGL, or reduced motion, shows the plain header or image.
+- **First effects**: to choose (ink bleed, displacement, a print or halftone
+  look, chromatic shifts). patina's looks come in as prerendered images, not
+  shaders.
+
+## Build order
+
+1. **The element, sizes, lines.** `<pt-text>` wrapping the stroke engine;
+   `size` and `leading` (lines +2 by default); built-in marker, crayon and
+   pen; page-wide stroke sets; Svelte and React.
+2. **Boxes.** The two-way nine-slice; brush fills; then masking tape and torn
+   paper, for lines and boxes, with a realism pass against photographs. Try
+   boxes on the Gauntlet page, whose passages are in plain grey boxes now.
+3. **Packs.** The manifest for prerendered image sets (patina, scans).
+4. **WebGL effects**, for headers and hero images.
+
+## Still open
+
+- Which header and hero-image effects to make first.
+- Whether text on a turned tape or paper strip turns with it.
+- Reference photographs of tape and torn paper to judge against.
