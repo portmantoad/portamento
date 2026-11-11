@@ -2,8 +2,9 @@
 
 What portamento does to text beyond laying it out: surfaces behind it
 (strokes behind each line, a box behind a passage) and effects on it (WebGL,
-on headers, and on hero images too). Agreed November 2026; nothing here is
-built yet except the stroke engine in `src/strokes.js`.
+on headers, and on hero images too). Agreed November 2026. Step 1 is built:
+`<pt-text>` in `src/text.js` (sizes, leading, lines, built-in brushes,
+page-wide sets, Svelte and React), on the stroke engine in `src/strokes.js`.
 
 ## Decisions so far
 
@@ -41,8 +42,10 @@ built yet except the stroke engine in `src/strokes.js`.
   `coverage`, `reveal`, `pieces`, `stagger`, `grid`, `clip-text`, `seed`.
 - Strokes with the same source and colour are one set for the page: painted
   once, and the no-repeat rule runs across the page.
-- Importing `portamento/strokes` defines it; `dist/strokes.js` for a script
-  tag.
+- Importing `portamento/text` defines it; `dist/text.js` for a script tag.
+  (`portamento/strokes` stays the engine underneath, for doing it by hand.)
+- `brush-size` is the brush's own thickness (the engine's `size`), since
+  `size` is the type size here.
 
 ## Surfaces: lines and boxes are one engine
 
@@ -107,9 +110,9 @@ A separate module, loaded only when a page uses it:
 
 ## Build order
 
-1. **The element, sizes, lines.** `<pt-text>` wrapping the stroke engine;
-   `size` and `leading` (lines +2 by default); built-in marker, crayon and
-   pen; page-wide stroke sets; Svelte and React.
+1. **The element, sizes, lines.** Done: `<pt-text>` wrapping the stroke
+   engine; `size` and `leading` (lines +2 by default); built-in marker,
+   crayon and pen; page-wide stroke sets; Svelte and React.
 2. **Boxes.** The two-way nine-slice; brush fills; then masking tape and torn
    paper, for lines and boxes, with a realism pass against photographs. Try
    boxes on the Gauntlet page, whose passages are in plain grey boxes now.

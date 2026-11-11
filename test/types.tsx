@@ -5,7 +5,9 @@ import * as Svelte from "portamento/svelte";
 import { initScrollFallback } from "portamento/fallback";
 import { keepPlaceOnResize } from "portamento/anchor";
 import { showMarkers } from "portamento/markers";
-import { brush, brushStrokes, imageStrokes, loadBrushes, strokeText } from "portamento/strokes";
+import { brush, brushStrokes, builtInBrush, imageStrokes, loadBrushes, strokeText } from "portamento/strokes";
+import { text, TEXT_KEYS } from "portamento/text";
+import { Text } from "portamento/react";
 import { defineWidths as defineElementWidths } from "portamento/elements";
 
 defineWidths({ phone: 700 });
@@ -104,3 +106,18 @@ strokeText(document.body, { strokes: painted, reveal: "slide" });
 // @ts-expect-error strokes are required
 strokeText(document.body, {});
 export { fromFile, fromImages, scribbled, firstFilm };
+
+const handle = text(document.body, { size: "lg", lines: "pen", reveal: "draw", stagger: 1.5, leading: "+2" });
+handle.update({ size: "xl", lines: "brushes/ink.brushset", pick: "Real_Ink_13" });
+handle.destroy();
+// @ts-expect-error not a step of the scale
+text(document.body, { size: "huge" });
+const ptText: HTMLElement = document.createElement("pt-text");
+const keys: readonly string[] = TEXT_KEYS;
+const pen = builtInBrush("pen");
+// @ts-expect-error not a built-in
+builtInBrush("quill");
+const stopped = strokeText(document.body, { strokes: brushStrokes(pen), before: async () => [] });
+const settledP: Promise<void> = stopped.ready;
+const reactText = <Text as="p" size="lg" lines="crayon" color="#fd0" className="poem">a line</Text>;
+export { ptText, keys, settledP, reactText };

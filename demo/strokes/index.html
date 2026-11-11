@@ -25,11 +25,9 @@
         color: #141318;
         margin: 0 0 2.5rem;
       }
-      /* on the type scale; line-heights a couple of grid lines looser than the
-         scale's own, to give the touching strokes room */
-      .poem { font-size: var(--font-size--lg); line-height: calc(var(--font-lh--lg) + 0.5rem); }
-      .prose { font-size: var(--font-size--base); line-height: calc(var(--font-lh--base) + 0.5rem); }
-      .stroke-me { color: #141318; display: inline; line-height: 1.5; }
+      /* size and line-height come from <pt-text>: the type scale, plus two grid
+         lines of leading for the strokes */
+      .title { color: #141318; }
 
       /* ?ids shows which stroke each line got */
       .show-ids .pt-stroke::after {
@@ -53,20 +51,31 @@
     <main>
       <header>
         <p class="tag">portamento/strokes</p>
-        <h1><span class="stroke-me" id="title">Strokes behind each line</span></h1>
+        <h1><pt-text class="title" lines="marker" color="#f2efe8" reveal="none" seed="99">Strokes behind each line</pt-text></h1>
         <p class="note">
           Every line of text gets its own brush stroke, picked by how long the line is, and never the
           same stroke as the lines just before it. Resize the window: the text rewraps and the strokes follow.
+          It's all <code>&lt;pt-text&gt;</code>: <code>size</code> from the type scale, <code>lines</code> for the strokes.
           <a href="?ids" style="color:#9cf">Show which stroke each line got.</a>
         </p>
       </header>
 
       <h2>Rooster King's strokes</h2>
       <p class="note">
-        The 43 marker strokes from Rooster King, as images. Each is drawn as a nine-slice, so its brushy ends
-        keep their shape and only the middle stretches.
+        The 43 marker strokes from Rooster King, as images (<code>lines="images" images="…"</code>). Each is drawn
+        as a nine-slice, so its brushy ends keep their shape and only the middle stretches. The poem is indented
+        now and then, as Rooster King set its poems (<code>stagger="1.5"</code>).
       </p>
-      <p class="poem rk">
+      <pt-text class="poem rk" size="lg" lines="images" stagger="1.5" images="
+          ../rooster-king/img/strokes/80.png ../rooster-king/img/strokes/98.png ../rooster-king/img/strokes/115.png ../rooster-king/img/strokes/139.png ../rooster-king/img/strokes/164.png
+          ../rooster-king/img/strokes/205.png ../rooster-king/img/strokes/257.png ../rooster-king/img/strokes/260.png ../rooster-king/img/strokes/265.png ../rooster-king/img/strokes/266.png
+          ../rooster-king/img/strokes/289.png ../rooster-king/img/strokes/303.png ../rooster-king/img/strokes/317.png ../rooster-king/img/strokes/329.png ../rooster-king/img/strokes/375.png
+          ../rooster-king/img/strokes/377.png ../rooster-king/img/strokes/386.png ../rooster-king/img/strokes/400.png ../rooster-king/img/strokes/442.png ../rooster-king/img/strokes/461.png
+          ../rooster-king/img/strokes/492.png ../rooster-king/img/strokes/501.png ../rooster-king/img/strokes/530.png ../rooster-king/img/strokes/545.png ../rooster-king/img/strokes/555.png
+          ../rooster-king/img/strokes/578.png ../rooster-king/img/strokes/632.png ../rooster-king/img/strokes/675.png ../rooster-king/img/strokes/725.png ../rooster-king/img/strokes/818.png
+          ../rooster-king/img/strokes/830.png ../rooster-king/img/strokes/850.png ../rooster-king/img/strokes/860.png ../rooster-king/img/strokes/908.png ../rooster-king/img/strokes/929.png
+          ../rooster-king/img/strokes/935.png ../rooster-king/img/strokes/958.png ../rooster-king/img/strokes/977.png ../rooster-king/img/strokes/983.png ../rooster-king/img/strokes/990.png
+          ../rooster-king/img/strokes/1117.png ../rooster-king/img/strokes/1196.png ../rooster-king/img/strokes/1322.png">
         the house on the hill had a door that stuck<br />
         and a window nobody opened<br />
         we used to say the wind lived there<br />
@@ -74,134 +83,94 @@
         it did not<br />
         it was only my uncle, practising the trumpet<br />
         badly, and with tremendous feeling
-      </p>
-      <p class="prose rk">
+      </pt-text>
+      <pt-text class="prose rk" size="base" lines="images" images="
+          ../rooster-king/img/strokes/80.png ../rooster-king/img/strokes/98.png ../rooster-king/img/strokes/115.png ../rooster-king/img/strokes/139.png ../rooster-king/img/strokes/164.png
+          ../rooster-king/img/strokes/205.png ../rooster-king/img/strokes/257.png ../rooster-king/img/strokes/260.png ../rooster-king/img/strokes/265.png ../rooster-king/img/strokes/266.png
+          ../rooster-king/img/strokes/289.png ../rooster-king/img/strokes/303.png ../rooster-king/img/strokes/317.png ../rooster-king/img/strokes/329.png ../rooster-king/img/strokes/375.png
+          ../rooster-king/img/strokes/377.png ../rooster-king/img/strokes/386.png ../rooster-king/img/strokes/400.png ../rooster-king/img/strokes/442.png ../rooster-king/img/strokes/461.png
+          ../rooster-king/img/strokes/492.png ../rooster-king/img/strokes/501.png ../rooster-king/img/strokes/530.png ../rooster-king/img/strokes/545.png ../rooster-king/img/strokes/555.png
+          ../rooster-king/img/strokes/578.png ../rooster-king/img/strokes/632.png ../rooster-king/img/strokes/675.png ../rooster-king/img/strokes/725.png ../rooster-king/img/strokes/818.png
+          ../rooster-king/img/strokes/830.png ../rooster-king/img/strokes/850.png ../rooster-king/img/strokes/860.png ../rooster-king/img/strokes/908.png ../rooster-king/img/strokes/929.png
+          ../rooster-king/img/strokes/935.png ../rooster-king/img/strokes/958.png ../rooster-king/img/strokes/977.png ../rooster-king/img/strokes/983.png ../rooster-king/img/strokes/990.png
+          ../rooster-king/img/strokes/1117.png ../rooster-king/img/strokes/1196.png ../rooster-king/img/strokes/1322.png">
         This paragraph has no line breaks written into it. It wraps wherever the column ends, and each line it
-        wraps into is measured, given the stroke closest to its length that the last few lines haven't used, and
-        given a new one only if it no longer fits when the column changes.
-      </p>
+        wraps into is measured, given the stroke closest to its length that the last few lines (here or in the
+        poem above) haven't used, and given a new one only if it no longer fits when the column changes.
+      </pt-text>
 
       <h2>Painted from a brush</h2>
       <p class="note">
         These strokes are painted in the browser by stamping a brush's tip along a wavering line, with its
-        spacing, jitter, scatter, taper and grain, and drawn on as you scroll, the way the pen made them. A broad brush covers a line in one pass; a crayon-sized one
-        takes two or three strokes, stacked; a pen or pencil keeps its own thickness and scribbles the line in,
-        in whichever way you pick. These brushes are made up; drop in a Procreate brush to use yours.
+        spacing, jitter, scatter, taper and grain, and drawn on as you scroll, the way the pen made them. A
+        broad brush covers a line in one pass; a crayon-sized one takes two or three strokes, stacked; a pen or
+        pencil keeps its own thickness and scribbles the line in, in whichever way you pick. The marker, crayon
+        and pen are built in; drop in a Procreate brush to use yours.
       </p>
       <div class="controls">
         <div class="drop" id="drop">Drop a <code>.brush</code> or <code>.brushset</code> here, or <input type="file" id="file" accept=".brush,.brushset" /></div>
-        <label>Brush <select id="pick"></select></label>
+        <label>Brush <select id="pick">
+          <option value="marker">marker</option><option value="crayon">crayon</option><option value="pen">pen</option>
+        </select></label>
         <label>Scribble <select id="scribble">
           <option>auto</option><option>stacked</option><option>along</option><option>zigzag</option><option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
         </select></label>
         <label>Reveal <select id="reveal">
-          <option>draw</option><option>wipe</option><option>fade</option><option value="">none</option>
+          <option>draw</option><option>wipe</option><option>fade</option><option>none</option>
         </select></label>
         <label>Coverage <input type="range" id="coverage" min="0" max="1" step="0.01" value="0.92" /></label>
         <label>Colour <input type="color" id="color" value="#f4d03f" /></label>
       </div>
       <p id="status"></p>
-      <p class="poem painted">
+      <pt-text class="poem painted" size="lg" lines="marker" color="#f4d03f" reveal="draw" stagger="1.5">
         a list of things the sea returned<br />
         one shoe, the left<br />
         a postcard with the stamp still on<br />
         most of a boat
-      </p>
-      <p class="prose painted">
+      </pt-text>
+      <pt-text class="prose painted" size="base" lines="marker" color="#f4d03f" reveal="draw">
         Each stroke is made once, the first time a line needs that length, and kept. The set has eighteen
         lengths and four different strokes at each, so a page of lines can run a long way before you would
         ever see the same one twice. Nothing here is a picture of a stroke made in advance: change the brush
         or the colour and they are all painted again.
-      </p>
+      </pt-text>
     </main>
 
     <script type="module">
-      import { brush, brushStrokes, imageStrokes, loadBrushes, strokeText } from "../../src/strokes.js";
+      import "../../src/text.js";
+      import { loadBrushes } from "../../src/strokes.js";
 
       const params = new URLSearchParams(location.search);
       if (params.has("ids")) document.body.classList.add("show-ids");
       const status = document.getElementById("status");
+      const painted = [...document.querySelectorAll(".painted")];
+      const [pick, scribble, reveal, coverage, color] = ["pick", "scribble", "reveal", "coverage", "color"].map((id) => document.getElementById(id));
 
-      // Rooster King: the image strokes, named by their width
-      const widths = [80, 98, 115, 139, 164, 205, 257, 260, 265, 266, 289, 303, 317, 329, 375, 377, 386, 400, 442,
-        461, 492, 501, 530, 545, 555, 578, 632, 675, 725, 818, 830, 850, 860, 908, 929, 935, 958, 977, 983, 990,
-        1117, 1196, 1322];
-      const rk = await imageStrokes(widths.map((w) => `../rooster-king/img/strokes/${w}.png`));
-      // poems indented now and then, as Rooster King set them
-      const stagger = (el) => (el.classList.contains("poem") ? 1.5 : 0);
-      for (const el of document.querySelectorAll(".rk")) strokeText(el, { strokes: rk, stagger: stagger(el) });
-
-      // a made-up dry marker: a speckled oval tip and a soft paper grain
-      // a chisel tip: a tall column of bristles with gaps, so stamping it
-      // sideways drags dry streaks along the stroke
-      function markerTip() {
-        const c = Object.assign(document.createElement("canvas"), { width: 256, height: 256 });
-        const g = c.getContext("2d");
-        g.fillStyle = "#000";
-        g.fillRect(0, 0, 256, 256);
-        let seed = 11;
-        const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-        for (let y = 14; y < 242; y += 2) {
-          if (r() < 0.14) continue; // a dry bristle
-          const edge = Math.min(y - 14, 242 - y) < 16;
-          const v = Math.round(255 * (edge ? 0.35 + r() * 0.4 : 0.75 + r() * 0.25));
-          g.fillStyle = `rgb(${v},${v},${v})`;
-          g.fillRect(118 + r() * 6, y, 14 + r() * 6, 2);
+      // the controls set the painted texts' attributes; <pt-text> does the rest
+      function apply() {
+        const [lines, name] = pick.value.split("#");
+        for (const el of painted) {
+          el.setAttribute("lines", lines);
+          name ? el.setAttribute("pick", name) : el.removeAttribute("pick");
+          el.setAttribute("scribble", scribble.value);
+          el.setAttribute("reveal", reveal.value);
+          el.setAttribute("coverage", coverage.value);
+          el.setAttribute("color", color.value);
         }
-        return c;
+        status.textContent = `lines="${lines.startsWith("blob:") ? "(your file)" : lines}"${name ? ` pick="${name}"` : ""} scribble="${scribble.value}" reveal="${reveal.value}" coverage="${coverage.value}"`;
       }
-      function paperGrain() {
-        const n = 256, c = Object.assign(document.createElement("canvas"), { width: n, height: n });
-        const g = c.getContext("2d"), img = g.createImageData(n, n);
-        for (let i = 0; i < n * n; i++) {
-          const v = 150 + Math.random() * 105;
-          img.data.set([v, v, v, 255], i * 4);
-        }
-        g.putImageData(img, 0, 0);
-        return c;
-      }
-      const marker = brush({
-        name: "Dry marker (made up)", tip: markerTip(), grain: paperGrain(),
-        spacing: 0.03, jitter: 0.02, scatter: 0.015, sizeJitter: 0.08, opacityJitter: 0.25, taper: 0.3, grainDepth: 0.35, grainScale: 1.5,
-      });
+      for (const control of [pick, scribble, reveal, coverage, color]) control.onchange = apply;
 
-      // a made-up felt pen: a small round tip, a little uneven, that scribbles
-      const pen = brush({ name: "Felt pen (made up)", size: 0.1, spacing: 0.1, sizeJitter: 0.1, opacityJitter: 0.15, taper: 0.5, grain: paperGrain(), grainDepth: 0.25 });
-      // a made-up crayon: between the two, so it takes two or three strokes
-      const crayon = brush({ name: "Crayon (made up)", size: 0.38, spacing: 0.04, jitter: 0.03, sizeJitter: 0.1, opacityJitter: 0.2, taper: 0.35, grain: paperGrain(), grainDepth: 0.7, grainScale: 0.6 });
-
-      const pick = document.getElementById("pick");
-      const scribble = document.getElementById("scribble");
-      const coverage = document.getElementById("coverage");
-      const reveal = document.getElementById("reveal");
-      const color = document.getElementById("color");
-      let brushes = [marker, crayon, pen];
-      let undo = [];
-      function restroke() {
-        undo.forEach((stop) => stop());
-        const chosen = brushes[pick.selectedIndex] ?? marker;
-        const strokes = brushStrokes(chosen, { color: color.value, seed: pick.selectedIndex + 1, scribble: scribble.value, coverage: +coverage.value });
-        undo = [...document.querySelectorAll(".painted")].map((el) => strokeText(el, { strokes, reveal: reveal.value || false, stagger: stagger(el) }));
-        status.textContent = `${chosen.name}: ${chosen.settings.size < 0.6 ? `fills the line in (${scribble.value})` : "one pass"}, coverage ${coverage.value}`;
-      }
-      function list(next) {
-        brushes = next;
-        pick.replaceChildren(...brushes.map((b) => new Option(b.name)));
-        restroke();
-      }
-      pick.onchange = restroke;
-      scribble.onchange = restroke;
-      coverage.onchange = restroke;
-      reveal.onchange = restroke;
-      color.onchange = restroke;
-
-      async function open(source, label) {
+      // a dropped brush file: its brushes join the list, by a URL to the file
+      async function open(file, label) {
         status.textContent = `reading ${label}…`;
         try {
-          const found = await loadBrushes(source);
-          list([marker, crayon, pen, ...found]);
-          pick.selectedIndex = found.length ? 3 : 0;
-          restroke();
+          const url = typeof file === "string" ? file : URL.createObjectURL(file);
+          const found = await loadBrushes(url);
+          const options = found.map((b) => new Option(`${label}: ${b.name}`, `${url}#${b.name}`));
+          pick.append(...options);
+          pick.value = options[0].value;
+          apply();
         } catch (error) {
           status.textContent = String(error.message ?? error);
         }
@@ -216,16 +185,9 @@
         if (file) open(file, file.name);
       };
       document.getElementById("file").onchange = (e) => e.target.files[0] && open(e.target.files[0], e.target.files[0].name);
-
-      list([marker, crayon, pen]);
       // ?brush=url loads one (for local testing with your own brushes)
-      if (params.get("brush")) open(params.get("brush"), params.get("brush"));
-
-      // the title, with the marker, bigger
-      strokeText(document.getElementById("title"), {
-        strokes: brushStrokes(marker, { color: "#f2efe8", height: 160, seed: 99 }),
-        reveal: false,
-      });
+      if (params.get("brush")) open(params.get("brush"), params.get("brush").split("/").pop());
+      apply();
     </script>
   </body>
 </html>

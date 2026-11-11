@@ -7,6 +7,9 @@ export { default as Section } from "./Section.svelte";
 export { default as Group } from "./Group.svelte";
 export { default as Row } from "./Row.svelte";
 export { default as Anim } from "./Anim.svelte";
+export { default as Text } from "./Text.svelte";
+// use:text={{ size: "lg", lines: "pen" }}: the same as <Text>, on any element
+export { text } from "../text-core.js";
 
 export function anim(node, options = {}) {
   let applied = [];

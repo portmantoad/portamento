@@ -1,4 +1,5 @@
 import type { CSSProperties, ElementType, HTMLAttributes, ReactElement, ReactNode } from "react";
+import type { TextOptions } from "../text.js";
 import type {
   AnimOptions,
   GroupOptions,
@@ -93,3 +94,12 @@ export function anim(options: AnimOptions): {
  * and then `colStart="phone:2 phone:8"`. Call it before rendering.
  */
 export function defineWidths(widths: Record<string, number>): void;
+
+/** Text on the type scale, with strokes behind its lines (see <pt-text>). */
+export type TextProps = TextOptions &
+  Omit<HTMLAttributes<HTMLElement>, keyof TextOptions> & {
+    as?: ElementType;
+    children?: ReactNode;
+  };
+export function Text(props: TextProps): ReactElement;
+export type { TextOptions };

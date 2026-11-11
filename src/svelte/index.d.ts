@@ -1,6 +1,7 @@
 import { SvelteComponent } from "svelte";
 import type { Action } from "svelte/action";
 import type { HTMLAttributes } from "svelte/elements";
+import type { TextOptions } from "../text.js";
 import type {
   AnimOptions,
   GroupOptions,
@@ -91,3 +92,16 @@ export const anim: Action<HTMLElement, AnimOptions | undefined>;
  * and then `colStart="phone:2 phone:8"`. Call it before rendering.
  */
 export function defineWidths(widths: Record<string, number>): void;
+
+/** Text on the type scale, with strokes behind its lines (see <pt-text>). */
+export type TextProps = TextOptions &
+  Omit<HTMLAttributes<HTMLElement>, keyof TextOptions | "class" | "style"> & {
+    as?: keyof HTMLElementTagNameMap;
+    class?: string;
+    style?: string;
+  };
+export class Text extends SvelteComponent<TextProps> {}
+
+/** use:text={{ size: "lg", lines: "pen" }}: what <Text> does, on any element. */
+export const text: Action<HTMLElement, TextOptions | undefined>;
+export type { TextOptions };

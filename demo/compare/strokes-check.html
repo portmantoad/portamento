@@ -26,6 +26,7 @@
     <div class="scaled"><p class="text" id="small">Under a transform that halves it, the strokes still sit on the lines.</p></div>
     <script type="module">
       import { brush, brushStrokes, imageStrokes, loadBrushes, strokeText } from "../../src/strokes.js";
+      import "../../src/text.js";
 
       const ua = navigator.userAgent;
       const browser =
@@ -350,6 +351,43 @@
             edges.every((e) => off(e) < 0.02) && meets.every((m) => Math.abs(m) < 0.5),
             `edges in grid steps ${edges.map((e) => (e / g).toFixed(2)).join(" ")}; meeting ${meets.map((m) => m.toFixed(1)).join(", ")}px`);
           p.remove();
+        }
+
+        // <pt-text>: sizes from the scale (its own values without typography.css),
+        // lines with two grid lines of leading, built-in brushes, one set per page
+        {
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `
+            <pt-text id="t-lg" size="lg" lines="pen" color="#fd0">one line here<br>and another</pt-text>
+            <pt-text id="t-next" size="lg" lines="pen" color="#fd0">a third line<br>and a fourth</pt-text>
+            <pt-text id="t-tight" size="lg" lines="crayon" leading="0">no added leading</pt-text>
+            <pt-text id="t-plain" size="2xl">size alone</pt-text>`;
+          wrap.style.width = "520px";
+          document.body.insertBefore(wrap, document.getElementById("rk"));
+          const t = (id) => document.getElementById(id);
+          await settled(t("t-lg"));
+          await settled(t("t-next"));
+          await settled(t("t-tight"));
+          const px = (id, prop) => parseFloat(getComputedStyle(t(id))[prop]) / rem;
+          check("<pt-text>: size from the scale, lines adding two grid lines of leading",
+            px("t-lg", "fontSize") === 1.25 && px("t-lg", "lineHeight") === 2.25 && px("t-tight", "lineHeight") === 1.75 &&
+              px("t-plain", "fontSize") === 2 && px("t-plain", "lineHeight") === 2.5 && !t("t-plain").querySelector(".pt-stroke"),
+            `lg ${px("t-lg", "fontSize")}/${px("t-lg", "lineHeight")}rem, leading="0" ${px("t-tight", "lineHeight")}rem, 2xl alone ${px("t-plain", "fontSize")}/${px("t-plain", "lineHeight")}rem`);
+          const ids = (id) => [...t(id).querySelectorAll(":scope > .pt-stroke-layer > .pt-stroke")].map((l) => l.dataset.stroke);
+          const [a, b] = [ids("t-lg"), ids("t-next")];
+          check("<pt-text>: built-in pen; texts sharing a set don't repeat from one to the next",
+            a.length === 2 && b.length === 2 && !b.some((id) => a.includes(id)), `${a.join(",")} then ${b.join(",")}`);
+          // an attribute change strokes it again
+          const before = t("t-tight").querySelector(".pt-stroke").style.borderImageSource;
+          t("t-tight").setAttribute("color", "#00ccff");
+          let after = before;
+          for (let i = 0; i < 40 && after === before; i++) {
+            await wait(100);
+            after = t("t-tight").querySelector(".pt-stroke")?.style.borderImageSource ?? before;
+          }
+          check("<pt-text>: changing an attribute paints it again", after !== before, `${before.slice(-12)} → ${after.slice(-12)}`);
+          wrap.remove();
         }
 
         let refused = "";

@@ -1,5 +1,6 @@
 // React components. Docs: README.md.
-import { createElement } from "react";
+import { createElement, useEffect, useRef } from "react";
+import { TEXT_KEYS, text } from "../text-core.js";
 import {
   ANIM_KEYS,
   GROUP_KEYS,
@@ -112,4 +113,27 @@ export function Anim({ as = "div", fade = false, className, style, ...props }) {
 
 export function anim(options) {
   return { className: "pt-anim", style: toReactStyle(options, ANIM_KEYS) };
+}
+
+// Text on the type scale, with strokes behind its lines: text() on the
+// element once it's in the page, updated when the options change.
+export function Text({ as = "div", children, ...props }) {
+  const [options, rest] = pick(props, TEXT_KEYS);
+  const ref = useRef(null);
+  const handle = useRef(null);
+  const key = JSON.stringify(options);
+  const last = useRef(key);
+  useEffect(() => {
+    handle.current = text(ref.current, options);
+    return () => {
+      handle.current.destroy();
+      handle.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    if (last.current === key) return; // set up with these already
+    last.current = key;
+    handle.current?.update(options);
+  }, [key]);
+  return createElement(as, { ...rest, ref }, children);
 }

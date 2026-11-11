@@ -28,6 +28,10 @@
       "types": "./src/strokes.d.ts",
       "default": "./src/strokes.js"
     },
+    "./text": {
+      "types": "./src/text.d.ts",
+      "default": "./src/text.js"
+    },
     "./elements": {
       "types": "./src/elements.d.ts",
       "default": "./src/elements.js"
@@ -53,11 +57,12 @@
   "sideEffects": [
     "*.css",
     "./src/elements.js",
-    "./src/markers.js"
+    "./src/markers.js",
+    "./src/text.js"
   ],
   "scripts": {
     "demo": "vite",
-    "build": "vite build -c vite.standalone.config.js && vite build -c vite.markers.config.js && node scripts/bundle-css.mjs",
+    "build": "vite build -c vite.standalone.config.js && vite build -c vite.markers.config.js && vite build -c vite.text.config.js && node scripts/bundle-css.mjs",
     "typecheck": "tsc -p test"
   },
   "peerDependencies": {

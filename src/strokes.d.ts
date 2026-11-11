@@ -103,6 +103,15 @@ export interface BrushOptions {
   grainFixed?: boolean;
 }
 
+/** The built-in brushes: drawn in code, no files. */
+export const BUILT_IN_BRUSHES: readonly ["marker", "crayon", "pen"];
+
+/**
+ * A built-in brush: "marker" (a dry chisel marker, one pass), "crayon"
+ * (two or three strokes stacked) or "pen" (a felt pen that scribbles).
+ */
+export function builtInBrush(name: "marker" | "crayon" | "pen"): Brush;
+
 /** A brush from a tip and grain image and how it's stamped, whatever program it came from. */
 export function brush(options?: BrushOptions): Brush;
 
@@ -172,6 +181,11 @@ export function strokeText(
      * meet exactly at the line boxes. "none" or 0 for none.
      */
     grid?: string | number;
+    /**
+     * the strokes the lines just before this element used (or a promise of
+     * them), so elements sharing one set don't repeat from one to the next
+     */
+    before?: () => Stroke[] | Promise<Stroke[]>;
     /** how many lines back a stroke isn't reused (3) */
     avoid?: number;
     /**
@@ -185,4 +199,9 @@ export function strokeText(
     /** show the text only where the ink has arrived (true; only while a reveal runs) */
     clipText?: boolean;
   },
-): () => void;
+): (() => void) & {
+  /** the strokes each line has now */
+  strokes(): Stroke[];
+  /** resolves once the lines first have their strokes */
+  ready: Promise<void>;
+};

@@ -81,6 +81,75 @@ export function brush({
   return { name, settings, tip: shape, ...extent(shape), texture };
 }
 
+// ------------------------------------------------------------ built-ins --
+
+/** The brushes built in: no files, drawn in code. */
+export const BUILT_IN_BRUSHES = ["marker", "crayon", "pen"];
+const builtIns = new Map();
+
+/**
+ * A built-in brush: "marker" (a dry chisel marker, broad enough for one pass),
+ * "crayon" (between, so two or three strokes stacked) or "pen" (a felt pen
+ * that scribbles).
+ */
+export function builtInBrush(name) {
+  if (!BUILT_IN_BRUSHES.includes(name)) {
+    throw new Error(`portamento: no built-in brush "${name}" (${BUILT_IN_BRUSHES.join(", ")})`);
+  }
+  if (!builtIns.has(name)) {
+    const grain = paperGrain();
+    builtIns.set(name, {
+      marker: () => brush({
+        name: "marker", tip: chiselTip(), grain,
+        spacing: 0.03, jitter: 0.02, scatter: 0.015, sizeJitter: 0.08, opacityJitter: 0.25, taper: 0.3,
+        grainDepth: 0.35, grainScale: 1.5,
+      }),
+      crayon: () => brush({
+        name: "crayon", grain, size: 0.38,
+        spacing: 0.04, jitter: 0.03, sizeJitter: 0.1, opacityJitter: 0.2, taper: 0.35, grainDepth: 0.7, grainScale: 0.6,
+      }),
+      pen: () => brush({
+        name: "pen", grain, size: 0.1,
+        spacing: 0.1, sizeJitter: 0.1, opacityJitter: 0.15, taper: 0.5, grainDepth: 0.25,
+      }),
+    }[name]());
+  }
+  return builtIns.get(name);
+}
+
+// A chisel tip: a tall column of bristles with gaps, so stamping it sideways
+// drags dry streaks along the stroke.
+function chiselTip() {
+  const c = canvas(256, 256);
+  const g = c.getContext("2d");
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, 256, 256);
+  const rand = random(11);
+  for (let y = 14; y < 242; y += 2) {
+    if (rand() < 0.14) continue; // a dry bristle
+    const edge = Math.min(y - 14, 242 - y) < 16;
+    const v = Math.round(255 * (edge ? 0.35 + rand() * 0.4 : 0.75 + rand() * 0.25));
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect(118 + rand() * 6, y, 14 + rand() * 6, 2);
+  }
+  return c;
+}
+
+// Paper: light speckle, the same every time.
+function paperGrain() {
+  const n = 256;
+  const c = canvas(n, n);
+  const g = c.getContext("2d");
+  const img = g.createImageData(n, n);
+  const rand = random(7);
+  for (let i = 0; i < n * n; i++) {
+    const v = 150 + rand() * 105;
+    img.data.set([v, v, v, 255], i * 4);
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
 // Procreate's Brush.archive settings, as brush() takes them. Its own size is
 // where the size slider sits between the brush's smallest and largest:
 // pens and pencils come out under about 0.3, stamps and big markers over 1.
@@ -842,12 +911,15 @@ function filmOf(stroke, n) {
  * uncovers it left to right, "fade" fades it in, "draw" draws it as the pen
  * made it (painted strokes; image strokes wipe), cut into about `pieces`
  * pieces; false shows it as it is. With `clipText` (the default) the text is
- * only seen where the ink has arrived. Returns a function that takes the
- * strokes away.
+ * only seen where the ink has arrived. `before` (a function) gives the
+ * strokes the lines just before this element used (or a promise of them),
+ * so a page sharing one set doesn't repeat across elements either. Returns a function that takes the
+ * strokes away; its `strokes()` gives the strokes each line has now, and its
+ * `ready` resolves once they first have them.
  */
 export function strokeText(
   element,
-  { strokes, padX = "auto", padY = "touch", stagger = 0, grid, avoid = 3, reveal = "wipe", pieces = 24, clipText = true } = {},
+  { strokes, padX = "auto", padY = "touch", stagger = 0, grid, avoid = 3, reveal = "wipe", pieces = 24, clipText = true, before } = {},
 ) {
   if (!document.getElementById("pt-strokes-style")) {
     const style = document.createElement("style");
@@ -868,12 +940,13 @@ export function strokeText(
     !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const display = getComputedStyle(element).display;
   const clipping = running && clipText && !(display.startsWith("inline") && display !== "inline-block");
-  if (clipping) element.classList.add("pt-stroked--clip");
   const drawing = running && reveal === "draw";
 
   let chosen = [];
   let version = 0;
   let frame = 0;
+  let laidOut;
+  const ready = new Promise((done) => (laidOut = done));
   const state = new WeakMap(); // line → { stroke, box, film }
 
   // a line's place, and where its pieces and text copy sit in it
@@ -975,8 +1048,8 @@ export function strokeText(
     // on its lines, counted from the content edge
     const g = gridSize(element, grid);
     const snap = (v) => (g ? Math.round(v / g) * g : v);
-    const before = (x) => (g ? contentLeft + Math.floor((x - contentLeft) / g + 1e-6) * g : x);
-    const after = (x) => (g ? contentLeft + Math.ceil((x - contentLeft) / g - 1e-6) * g : x);
+    const lineBefore = (x) => (g ? contentLeft + Math.floor((x - contentLeft) / g + 1e-6) * g : x);
+    const lineAfter = (x) => (g ? contentLeft + Math.ceil((x - contentLeft) / g - 1e-6) * g : x);
     // where each line's ink should be: as tall as the line-height (touching
     // the next; on a grid, exactly the line box) or padY above and below; as
     // much room beside as above
@@ -989,13 +1062,16 @@ export function strokeText(
       // the room above the capitals, roughly: the text's own height is about 0.7em
       const room = padX === "auto" ? Math.max(em * 0.2, (bottom - top - em * 0.7) / 2) : padX * em;
       const side = g ? Math.max(g, snap(room)) : room;
-      const [x0, x1] = [before(row.left - side), after(row.right + side)];
+      const [x0, x1] = [lineBefore(row.left - side), lineAfter(row.right + side)];
       const band = [middle - lineHeight / 2, middle + lineHeight / 2];
       return { row, band, x: x0, y: top, w: x1 - x0, h: bottom - top };
     });
     const next = [];
+    // what the element before ended on (it may still be laying out: wait)
+    const prior = before ? await before() : [];
+    if (current !== version) return;
     targets.forEach((t, i) => {
-      const recent = next.slice(Math.max(0, i - avoid));
+      const recent = [...prior, ...next].slice(-avoid);
       const kept = chosen[i];
       next.push(kept && !recent.includes(kept) && miss(kept, t) < Math.log(1.25) ? kept : choose(strokes, t, recent));
     });
@@ -1059,6 +1135,9 @@ export function strokeText(
       });
       place(line);
     });
+    // the copies are in place: now the element's own text can step aside
+    if (clipping) element.classList.add("pt-stroked--clip");
+    laidOut();
   };
 
   const observer = new ResizeObserver(() => {
@@ -1068,7 +1147,7 @@ export function strokeText(
   observer.observe(element);
   document.fonts?.ready.then(() => requestAnimationFrame(draw));
 
-  return () => {
+  const stop = () => {
     observer.disconnect();
     if (near) near.disconnect();
     cancelAnimationFrame(frame);
@@ -1077,6 +1156,9 @@ export function strokeText(
     element.classList.remove("pt-stroked", "pt-stroked--clip");
     delete element.dataset.ptStrokeReveal;
   };
+  stop.strokes = () => chosen;
+  stop.ready = ready; // resolves once the lines first have their strokes
+  return stop;
 }
 
 // The baseline grid in px: `grid` if given (px, or a CSS length), else the
@@ -1086,6 +1168,7 @@ function gridSize(element, grid) {
   if (typeof value === "number") return Math.max(0, value);
   if (!value || value === "none") return 0;
   const probe = document.createElement("span");
+  probe.className = "pt-stroke-probe";
   probe.style.cssText = `position: absolute; visibility: hidden; width: ${value}`;
   element.append(probe);
   const px = parseFloat(getComputedStyle(probe).width);

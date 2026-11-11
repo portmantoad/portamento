@@ -964,9 +964,43 @@ A row of panels that slides sideways while the reader scrolls down:
 
 ## 10. Brush strokes behind text
 
-`portamento/strokes` puts a brush stroke behind each line of an element's
-text, as Rooster King's poems have them. It's a separate script, since it
-measures the lines (the rest of portamento is CSS).
+`<pt-text>` puts text on the [type scale](#a-type-scale-on-a-baseline-grid)
+and a brush stroke behind each of its lines, as Rooster King's poems have
+them. It's a separate script, since it measures the lines (the rest of
+portamento is CSS): `import "portamento/text"`, or `dist/text.js` in a
+script tag.
+
+```html
+<pt-text size="lg" lines="pen" color="#f4d03f" reveal="draw" stagger="1.5">
+  a list of things the sea returned<br>one shoe, the left
+</pt-text>
+
+<pt-text size="base" lines="brushes/ink.brushset" pick="Real_Ink_13">…</pt-text>
+
+<pt-text size="base" lines="images" images="strokes/80.png strokes/555.png strokes/1322.png">…</pt-text>
+```
+
+- `size` sets the font size and line-height from the scale (`xs` to
+  `8xl`; it has the scale's values built in, so typography.css is
+  optional). `leading` adds grid lines to the line-height; with `lines` it's
+  two unless you say otherwise, so the strokes have room.
+- `lines` is a built-in brush (`marker`, a dry chisel marker, one pass;
+  `crayon`, two or three strokes stacked; `pen`, a felt pen that
+  scribbles), a Procreate `.brush` or `.brushset` URL (`pick` chooses a
+  brush in a set by name), or `images` with `images="…"`.
+- Every option below is an attribute too, in kebab-case: `color`,
+  `brush-size`, `scribble`, `coverage`, `seed`, `reveal`, `pieces`,
+  `stagger`, `grid`, `pad-x`, `pad-y`, `clip-text`, `avoid`. Changing one
+  strokes it again; so does changing the text inside.
+- Texts with the same source and look share one set of strokes for the
+  page: each stroke is painted once, and no text starts on a stroke the
+  one before it ended on.
+
+In Svelte, `<Text size="lg" lines="pen">` or `use:text={{ size: "lg",
+lines: "pen" }}` on any element; in React, `<Text as="p" size="lg"
+lines="pen">`. Underneath, `text(element, options)` from `portamento/text`
+does it for all of them, and `portamento/strokes` is the engine, for doing
+it by hand:
 
 ```js
 import { imageStrokes, strokeText } from "portamento/strokes";
