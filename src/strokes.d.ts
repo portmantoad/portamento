@@ -44,6 +44,11 @@ export interface BrushOptions {
   size?: number;
   /** how it scribbles ("along"); a list is picked from per stroke */
   scribble?: Scribble | "mixed" | Array<Scribble | "mixed">;
+  /**
+   * how much of the line behind the text to ink, 0–1 (0.92): the brush goes
+   * over the line again until it's covered, up to a few times
+   */
+  coverage?: number;
   /** gap between stamps, as a share of the tip's size (0.08) */
   spacing?: number;
   /** sideways wobble of each stamp, 0–1 */
@@ -66,6 +71,11 @@ export interface BrushOptions {
   grainDepth?: number;
   /** the grain's size; 1 is about twice the stroke's height */
   grainScale?: number;
+  /**
+   * the grain stays put on the paper, so every mark shows the same texture
+   * (false: it falls anew with each mark, so marks fill each other's gaps)
+   */
+  grainFixed?: boolean;
 }
 
 /** A brush from a tip and grain image and how it's stamped, whatever program it came from. */
@@ -94,6 +104,8 @@ export function brushStrokes(
     size?: number;
     /** overrides the brush's scribble */
     scribble?: Scribble | "mixed" | Array<Scribble | "mixed">;
+    /** overrides the brush's coverage */
+    coverage?: number;
   },
 ): Stroke[];
 

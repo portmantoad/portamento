@@ -156,24 +156,34 @@
           mid[3] > 220 && mid[0] > 200 && mid[1] < 40 && corner[3] === 0, `middle ${mid.join(",")}, corner ${corner.join(",")}`);
         check("painted strokes: each variant different", painted[2].url() !== painted[3].url(), "");
 
-        // a pen scribbles: every style paints within the stroke, leaving gaps a pen would
-        const pen = brush({ size: 0.12 });
-        const coverage = [];
-        for (const style of ["along", "zigzag", "loops", "hatch", "dashes"]) {
-          const [s] = brushStrokes(pen, { scribble: style, steps: 1, variants: 1, shortest: 6, longest: 6, height: 80 });
+        // a pen scribbles: every style goes over the line until the part behind
+        // the text is covered, and a single pass (coverage 0) covers less
+        const pen = brush({ size: 0.12, grain: (() => {
+          const n = 64, c = Object.assign(document.createElement("canvas"), { width: n, height: n });
+          const cg = c.getContext("2d"), img = cg.createImageData(n, n);
+          for (let i = 0; i < n * n; i++) { const v = (i * 7919) % 5 ? 255 : 0; img.data.set([v, v, v, 255], i * 4); }
+          cg.putImageData(img, 0, 0);
+          return c;
+        })(), grainDepth: 0.6 });
+        const behindText = async (style, coverage) => {
+          const [s] = brushStrokes(pen, { scribble: style, steps: 1, variants: 1, shortest: 6, longest: 6, height: 80, coverage });
           const im = new Image();
           im.src = await s.url();
           await im.decode();
           const cv = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height });
           const cg = cv.getContext("2d");
           cg.drawImage(im, 0, 0);
-          const px = cg.getImageData(0, 0, im.width, im.height).data;
+          const px = cg.getImageData(Math.round(im.width * 0.15), 16, Math.round(im.width * 0.7), 48).data;
           let inked = 0;
-          for (let i = 3; i < px.length; i += 4) if (px[i] > 128) inked++;
-          coverage.push([style, inked / (im.width * im.height)]);
-        }
-        check("scribbles: each style inks part of the stroke, not all of it",
-          coverage.every(([, c]) => c > 0.15 && c < 0.95), coverage.map(([n, c]) => `${n} ${Math.round(c * 100)}%`).join(", "));
+          for (let i = 3; i < px.length; i += 4) if (px[i] > 96) inked++;
+          return inked / (px.length / 4);
+        };
+        const coverage = [];
+        for (const style of ["along", "zigzag", "loops", "hatch", "dashes"]) coverage.push([style, await behindText(style, undefined), await behindText(style, 0)]);
+        check("scribbles: each style covers the part behind the text (default 0.92)",
+          coverage.every(([, c]) => c > 0.85), coverage.map(([n, c]) => `${n} ${Math.round(c * 100)}%`).join(", "));
+        check("scribbles: going over again only adds; the sparser styles take more than one pass",
+          coverage.every(([, c, one]) => one <= c) && coverage.some(([, c, one]) => one < c - 0.05), coverage.map(([n, , one]) => `${n} ${Math.round(one * 100)}%`).join(", "));
         let refused = "";
         try { brushStrokes(pen, { scribble: "spiral", steps: 1, variants: 1 }); } catch (e) { refused = e.message; }
         check("scribbles: an unknown style is refused by name", /spiral/.test(refused), refused);

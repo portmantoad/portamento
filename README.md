@@ -1031,8 +1031,17 @@ thickness and scribbles the line in, as a hand would; `scribble` says how:
 
 Every stroke is uneven in its own way: rows drift and cross, passes end
 short or overshoot, the pressure wavers. Procreate brushes get their size
-from the brush's own size setting, so pens scribble and broad brushes don't;
-`size` and `scribble` on `brushStrokes` override the brush's.
+from the brush's own size setting, so pens scribble and broad brushes don't.
+
+So the text stays readable, a brush goes over the line again, as a hand
+would, until `coverage` (0.92) of the part behind the text is inked, up to
+five times for a pen and three for a broad brush. Each mark is its own touch
+of the pen, with the grain falling somewhere new each time, so overlapping
+marks fill each other's gaps. A Procreate brush with its grain's offset
+jitter off keeps the grain fixed to the paper instead (`grainFixed`), and
+its gaps stay. Lower `coverage` for a sparser, more scribbly look; 0 is one
+pass. `size`, `scribble` and `coverage` on `brushStrokes` override the
+brush's.
 
 ## How it works
 

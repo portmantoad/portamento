@@ -91,6 +91,7 @@
         <label>Scribble <select id="scribble">
           <option>along</option><option>zigzag</option><option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
         </select></label>
+        <label>Coverage <input type="range" id="coverage" min="0" max="1" step="0.01" value="0.92" /></label>
         <label>Colour <input type="color" id="color" value="#f4d03f" /></label>
       </div>
       <p id="status"></p>
@@ -161,15 +162,16 @@
 
       const pick = document.getElementById("pick");
       const scribble = document.getElementById("scribble");
+      const coverage = document.getElementById("coverage");
       const color = document.getElementById("color");
       let brushes = [marker, pen];
       let undo = [];
       function restroke() {
         undo.forEach((stop) => stop());
         const chosen = brushes[pick.selectedIndex] ?? marker;
-        const strokes = brushStrokes(chosen, { color: color.value, seed: pick.selectedIndex + 1, scribble: scribble.value });
+        const strokes = brushStrokes(chosen, { color: color.value, seed: pick.selectedIndex + 1, scribble: scribble.value, coverage: +coverage.value });
         undo = [...document.querySelectorAll(".painted")].map((el) => strokeText(el, { strokes }));
-        status.textContent = `${chosen.name}: ${chosen.settings.size < 0.6 ? `scribbles (${scribble.value})` : "one pass"}`;
+        status.textContent = `${chosen.name}: ${chosen.settings.size < 0.6 ? `scribbles (${scribble.value})` : "one pass"}, coverage ${coverage.value}`;
       }
       function list(next) {
         brushes = next;
@@ -178,6 +180,7 @@
       }
       pick.onchange = restroke;
       scribble.onchange = restroke;
+      coverage.onchange = restroke;
       color.onchange = restroke;
 
       async function open(source, label) {

@@ -46,6 +46,8 @@ export async function loadBrushes(source) {
  *   scribble      how: "along" (rows back and forth, the default), "zigzag",
  *                 "loops", "hatch" (separate marks across), "dashes" (separate
  *                 marks along), a list of these to pick from, or "mixed"
+ *   coverage      how much of the line behind the text to ink (0.92): the
+ *                 brush goes over it again until it's covered, up to a limit
  *   spacing       gap between stamps, as a share of the tip's size
  *   jitter        sideways wobble of each stamp
  *   scatter       random turn of each stamp (1 is any angle)
@@ -57,11 +59,13 @@ export async function loadBrushes(source) {
  *   endOpacity    how faint the ends get
  *   grainDepth    how much the grain shows
  *   grainScale    the grain's size (1 is about twice the stroke's height)
+ *   grainFixed    the grain stays put on the paper, so every mark shows the
+ *                 same texture; otherwise it falls anew with each mark
  */
 export function brush({
-  name = "brush", tip = null, grain = null, invertTip = false, invertGrain = false, size = 1, scribble = "along",
+  name = "brush", tip = null, grain = null, invertTip = false, invertGrain = false, size = 1, scribble = "along", coverage = 0.92,
   spacing = 0.08, jitter = 0, scatter = 0, follow = 0, randomTurn = false, roundness = 1,
-  sizeJitter = 0, opacityJitter = 0, taper = 0.4, endOpacity = 0, grainDepth = 0.5, grainScale = 1,
+  sizeJitter = 0, opacityJitter = 0, taper = 0.4, endOpacity = 0, grainDepth = 0.5, grainScale = 1, grainFixed = false,
 } = {}) {
   const shape = tip ? mask(tip, 256, (l) => (invertTip ? 255 - l : l)) : softRound(256);
   const depth = clamp(grainDepth, 0, 1);
@@ -69,8 +73,8 @@ export function brush({
     ? mask(grain, 512, (l) => 255 * (1 - depth * (1 - (invertGrain ? 255 - l : l) / 255)))
     : null;
   const settings = {
-    size, scribble, spacing, jitter, scatter, follow, randomTurn, roundness,
-    sizeJitter, opacityJitter, taper, endOpacity, grainScale,
+    size, scribble, coverage, spacing, jitter, scatter, follow, randomTurn, roundness,
+    sizeJitter, opacityJitter, taper, endOpacity, grainScale, grainFixed,
   };
   return { name, settings, tip: shape, ...extent(shape), texture };
 }
@@ -96,6 +100,7 @@ function fromProcreate(p) {
     endOpacity: p.dynamicsPressureOpacity,
     grainDepth: p.grainDepth,
     grainScale: p.textureScale,
+    grainFixed: p.textureOffsetJitter === false,
   };
 }
 
@@ -104,12 +109,12 @@ function fromProcreate(p) {
 /**
  * The strokes a brush paints: `steps` lengths from `shortest` to `longest`
  * (as width ÷ height), `variants` different strokes at each. Each is painted
- * the first time a line needs it. `size` and `scribble` override the
- * brush's own; scribble is a style, a list to pick from, or "mixed".
+ * the first time a line needs it. `size`, `scribble` and `coverage`
+ * override the brush's own; scribble is a style, a list to pick from, or "mixed".
  */
 export function brushStrokes(
   brush,
-  { height = 96, color = "#fff", shortest = 1.6, longest = 30, steps = 18, variants = 4, seed = 1, size, scribble } = {},
+  { height = 96, color = "#fff", shortest = 1.6, longest = 30, steps = 18, variants = 4, seed = 1, size, scribble, coverage } = {},
 ) {
   const strokes = [];
   for (let step = 0; step < steps; step++) {
@@ -122,6 +127,7 @@ export function brushStrokes(
       const stroke = paintedStroke(
         brush, width, height, color, seed * 7919 + n,
         size ?? brush.settings.size ?? 1, scribble ?? brush.settings.scribble ?? "along",
+        coverage ?? brush.settings.coverage ?? 0.92,
       );
       strokes.push({ id: n, ...stroke, ratio: width / height });
     }
@@ -150,7 +156,7 @@ export async function imageStrokes(images, { cap = 0.12 } = {}) {
 
 // A stroke's shape before it's painted: the tip's size, how far it reaches
 // along its path, and how much of each end mustn't stretch.
-function paintedStroke(brush, width, height, color, seed, size, scribble) {
+function paintedStroke(brush, width, height, color, seed, size, scribble, coverage) {
   const s = brush.settings;
   const scribbles = size < 0.6;
   // the tip's visible size: a pen keeps its own; a broad brush fills the line,
@@ -174,7 +180,8 @@ function paintedStroke(brush, width, height, color, seed, size, scribble) {
     height,
     left: Math.round(shape.left),
     right: Math.round(shape.right),
-    url: () => (url ??= toURL(paint(brush, width, height, vis, reach, shape, color, seed))),
+    // a pen may go over the line several times; a broad brush rarely needs to
+    url: () => (url ??= toURL(paint(brush, width, height, vis, reach, shape, color, seed, coverage, scribbles ? 5 : 3))),
   };
 }
 
@@ -247,7 +254,7 @@ function scribblePath(width, height, pen, style) {
         for (let k = 0; k < bursts; k++) {
           const from = x0 + span * k - (k ? span * (0.1 + rand() * 0.15) : 0);
           const to = x0 + span * (k + 1);
-          const rows = Math.max(2, Math.round(band / (pen * (0.7 + rand() * 0.5))) + 1);
+          const rows = Math.max(2, Math.round(band / (pen * (0.55 + rand() * 0.3))) + 1);
           const gap = band / (rows - 1);
           const downward = rand() < 0.6;
           const slant = (rand() - 0.5) * gap * 1.6;
@@ -306,7 +313,7 @@ function scribblePath(width, height, pen, style) {
         const leaning = wobble(rand);
         const tips = [];
         let up = rand() < 0.5;
-        for (let x = x0; x <= x1; x += pen * (0.7 + rand() * 0.55)) {
+        for (let x = x0; x <= x1; x += pen * (0.5 + rand() * 0.4)) {
           // most passes reach nearly across; now and then one falls short
           const reach = (band / 2) * (rand() < 0.1 ? 0.45 + rand() * 0.3 : 0.8 + rand() * 0.2);
           const off = up ? -reach : reach;
@@ -342,7 +349,7 @@ function scribblePath(width, height, pen, style) {
       strokes(rand) {
         const ry = band / 2;
         const rx = band * (0.22 + rand() * 0.16);
-        const advance = rx * (0.8 + rand() * 0.7); // how far along each loop moves on
+        const advance = rx * (0.45 + rand() * 0.4); // how far along each loop moves on
         const loops = Math.max(1, (x1 - x0) / advance);
         const side = rand() < 0.5 ? 1 : -1; // loops at the top, or the bottom
         const [tall, wide, wander, pace] = [wobble(rand), wobble(rand), wobble(rand), wobble(rand)];
@@ -373,7 +380,7 @@ function scribblePath(width, height, pen, style) {
         const lean = 0.15 + rand() * (maxLean - 0.15);
         const down = rand() < 0.7; // the pen pulls each mark toward itself
         const marks = [];
-        for (let x = x0; x <= x1; x += pen * (0.9 + rand() * 1.1)) {
+        for (let x = x0; x <= x1; x += pen * (0.6 + rand() * 0.6)) {
           const starts = top + rand() * band * 0.18;
           const ends = bottom - rand() * band * 0.18;
           const hook = (rand() - 0.3) * pen * 1.2; // the flick as it lifts
@@ -402,7 +409,7 @@ function scribblePath(width, height, pen, style) {
     right: x0 + height * 0.35,
     taper: [pen * 1.5, pen * 2.5],
     strokes(rand) {
-      const rows = Math.max(2, Math.round(band / (pen * (0.85 + rand() * 0.3))) + 1);
+      const rows = Math.max(2, Math.round(band / (pen * (0.6 + rand() * 0.25))) + 1);
       const gap = band / (rows - 1);
       const marks = [];
       for (let r = 0; r < rows; r++) {
@@ -414,7 +421,7 @@ function scribblePath(width, height, pen, style) {
           const tilt = (rand() - 0.5) * gap * 0.8;
           const dash = line(x, end, Math.max(2, Math.ceil((end - x) / 3)), (dx, t) => [dx, base + tilt * (t - 0.5) + drift(dx / height) * gap * 0.25]);
           marks.push(rand() < 0.85 ? dash : dash.reverse());
-          x = end + pen * (0.4 + rand() * 2.2);
+          x = end + pen * (0.2 + rand() * 1.2);
         }
       }
       // the order a hand would make them: along the line, row by row loosely
@@ -438,11 +445,18 @@ function curve(path, a, b, c, d, n) {
   }
 }
 
-function paint(brush, width, height, vis, reach, shape, color, seed) {
+// Paints a stroke as a hand would: pass after pass over the line until the
+// part behind the text is covered (to `coverage`), each mark its own touch of
+// the pen with the grain wherever it fell that time (unless the grain is
+// fixed to the paper), so overlapping marks fill each other's gaps.
+function paint(brush, width, height, vis, reach, shape, color, seed, coverage, passes) {
   const s = brush.settings;
   const rand = random(seed);
   const out = canvas(width, height);
-  const g = out.getContext("2d");
+  const g = out.getContext("2d", { willReadFrequently: true });
+  const mark = canvas(width, height); // one touch of the pen at a time
+  // kept in memory, as `out` is, so copying each mark across is cheap
+  const m = mark.getContext("2d", { willReadFrequently: true });
 
   // the tip at the size it's drawn, once, so each stamp is a plain copy
   const d = Math.ceil(vis / brush.extent);
@@ -466,52 +480,92 @@ function paint(brush, width, height, vis, reach, shape, color, seed) {
   const turn = s.randomTurn ? rand() * Math.PI * 2 : 0;
   const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 2;
 
-  // each mark is one touch of the pen: down, along its path, up
-  for (const points of shape.strokes(rand)) {
-    let total = 0;
-    for (let i = 1; i < points.length; i++) total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-    const taperIn = Math.min(shape.taper[0], total * 0.35);
-    const taperOut = Math.min(shape.taper[1], total * 0.4);
-    const press = wobble(rand); // a hand presses a little harder and softer as it goes
-    const pressLength = vis * 12;
+  const grain = brush.texture && m.createPattern(brush.texture, "repeat");
+  const grainScale = brush.texture && (height * 2.2 * clamp(s.grainScale ?? 1, 0.2, 4)) / brush.texture.width;
+  const paper = [rand() * 512, rand() * 512]; // where fixed grain sits
 
-    let walked = 0;
-    let next = 0;
-    for (let i = 1; i < points.length; i++) {
-      const [ax, ay] = points[i - 1];
-      const [bx, by] = points[i];
-      const length = Math.hypot(bx - ax, by - ay);
-      if (!length) continue;
-      const direction = Math.atan2(by - ay, bx - ax);
-      for (; next <= walked + length; next += spacing) {
-        const f = (next - walked) / length;
-        // pressure: rises as the mark starts, lifts as it ends, and wavers
-        const p = Math.min(ease(next / taperIn), ease((total - next) / taperOut)) * (0.88 + 0.12 * press(next / pressLength));
-        const size = vis * (1 - taper * (1 - p)) * (1 - jitterSize * rand());
-        const alpha = flow * (1 - pressureOpacity * (1 - p)) * (1 - jitterOpacity * rand());
-        const side = (rand() - 0.5) * jitter;
-        const k = size / vis;
-        g.globalAlpha = clamp(alpha, 0, 1);
-        g.setTransform(1, 0, 0, 1, ax + (bx - ax) * f - Math.sin(direction) * side, ay + (by - ay) * f + Math.cos(direction) * side);
-        g.rotate(turn + follow * direction + (rand() - 0.5) * scatter);
-        g.scale(k, k * roundness);
-        g.drawImage(tip, -d / 2, -d / 2);
-      }
-      walked += length;
+  // how much of the part behind the text is inked: the middle of the stroke,
+  // between its ends, sampled every few px
+  const core = {
+    x: Math.round(Math.min(shape.left, width * 0.3)),
+    y: Math.round(height * 0.2),
+    w: Math.max(1, Math.round(width - Math.min(shape.left, width * 0.3) - Math.min(shape.right, width * 0.3))),
+    h: Math.round(height * 0.6),
+  };
+  const covered = () => {
+    const px = g.getImageData(core.x, core.y, core.w, core.h).data;
+    let inked = 0;
+    let all = 0;
+    for (let i = 3; i < px.length; i += 12) {
+      all++;
+      if (px[i] > 96) inked++; // inked enough to read text over
     }
-  }
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalAlpha = 1;
+    return inked / all;
+  };
 
-  // the grain, laid over the whole stroke like paper texture
-  if (brush.texture) {
-    const pattern = g.createPattern(brush.texture, "repeat");
-    const scale = (height * 2.2 * clamp(s.grainScale ?? 1, 0.2, 4)) / brush.texture.width;
-    pattern.setTransform(new DOMMatrix().translate(rand() * 512, rand() * 512).scale(scale));
-    g.globalCompositeOperation = "destination-in";
-    g.fillStyle = pattern;
-    g.fillRect(0, 0, width, height);
+  for (let pass = 0; pass < passes; pass++) {
+    for (const points of shape.strokes(rand)) {
+      let total = 0;
+      let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < points.length; i++) {
+        const [x, y] = points[i];
+        if (i) total += Math.hypot(x - points[i - 1][0], y - points[i - 1][1]);
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      // the mark's box, with room for the tip
+      const pad = d * 0.75 + jitter;
+      const box = [Math.max(0, Math.floor(x0 - pad)), Math.max(0, Math.floor(y0 - pad))];
+      box.push(Math.min(width, Math.ceil(x1 + pad)) - box[0], Math.min(height, Math.ceil(y1 + pad)) - box[1]);
+      if (box[2] <= 0 || box[3] <= 0) continue;
+      m.setTransform(1, 0, 0, 1, 0, 0);
+      m.globalCompositeOperation = "source-over";
+      m.clearRect(...box);
+
+      const taperIn = Math.min(shape.taper[0], total * 0.35);
+      const taperOut = Math.min(shape.taper[1], total * 0.4);
+      const press = wobble(rand); // a hand presses a little harder and softer as it goes
+      const pressLength = vis * 12;
+      let walked = 0;
+      let next = 0;
+      for (let i = 1; i < points.length; i++) {
+        const [ax, ay] = points[i - 1];
+        const [bx, by] = points[i];
+        const length = Math.hypot(bx - ax, by - ay);
+        if (!length) continue;
+        const direction = Math.atan2(by - ay, bx - ax);
+        for (; next <= walked + length; next += spacing) {
+          const f = (next - walked) / length;
+          // pressure: rises as the mark starts, lifts as it ends, and wavers
+          const p = Math.min(ease(next / taperIn), ease((total - next) / taperOut)) * (0.88 + 0.12 * press(next / pressLength));
+          const size = vis * (1 - taper * (1 - p)) * (1 - jitterSize * rand());
+          const alpha = flow * (1 - pressureOpacity * (1 - p)) * (1 - jitterOpacity * rand());
+          const side = (rand() - 0.5) * jitter;
+          const k = size / vis;
+          m.globalAlpha = clamp(alpha, 0, 1);
+          m.setTransform(1, 0, 0, 1, ax + (bx - ax) * f - Math.sin(direction) * side, ay + (by - ay) * f + Math.cos(direction) * side);
+          m.rotate(turn + follow * direction + (rand() - 0.5) * scatter);
+          m.scale(k, k * roundness);
+          m.drawImage(tip, -d / 2, -d / 2);
+        }
+        walked += length;
+      }
+      m.setTransform(1, 0, 0, 1, 0, 0);
+      m.globalAlpha = 1;
+
+      // the grain, where it fell for this touch of the pen
+      if (grain) {
+        const [gx, gy] = s.grainFixed ? paper : [rand() * 512, rand() * 512];
+        grain.setTransform(new DOMMatrix().translate(gx, gy).scale(grainScale));
+        m.globalCompositeOperation = "destination-in";
+        m.fillStyle = grain;
+        m.fillRect(...box);
+        m.globalCompositeOperation = "source-over";
+      }
+      g.drawImage(mark, box[0], box[1], box[2], box[3], box[0], box[1], box[2], box[3]);
+    }
+    if (covered() >= coverage) break;
   }
+
   g.globalCompositeOperation = "source-in";
   g.fillStyle = color;
   g.fillRect(0, 0, width, height);
