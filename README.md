@@ -1004,6 +1004,13 @@ strokeText(document.querySelector(".poem"), { strokes });
   as much room beside the text as above it. Either can be a number of em
   instead. The strokes sit in a layer at the back of the element (which
   becomes `position: relative` unless it's positioned already).
+- **On a baseline grid.** If the element has a `--pt-grid` (or you pass
+  `grid`, a CSS length or px), it all snaps to it: the room beside the text
+  and the indents are whole grid steps, the ink starts and ends on gridlines
+  (counted from the element's content edge), and touching strokes meet
+  exactly at their line boxes, which on a grid-set page are on gridlines
+  already. [`portamento/typography.css`](#a-type-scale-on-a-baseline-grid)
+  sets `--pt-grid: 0.25rem`.
 - **Staggered, if you like.** `stagger` (em) indents lines a step or two
   now and then, text and stroke together, as Rooster King's poems were set:
   never past the element's edge, and never more than a fifth of its width.
@@ -1086,6 +1093,27 @@ Image strokes have no pen to follow, so they wipe.
 ```js
 strokeText(poem, { strokes: brushStrokes(pen), reveal: "draw" });
 ```
+
+## A type scale on a baseline grid
+
+`portamento/typography.css` is a type scale on a 0.25rem baseline grid,
+separate from the rest (import it or not). Every line-height and space is a
+whole number of grid lines:
+
+- **Font sizes** go up in steps of √φ, each from the one before, rounded to
+  the grid (eighths of a rem below the base): 0.625, 0.75, 1, 1.25, 1.5, 2,
+  2.5, 3.25, 4.25, 5.5, 7 and 9rem, `--font-size--xs` to `--font-size--8xl`.
+- **Line-heights** are the size times a leading that fades from φ at the
+  smallest size to 1 (set solid) by 6xl, rounded to the grid: 1, 1.25, 1.5,
+  1.75, 2, 2.5, 3, 3.75, 4.5, 5.5, 7 and 9rem, `--font-lh--*`.
+- **Spaces** are powers of √φ from 1rem, rounded to the grid (to half rems
+  from 4rem up): 0.5rem to 14rem, `--spacing--xs` to `--spacing--10xl`.
+
+`.pt-font-lg` and the rest set a size with its line-height. 1rem is whatever
+html's font-size is (16px unless you set it), so the grid scales with it.
+The values are worked out with `round()` and `pow()` where the browser has
+them, and given as plain values where it doesn't. It also sets `--pt-grid`,
+so strokes on the page snap to the grid.
 
 ## How it works
 

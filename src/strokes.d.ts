@@ -164,6 +164,14 @@ export function strokeText(
      * stroke together; 0 (the default) for none. Needs clipText.
      */
     stagger?: number;
+    /**
+     * a baseline grid (a CSS length, or px; by default the element's
+     * --pt-grid, which portamento/typography.css sets to 0.25rem): the room
+     * beside the text and the indents are whole grid steps, the ink starts
+     * and ends on gridlines (from the content edge), and touching strokes
+     * meet exactly at the line boxes. "none" or 0 for none.
+     */
+    grid?: string | number;
     /** how many lines back a stroke isn't reused (3) */
     avoid?: number;
     /**

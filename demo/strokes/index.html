@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>portamento: strokes</title>
+    <!-- the type scale and its 0.25rem baseline grid, which the strokes snap to -->
+    <link rel="stylesheet" href="../../src/typography.css" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:ital,wght@1,400;1,600&display=swap" />
     <style>
       html { background: #1d1c22; color: #f2efe8; font: 18px/1.55 system-ui, sans-serif; }
@@ -21,11 +23,12 @@
         font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
         font-style: italic;
         color: #141318;
-        line-height: 1.9;
         margin: 0 0 2.5rem;
       }
-      .poem { font-size: 1.25rem; }
-      .prose { font-size: 1.15rem; }
+      /* on the type scale; line-heights a couple of grid lines looser than the
+         scale's own, to give the touching strokes room */
+      .poem { font-size: var(--font-size--lg); line-height: calc(var(--font-lh--lg) + 0.5rem); }
+      .prose { font-size: var(--font-size--base); line-height: calc(var(--font-lh--base) + 0.5rem); }
       .stroke-me { color: #141318; display: inline; line-height: 1.5; }
 
       /* ?ids shows which stroke each line got */

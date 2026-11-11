@@ -832,6 +832,11 @@ function filmOf(stroke, n) {
  * leaves as much room beside the text as above it (or a number of em).
  * `stagger` (em) indents lines by a step or two, now and then, text and
  * stroke together, as Rooster King's poems were set (with clipText only).
+ * `grid` (a CSS length, or px; by default the element's --pt-grid, which
+ * portamento/typography.css sets to 0.25rem) snaps all of it to a baseline
+ * grid: the room beside the text and the indents are whole grid steps, each
+ * stroke's ink starts and ends on a gridline (counted from the element's
+ * content edge), and touching strokes meet exactly at their line boxes.
  *
  * `reveal` brings each line's stroke in as it scrolls into view: "wipe"
  * uncovers it left to right, "fade" fades it in, "draw" draws it as the pen
@@ -842,7 +847,7 @@ function filmOf(stroke, n) {
  */
 export function strokeText(
   element,
-  { strokes, padX = "auto", padY = "touch", stagger = 0, avoid = 3, reveal = "wipe", pieces = 24, clipText = true } = {},
+  { strokes, padX = "auto", padY = "touch", stagger = 0, grid, avoid = 3, reveal = "wipe", pieces = 24, clipText = true } = {},
 ) {
   if (!document.getElementById("pt-strokes-style")) {
     const style = document.createElement("style");
@@ -964,18 +969,29 @@ export function strokeText(
     const cs = getComputedStyle(element);
     const em = parseFloat(cs.fontSize);
     const lineHeight = cs.lineHeight === "normal" ? em * 1.2 : parseFloat(cs.lineHeight);
+    const contentLeft = parseFloat(cs.paddingLeft);
     const contentRight = element.clientWidth - parseFloat(cs.paddingRight);
+    // the baseline grid, if there is one: lengths round to it, and edges land
+    // on its lines, counted from the content edge
+    const g = gridSize(element, grid);
+    const snap = (v) => (g ? Math.round(v / g) * g : v);
+    const before = (x) => (g ? contentLeft + Math.floor((x - contentLeft) / g + 1e-6) * g : x);
+    const after = (x) => (g ? contentLeft + Math.ceil((x - contentLeft) / g - 1e-6) * g : x);
     // where each line's ink should be: as tall as the line-height (touching
-    // the next) or padY above and below; as much room beside as above
+    // the next; on a grid, exactly the line box) or padY above and below; as
+    // much room beside as above
     const targets = lines(element, layer).map((row) => {
       const middle = (row.top + row.bottom) / 2;
+      const reach = g ? 0.5 : 0.53;
       const [top, bottom] = padY === "touch"
-        ? [middle - lineHeight * 0.53, middle + lineHeight * 0.53]
-        : [row.top - padY * em, row.bottom + padY * em];
+        ? [middle - lineHeight * reach, middle + lineHeight * reach]
+        : [row.top - snap(padY * em), row.bottom + snap(padY * em)];
       // the room above the capitals, roughly: the text's own height is about 0.7em
-      const side = padX === "auto" ? Math.max(em * 0.2, (bottom - top - em * 0.7) / 2) : padX * em;
+      const room = padX === "auto" ? Math.max(em * 0.2, (bottom - top - em * 0.7) / 2) : padX * em;
+      const side = g ? Math.max(g, snap(room)) : room;
+      const [x0, x1] = [before(row.left - side), after(row.right + side)];
       const band = [middle - lineHeight / 2, middle + lineHeight / 2];
-      return { row, band, x: row.left - side, y: top, w: row.right - row.left + 2 * side, h: bottom - top };
+      return { row, band, x: x0, y: top, w: x1 - x0, h: bottom - top };
     });
     const next = [];
     targets.forEach((t, i) => {
@@ -1003,7 +1019,9 @@ export function strokeText(
       // fifth of its width, so narrow columns aren't eaten up
       const r = random(1009 + i)();
       const steps = !clipping || !stagger || !i ? 0 : r < 0.45 ? 0 : r < 0.8 ? 1 : r < 0.95 ? 2 : 3;
-      const indent = Math.max(0, Math.min(steps * stagger * em, contentRight - t.row.right, element.clientWidth * 0.2));
+      const step = g ? Math.max(g, snap(stagger * em)) : stagger * em;
+      const most = Math.min(contentRight - t.row.right, element.clientWidth * 0.2);
+      const indent = Math.max(0, g ? Math.floor(Math.min(steps * step, most) / g + 1e-6) * g : Math.min(steps * step, most));
       const box = {
         x: t.x - ink.left * k + indent,
         y: t.y - ink.top * k,
@@ -1016,7 +1034,7 @@ export function strokeText(
       line.style.setProperty("--pt-stroke-range", `cover ${range[0]}% cover ${range[1]}%`);
       line.dataset.stroke = s.id;
       // where its ink is in the line: top, bottom, left, right
-      line.dataset.ink = [t.y - box.y, t.y + t.h - box.y, ink.left * k, box.w - (W - ink.right) * k].map(Math.round).join(" ");
+      line.dataset.ink = [t.y - box.y, t.y + t.h - box.y, ink.left * k, box.w - (W - ink.right) * k].map((v) => +v.toFixed(2)).join(" ");
       const before = state.get(line);
       if (!before || before.stroke !== s) {
         state.set(line, { stroke: s, box, range, indent, band: t.band, film: null });
@@ -1059,6 +1077,20 @@ export function strokeText(
     element.classList.remove("pt-stroked", "pt-stroked--clip");
     delete element.dataset.ptStrokeReveal;
   };
+}
+
+// The baseline grid in px: `grid` if given (px, or a CSS length), else the
+// element's --pt-grid; 0 for none.
+function gridSize(element, grid) {
+  const value = grid ?? getComputedStyle(element).getPropertyValue("--pt-grid").trim();
+  if (typeof value === "number") return Math.max(0, value);
+  if (!value || value === "none") return 0;
+  const probe = document.createElement("span");
+  probe.style.cssText = `position: absolute; visibility: hidden; width: ${value}`;
+  element.append(probe);
+  const px = parseFloat(getComputedStyle(probe).width);
+  probe.remove();
+  return px > 0 ? px : 0;
 }
 
 // How far a stroke is from fitting a line: the image width its ink would need

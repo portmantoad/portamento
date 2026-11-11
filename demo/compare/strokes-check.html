@@ -322,6 +322,36 @@
           p.remove();
         }
 
+        // a grid: the room beside, the ends of the ink and the indents land on
+        // its lines (from the content edge); touching strokes meet at the line boxes
+        {
+          const p = document.createElement("p");
+          p.className = "text";
+          p.style.cssText = "--pt-grid: 0.25rem; padding-left: 1rem; line-height: 2.25rem";
+          p.innerHTML = "one line here<br>and another<br>a third<br>and a fourth<br>a fifth<br>and the sixth line";
+          document.body.insertBefore(p, document.getElementById("rk"));
+          strokeText(p, { strokes: rk, stagger: 1.5 });
+          await settled(p);
+          const g = parseFloat(getComputedStyle(document.documentElement).fontSize) / 4;
+          const left = parseFloat(getComputedStyle(p).paddingLeft);
+          const off = (v) => Math.abs(v / g - Math.round(v / g));
+          const ls = [...p.querySelectorAll(".pt-stroke")];
+          const edges = ls.flatMap((l) => {
+            const [, , il, ir] = l.dataset.ink.split(" ").map(Number);
+            const x = parseFloat(l.style.left);
+            return [x + il - left, x + ir - left];
+          });
+          const meets = ls.slice(1).map((l, i) => {
+            const [t] = l.dataset.ink.split(" ").map(Number);
+            const [, b] = ls[i].dataset.ink.split(" ").map(Number);
+            return parseFloat(l.style.top) + t - (parseFloat(ls[i].style.top) + b);
+          });
+          check("grid: ink edges on gridlines, and touching strokes meet at the line boxes",
+            edges.every((e) => off(e) < 0.02) && meets.every((m) => Math.abs(m) < 0.5),
+            `edges in grid steps ${edges.map((e) => (e / g).toFixed(2)).join(" ")}; meeting ${meets.map((m) => m.toFixed(1)).join(", ")}px`);
+          p.remove();
+        }
+
         let refused = "";
         try { brushStrokes(pen, { scribble: "spiral", steps: 1, variants: 1 }); } catch (e) { refused = e.message; }
         check("scribbles: an unknown style is refused by name", /spiral/.test(refused), refused);
