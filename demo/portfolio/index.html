@@ -432,38 +432,57 @@ footer{
 
 @media screen and (max-width: 650px) { 
 
+  /*
+   * On phones the collages stay collages: the same pieces overlapping and
+   * offset, rearranged for a narrow screen and larger, so the screenshots
+   * stay readable, with each collage's drifting image still drifting.
+   * Positions are percentages of the collage's width, as on desktop.
+   */
   .project{
-    display: block;
-    max-width: 400px;
+    width: calc(100vw - 1rem);
+    padding: 0;
   }
 
-  .project:before{
-    display: none;
-  }
+  .ganaz:before{ padding-bottom: 110%; }
+  .ganaz_cover{ left: 14%; width: 86%; top: 0; }
+  .ganaz_1{ left: 0; width: 78%; top: 40%; }
+  .ganaz_2{ left: 63%; width: 32%; top: 50%; }
 
-  .project img{
-    position: static;
-    width: 100%;
-    margin-bottom: 1rem;
-    transform: translate(0) !important;
-  }
+  .expertise:before{ padding-bottom: 116%; }
+  .expertise_logo{ left: 68%; width: 30%; top: 68%; }
+  .expertise_1{ left: 28%; width: 70%; top: 0; }
+  .expertise_2{ left: 6%; width: 64%; top: 46%; }
 
-  .mobile-show{
-    display: inline-block;
-  }
+  .pitbull:before{ padding-bottom: 88%; }
+  .pitbull_1{ left: 4%; width: 52%; top: 0; }
+  .pitbull_2{ left: 46%; width: 52%; top: 8%; }
+  .pitbull_lips{ left: 30%; width: 66%; top: 24%; }
+
+  .orchard:before{ padding-bottom: 104%; }
+  .orchard_1{ left: 0; width: 80%; top: 0; }
+  .orchard_2{ left: 56%; width: 44%; top: 12%; }
+  .orchard_3{ left: 20%; width: 80%; top: 42%; }
+  .orchard_style1{ left: 0; width: 46%; top: 86%; }
+
+  /* Wall Cloud's embed is desktop-only; its three stills overlap instead */
+  #wallcloud:before{ padding-bottom: 104%; }
+  #wallcloud .mobile-show{ display: block; position: absolute; }
+  .wallcloud_1{ left: 0; width: 78%; top: 0; }
+  .wallcloud_2{ left: 22%; width: 78%; top: 30%; }
+  .wallcloud_3{ left: 6%; width: 60%; top: 64%; }
+
+  /* Pine Point keeps its two-column grid */
+  .pinepoint{ padding: 0; }
 
   .mobile-hide{
     display: none;
   }
 
   hr{
-    display: none;
+    height: 3rem;
+    margin: 2.5rem 0;
   }
-
-
-
 }
-
 
 </style>
 </head>
@@ -547,7 +566,7 @@ footer{
 <hr>
 
 <div class="project expertise" id="expertise">
-  <img class="expertise_logo mobile-hide" src="img/expertise_logo.svg">
+  <img class="expertise_logo" src="img/expertise_logo.svg">
   <img class="expertise_1 website" src="img/expertise_1.jpg" >
   <img class="expertise_2 website pt-anim" style="--pt-y-start: 75px; --pt-y-end: -75px" src="img/expertise_2.jpg" >
 </div>
@@ -571,7 +590,7 @@ footer{
 <div class="project pitbull" id="pitbull">
   <img class="pitbull_1 pt-anim" style="--pt-y-start: 75px; --pt-y-end: -75px" src="img/pitbull_1.png" />
   <img class="pitbull_2" src="img/pitbull_2.png" />
-  <img class="pitbull_lips mobile-hide" src="img/pitbulls_lips.jpg" />
+  <img class="pitbull_lips" src="img/pitbulls_lips.jpg" />
 </div>
 
 <div class="wrap">
@@ -590,9 +609,9 @@ footer{
 
 <div class="project project--embed" id="wallcloud">
   <iframe class="website mobile-hide" src="https://youngunknowns.com/wallcloud/" frameborder="0" allowfullscreen ></iframe>
-  <img class="mobile-show" src="img/wallcloud_1.gif" >
-  <img class="mobile-show" src="img/wallcloud_2.jpg" >
-  <img class="mobile-show" src="img/wallcloud_3.gif" >
+  <img class="mobile-show wallcloud_1 website" src="img/wallcloud_1.gif" >
+  <img class="mobile-show wallcloud_2 website" src="img/wallcloud_2.jpg" >
+  <img class="mobile-show wallcloud_3 website" src="img/wallcloud_3.gif" >
 </div>
 
 <div class="wrap">
@@ -631,7 +650,7 @@ footer{
 
 <div class="project orchard" id="orchard">
   <img class="orchard_1 website" src="img/orchard_1.jpg">
-  <img class="orchard_2 website mobile-hide" src="img/orchard_2.jpg">
+  <img class="orchard_2 website" src="img/orchard_2.jpg">
   <img class="orchard_3 website pt-anim" style="--pt-y-start: 75px; --pt-y-end: -75px" src="img/orchard_3.jpg">
   <img class="orchard_style1" src="img/orchard_style1.png" >
 </div>
