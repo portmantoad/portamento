@@ -156,6 +156,28 @@
           mid[3] > 220 && mid[0] > 200 && mid[1] < 40 && corner[3] === 0, `middle ${mid.join(",")}, corner ${corner.join(",")}`);
         check("painted strokes: each variant different", painted[2].url() !== painted[3].url(), "");
 
+        // a pen scribbles: every style paints within the stroke, leaving gaps a pen would
+        const pen = brush({ size: 0.12 });
+        const coverage = [];
+        for (const style of ["along", "zigzag", "loops", "hatch", "dashes"]) {
+          const [s] = brushStrokes(pen, { scribble: style, steps: 1, variants: 1, shortest: 6, longest: 6, height: 80 });
+          const im = new Image();
+          im.src = await s.url();
+          await im.decode();
+          const cv = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height });
+          const cg = cv.getContext("2d");
+          cg.drawImage(im, 0, 0);
+          const px = cg.getImageData(0, 0, im.width, im.height).data;
+          let inked = 0;
+          for (let i = 3; i < px.length; i += 4) if (px[i] > 128) inked++;
+          coverage.push([style, inked / (im.width * im.height)]);
+        }
+        check("scribbles: each style inks part of the stroke, not all of it",
+          coverage.every(([, c]) => c > 0.15 && c < 0.95), coverage.map(([n, c]) => `${n} ${Math.round(c * 100)}%`).join(", "));
+        let refused = "";
+        try { brushStrokes(pen, { scribble: "spiral", steps: 1, variants: 1 }); } catch (e) { refused = e.message; }
+        check("scribbles: an unknown style is refused by name", /spiral/.test(refused), refused);
+
         // a Procreate brush, if one has been put in .pt-check/brush (they're not in the repo)
         const local = await fetch("/.pt-check/brush/ballpoint.brush").then((r) => (r.ok ? r.blob() : null)).catch(() => null);
         if (local) {

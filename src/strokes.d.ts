@@ -1,7 +1,14 @@
+/**
+ * How a pen fills a line in: rows back and forth along it, leaning passes
+ * up and down, cursive loops, separate marks across it, or separate marks
+ * along it.
+ */
+export type Scribble = "along" | "zigzag" | "loops" | "hatch" | "dashes";
+
 /** A brush, ready to paint strokes with. Made by `brush()` or `loadBrushes()`. */
 export interface Brush {
   name: string;
-  settings: Readonly<Record<string, number | boolean>>;
+  settings: Readonly<Record<string, unknown>>;
   /** what share of its square the tip fills (its larger side) */
   extent: number;
   /** what share of its square the tip fills along the stroke */
@@ -30,6 +37,13 @@ export interface BrushOptions {
   grain?: CanvasImageSource | null;
   invertTip?: boolean;
   invertGrain?: boolean;
+  /**
+   * the brush's own thickness, as a share of the line's height (1). From 0.6
+   * up it covers a line in one pass; below, it scribbles the line in
+   */
+  size?: number;
+  /** how it scribbles ("along"); a list is picked from per stroke */
+  scribble?: Scribble | "mixed" | Array<Scribble | "mixed">;
   /** gap between stamps, as a share of the tip's size (0.08) */
   spacing?: number;
   /** sideways wobble of each stamp, 0–1 */
@@ -76,6 +90,10 @@ export function brushStrokes(
     variants?: number;
     /** the same seed paints the same strokes */
     seed?: number;
+    /** overrides the brush's size */
+    size?: number;
+    /** overrides the brush's scribble */
+    scribble?: Scribble | "mixed" | Array<Scribble | "mixed">;
   },
 ): Stroke[];
 

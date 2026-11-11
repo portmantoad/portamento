@@ -72,9 +72,10 @@ however the CSS is written.
 `demo/compare/` builds the same scene four
 ways (custom elements, Svelte, React, and bare classes), and they render
 identically. [Recipes](#9-recipes) has copy-paste versions of a pinned hero,
-a fade section and horizontal scrolling (`demo/recipes/` runs them), and
-every option and its default is listed in the [reference](#reference) at
-the end.
+a fade section and horizontal scrolling (`demo/recipes/` runs them),
+[brush strokes](#10-brush-strokes-behind-text) puts a stroke behind each
+line of text (`demo/strokes/`), and every option and its default is listed
+in the [reference](#reference) at the end.
 
 ## 1. Setup
 
@@ -960,6 +961,78 @@ A row of panels that slides sideways while the reader scrolls down:
   the layer, and `align-x="0"` starts it at the left.
 - Pinned layers ignore the pointer, so links in the strip need
   `pointer-events: auto` on them.
+
+## 10. Brush strokes behind text
+
+`portamento/strokes` puts a brush stroke behind each line of an element's
+text, as Rooster King's poems have them. It's a separate script, since it
+measures the lines (the rest of portamento is CSS).
+
+```js
+import { imageStrokes, strokeText } from "portamento/strokes";
+
+const strokes = await imageStrokes(["strokes/80.png", "strokes/555.png", "strokes/1322.png"]);
+strokeText(document.querySelector(".poem"), { strokes });
+```
+
+- **One stroke per line, whatever wraps.** The text needs no line breaks
+  written in; links and italics across lines are fine. It measures again
+  when the element changes size, and a line keeps its stroke while it
+  still fits.
+- **Picked by length, never repeated nearby.** Each line gets the stroke
+  closest to its length that the last `avoid` lines (3) haven't used. A
+  repeat only wins when every other stroke is more than about 1.6 times
+  off.
+- **Drawn as nine-slices.** A stroke's brushy ends keep their shape and only
+  the middle stretches, so it fits a line at any font size. With image
+  strokes, `cap` (0.12) is how much of each end, as a share of the height,
+  is kept.
+- **Drawn in as it scrolls into view.** `reveal: "wipe"` (the default)
+  wipes each line's stroke in left to right, `"fade"` fades and slides it,
+  `false` shows it as it is. Like the rest, it's off with reduced motion,
+  and without scroll timelines the strokes simply show.
+- **Behind the text, not in it.** The strokes sit in a layer at the back of
+  the element (which becomes `position: relative` unless it's positioned
+  already). The text isn't touched. `padX` and `padY` (0.45em, 0.3em) are
+  the room around each line; give the lines enough `line-height` that
+  strokes don't touch.
+
+### Painting strokes from a brush
+
+Instead of images, a brush can paint them, in the browser:
+
+```js
+import { brushStrokes, loadBrushes, strokeText } from "portamento/strokes";
+
+const [ink] = await loadBrushes("brushes/ink.brushset");
+strokeText(paragraph, { strokes: brushStrokes(ink, { color: "#f4d03f" }) });
+```
+
+`loadBrushes` reads Procreate `.brush` and `.brushset` files: each brush's
+tip, grain and settings. `brush({ tip, grain, ... })` makes one from images
+of your own (greyscale, white where it paints) and settings, so brushes from
+any program can be added. `brushStrokes` paints `steps` lengths (18) with
+`variants` different strokes at each (4), each the first time a line needs
+it; `seed` paints the same ones every time.
+
+How a brush covers a line depends on its `size`, its own thickness as a
+share of the line's height. A broad brush (0.6 and up, the default 1) is
+scaled to the line and covers it in one pass. A pen or pencil keeps its
+thickness and scribbles the line in, as a hand would; `scribble` says how:
+
+| `scribble` | |
+|---|---|
+| `along` | rows back and forth along the line, in bursts, joined by tight turns (the default) |
+| `zigzag` | leaning passes up and down |
+| `loops` | cursive loops |
+| `hatch` | separate marks across the line |
+| `dashes` | separate short marks along it |
+| `mixed`, or a list | one picked per stroke |
+
+Every stroke is uneven in its own way: rows drift and cross, passes end
+short or overshoot, the pressure wavers. Procreate brushes get their size
+from the brush's own size setting, so pens scribble and broad brushes don't;
+`size` and `scribble` on `brushStrokes` override the brush's.
 
 ## How it works
 

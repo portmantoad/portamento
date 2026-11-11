@@ -81,12 +81,16 @@
       <h2>Painted from a brush</h2>
       <p class="note">
         These strokes are painted in the browser by stamping a brush's tip along a wavering line, with its
-        spacing, jitter, scatter, taper and grain. This one is a made-up dry marker; drop in a Procreate brush to
-        use yours.
+        spacing, jitter, scatter, taper and grain. A broad brush covers a line in one pass; a pen or pencil keeps
+        its own thickness and scribbles the line in, in whichever way you pick. Both brushes here are made up;
+        drop in a Procreate brush to use yours.
       </p>
       <div class="controls">
         <div class="drop" id="drop">Drop a <code>.brush</code> or <code>.brushset</code> here, or <input type="file" id="file" accept=".brush,.brushset" /></div>
         <label>Brush <select id="pick"></select></label>
+        <label>Scribble <select id="scribble">
+          <option>along</option><option>zigzag</option><option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
+        </select></label>
         <label>Colour <input type="color" id="color" value="#f4d03f" /></label>
       </div>
       <p id="status"></p>
@@ -152,16 +156,20 @@
         spacing: 0.03, jitter: 0.02, scatter: 0.015, sizeJitter: 0.08, opacityJitter: 0.25, taper: 0.3, grainDepth: 0.35, grainScale: 1.5,
       });
 
+      // a made-up felt pen: a small round tip, a little uneven, that scribbles
+      const pen = brush({ name: "Felt pen (made up)", size: 0.1, spacing: 0.1, sizeJitter: 0.1, opacityJitter: 0.15, taper: 0.5, grain: paperGrain(), grainDepth: 0.25 });
+
       const pick = document.getElementById("pick");
+      const scribble = document.getElementById("scribble");
       const color = document.getElementById("color");
-      let brushes = [marker];
+      let brushes = [marker, pen];
       let undo = [];
       function restroke() {
         undo.forEach((stop) => stop());
         const chosen = brushes[pick.selectedIndex] ?? marker;
-        const strokes = brushStrokes(chosen, { color: color.value, seed: pick.selectedIndex + 1 });
+        const strokes = brushStrokes(chosen, { color: color.value, seed: pick.selectedIndex + 1, scribble: scribble.value });
         undo = [...document.querySelectorAll(".painted")].map((el) => strokeText(el, { strokes }));
-        status.textContent = `${chosen.name}`;
+        status.textContent = `${chosen.name}: ${chosen.settings.size < 0.6 ? `scribbles (${scribble.value})` : "one pass"}`;
       }
       function list(next) {
         brushes = next;
@@ -169,14 +177,15 @@
         restroke();
       }
       pick.onchange = restroke;
+      scribble.onchange = restroke;
       color.onchange = restroke;
 
       async function open(source, label) {
         status.textContent = `reading ${label}…`;
         try {
           const found = await loadBrushes(source);
-          list([marker, ...found]);
-          pick.selectedIndex = found.length ? 1 : 0;
+          list([marker, pen, ...found]);
+          pick.selectedIndex = found.length ? 2 : 0;
           restroke();
         } catch (error) {
           status.textContent = String(error.message ?? error);
@@ -193,7 +202,7 @@
       };
       document.getElementById("file").onchange = (e) => e.target.files[0] && open(e.target.files[0], e.target.files[0].name);
 
-      list([marker]);
+      list([marker, pen]);
       // ?brush=url loads one (for local testing with your own brushes)
       if (params.get("brush")) open(params.get("brush"), params.get("brush"));
 

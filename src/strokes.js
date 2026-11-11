@@ -42,7 +42,10 @@ export async function loadBrushes(source) {
  * stamped along the stroke. Every setting is 0 to 1 unless noted:
  *   size          the brush's own thickness, as a share of the line's height.
  *                 From 0.6 up it covers the line in one pass, scaled to fit;
- *                 below that (a pen, a pencil) it scribbles back and forth
+ *                 below that (a pen, a pencil) it scribbles the line in
+ *   scribble      how: "along" (rows back and forth, the default), "zigzag",
+ *                 "loops", "hatch" (separate marks across), "dashes" (separate
+ *                 marks along), a list of these to pick from, or "mixed"
  *   spacing       gap between stamps, as a share of the tip's size
  *   jitter        sideways wobble of each stamp
  *   scatter       random turn of each stamp (1 is any angle)
@@ -56,7 +59,7 @@ export async function loadBrushes(source) {
  *   grainScale    the grain's size (1 is about twice the stroke's height)
  */
 export function brush({
-  name = "brush", tip = null, grain = null, invertTip = false, invertGrain = false, size = 1,
+  name = "brush", tip = null, grain = null, invertTip = false, invertGrain = false, size = 1, scribble = "along",
   spacing = 0.08, jitter = 0, scatter = 0, follow = 0, randomTurn = false, roundness = 1,
   sizeJitter = 0, opacityJitter = 0, taper = 0.4, endOpacity = 0, grainDepth = 0.5, grainScale = 1,
 } = {}) {
@@ -66,7 +69,7 @@ export function brush({
     ? mask(grain, 512, (l) => 255 * (1 - depth * (1 - (invertGrain ? 255 - l : l) / 255)))
     : null;
   const settings = {
-    size, spacing, jitter, scatter, follow, randomTurn, roundness,
+    size, scribble, spacing, jitter, scatter, follow, randomTurn, roundness,
     sizeJitter, opacityJitter, taper, endOpacity, grainScale,
   };
   return { name, settings, tip: shape, ...extent(shape), texture };
@@ -101,11 +104,12 @@ function fromProcreate(p) {
 /**
  * The strokes a brush paints: `steps` lengths from `shortest` to `longest`
  * (as width ÷ height), `variants` different strokes at each. Each is painted
- * the first time a line needs it. `size` overrides the brush's own.
+ * the first time a line needs it. `size` and `scribble` override the
+ * brush's own; scribble is a style, a list to pick from, or "mixed".
  */
 export function brushStrokes(
   brush,
-  { height = 96, color = "#fff", shortest = 1.6, longest = 30, steps = 18, variants = 4, seed = 1, size } = {},
+  { height = 96, color = "#fff", shortest = 1.6, longest = 30, steps = 18, variants = 4, seed = 1, size, scribble } = {},
 ) {
   const strokes = [];
   for (let step = 0; step < steps; step++) {
@@ -115,7 +119,10 @@ export function brushStrokes(
       const r = ratio * (1 + (v / Math.max(1, variants - 1) - 0.5) * 0.12);
       const width = Math.round(r * height);
       const n = strokes.length;
-      const stroke = paintedStroke(brush, width, height, color, seed * 7919 + n, size ?? brush.settings.size ?? 1);
+      const stroke = paintedStroke(
+        brush, width, height, color, seed * 7919 + n,
+        size ?? brush.settings.size ?? 1, scribble ?? brush.settings.scribble ?? "along",
+      );
       strokes.push({ id: n, ...stroke, ratio: width / height });
     }
   }
@@ -143,18 +150,25 @@ export async function imageStrokes(images, { cap = 0.12 } = {}) {
 
 // A stroke's shape before it's painted: the tip's size, how far it reaches
 // along its path, and how much of each end mustn't stretch.
-function paintedStroke(brush, width, height, color, seed, size) {
+function paintedStroke(brush, width, height, color, seed, size, scribble) {
   const s = brush.settings;
-  const scribble = size < 0.6;
+  const scribbles = size < 0.6;
   // the tip's visible size: a pen keeps its own; a broad brush fills the line,
   // leaving room to wobble
-  const vis = scribble ? Math.max(2, size * height) : height * 0.74;
+  const vis = scribbles ? Math.max(2, size * height) : height * 0.74;
   // how far the tip reaches along its path from its centre: half its width
   // (half its size if stamps turn, or if the path turns, as a scribble's does)
   const turns = s.randomTurn || (s.scatter ?? 0) > 0.15;
-  const along = turns ? 1 : scribble ? (1 + brush.wide / brush.extent) / 2 : brush.wide / brush.extent;
+  const along = turns ? 1 : scribbles ? (1 + brush.wide / brush.extent) / 2 : brush.wide / brush.extent;
   const reach = 0.5 * vis * along;
-  const shape = scribble ? scribblePath(width, height, vis) : sweepPath(width, height, reach);
+  let shape;
+  if (!scribbles) shape = sweepPath(width, height, reach);
+  else {
+    const styles = [scribble].flat().flatMap((style) => (style === "mixed" ? SCRIBBLES : [style]));
+    const style = styles[Math.floor(random(seed + 101)() * styles.length)];
+    if (!SCRIBBLES.includes(style)) throw new Error(`portamento: no "${style}" scribble (${SCRIBBLES.join(", ")})`);
+    shape = scribblePath(width, height, vis, style);
+  }
   let url;
   return {
     height,
@@ -173,7 +187,7 @@ function sweepPath(width, height, reach) {
     left: reach + height * 0.34,
     right: reach + height * 0.6,
     taper: [height * 0.3, height * 0.56],
-    points(rand) {
+    strokes(rand) {
       const tilt = (rand() - 0.5) * height * 0.08;
       const waves = [0, 1].map((i) => ({
         a: height * (i ? 0.012 : 0.025),
@@ -187,47 +201,241 @@ function sweepPath(width, height, reach) {
         const y = height / 2 + tilt * (t - 0.5) + waves.reduce((y, w) => y + w.a * Math.sin(w.p + Math.PI * 2 * w.f * t), 0);
         points.push([x0 + (x1 - x0) * t, y]);
       }
-      return points;
+      return [points];
     },
   };
 }
 
-// A pen filling the line in: leaning passes up and down, each about a pen's
-// width along from the last, their reach varying a little, as a hand
-// scribbles over a word.
-function scribblePath(width, height, pen) {
-  const lean = 0.3;
-  const reach = (height * 0.84 - pen) / 2; // how far a pass goes from the middle
-  const pass = pen * 0.95; // how far along each pass starts from the last
-  const margin = pen / 2 + lean * reach + height * 0.03;
+const SCRIBBLES = ["along", "zigzag", "loops", "hatch", "dashes"];
+
+// A pen filling the line in. Each style is how a hand moves doing it, with
+// its unevenness: passes that end short or overshoot, rows that drift, gaps.
+//   along   rows back and forth along the line, joined by tight turns
+//   zigzag  leaning passes up and down, across the line
+//   loops   cursive loops running along it
+//   hatch   separate marks across it, each a flick of the pen
+//   dashes  separate short marks along it, in staggered rows
+function scribblePath(width, height, pen, style) {
+  const top = height * 0.09 + pen / 2;
+  const bottom = height * 0.91 - pen / 2;
+  const band = Math.max(1, bottom - top);
+  const mid = (top + bottom) / 2;
+  const margin = pen / 2 + height * 0.03;
+  const line = (from, to, n, at) => {
+    const out = [];
+    for (let i = 0; i <= n; i++) out.push(at(from + ((to - from) * i) / n, i / n));
+    return out;
+  };
+
+  if (style === "along") {
+    const ragged = height * 0.22; // how unevenly the rows end
+    const x0 = margin + pen * 1.1; // room for the turns, which bulge outward
+    const x1 = width - x0;
+    return {
+      left: x0 + ragged + pen,
+      right: x0 + ragged + pen,
+      taper: [pen * 3, pen * 4],
+      strokes(rand) {
+        // a hand covers a long line in bursts, each as far as the wrist
+        // reaches, overlapping the last; it lifts between some of them
+        const marks = [];
+        let path = [];
+        const reach = height * (4 + rand() * 5);
+        const bursts = Math.max(1, Math.round((x1 - x0) / reach));
+        const span = (x1 - x0) / bursts;
+        let rightward = rand() < 0.8; // most hands start at the left
+        for (let k = 0; k < bursts; k++) {
+          const from = x0 + span * k - (k ? span * (0.1 + rand() * 0.15) : 0);
+          const to = x0 + span * (k + 1);
+          const rows = Math.max(2, Math.round(band / (pen * (0.7 + rand() * 0.5))) + 1);
+          const gap = band / (rows - 1);
+          const downward = rand() < 0.6;
+          const slant = (rand() - 0.5) * gap * 1.6;
+          const burst = [];
+          for (let i = 0; i < rows; i++) {
+            // rows unevenly spaced, bowed, drifting enough now and then to cross
+            const base = clamp((downward ? top + i * gap : bottom - i * gap) + (rand() - 0.5) * gap * 0.7, top, bottom);
+            const bow = (rand() - 0.5) * gap * 1.4;
+            const drift = wobble(rand);
+            const a = (k ? from : from + rand() * ragged) + (k ? rand() * span * 0.1 : 0);
+            const b = (k === bursts - 1 ? to - rand() * ragged : to - rand() * span * 0.1);
+            const [start, end] = rightward ? [a, b] : [b, a];
+            const row = line(start, end, Math.max(2, Math.ceil(Math.abs(end - start) / 3)), (x) => {
+              const u = (x - from) / (to - from);
+              const y = base + slant * (u - 0.5) + bow * Math.sin(Math.PI * clamp(u, 0, 1)) + drift(u * 4) * gap * 0.35;
+              return [x, clamp(y, top - pen * 0.3, bottom + pen * 0.3)];
+            });
+            if (burst.length) {
+              // the turn bulges out past both rows' ends, sometimes overshooting
+              const [px, py] = burst.at(-1);
+              const [qx, qy] = row[0];
+              const out = (rightward ? -1 : 1) * gap * (0.2 + rand() * (rand() < 0.15 ? 1.2 : 0.5));
+              curve(burst, [px, py], [px + out, py], [qx + out, qy], [qx, qy], 10);
+            }
+            burst.push(...row);
+            rightward = !rightward;
+          }
+          if (path.length && rand() < 0.5) {
+            // carried on without lifting: a quick swoop to where this burst starts
+            const [px, py] = path.at(-1);
+            const [qx, qy] = burst[0];
+            curve(path, [px, py], [px + (qx - px) * 0.3, py + (qy - py) * 0.8], [qx - (qx - px) * 0.3, qy], [qx, qy], 12);
+            path.push(...burst.slice(1));
+          } else {
+            if (path.length) marks.push(path);
+            path = burst;
+          }
+        }
+        marks.push(path);
+        return marks;
+      },
+    };
+  }
+
+  if (style === "zigzag") {
+    const maxLean = 0.45;
+    const x0 = margin + maxLean * band * 0.5;
+    const x1 = width - x0;
+    return {
+      left: x0 + pen * 2,
+      right: x0 + pen * 2.5,
+      taper: [pen * 2, pen * 3],
+      strokes(rand) {
+        const lean = 0.1 + rand() * (maxLean - 0.2);
+        const drift = wobble(rand);
+        const leaning = wobble(rand);
+        const tips = [];
+        let up = rand() < 0.5;
+        for (let x = x0; x <= x1; x += pen * (0.7 + rand() * 0.55)) {
+          // most passes reach nearly across; now and then one falls short
+          const reach = (band / 2) * (rand() < 0.1 ? 0.45 + rand() * 0.3 : 0.8 + rand() * 0.2);
+          const off = up ? -reach : reach;
+          tips.push([x + (lean + leaning(x / height / 2) * 0.1) * off, mid + off + drift(x / height) * band * 0.06]);
+          up = !up;
+        }
+        // straight-ish passes, each bowed a little, meeting at sharp tips
+        const path = [tips[0]];
+        for (let i = 1; i < tips.length; i++) {
+          const [ax, ay] = tips[i - 1];
+          const [bx, by] = tips[i];
+          const bow = (rand() - 0.5) * pen * 0.8;
+          const n = Math.max(3, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+          for (let j = 1; j <= n; j++) {
+            const t = j / n;
+            const b = Math.sin(Math.PI * t) * bow;
+            path.push([ax + (bx - ax) * t + b, ay + (by - ay) * t]);
+          }
+        }
+        return [path];
+      },
+    };
+  }
+
+  if (style === "loops") {
+    const maxRx = band * 0.38;
+    const x0 = margin + maxRx;
+    const x1 = width - x0;
+    return {
+      left: x0 + maxRx * 2,
+      right: x0 + maxRx * 2,
+      taper: [pen * 3, pen * 4],
+      strokes(rand) {
+        const ry = band / 2;
+        const rx = band * (0.22 + rand() * 0.16);
+        const advance = rx * (0.8 + rand() * 0.7); // how far along each loop moves on
+        const loops = Math.max(1, (x1 - x0) / advance);
+        const side = rand() < 0.5 ? 1 : -1; // loops at the top, or the bottom
+        const [tall, wide, wander, pace] = [wobble(rand), wobble(rand), wobble(rand), wobble(rand)];
+        const italic = rand() * 0.35; // loops slant as handwriting does
+        const path = [];
+        const n = Math.ceil(loops * 48);
+        for (let i = 0; i <= n; i++) {
+          const u = (i / n) * loops;
+          const a = Math.PI * 2 * u;
+          const y = mid + wander(u * 0.5) * band * 0.06 - side * ry * (0.68 + 0.32 * (tall(u * 1.3) * 0.5 + 0.5)) * Math.cos(a);
+          const x = x0 + advance * (u + pace(u * 0.8) * 0.45) - side * rx * (0.75 + 0.25 * wide(u * 1.1)) * Math.sin(a) + italic * (mid - y);
+          path.push([clamp(x, margin, width - margin), y]);
+        }
+        return [path];
+      },
+    };
+  }
+
+  if (style === "hatch") {
+    const maxLean = 0.5;
+    const x0 = margin + maxLean * band * 0.5;
+    const x1 = width - x0;
+    return {
+      left: x0 + pen * 2,
+      right: x0 + pen * 2,
+      taper: [pen * 1.2, pen * 2.2],
+      strokes(rand) {
+        const lean = 0.15 + rand() * (maxLean - 0.15);
+        const down = rand() < 0.7; // the pen pulls each mark toward itself
+        const marks = [];
+        for (let x = x0; x <= x1; x += pen * (0.9 + rand() * 1.1)) {
+          const starts = top + rand() * band * 0.18;
+          const ends = bottom - rand() * band * 0.18;
+          const hook = (rand() - 0.3) * pen * 1.2; // the flick as it lifts
+          const mark = line(0, 1, 12, (t) => {
+            const y = starts + (ends - starts) * t;
+            const off = y - mid;
+            return [x + lean * off + hook * Math.max(0, t - 0.75) * 4, y];
+          });
+          marks.push(down ? mark : mark.reverse());
+          // now and then a second, shorter mark goes back over the last
+          if (rand() < 0.15) {
+            const again = mark.slice(Math.floor(rand() * 4), 9 + Math.floor(rand() * 4)).map(([mx, my]) => [mx + pen * 0.4, my]);
+            marks.push(again);
+          }
+        }
+        return marks;
+      },
+    };
+  }
+
+  // dashes
   const x0 = margin;
   const x1 = width - margin;
   return {
-    left: margin + pass * 2,
-    right: margin + pass * 2.5,
-    taper: [pen * 2, pen * 3],
-    points(rand) {
-      const passes = Math.max(1, Math.round((x1 - x0) / pass));
-      const step = (x1 - x0) / passes;
-      // each pass's reach, and the middle's slow drift
-      const reaches = Array.from({ length: passes + 2 }, () => reach * (0.78 + 0.22 * rand()));
-      const drift = { a: height * 0.02, f: 1 + rand() * 2, p: rand() * Math.PI * 2 };
-      const phase = rand() < 0.5 ? 0 : Math.PI;
-      const points = [];
-      const perPass = Math.max(8, Math.ceil(reach / 1.5));
-      for (let i = 0; i <= passes * perPass; i++) {
-        const u = i / perPass; // in passes
-        const k = Math.floor(u);
-        const a = reaches[k] + (reaches[k + 1] - reaches[k]) * (u - k);
-        const t = u / passes;
-        // a pass is half a wave: up, then the next comes down
-        const off = -a * Math.cos(Math.PI * u + phase);
-        const mid = height / 2 + drift.a * Math.sin(drift.p + Math.PI * 2 * drift.f * t);
-        points.push([x0 + step * u + lean * off, mid + off]);
+    left: x0 + height * 0.35,
+    right: x0 + height * 0.35,
+    taper: [pen * 1.5, pen * 2.5],
+    strokes(rand) {
+      const rows = Math.max(2, Math.round(band / (pen * (0.85 + rand() * 0.3))) + 1);
+      const gap = band / (rows - 1);
+      const marks = [];
+      for (let r = 0; r < rows; r++) {
+        const base = top + r * gap;
+        const drift = wobble(rand);
+        let x = x0 + rand() * height * 0.3;
+        while (x < x1 - pen) {
+          const end = Math.min(x1, x + height * (0.35 + rand() * 1.4));
+          const tilt = (rand() - 0.5) * gap * 0.8;
+          const dash = line(x, end, Math.max(2, Math.ceil((end - x) / 3)), (dx, t) => [dx, base + tilt * (t - 0.5) + drift(dx / height) * gap * 0.25]);
+          marks.push(rand() < 0.85 ? dash : dash.reverse());
+          x = end + pen * (0.4 + rand() * 2.2);
+        }
       }
-      return points;
+      // the order a hand would make them: along the line, row by row loosely
+      return marks.sort((a, b) => Math.min(a[0][0], a.at(-1)[0]) - Math.min(b[0][0], b.at(-1)[0]));
     },
   };
+}
+
+// A slow, uneven wave in [-1, 1], for a hand's drift.
+function wobble(rand) {
+  const waves = [1, 2.7, 6.3].map((f, i) => ({ f: f * (0.6 + rand() * 0.8), p: rand() * Math.PI * 2, a: [0.6, 0.3, 0.1][i] }));
+  return (t) => waves.reduce((v, w) => v + w.a * Math.sin(w.p + w.f * t), 0);
+}
+
+// A cubic Bézier from a to d, added to path (without a, already in it).
+function curve(path, a, b, c, d, n) {
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    const m = 1 - t;
+    path.push([0, 1].map((k) => m * m * m * a[k] + 3 * m * m * t * b[k] + 3 * m * t * t * c[k] + t * t * t * d[k]));
+  }
 }
 
 function paint(brush, width, height, vis, reach, shape, color, seed) {
@@ -256,37 +464,41 @@ function paint(brush, width, height, vis, reach, shape, color, seed) {
   const follow = s.follow ?? 0;
   const roundness = clamp(s.roundness ?? 1, 0.1, 1);
   const turn = s.randomTurn ? rand() * Math.PI * 2 : 0;
-
-  const points = shape.points(rand);
-  let total = 0;
-  for (let i = 1; i < points.length; i++) total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
   const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 2;
-  const [taperIn, taperOut] = shape.taper;
 
-  // walk the path, a stamp every `spacing` px
-  let walked = 0;
-  let next = 0;
-  for (let i = 1; i < points.length; i++) {
-    const [ax, ay] = points[i - 1];
-    const [bx, by] = points[i];
-    const length = Math.hypot(bx - ax, by - ay);
-    if (!length) continue;
-    const direction = Math.atan2(by - ay, bx - ax);
-    for (; next <= walked + length; next += spacing) {
-      const f = (next - walked) / length;
-      // pressure: rises as the stroke starts, lifts as it ends
-      const p = Math.min(ease(next / taperIn), ease((total - next) / taperOut));
-      const size = vis * (1 - taper * (1 - p)) * (1 - jitterSize * rand());
-      const alpha = flow * (1 - pressureOpacity * (1 - p)) * (1 - jitterOpacity * rand());
-      const side = (rand() - 0.5) * jitter;
-      const k = size / vis;
-      g.globalAlpha = clamp(alpha, 0, 1);
-      g.setTransform(1, 0, 0, 1, ax + (bx - ax) * f - Math.sin(direction) * side, ay + (by - ay) * f + Math.cos(direction) * side);
-      g.rotate(turn + follow * direction + (rand() - 0.5) * scatter);
-      g.scale(k, k * roundness);
-      g.drawImage(tip, -d / 2, -d / 2);
+  // each mark is one touch of the pen: down, along its path, up
+  for (const points of shape.strokes(rand)) {
+    let total = 0;
+    for (let i = 1; i < points.length; i++) total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    const taperIn = Math.min(shape.taper[0], total * 0.35);
+    const taperOut = Math.min(shape.taper[1], total * 0.4);
+    const press = wobble(rand); // a hand presses a little harder and softer as it goes
+    const pressLength = vis * 12;
+
+    let walked = 0;
+    let next = 0;
+    for (let i = 1; i < points.length; i++) {
+      const [ax, ay] = points[i - 1];
+      const [bx, by] = points[i];
+      const length = Math.hypot(bx - ax, by - ay);
+      if (!length) continue;
+      const direction = Math.atan2(by - ay, bx - ax);
+      for (; next <= walked + length; next += spacing) {
+        const f = (next - walked) / length;
+        // pressure: rises as the mark starts, lifts as it ends, and wavers
+        const p = Math.min(ease(next / taperIn), ease((total - next) / taperOut)) * (0.88 + 0.12 * press(next / pressLength));
+        const size = vis * (1 - taper * (1 - p)) * (1 - jitterSize * rand());
+        const alpha = flow * (1 - pressureOpacity * (1 - p)) * (1 - jitterOpacity * rand());
+        const side = (rand() - 0.5) * jitter;
+        const k = size / vis;
+        g.globalAlpha = clamp(alpha, 0, 1);
+        g.setTransform(1, 0, 0, 1, ax + (bx - ax) * f - Math.sin(direction) * side, ay + (by - ay) * f + Math.cos(direction) * side);
+        g.rotate(turn + follow * direction + (rand() - 0.5) * scatter);
+        g.scale(k, k * roundness);
+        g.drawImage(tip, -d / 2, -d / 2);
+      }
+      walked += length;
     }
-    walked += length;
   }
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = 1;
