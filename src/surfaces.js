@@ -1,20 +1,38 @@
 // Surfaces that aren't painted with a brush: masking tape and torn paper,
 // for lines (a strip per line) and boxes (strips laid down a passage, or a
-// torn sheet). Drawn pixel by pixel from noise and a little lighting, and
-// handed to the stroke engine as strokes: images with nine-slice ends and
-// measured ink. Docs: README.md, and docs/plans/text.md.
+// torn sheet). Handed to the stroke engine as strokes: images with nine-slice
+// ends and measured ink. Docs: README.md, and docs/plans/text.md.
+//
+// How they're drawn, so they're quick: each surface is a tile, made once
+// (paper: a blank sheet rendered with patina, fetched; tape: its crepe and
+// mottling, generated here, seamless). A strip or sheet is a shape, its torn
+// outline filled with the tile. Only its edges are drawn on their own: the
+// tear's pale rim and the loose fibres past it, as short strokes along the
+// edge. Shapes and strokes are what the browser's canvas does fast.
+
+import { paperURL } from "./packs.js";
 
 // ------------------------------------------------------------------ noise --
 
 // Value noise: smooth random values on a lattice, the same for the same seed.
-function noise2(seed) {
+// With `px` and `cells`, it wraps every px pixels (cells lattice cells across,
+// each way), for a seamless tile; its input is then in px.
+function noise2(seed, px = 0, cells = [0, 0]) {
   const hash = (x, y) => {
+    if (px) {
+      x = ((x % cells[0]) + cells[0]) % cells[0];
+      y = ((y % cells[1]) + cells[1]) % cells[1];
+    }
     let h = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
     h = Math.imul(h ^ (h >>> 13), 1274126177);
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   };
   const fade = (t) => t * t * (3 - 2 * t);
+  const sx = px ? cells[0] / px : 1;
+  const sy = px ? cells[1] / px : 1;
   return (x, y) => {
+    x *= sx;
+    y *= sy;
     const xi = Math.floor(x);
     const yi = Math.floor(y);
     const xf = fade(x - xi);
@@ -24,15 +42,17 @@ function noise2(seed) {
   };
 }
 
-// Layers of noise, each finer and fainter: -0.5 to 0.5, about.
-function fbm(seed, octaves = 4) {
-  const layers = Array.from({ length: octaves }, (_, i) => noise2(seed + i * 101));
+// Layers of noise, each finer and fainter: -0.5 to 0.5, about. Given px and
+// cells (the coarsest layer's), it wraps every px pixels too.
+function fbm(seed, octaves = 4, px = 0, cells = [0, 0]) {
+  const layers = Array.from({ length: octaves }, (_, i) =>
+    px ? noise2(seed + i * 101, px, [cells[0] << i, cells[1] << i]) : noise2(seed + i * 101));
   return (x, y) => {
     let sum = 0;
     let amp = 0.5;
     let f = 1;
     for (const n of layers) {
-      sum += (n(x * f, y * f) - 0.5) * amp;
+      sum += ((px ? n(x, y) : n(x * f, y * f)) - 0.5) * amp;
       amp *= 0.5;
       f *= 2;
     }
@@ -51,6 +71,7 @@ function random(seed) {
 }
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const PX_PER_MM = 96 / 25.4; // CSS px
 
 function canvas(w, h) {
   const c = document.createElement("canvas");
@@ -67,6 +88,8 @@ function rgb(color) {
   c.fillRect(0, 0, 1, 1);
   return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
 }
+const css = ([r, g, b], a = 1) => `rgba(${r | 0}, ${g | 0}, ${b | 0}, ${a})`;
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 // Where a surface's ink is: the first and last columns and rows at least
 // `level` covered (as the stroke engine measures).
@@ -86,121 +109,16 @@ function inkOf(c, level = 0.5) {
   return { left, right, top, bottom };
 }
 
-// ---------------------------------------------------------- masking tape --
-
-const TAPE = "#ece6d2";
-
-// One strip of masking tape, drawn into `data`: `x0`–`x1` its ends, `y0`–`y1`
-// its edges, turned by `slope` (px down per px along), in colour `base`.
-// What a strip looks like, from photographs: a pale ivory paper, nearly
-// smooth at reading size, with a fine broken crinkle (the crepe) and soft,
-// uneven mottling where it's thinner and lets a little light through. Its
-// long edges are cut clean, with a faint line of adhesive. Its ends are
-// mostly torn, irregularly, the tear paler and fibrous, with loose fibres
-// past it; now and then one is cut straight. Where it lies over another
-// strip it's darker, and the top strip's edge casts a thin line.
-function tapeStrip(data, W, H, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1 }) {
-  const rand = random(seed);
-  const crinkle = fbm(seed + 1, 4);
-  const crinkle2 = fbm(seed + 2, 3);
-  const mottle = fbm(seed + 3, 4);
-  const grain = noise2(seed + 4);
-  const tears = [fbm(seed + 5, 5), fbm(seed + 6, 5)];
-  const fibre = noise2(seed + 7);
-  const edgeWobble = fbm(seed + 8, 3);
-  const width = y1 - y0;
-  // each end: torn (most of the time), or cut straight across at a slant
-  const ends = [0, 1].map(() => {
-    const cut = rand() < 0.2;
-    return {
-      cut,
-      lean: (rand() - 0.5) * width * (cut ? 0.25 : 0.55),
-      depth: width * (0.08 + rand() * 0.1), // how far the tear wanders
-      rim: (1 + rand() * 1.5) * scale, // the pale torn edge
-    };
-  });
-  const cx = (x0 + x1) / 2;
-  const reach = width * 0.6 + 8 * scale;
-  const top = Math.max(0, Math.floor(Math.min(y0, y0 + slope * (x0 - cx), y0 + slope * (x1 - cx)) - 3));
-  const bottom = Math.min(H, Math.ceil(Math.max(y1, y1 + slope * (x0 - cx), y1 + slope * (x1 - cx)) + 3));
-  const left = Math.max(0, Math.floor(x0 - reach));
-  const right = Math.min(W, Math.ceil(x1 + reach));
-  // an end's position at a point across the strip
-  const endAt = (k, v) => {
-    const e = ends[k];
-    const across = (v - y0) / width - 0.5;
-    if (e.cut) return e.lean * across;
-    return e.lean * across + tears[k](v * 0.045 / scale, k * 5) * e.depth * 2 + tears[k](v * 0.4 / scale, k * 5 + 3) * 1.6 * scale;
-  };
-  for (let y = top; y < bottom; y++) {
-    for (let x = left; x < right; x++) {
-      const u = x - cx;
-      const v = y - slope * u;
-      // the long edges: cut, a hair wavy
-      const wob = edgeWobble(u * 0.01 / scale, 0) * 0.8 * scale;
-      const fromTop = v - (y0 + wob);
-      const fromBottom = y1 + wob - v;
-      if (fromTop < -1 || fromBottom < -1) continue;
-      const inL = x - (x0 + endAt(0, v));
-      const inR = x1 + endAt(1, v) - x;
-      const inEnd = Math.min(inL, inR);
-      const end = ends[inL < inR ? 0 : 1];
-      let cover;
-      let pale = 0;
-      if (inEnd < 0) {
-        // past a torn end, a few loose fibres
-        if (end.cut || inEnd < -4 * scale) continue;
-        const f = fibre(x * 0.8 / scale, v * 0.3 / scale);
-        cover = f > 0.7 ? (1 + inEnd / (4 * scale)) * (f - 0.7) * 2.5 : 0;
-        if (cover < 0.03) continue;
-        pale = 1;
-      } else {
-        cover = clamp(Math.min(fromTop, fromBottom) + 0.5, 0, 1) * clamp(inEnd + 0.6, 0, 1);
-        if (cover <= 0) continue;
-        // the torn edge, paler and fibrous
-        if (!end.cut && inEnd < end.rim) pale = (1 - inEnd / end.rim) * (0.6 + fibre(x * 0.9 / scale, v * 0.9 / scale) * 0.4);
-      }
-      // the surface: a fine broken crinkle running across the tape, faint
-      // mottling, and a little grain
-      // (at reading size it's nearly smooth: the crinkle only just shows)
-      const c = crinkle(u * 0.3 / scale, v * 0.11 / scale) * 0.7 + crinkle2(u * 0.8 / scale, v * 0.3 / scale) * 0.3;
-      const cNext = crinkle((u + 1) * 0.3 / scale, v * 0.11 / scale) * 0.7 + crinkle2((u + 1) * 0.8 / scale, v * 0.3 / scale) * 0.3;
-      const m = mottle(u * 0.01 / scale, v * 0.02 / scale);
-      const light = 1 + (cNext - c) * 0.35 + m * 0.07 + (grain(x * 0.8 / scale, y * 0.8 / scale) - 0.5) * 0.03;
-      // the adhesive's faint line along each long edge
-      const edgeLine = 1 - 0.07 * clamp(1 - Math.min(fromTop, fromBottom) / (1.6 * scale), 0, 1);
-      // thinner where it's mottled lighter: a little more light comes through
-      // (real tape takes on a hint of what's under it; dark text still reads on it)
-      const alpha = cover * clamp(0.84 - m * 0.12, 0.7, 0.92);
-      const i = (y * W + x) * 4;
-      const tone = (ch) => clamp(base[ch] * light * edgeLine * (1 - pale) + 250 * pale * light, 0, 255);
-      const under = data[i + 3] / 255;
-      if (under > 0) {
-        // over a strip already down: darker, and this strip's edge casts a line
-        const shade = 0.955 - 0.05 * clamp(1 - Math.min(fromTop, fromBottom, inEnd) / (1.5 * scale), 0, 1);
-        for (let ch = 0; ch < 3; ch++) data[i + ch] = data[i + ch] * (1 - alpha) + tone(ch) * shade * alpha;
-        data[i + 3] = 255 * (under + alpha * (1 - under));
-      } else {
-        for (let ch = 0; ch < 3; ch++) data[i + ch] = tone(ch);
-        data[i + 3] = 255 * alpha;
-      }
-    }
-  }
-}
-
-// The image a surface draws into, then onto a canvas with its shadow: tape
-// and paper lie on the page and lift a little from it.
-function withShadow(W, H, draw, shadow = 0.28) {
+// A surface drawn into its own canvas, then onto the result with its shadow:
+// tape and paper lie on the page and lift a little from it.
+async function withShadow(W, H, draw, shadow = 0.28) {
   const flat = canvas(W, H);
-  const g = flat.getContext("2d");
-  const img = g.createImageData(W, H);
-  draw(img.data);
-  g.putImageData(img, 0, 0);
+  await draw(flat.getContext("2d"), flat);
   const out = canvas(W, H);
   const o = out.getContext("2d");
   o.shadowColor = `rgba(0, 0, 0, ${shadow})`;
-  o.shadowBlur = Math.max(2, H * 0.03);
-  o.shadowOffsetY = Math.max(1, H * 0.01);
+  o.shadowBlur = Math.max(2, Math.min(H, W) * 0.02);
+  o.shadowOffsetY = Math.max(1, Math.min(H, W) * 0.006);
   o.drawImage(flat, 0, 0);
   // the shadow drew under it; draw it again on top so its edges are its own
   o.shadowColor = "transparent";
@@ -208,7 +126,7 @@ function withShadow(W, H, draw, shadow = 0.28) {
   return out;
 }
 
-// A surface stroke: painted (and its ink measured) the first time it's asked for.
+// A surface stroke: drawn (and its ink measured) the first time it's asked for.
 function lazyStroke(width, height, unit, ends, paint) {
   let url;
   const stroke = {
@@ -221,13 +139,181 @@ function lazyStroke(width, height, unit, ends, paint) {
     bottom: ends[3] ?? 0,
     ink: { left: ends[0] * 0.5, right: width - ends[1] * 0.5, top: height * 0.06, bottom: height * 0.94 },
     url: () =>
-      (url ??= (() => {
-        const c = paint();
+      (url ??= (async () => {
+        const c = await paint();
         stroke.ink = inkOf(c);
         return toURL(c);
       })()),
   };
   return stroke;
+}
+
+// A polyline along an outline, as points.
+function trace(path, points, first) {
+  points.forEach(([x, y], i) => (i || !first ? path.lineTo(x, y) : path.moveTo(x, y)));
+}
+
+// Loose fibres past a torn edge (out = 1: to the edge's left as it runs; -1:
+// its right), or back into the pale rim: short, thin, slightly bent strokes,
+// mostly pointing away from the edge.
+function fibres(g, edge, out, { rand, length, density, width, color, alpha, curl = 0.5 }) {
+  g.lineCap = "round";
+  g.strokeStyle = color;
+  for (let i = 1; i < edge.length; i++) {
+    if (rand() > density) continue;
+    const [x, y] = edge[i];
+    const [px, py] = edge[i - 1];
+    let nx = (y - py) * out;
+    let ny = -(x - px) * out;
+    const n = Math.hypot(nx, ny) || 1;
+    [nx, ny] = [nx / n, ny / n];
+    const turn = (rand() - 0.5) * 1.4;
+    const [dx, dy] = [nx * Math.cos(turn) - ny * Math.sin(turn), nx * Math.sin(turn) + ny * Math.cos(turn)];
+    const len = length * (0.3 + rand() * rand() * 2.2);
+    const bend = (rand() - 0.5) * len * curl;
+    g.globalAlpha = alpha * (0.4 + rand() * 0.6);
+    g.lineWidth = width * (0.6 + rand() * 0.8);
+    g.beginPath();
+    g.moveTo(x - dx * len * 0.15, y - dy * len * 0.15);
+    g.quadraticCurveTo(x + dx * len * 0.5 - dy * bend, y + dy * len * 0.5 + dx * bend, x + dx * len, y + dy * len);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------- masking tape --
+
+const TAPE = "#ece6d2";
+
+// The tape's surface, made once per colour and density, seamless: a fine
+// broken crinkle running across it (the crepe), soft mottling where it's
+// thinner and lets more light through, and a little grain. Its alpha is the
+// tape's: a little see-through, more where it's thinner.
+const tapeTiles = new Map();
+function tapeTile(color, scale) {
+  const key = `${color}/${scale}`;
+  if (tapeTiles.has(key)) return tapeTiles.get(key);
+  const base = rgb(color);
+  const T = Math.round(256 * scale);
+  const cells = (per) => Math.max(1, Math.round(T * per));
+  const crinkle = fbm(41, 4, T, [cells(0.3 / scale), cells(0.11 / scale)]);
+  const crinkle2 = fbm(42, 3, T, [cells(0.2 / scale), cells(0.075 / scale)]);
+  const mottle = fbm(43, 4, T, [cells(0.01 / scale), cells(0.02 / scale)]);
+  const grain = noise2(44, T, [cells(0.8 / scale), cells(0.8 / scale)]);
+  const c = canvas(T, T);
+  const g = c.getContext("2d");
+  const img = g.createImageData(T, T);
+  const d = img.data;
+  const at = (x, y) => crinkle(x, y) * 0.7 + crinkle2(x, y) * 0.3;
+  for (let y = 0; y < T; y++) {
+    for (let x = 0; x < T; x++) {
+      const m = mottle(x, y);
+      const light = 1 + (at((x + 1) % T, y) - at(x, y)) * 0.35 + m * 0.07 + (grain(x, y) - 0.5) * 0.03;
+      const i = (y * T + x) * 4;
+      d[i] = clamp(base[0] * light, 0, 255);
+      d[i + 1] = clamp(base[1] * light, 0, 255);
+      d[i + 2] = clamp(base[2] * light, 0, 255);
+      d[i + 3] = 255 * clamp(0.84 - m * 0.12, 0.7, 0.92);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  tapeTiles.set(key, c);
+  return c;
+}
+
+// One strip of masking tape onto `g`: `x0`–`x1` its ends, `y0`–`y1` its
+// edges, turned by `slope` (px down per px along). Its long edges are cut
+// clean, a hair wavy, with a faint line of adhesive; its ends are mostly torn,
+// irregularly, the tear paler and fibrous with loose fibres past it, and now
+// and then cut straight. Over a strip already down it's a little darker, and
+// its edge casts a thin line on the one below.
+function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, tile }) {
+  const rand = random(seed);
+  const width = y1 - y0;
+  const cx = (x0 + x1) / 2;
+  const tears = [fbm(seed + 5, 5), fbm(seed + 6, 5)];
+  const wobble = fbm(seed + 8, 3);
+  const ends = [0, 1].map(() => {
+    const cut = rand() < 0.2;
+    return { cut, lean: (rand() - 0.5) * width * (cut ? 0.25 : 0.55), depth: width * (0.08 + rand() * 0.1), rim: (1 + rand() * 1.5) * scale };
+  });
+  const at = (u, v) => [cx + u, v + slope * u];
+  const endAt = (k, v) => {
+    const e = ends[k];
+    const across = (v - y0) / width - 0.5;
+    if (e.cut) return e.lean * across;
+    return e.lean * across + tears[k](v * 0.045 / scale, k * 5) * e.depth * 2 + tears[k](v * 0.4 / scale, k * 5 + 3) * 1.6 * scale;
+  };
+  const edgeAt = (u) => wobble(u * 0.01 / scale, 0) * 0.8 * scale;
+  // the outline: along the top, down the right end, back along the bottom, up the left
+  const left = x0 - cx;
+  const right = x1 - cx;
+  const step = Math.max(1, scale);
+  const top = [], rightEnd = [], bottom = [], leftEnd = [];
+  for (let u = left + endAt(0, y0); u <= right + endAt(1, y0); u += 8 * scale) top.push(at(u, y0 + edgeAt(u)));
+  top.push(at(right + endAt(1, y0), y0 + edgeAt(right)));
+  for (let v = y0; v <= y1; v += step) rightEnd.push(at(right + endAt(1, v), v));
+  for (let u = right + endAt(1, y1); u >= left + endAt(0, y1); u -= 8 * scale) bottom.push(at(u, y1 + edgeAt(u)));
+  bottom.push(at(left + endAt(0, y1), y1 + edgeAt(left)));
+  for (let v = y1; v >= y0; v -= step) leftEnd.push(at(left + endAt(0, v), v));
+  const shape = new Path2D();
+  trace(shape, top, true);
+  trace(shape, rightEnd);
+  trace(shape, bottom);
+  trace(shape, leftEnd);
+  shape.closePath();
+
+  // where it will lie over tape already down (and the line its edge casts there)
+  const over = canvas(flat.width, flat.height);
+  const og = over.getContext("2d");
+  og.fill(shape);
+  og.lineWidth = 3 * scale;
+  og.stroke(shape);
+  og.globalCompositeOperation = "destination-in";
+  og.drawImage(flat, 0, 0);
+
+  // the tape: its tile, turned with it
+  const pattern = g.createPattern(tile, "repeat");
+  pattern.setTransform(new DOMMatrix().translate(rand() * tile.width, rand() * tile.height).rotate((Math.atan(slope) * 180) / Math.PI));
+  g.fillStyle = pattern;
+  g.fill(shape);
+
+  const pale = css(mix(base, [252, 250, 244], 0.75));
+  g.save();
+  g.clip(shape);
+  // the adhesive's faint line along each long edge
+  g.strokeStyle = "rgba(0, 0, 0, 0.07)";
+  g.lineWidth = 3.2 * scale;
+  for (const edge of [top, bottom]) {
+    g.beginPath();
+    trace(g, edge, true);
+    g.stroke();
+  }
+  // a torn end's pale, fibrous rim
+  ends.forEach((e, k) => {
+    if (e.cut) return;
+    const edge = k ? rightEnd : leftEnd;
+    g.globalAlpha = 0.55;
+    g.strokeStyle = pale;
+    g.lineWidth = e.rim * 2;
+    g.beginPath();
+    trace(g, edge, true);
+    g.stroke();
+    g.globalAlpha = 1;
+    fibres(g, edge, -1, { rand, length: e.rim * 1.5, density: 0.5, width: 0.5 * scale, color: pale, alpha: 0.5 });
+  });
+  g.restore();
+  // loose fibres past each torn end (the outline runs clockwise: out is to its left)
+  ends.forEach((e, k) => {
+    if (!e.cut) fibres(g, k ? rightEnd : leftEnd, 1, { rand, length: 2.5 * scale, density: 0.35, width: 0.45 * scale, color: pale, alpha: 0.45 });
+  });
+
+  // over tape already down: a little darker, and its edge's thin line
+  g.globalCompositeOperation = "source-atop";
+  g.globalAlpha = 0.05;
+  g.drawImage(over, 0, 0);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = "source-over";
 }
 
 /**
@@ -247,12 +333,11 @@ export function tapeStrokes({ color = TAPE, height = 96, shortest = 1.6, longest
       const rand = random(s);
       const ends = Math.round(H * 0.75);
       const stroke = lazyStroke(W, H, H, [ends, ends], () =>
-        withShadow(W, H, (data) => {
-          // a strip a little narrower than the line, turned a hair
+        withShadow(W, H, (g, flat) => {
+          // drawn at about twice the size it's shown, as a box is on a sharp screen
           const pad = H * 0.07;
           const maxSlope = (H * 0.05) / Math.max(W, 1);
-          tapeStrip(data, W, H, {
-            // drawn at about twice the size it's shown, as a box is on a sharp screen
+          tapeStrip(g, flat, {
             scale: 2,
             x0: H * 0.3 + rand() * H * 0.15,
             x1: W - H * 0.3 - rand() * H * 0.15,
@@ -261,6 +346,7 @@ export function tapeStrokes({ color = TAPE, height = 96, shortest = 1.6, longest
             slope: (rand() - 0.5) * 2 * maxSlope,
             base,
             seed: s,
+            tile: tapeTile(color, 2),
           });
         }),
       );
@@ -289,23 +375,25 @@ export function tapeBoxes({ color = TAPE, seed = 1, scale = Math.min(2, globalTh
         const s = seed * 7919 + variant * 131 + 23;
         const ends = Math.round(Math.min(W * 0.15, H * 0.15, unit));
         const stroke = lazyStroke(W, H, unit, [ends, ends, ends, ends], () =>
-          withShadow(W, H, (data) => {
+          withShadow(W, H, (g, flat) => {
             const rand = random(s);
             // tape about a line and a half wide, overlapping a little
             const tape = Math.min(H, unit * (1.3 + rand() * 0.3));
             const rows = Math.max(1, Math.round((H - tape) / (tape * 0.85)) + 1);
             const step = rows > 1 ? (H - tape) / (rows - 1) : 0;
+            const tile = tapeTile(color, scale);
             for (let r = 0; r < rows; r++) {
-              const y0 = step * r + (rand() - 0.5) * tape * 0.08;
-              tapeStrip(data, W, H, {
+              const y0 = clamp(step * r + (rand() - 0.5) * tape * 0.08, 0, H - tape);
+              tapeStrip(g, flat, {
                 scale,
                 x0: rand() * unit * 0.5,
                 x1: W - rand() * unit * 0.5,
-                y0: clamp(y0, 0, H - tape),
-                y1: clamp(y0, 0, H - tape) + tape,
+                y0,
+                y1: y0 + tape,
                 slope: (rand() - 0.5) * 0.012,
                 base,
                 seed: s + r * 17,
+                tile,
               });
             }
           }, 0.12),
@@ -319,83 +407,112 @@ export function tapeBoxes({ color = TAPE, seed = 1, scale = Math.min(2, globalTh
 
 // ------------------------------------------------------------ torn paper --
 
-const PAPER = "#f2eee4";
+/** The papers built in: blank sheets rendered with patina (packs/paper/). */
+export const PAPERS = ["white", "cream", "newsprint", "kraft", "washi", "watercolor", "recycled", "black"];
 
-// A piece of torn paper, drawn onto `data`: `x0`–`x1`, `y0`–`y1`, turned by
-// `slope`, each edge torn by `tear` px (0 for a cut edge). Where it's torn
-// the paper's core shows, paler and fibrous, in a rim along the edge, and
-// loose fibres stick out past it.
-function paperPiece(data, W, H, { x0, x1, y0, y1, slope = 0, base, seed, tear = [6, 6, 6, 6], scale = 1 }) {
+let papersInfo = null;
+const paperInfo = () => (papersInfo ??= fetch(paperURL("papers.json")).then((r) => r.json()));
+
+// A paper's tile (512px, shown at 256 CSS px), recoloured if a colour's given:
+// its texture kept, its tint swapped.
+const paperTiles = new Map();
+function paperTile(kind, color) {
+  const key = `${kind}/${color ?? ""}`;
+  if (!paperTiles.has(key)) {
+    paperTiles.set(key, (async () => {
+      if (!PAPERS.includes(kind)) throw new Error(`portamento: no paper "${kind}" (${PAPERS.join(", ")})`);
+      const info = (await paperInfo()).papers[kind];
+      const img = new Image();
+      img.src = paperURL(`${kind}.jpg`);
+      await img.decode();
+      const c = canvas(img.naturalWidth, img.naturalHeight);
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const tint = rgb(info.tint);
+      if (color) {
+        const want = rgb(color);
+        const data = g.getImageData(0, 0, c.width, c.height);
+        const d = data.data;
+        for (let i = 0; i < d.length; i += 4) for (let ch = 0; ch < 3; ch++) d[i + ch] = clamp((d[i + ch] / tint[ch]) * want[ch], 0, 255);
+        g.putImageData(data, 0, 0);
+      }
+      return { tile: c, tint: color ? rgb(color) : tint, fibreLength: info.fibreLength };
+    })());
+  }
+  return paperTiles.get(key);
+}
+
+// A piece of torn paper onto `g`: `x0`–`x1`, `y0`–`y1`, turned by `slope`,
+// each edge torn by `tear` px (0 for a cut edge), filled with its paper's
+// tile. Where it's torn the paper's core shows, paler and fibrous, in a rim
+// along the edge, and loose fibres stick out past it, as long as the paper's
+// fibres are (washi's long and wispy, copy paper's short).
+function paperPiece(g, { x0, x1, y0, y1, slope = 0, seed, tear = [6, 6, 6, 6], scale = 1, paper }) {
   const rand = random(seed);
   const edges = [0, 1, 2, 3].map((i) => fbm(seed + 11 + i, 5));
   const jag = [0, 1, 2, 3].map((i) => noise2(seed + 21 + i));
-  const mottle = fbm(seed + 31, 4);
-  const fibres = noise2(seed + 32);
-  const fibres2 = noise2(seed + 33);
-  const fuzz = noise2(seed + 34);
-  // which way each edge was torn: the rim shows on some edges more than others
-  const rimWidth = [0, 1, 2, 3].map(() => (1.2 + rand() * 2.2) * scale);
-  // an edge's offset at a point along it: a wandering tear, with small jags
   const tornAt = (i, t) => (tear[i] ? edges[i](t * 0.012 / scale, i * 7) * tear[i] * 2.4 + (jag[i](t * 0.35 / scale, i) - 0.5) * tear[i] * 0.35 : 0);
   const cx = (x0 + x1) / 2;
-  const reach = Math.max(...tear) * 1.5 + 4 * scale;
-  const top = Math.max(0, Math.floor(Math.min(y0, y0 + slope * (x0 - cx), y0 + slope * (x1 - cx)) - reach));
-  const bottom = Math.min(H, Math.ceil(Math.max(y1, y1 + slope * (x0 - cx), y1 + slope * (x1 - cx)) + reach));
-  const left = Math.max(0, Math.floor(x0 - reach));
-  const right = Math.min(W, Math.ceil(x1 + reach));
-  for (let y = top; y < bottom; y++) {
-    for (let x = left; x < right; x++) {
-      const u = x - cx;
-      const v = y - slope * u;
-      // how far inside each edge (top, right, bottom, left), torn
-      const d = [
-        v - (y0 + tornAt(0, x)),
-        x1 + tornAt(1, v) - x,
-        y1 + tornAt(2, x) - v,
-        x - (x0 + tornAt(3, v)),
-      ];
-      let inside = Infinity;
-      let nearest = 0;
-      for (let i = 0; i < 4; i++) if (d[i] < inside) [inside, nearest] = [d[i], i];
-      const fibre = fibres(x * 0.6 / scale, y * 0.6 / scale) * 0.6 + fibres2(x * 1.7 / scale, y * 0.4 / scale) * 0.4;
-      let alpha;
-      let pale = 0; // how much of the paler core shows
-      if (inside < 0) {
-        // past the edge: only loose fibres, on torn edges
-        if (!tear[nearest] || inside < -3 * scale) continue;
-        const f = fuzz(x * 1.3 / scale, y * 1.3 / scale);
-        alpha = f > 0.62 ? (1 + inside / (3 * scale)) * (f - 0.62) * 2.2 : 0;
-        if (alpha < 0.02) continue;
-        pale = 1;
-      } else if (tear[nearest] && inside < rimWidth[nearest]) {
-        // the rim: the torn core, paler, fibrous, a little see-through
-        const t = inside / rimWidth[nearest];
-        alpha = clamp(0.55 + t * 0.45 + (fibre - 0.5) * 0.5, 0.25, 1);
-        pale = 1 - t * 0.6;
-      } else {
-        alpha = clamp(inside + 0.5, 0, 1);
-      }
-      // the sheet: soft mottling, short fibres, lit very gently
-      const m = mottle(u * 0.006 / scale, v * 0.006 / scale);
-      const shade = 1 + m * 0.07 + (fibre - 0.5) * 0.05;
-      const i = (y * W + x) * 4;
-      const core = [252, 251, 247];
-      for (let c = 0; c < 3; c++) {
-        const tone = base[c] * shade * (1 - pale) + core[c] * pale;
-        const under = data[i + 3] / 255;
-        data[i + c] = clamp(under > 0 ? data[i + c] * (1 - alpha) + tone * alpha : tone, 0, 255);
-      }
-      data[i + 3] = 255 * Math.max(data[i + 3] / 255, alpha);
-    }
-  }
+  const at = (x, y) => [x, y + slope * (x - cx)];
+  const step = Math.max(1, scale);
+  // the outline, clockwise: top (left to right), right (down), bottom (right to left), left (up)
+  const sides = [[], [], [], []];
+  for (let x = x0; x <= x1; x += step) sides[0].push(at(x, y0 + tornAt(0, x)));
+  for (let y = y0; y <= y1; y += step) sides[1].push(at(x1 + tornAt(1, y), y));
+  for (let x = x1; x >= x0; x -= step) sides[2].push(at(x, y1 + tornAt(2, x)));
+  for (let y = y1; y >= y0; y -= step) sides[3].push(at(x0 + tornAt(3, y), y));
+  const shape = new Path2D();
+  sides.forEach((side, i) => trace(shape, side, i === 0));
+  shape.closePath();
+
+  // the sheet: its paper's tile, drawn at the tile's own density (2x)
+  const pattern = g.createPattern(paper.tile, "repeat");
+  pattern.setTransform(new DOMMatrix().translate(rand() * paper.tile.width, rand() * paper.tile.height).scale(scale / 2));
+  g.fillStyle = pattern;
+  g.fill(shape);
+
+  // the torn core: paler (a dark paper's, lighter), fibrous
+  const dark = paper.tint.reduce((a, b) => a + b, 0) / 3 < 110;
+  const core = css(dark ? mix(paper.tint, [255, 255, 255], 0.28) : mix(paper.tint, [253, 252, 249], 0.75));
+  const fibre = Math.min(paper.fibreLength, 4) * PX_PER_MM * scale; // (washi's 7mm fibres, kept to wisps)
+  g.save();
+  g.clip(shape);
+  sides.forEach((side, i) => {
+    if (!tear[i]) return;
+    const rim = (1 + rand() * 2.2) * scale;
+    g.globalAlpha = 0.6;
+    g.strokeStyle = core;
+    g.lineWidth = rim * 2;
+    g.beginPath();
+    trace(g, side, true);
+    g.stroke();
+    g.globalAlpha = 1;
+    fibres(g, side, -1, { rand, length: rim * 1.6, density: 0.6, width: 0.5 * scale, color: core, alpha: 0.5 });
+  });
+  g.restore();
+  // loose fibres past each torn edge (clockwise outline: out is to its left)
+  sides.forEach((side, i) => {
+    if (!tear[i]) return;
+    // (long fibres, as washi's: fewer, fainter, finer, curling: a feathered edge)
+    const long = paper.fibreLength > 2;
+    fibres(g, side, 1, {
+      rand,
+      length: Math.max(1.5 * scale, fibre * (long ? 0.9 : 1.4)),
+      density: long ? 0.12 : 0.28,
+      width: (long ? 0.35 : 0.45) * scale,
+      color: core,
+      alpha: long ? 0.32 : 0.55,
+      curl: long ? 1.1 : 0.5,
+    });
+  });
 }
 
 /**
- * Torn paper for lines: a strip per line, torn from a sheet, its long
- * edges gently torn and its ends roughly. `color` is the paper's (warm white).
+ * Torn paper for lines: a strip per line, torn from a sheet of `paper`
+ * (white unless said: see PAPERS), its long edges gently torn and its ends
+ * roughly. `color` recolours the paper, keeping its texture.
  */
-export function paperStrokes({ color = PAPER, height = 96, shortest = 1.6, longest = 30, steps = 16, variants = 3, seed = 1 } = {}) {
-  const base = rgb(color);
+export function paperStrokes({ paper = "white", color, height = 96, shortest = 1.6, longest = 30, steps = 16, variants = 3, seed = 1 } = {}) {
   const strokes = [];
   for (let step = 0; step < steps; step++) {
     const ratio = shortest * (longest / shortest) ** (step / Math.max(1, steps - 1));
@@ -406,31 +523,32 @@ export function paperStrokes({ color = PAPER, height = 96, shortest = 1.6, longe
       const s = seed * 7919 + n * 37 + 5;
       const rand = random(s);
       const ends = Math.round(H * 0.8);
-      const stroke = lazyStroke(W, H, H, [ends, ends], () =>
-        withShadow(W, H, (data) => {
+      const stroke = lazyStroke(W, H, H, [ends, ends], async () => {
+        const sheet = await paperTile(paper, color);
+        return withShadow(W, H, (g) => {
           const maxSlope = (H * 0.05) / Math.max(W, 1);
-          paperPiece(data, W, H, {
+          paperPiece(g, {
             x0: H * 0.32 + rand() * H * 0.12,
             x1: W - H * 0.32 - rand() * H * 0.12,
             y0: H * 0.1,
             y1: H * 0.9,
             slope: (rand() - 0.5) * 2 * maxSlope,
-            base,
             seed: s,
+            scale: 2,
+            paper: sheet,
             // the long edges torn a little, the ends a lot
             tear: [H * 0.035, H * 0.09, H * 0.035, H * 0.09],
           });
-        }),
-      );
+        });
+      });
       strokes.push(Object.assign(stroke, { id: n }));
     }
   }
   return strokes;
 }
 
-/** Torn paper for boxes: a sheet torn on every side, the passage on it. */
-export function paperBoxes({ color = PAPER, seed = 1, scale = Math.min(2, globalThis.devicePixelRatio || 1) } = {}) {
-  const base = rgb(color);
+/** Torn paper for boxes: a sheet of `paper` torn on every side, the passage on it. */
+export function paperBoxes({ paper = "white", color, seed = 1, scale = Math.min(2, globalThis.devicePixelRatio || 1) } = {}) {
   const cache = new Map();
   return {
     box: true,
@@ -442,22 +560,23 @@ export function paperBoxes({ color = PAPER, seed = 1, scale = Math.min(2, global
       if (!cache.has(key)) {
         const s = seed * 7919 + variant * 131 + 29;
         const ends = Math.round(Math.min(W * 0.15, H * 0.15, unit));
-        const stroke = lazyStroke(W, H, unit, [ends, ends, ends, ends], () =>
-          withShadow(W, H, (data) => {
+        const stroke = lazyStroke(W, H, unit, [ends, ends, ends, ends], async () => {
+          const sheet = await paperTile(paper, color);
+          return withShadow(W, H, (g) => {
             const tear = unit * 0.18;
-            paperPiece(data, W, H, {
+            paperPiece(g, {
               x0: tear * 1.6,
               x1: W - tear * 1.6,
               y0: tear * 1.6,
               y1: H - tear * 1.6,
               slope: (random(s)() - 0.5) * 0.006,
-              base,
               seed: s,
               tear: [tear, tear, tear, tear],
               scale,
+              paper: sheet,
             });
-          }, 0.25),
-        );
+          }, 0.25);
+        });
         cache.set(key, Object.assign(stroke, { id: `paper-${variant}` }));
       }
       return cache.get(key);

@@ -12,6 +12,7 @@
     "./layout.css": "./src/layout.css",
     "./section.css": "./src/section.css",
     "./typography.css": "./src/typography.css",
+    "./paper.css": "./src/paper.css",
     "./fallback": {
       "types": "./src/fallback.d.ts",
       "default": "./src/fallback.js"

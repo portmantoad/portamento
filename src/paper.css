@@ -1,0 +1,19 @@
+/* Paper as a background: blank sheets rendered with patina (Drew Schorno's
+   media emulator) under soft room light, as seamless tiles at real size (a
+   millimetre of paper is a millimetre on screen at 96 CSS px an inch), drawn
+   at 2x for sharp screens. One class a paper, on anything:
+
+     <section class="pt-paper-kraft">…</section>
+
+   Each is a background (a colour, then the tile), so it sits under anything
+   else you give the element. The same papers make <pt-text lines="paper"> and
+   box="paper" (paper="kraft"). Docs: README.md. */
+
+:where(.pt-paper-white) { background: #f1efe8 url("../packs/paper/white.jpg") 0 0 / 256px 256px; }
+:where(.pt-paper-cream) { background: #efe5cf url("../packs/paper/cream.jpg") 0 0 / 256px 256px; }
+:where(.pt-paper-newsprint) { background: #ceccc6 url("../packs/paper/newsprint.jpg") 0 0 / 256px 256px; }
+:where(.pt-paper-kraft) { background: #c9a77c url("../packs/paper/kraft.jpg") 0 0 / 256px 256px; }
+:where(.pt-paper-washi) { background: #ebe7de url("../packs/paper/washi.jpg") 0 0 / 256px 256px; }
+:where(.pt-paper-watercolor) { background: #f4f1e8 url("../packs/paper/watercolor.jpg") 0 0 / 256px 256px; }
+:where(.pt-paper-recycled) { background: #e4e0d6 url("../packs/paper/recycled.jpg") 0 0 / 256px 256px; }
+:where(.pt-paper-black) { background: #2f2d2c url("../packs/paper/black.jpg") 0 0 / 256px 256px; }

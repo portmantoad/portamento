@@ -36,7 +36,7 @@
         (/Version\/([\d.]+).*Safari/.exec(ua) && `safari-${RegExp.$1}`) ||
         "unknown";
       const checks = [];
-      const check = (name, ok, detail = "") => checks.push({ name, ok: ok === null ? null : !!ok, detail });
+      const check = (name, ok, detail = "") => { checks.push({ name, ok: ok === null ? null : !!ok, detail }); console.log(`[check] ${ok ? "pass" : ok === null ? "skip" : "FAIL"}: ${name}`); };
       const wait = (t) => new Promise((r) => setTimeout(r, t));
 
       // the element's lines, found a different way from the module: by word
@@ -64,8 +64,9 @@
         for (let i = 0; i < 100; i++) {
           await wait(50);
           const strokes = el.querySelectorAll(".pt-stroke");
-          // one stroke per line, each with its image: the redraw after a resize has run
-          if (strokes.length === wordLines(el).length && [...strokes].every((s) => s.style.borderImageSource.includes("url"))) {
+          // one stroke per line (a box: one), each with its image: the redraw after a resize has run
+          const want = el.hasAttribute("box") && !el.hasAttribute("lines") ? 1 : wordLines(el).length;
+          if (strokes.length === want && [...strokes].every((s) => s.style.borderImageSource.includes("url"))) {
             await wait(150);
             return [...el.querySelectorAll(".pt-stroke")];
           }
@@ -468,6 +469,38 @@
           const counts = els.map((el) => `${el.dataset.pack} ${el.querySelectorAll(":scope > .pt-stroke-layer > .pt-stroke").length}`);
           check("built in by name: marker, watercolor, pen (hand-drawn), dry-marker, crayon, felt-pen (drawn in code)",
             counts.every((c) => c.endsWith(" 2")), counts.join(", "));
+          wrap.remove();
+        }
+
+        // papers: patina's sheets as tiles, the torn sheet filled with the one asked
+        // for; and the same tiles as CSS backgrounds
+        {
+          const css = document.createElement("link");
+          css.rel = "stylesheet";
+          css.href = "../../src/paper.css";
+          document.head.append(css);
+          await new Promise((done) => (css.onload = done));
+          const wrap = document.createElement("div");
+          wrap.style.width = "400px";
+          wrap.innerHTML = `<pt-text id="t-kraft" box="paper" paper="kraft" reveal="none"><p style="margin:0">On kraft paper.</p></pt-text>
+            <div id="t-bg" class="pt-paper-kraft" style="height:40px"></div>`;
+          document.body.insertBefore(wrap, document.getElementById("rk"));
+          const el = document.getElementById("t-kraft");
+          await settled(el);
+          const img = new Image();
+          img.src = el.querySelector(".pt-stroke").style.borderImageSource.slice(5, -2);
+          await img.decode();
+          const cv = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+          const cg = cv.getContext("2d");
+          cg.drawImage(img, 0, 0);
+          const [r, g, b] = cg.getImageData(img.width >> 1, img.height >> 1, 1, 1).data;
+          const bg = getComputedStyle(document.getElementById("t-bg"));
+          const tile = new Image();
+          tile.src = bg.backgroundImage.slice(5, -2);
+          await tile.decode();
+          check("paper: kraft from patina's tile, in a torn sheet and as a background",
+            r > 170 && r < 230 && g > 140 && g < 195 && b > 95 && b < 155 && bg.backgroundSize === "256px 256px" && tile.naturalWidth === 512,
+            `sheet's middle rgb(${r}, ${g}, ${b}); background ${bg.backgroundSize}, tile ${tile.naturalWidth}px`);
           wrap.remove();
         }
 

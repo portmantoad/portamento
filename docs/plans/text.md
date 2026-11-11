@@ -121,6 +121,12 @@ A separate module, loaded only when a page uses it:
    photographs of masking tape. Next: a realism pass with Drew's own
    photographs; a trial on Gauntlet looked right (tape over the collages,
    paper beside the missing-cat poster), not adopted yet.
+   Then reworked for speed (a box went from 0.5–1.6 s to tens of ms): each
+   surface a tile made or fetched once, a strip or sheet its torn outline
+   filled with it, only the edges drawn on their own. Paper's tiles are
+   blank sheets rendered with patina (packs/paper/, scripts/paper-tiles.py),
+   eight papers, `paper="kraft"`; a tear's fibres as long as the paper's.
+   The same tiles are CSS backgrounds (paper.css, .pt-paper-kraft).
 3. **Packs.** Done, early: `packStrokes()` and `lines="pack:…"`, a sprite
    and a pack.json (or one file per stroke), recolourable. Built in by name:
    `marker` (Rooster King's), `watercolor` and `pen` (Wall Cloud's), Drew's

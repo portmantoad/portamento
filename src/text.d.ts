@@ -25,6 +25,12 @@ export interface TextOptions {
   box?: "marker" | "watercolor" | "pen" | "dry-marker" | "crayon" | "felt-pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
   /** A box's padding: a step of the spacing scale, a number of em, or "none" ("base"). */
   pad?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "10xl" | "none" | number;
+  /**
+   * Which paper for lines="paper" and box="paper": a blank sheet rendered with
+   * patina ("white", "cream", "newsprint", "kraft", "washi", "watercolor",
+   * "recycled", "black"); white unless said.
+   */
+  paper?: "white" | "cream" | "newsprint" | "kraft" | "washi" | "watercolor" | "recycled" | "black";
   /** Image strokes: URLs, as a list or space-separated. */
   images?: string | string[];
   /** Which brush in a .brushset (by name); the first if not given. */

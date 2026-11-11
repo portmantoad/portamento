@@ -1,0 +1,47 @@
+{
+  "about": "Blank sheets rendered with patina (Drew Schorno's media emulator), under soft room light, at 96 CSS px an inch drawn at 2x: each tile 512px, shown at 256 CSS px, seamless. fibreLength is the paper's fibre length in mm (patina's figures), which sets how a tear looks.",
+  "tile": 512,
+  "pxPerMm": 7.559,
+  "papers": {
+    "white": {
+      "tint": "#f1efe8",
+      "fibreLength": 0.35,
+      "patina": "offset"
+    },
+    "cream": {
+      "tint": "#efe5cf",
+      "fibreLength": 0.4,
+      "patina": "cream"
+    },
+    "newsprint": {
+      "tint": "#ceccc6",
+      "fibreLength": 0.45,
+      "patina": "newsprint"
+    },
+    "kraft": {
+      "tint": "#c9a77c",
+      "fibreLength": 0.6,
+      "patina": "kraft"
+    },
+    "washi": {
+      "tint": "#ebe7de",
+      "fibreLength": 7.0,
+      "patina": "washi"
+    },
+    "watercolor": {
+      "tint": "#f4f1e8",
+      "fibreLength": 0.6,
+      "patina": "watercolour"
+    },
+    "recycled": {
+      "tint": "#e4e0d6",
+      "fibreLength": 0.6,
+      "patina": "recycled_paper"
+    },
+    "black": {
+      "tint": "#2f2d2c",
+      "fibreLength": 1.2,
+      "patina": "construction_black"
+    }
+  }
+}

@@ -28,3 +28,8 @@ export function setPackBase(url) {
 export function packURL(name) {
   return new URL(`${name}/pack.json`, base ?? new URL("../packs/", here)).href;
 }
+
+/** A paper tile's URL (packs/paper/: blank sheets rendered with patina), or the papers' figures with "papers.json". */
+export function paperURL(file) {
+  return new URL(`paper/${file}`, base ?? new URL("../packs/", here)).href;
+}

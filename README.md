@@ -1000,10 +1000,16 @@ script tag.
   page: each stroke is painted once, and no text starts on a stroke the
   one before it ended on.
 - `lines="tape"` and `lines="paper"` aren't brushes: masking tape (a strip
-  per line, with fine crepe wrinkles across it, torn and toothed ends, a
-  little light through it) and torn paper (strips torn from a sheet, the
-  paper's paler, fibrous core showing along each tear). Drawn pixel by
-  pixel from noise and a little light; `color` sets the tape's or paper's.
+  per line: ivory, a faint crinkle across it, a little see-through, its
+  ends torn) and torn paper (strips torn from a sheet, the paper's paler,
+  fibrous core showing along each tear, loose fibres past it). `paper`
+  picks the sheet: `white` (the default), `cream`, `newsprint`, `kraft`,
+  `washi`, `watercolor`, `recycled` or `black`, blank sheets rendered with
+  patina, and a tear's fibres are as long as that paper's (washi's long and
+  wispy). `color` recolours the tape, or the paper keeping its texture. Each
+  surface is a tile, made or fetched once; a strip or sheet is its torn
+  outline filled with it, and only the edges are drawn on their own, so a
+  box takes tens of milliseconds.
 - The hand-drawn ones (`marker`, `watercolor`, `pen`) are packs, files in
   `packs/`, fetched when used, from beside
   portamento's own files; a site that bundles portamento serves them itself
@@ -1164,6 +1170,22 @@ Image strokes have no pen to follow, so they wipe.
 ```js
 strokeText(poem, { strokes: brushStrokes(pen), reveal: "draw" });
 ```
+
+## Paper backgrounds
+
+`portamento/paper.css` puts the same papers behind anything, as CSS: a class
+a paper, `.pt-paper-white`, `-cream`, `-newsprint`, `-kraft`, `-washi`,
+`-watercolor`, `-recycled`, `-black`.
+
+```html
+<section class="pt-paper-kraft">…</section>
+```
+
+Each is a blank sheet rendered with patina under soft room light, a seamless
+tile at real size (a millimetre of paper is a millimetre on screen at 96 CSS
+px an inch), drawn at 2x for sharp screens, 24 to 44 KB. It's a background
+(the paper's colour, then the tile), so it costs nothing to draw, and
+`scripts/paper-tiles.py` renders them again with patina.
 
 ## A type scale on a baseline grid
 
