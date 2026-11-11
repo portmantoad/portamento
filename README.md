@@ -31,8 +31,8 @@ The custom-element demos also open straight from disk, except that browsers
 won't apply CSS mask images to a `file://` page, so the masked shapes in
 `lyra` and `bowman` only show through the server.
 
-`demo/index.html` is the showcase. Seven real sites, first hand-built and
-now ported to custom elements, each with a phone layout:
+`demo/index.html` is the showcase. Eight real sites, first hand-built and
+now ported to portamento, each with a phone layout:
 
 - `demo/gauntlet/`: a photo essay with rows, collages and pinned backgrounds.
 - `demo/gather/`: an event page with photo collages over pinned parallax
@@ -48,11 +48,16 @@ now ported to custom elements, each with a phone layout:
   (`port.py`) and checked against the original, element by element, at
   four scroll positions on desktop and phone; the original's audio is left
   out.
-- `demo/portfolio/`: a personal homepage built before portamento existed:
+- `demo/homepage/`: a personal homepage built before portamento existed:
   hand-written grids, blend modes everywhere and twenty scroll animations.
   Each section's grid is now one `<pt-row flow>`, each grid item a layer
   with its columns and motion as attributes, and it matches the original
   element for element at every scroll position, from 390px to 1800px.
+- `demo/portfolio/`: a design portfolio whose parallax ran on Rellax, a
+  scroll-listener library. The same motion is now scroll-driven CSS, with
+  no script at all for it: every parallax image lands on the pixel Rellax
+  put it at while it's on screen, and the page matches the original
+  element for element on phones.
 
 `demo/swarm/` is a stress test: 250 shapes, each drifting, spinning,
 scaling, fading and (half of them) blurring or shifting colour its own way,
