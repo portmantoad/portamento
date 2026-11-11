@@ -143,6 +143,23 @@ export function brushStrokes(
   },
 ): Stroke[];
 
+/** A box maker: a stroke painted to fit a box. */
+export interface BoxMaker {
+  box: true;
+  /** a stroke for a box this size (CSS px; `unit` is the line height); `variant` paints a different one */
+  fit(width: number, height: number, unit: number, variant?: number): Stroke;
+}
+
+/**
+ * Boxes a brush paints to fit, each kept for boxes within a few px of it: a
+ * broad brush fills a box with marker strokes stacked down it, a pen
+ * scribbles it in.
+ */
+export function brushBoxes(
+  brush: Brush,
+  options?: { color?: string; size?: number; scribble?: Scribble | "auto" | "mixed"; coverage?: number; seed?: number; scale?: number },
+): BoxMaker;
+
 /**
  * Strokes from images you have: URLs, or { src, cap } where cap is how much
  * of each end, as a share of the image's height, shouldn't stretch (0.12).
@@ -159,7 +176,12 @@ export function imageStrokes(
 export function strokeText(
   element: HTMLElement,
   options: {
-    strokes: Stroke[];
+    /** a set of strokes; with `box`, a box maker (brushBoxes) too */
+    strokes: Stroke[] | BoxMaker;
+    /** one surface over the whole element (its padding box), not one per line */
+    box?: boolean;
+    /** with a box maker, a different box at the same size */
+    variant?: number;
     /** room beside each line's text, in em; "auto" (the default) matches the room above it */
     padX?: number | "auto";
     /**

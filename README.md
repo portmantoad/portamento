@@ -995,6 +995,18 @@ script tag.
 - Texts with the same source and look share one set of strokes for the
   page: each stroke is painted once, and no text starts on a stroke the
   one before it ended on.
+- `box` puts one surface behind the whole passage instead (or as well):
+  the same sources, a marker box being marker strokes stacked down it and a
+  pen box the pen scribbling it in. `pad` is its padding, a step of the
+  spacing scale (`base`, 1rem, unless you say). Each box is painted to fit
+  its element once it comes within a screen of view, stretches while the
+  page is resized, and is painted again to fit when the resize stops.
+
+```html
+<pt-text size="base" box="crayon" color="#f4d03f" pad="sm">
+  <p>A passage in a box…</p>
+</pt-text>
+```
 
 In Svelte, `<Text size="lg" lines="pen">` or `use:text={{ size: "lg",
 lines: "pen" }}` on any element; in React, `<Text as="p" size="lg"

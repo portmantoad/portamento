@@ -113,9 +113,12 @@ A separate module, loaded only when a page uses it:
 1. **The element, sizes, lines.** Done: `<pt-text>` wrapping the stroke
    engine; `size` and `leading` (lines +2 by default); built-in marker,
    crayon and pen; page-wide stroke sets; Svelte and React.
-2. **Boxes.** The two-way nine-slice; brush fills; then masking tape and torn
-   paper, for lines and boxes, with a realism pass against photographs. Try
-   boxes on the Gauntlet page, whose passages are in plain grey boxes now.
+2. **Boxes.** Brush boxes done: `box` and `pad`, each box painted to fit its
+   element (not picked from a set: boxes are few, and all different sizes),
+   lazily, near the screen; the nine-slice in two directions covers resizing
+   until it's painted again. Next: masking tape and torn paper, for lines and
+   boxes, with a realism pass against photographs; then try boxes on the
+   Gauntlet page, whose passages are in plain grey boxes now.
 3. **Packs.** The manifest for prerendered image sets (patina, scans).
 4. **WebGL effects**, for headers and hero images.
 

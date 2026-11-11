@@ -3,7 +3,7 @@
 // it. No side effects, so bundles that don't use it leave it out. Docs:
 // README.md (Brush strokes behind text) and docs/plans/text.md.
 import {
-  BUILT_IN_BRUSHES, brushStrokes, builtInBrush, imageStrokes, loadBrushes, strokeText,
+  BUILT_IN_BRUSHES, brushBoxes, brushStrokes, builtInBrush, imageStrokes, loadBrushes, strokeText,
 } from "./strokes.js";
 
 // The type scale's values, for pages without typography.css loaded.
@@ -12,13 +12,20 @@ const SIZES = {
   "3xl": [2.5, 3], "4xl": [3.25, 3.75], "5xl": [4.25, 4.5], "6xl": [5.5, 5.5], "7xl": [7, 7], "8xl": [9, 9],
 };
 
+// The spacing scale's values, likewise, for a box's padding.
+const SPACES = {
+  xs: 0.5, sm: 0.75, base: 1, lg: 1.25, xl: 1.5, "2xl": 2, "3xl": 2.5, "4xl": 3.25, "5xl": 4, "6xl": 5.5,
+  "7xl": 7, "8xl": 8.5, "9xl": 11, "10xl": 14,
+};
+
 // The options that change which strokes a set holds (the rest change how
 // they're laid on the text).
-const SET_KEYS = ["lines", "images", "pick", "color", "brushSize", "scribble", "coverage", "seed"];
+const LOOK_KEYS = ["images", "pick", "color", "brushSize", "scribble", "coverage", "seed"];
+const SET_KEYS = ["lines", "box", ...LOOK_KEYS];
 const LAY_KEYS = ["reveal", "pieces", "stagger", "grid", "padX", "padY", "clipText", "avoid"];
 
 /** Every option `text()` and `<pt-text>` take, as options (attributes are kebab-case). */
-export const TEXT_KEYS = ["size", "leading", ...SET_KEYS, ...LAY_KEYS];
+export const TEXT_KEYS = ["size", "leading", "pad", ...SET_KEYS, ...LAY_KEYS];
 
 // ----------------------------------------------------------- stroke sets --
 
@@ -27,18 +34,22 @@ export const TEXT_KEYS = ["size", "leading", ...SET_KEYS, ...LAY_KEYS];
 const sets = new Map();
 const users = new Map(); // set key → Set of { element, strokes() }
 
-function setOf(o) {
-  const key = JSON.stringify(SET_KEYS.map((k) => o[k] ?? null));
-  if (!sets.has(key)) sets.set(key, makeSet(o));
+// The set for `lines` or `box`: what it is, by its source and look.
+function setOf(kind, o) {
+  const key = JSON.stringify([kind, o[kind], ...LOOK_KEYS.map((k) => o[k] ?? null)]);
+  if (!sets.has(key)) sets.set(key, makeSet(kind, o));
   return { key, strokes: sets.get(key) };
 }
 
-async function makeSet(o) {
-  const source = o.lines === true || o.lines === "" ? (o.images ? "images" : "marker") : o.lines;
+async function makeSet(kind, o) {
+  const value = o[kind];
+  const source = value === true || value === "" ? (o.images ? "images" : "marker") : value;
   if (source === "images" || (!source && o.images)) {
     const list = Array.isArray(o.images) ? o.images : String(o.images ?? "").split(/\s+/).filter(Boolean);
-    if (!list.length) throw new Error('portamento: lines="images" needs images="…" (image URLs)');
-    return imageStrokes(list);
+    if (!list.length) throw new Error(`portamento: ${kind}="images" needs images="…" (image URLs)`);
+    const strokes = await imageStrokes(list);
+    // as boxes, their tops and bottoms keep their shape too
+    return kind === "box" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
   }
   let b;
   if (BUILT_IN_BRUSHES.includes(source)) b = builtInBrush(source);
@@ -47,13 +58,26 @@ async function makeSet(o) {
     b = o.pick ? found.find((x) => x.name === o.pick) : found[0];
     if (!b) throw new Error(`portamento: no brush${o.pick ? ` "${o.pick}"` : ""} in ${source}`);
   }
-  return brushStrokes(b, {
+  const look = {
     color: o.color ?? "#fff",
     size: o.brushSize == null ? undefined : +o.brushSize,
     scribble: o.scribble ?? undefined,
     coverage: o.coverage == null ? undefined : +o.coverage,
     seed: o.seed == null ? 1 : +o.seed,
-  });
+  };
+  return kind === "box" ? brushBoxes(b, look) : brushStrokes(b, look);
+}
+
+// Each element's own box, different from others the same size.
+const variants = new Map(); // set key → how many elements have had one
+const variantOf = new WeakMap(); // element → its number
+function variant(key, element) {
+  if (!variantOf.has(element)) {
+    const n = variants.get(key) ?? 0;
+    variants.set(key, n + 1);
+    variantOf.set(element, n);
+  }
+  return variantOf.get(element);
 }
 
 // The strokes the element before this one (in the page, sharing the set)
@@ -80,17 +104,16 @@ const num = (v) => (v == null || v === "" ? undefined : +v);
 
 /**
  * Puts an element on the type scale (`size`, with `leading` grid lines added
- * to its line-height) and strokes behind its lines (`lines`: a built-in
- * brush, a brush file, or "images" with `images`). Lines add two grid lines
- * of leading unless `leading` says otherwise. Returns `update(options)` and
- * `destroy()`.
+ * to its line-height), with strokes behind its lines (`lines`) and/or a box
+ * behind the whole of it (`box`, padded by `pad` from the spacing scale):
+ * each a built-in brush, a brush file, or "images" with `images`. Lines add
+ * two grid lines of leading unless `leading` says otherwise. Returns
+ * `update(options)` and `destroy()`.
  */
 export function text(element, options = {}) {
   let o = {};
-  let stop = null;
-  let setKey = null;
-  let user = null;
   let pending = 0;
+  const surfaces = []; // { stop, key, user } for the lines and the box
   const set = new Set(); // the inline properties this has set
 
   const put = (name, value) => {
@@ -101,58 +124,80 @@ export function text(element, options = {}) {
     for (const name of set) element.style.removeProperty(name);
     set.clear();
   };
+  const wants = (kind) => isOn(o[kind]) || (kind === "lines" && o.lines == null && o.box == null && o.images);
 
   const style = () => {
-    const strokes = isOn(o.lines) || (o.lines == null && o.images);
-    const leading = o.leading == null || o.leading === "" ? (strokes ? 2 : 0) : parseFloat(o.leading);
+    const leading = o.leading == null || o.leading === "" ? (wants("lines") ? 2 : 0) : parseFloat(o.leading);
     const grid = "var(--pt-grid, 0.25rem)";
+    clear();
     if (o.size) {
       const [fs, lh] = SIZES[o.size] ?? [];
       if (!fs) throw new Error(`portamento: no size "${o.size}" (${Object.keys(SIZES).join(", ")})`);
       put("font-size", `var(--font-size--${o.size}, ${fs}rem)`);
       put("line-height", `calc(var(--font-lh--${o.size}, ${lh}rem) + ${leading} * ${grid})`);
-    } else {
-      clear();
+    } else if (leading) {
       // no size: the line-height it would have, plus the leading
-      if (leading) {
-        const cs = getComputedStyle(element);
-        const base = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
-        put("line-height", `calc(${base}px + ${leading} * ${grid})`);
-      }
+      const cs = getComputedStyle(element);
+      const base = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+      put("line-height", `calc(${base}px + ${leading} * ${grid})`);
+    }
+    // a box's padding, from the spacing scale (1rem unless said)
+    const pad = o.pad ?? (wants("box") ? "base" : null);
+    if (pad != null && pad !== "none") {
+      put("padding", SPACES[pad] != null ? `var(--spacing--${pad}, ${SPACES[pad]}rem)` : `${parseFloat(pad)}em`);
+    }
+  };
+
+  const unstroke = () => {
+    for (const { stop, key, user } of surfaces.splice(0)) {
+      stop();
+      users.get(key)?.delete(user);
     }
   };
 
   const restroke = async () => {
     const mine = ++pending;
-    if (stop) stop();
-    stop = null;
-    if (user) users.get(setKey)?.delete(user);
-    user = null;
-    const strokes = isOn(o.lines) || (o.lines == null && o.images);
-    if (!strokes) return;
-    const set = setOf(o);
-    const list = await set.strokes;
+    unstroke();
+    const kinds = ["lines", "box"].filter(wants);
+    if (!kinds.length) return;
+    const found = kinds.map((kind) => [kind, setOf(kind, o)]);
+    const lists = await Promise.all(found.map(([, set]) => set.strokes));
     if (mine !== pending) return;
-    setKey = set.key;
-    let current = null;
-    user = {
-      element,
-      strokes: () => (current ? current.strokes() : []),
-      ready: () => (current ? current.ready : Promise.resolve()),
-    };
-    if (!users.has(setKey)) users.set(setKey, new Set());
-    users.get(setKey).add(user);
-    current = stop = strokeText(element, {
-      strokes: list,
+    const lay = {
       reveal: o.reveal === "none" || o.reveal === "false" ? false : o.reveal ?? "wipe",
       pieces: num(o.pieces),
-      stagger: num(o.stagger) ?? 0,
       grid: o.grid ?? undefined,
-      padX: o.padX == null || o.padX === "auto" ? "auto" : +o.padX,
-      padY: o.padY == null || o.padY === "touch" ? "touch" : +o.padY,
-      clipText: o.clipText == null ? true : isOn(o.clipText),
-      avoid: num(o.avoid),
-      before: () => strokesBefore(setKey, element),
+    };
+    // lines first: the box's layer then goes in under theirs
+    found.forEach(([kind, set], i) => {
+      let current = null;
+      const user = {
+        element,
+        strokes: () => (current ? current.strokes() : []),
+        ready: () => (current ? current.ready : Promise.resolve()),
+      };
+      if (!users.has(set.key)) users.set(set.key, new Set());
+      users.get(set.key).add(user);
+      current = kind === "lines"
+        ? strokeText(element, {
+            ...lay,
+            strokes: lists[i],
+            stagger: num(o.stagger) ?? 0,
+            padX: o.padX == null || o.padX === "auto" ? "auto" : +o.padX,
+            padY: o.padY == null || o.padY === "touch" ? "touch" : +o.padY,
+            clipText: o.clipText == null ? true : isOn(o.clipText),
+            avoid: num(o.avoid),
+            before: () => strokesBefore(set.key, element),
+          })
+        : strokeText(element, {
+            ...lay,
+            strokes: lists[i],
+            box: true,
+            variant: variant(set.key, element),
+            // with lines too, they see to the text
+            clipText: !kinds.includes("lines") && (o.clipText == null ? true : isOn(o.clipText)),
+          });
+      surfaces.push({ stop: current, key: set.key, user });
     });
   };
 
@@ -180,7 +225,7 @@ export function text(element, options = {}) {
     const real = records.some((r) =>
       !(r.target.closest?.(".pt-stroke-layer") || r.target.parentElement?.closest(".pt-stroke-layer")) &&
       (r.type === "characterData" || [...r.addedNodes, ...r.removedNodes].some((n) => !ours(n))));
-    if (!real || !stop) return;
+    if (!real || !surfaces.length) return;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => restroke().catch((error) => console.error(error)));
   });
@@ -194,8 +239,7 @@ export function text(element, options = {}) {
       resized.disconnect();
       edited.disconnect();
       cancelAnimationFrame(frame);
-      if (stop) stop();
-      if (user) users.get(setKey)?.delete(user);
+      unstroke();
       clear();
     },
   };

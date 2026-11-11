@@ -316,9 +316,8 @@
           const runs = CSS.supports("animation-timeline: view()") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
           const inside = ls.every((l) => l.getBoundingClientRect().left >= p.getBoundingClientRect().left - 40);
           check("stagger: some lines indented, text with them, each seen through its own line",
-            runs
-              ? shifts[0] === 0 && shifts.some((x) => x > 0) && shifts.every((x) => x <= p.clientWidth * 0.2 + 1) && windows.every((h) => Math.abs(h - lineHeight) <= 1) && inside
-              : shifts.length === 0 || shifts.every((x) => x === 0),
+            // indenting needs no motion: it happens with or without scroll timelines
+            shifts[0] === 0 && shifts.some((x) => x > 0) && shifts.every((x) => x <= p.clientWidth * 0.2 + 1) && windows.every((h) => Math.abs(h - lineHeight) <= 1) && inside,
             `text shifted ${shifts.join(", ")}px; windows ${windows.join(", ")}px (line-height ${lineHeight}px)`);
           p.remove();
         }
@@ -387,6 +386,29 @@
             after = t("t-tight").querySelector(".pt-stroke")?.style.borderImageSource ?? before;
           }
           check("<pt-text>: changing an attribute paints it again", after !== before, `${before.slice(-12)} → ${after.slice(-12)}`);
+          wrap.remove();
+        }
+
+        // boxes: one surface over the padding box (pad from the spacing scale),
+        // painted to fit, its ink on the box's edges
+        {
+          const wrap = document.createElement("div");
+          wrap.style.width = "400px";
+          wrap.innerHTML = `<pt-text id="t-box" size="base" box="crayon" color="#fd0"><p style="margin:0">A passage in a box, long enough to wrap onto a few lines in four hundred pixels.</p></pt-text>`;
+          document.body.insertBefore(wrap, document.getElementById("rk"));
+          const el = document.getElementById("t-box");
+          await settled(el);
+          const line = el.querySelector(":scope > .pt-stroke-layer > .pt-stroke");
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+          const [top, bottom, left, right] = line.dataset.ink.split(" ").map(Number);
+          const pct = (v) => parseFloat(v) / 100;
+          const [x, y, w, h] = [pct(line.style.left) * el.clientWidth, pct(line.style.top) * el.clientHeight, pct(line.style.width) * el.clientWidth, pct(line.style.height) * el.clientHeight];
+          const k = h / (line.offsetHeight || h);
+          const edges = [x + left, y + top, x + right * (w / line.offsetWidth), y + bottom * (h / line.offsetHeight)].map(Math.round);
+          check("box: one surface, the padding from the spacing scale, its ink on the padding box's edges",
+            el.querySelectorAll(":scope > .pt-stroke-layer > .pt-stroke").length === 1 && parseFloat(getComputedStyle(el).paddingTop) === rem &&
+              Math.abs(edges[0]) <= 2 && Math.abs(edges[1]) <= 2 && Math.abs(edges[2] - el.clientWidth) <= 2 && Math.abs(edges[3] - el.clientHeight) <= 2,
+            `ink ${edges.join(" ")} in ${el.clientWidth}×${el.clientHeight}; padding ${getComputedStyle(el).paddingTop}; sized ${line.style.width} × ${line.style.height}`);
           wrap.remove();
         }
 

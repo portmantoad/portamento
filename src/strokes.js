@@ -71,8 +71,11 @@ export function brush({
 } = {}) {
   const shape = tip ? mask(tip, 256, (l) => (invertTip ? 255 - l : l)) : softRound(256);
   const depth = clamp(grainDepth, 0, 1);
+  // the grain at its own size (up to 1024px): resampling it to another size
+  // breaks its wrap, and it shows a seam where it tiles
+  const grainSize = grain ? Math.min(1024, Math.max(grain.width, grain.height)) : 0;
   const texture = grain
-    ? mask(grain, 512, (l) => 255 * (1 - depth * (1 - (invertGrain ? 255 - l : l) / 255)))
+    ? mask(grain, grainSize, (l) => 255 * (1 - depth * (1 - (invertGrain ? 255 - l : l) / 255)))
     : null;
   const settings = {
     size, scribble, coverage, spacing, jitter, scatter, follow, randomTurn, roundness,
@@ -200,10 +203,43 @@ export function brushStrokes(
         size ?? brush.settings.size ?? 1, scribble ?? brush.settings.scribble ?? "auto",
         coverage ?? brush.settings.coverage ?? 0.92,
       );
-      strokes.push({ id: n, ...stroke, ratio: width / height });
+      // the same object, not a copy: its ink is measured onto it once painted
+      strokes.push(Object.assign(stroke, { id: n, ratio: width / height }));
     }
   }
   return strokes;
+}
+
+/**
+ * Boxes a brush paints to fit: `fit(width, height, unit, variant)` gives a
+ * stroke for a box that size (in CSS px; `unit` is the line height), painted
+ * the first time it's asked for and kept for boxes within a few px of it.
+ * A broad brush fills a box with marker strokes stacked down it; a pen
+ * scribbles it in. `variant` paints a different box of the same size.
+ */
+export function brushBoxes(brush, { color = "#fff", size, scribble, coverage, seed = 1, scale = 1 } = {}) {
+  const cache = new Map();
+  return {
+    box: true,
+    fit(width, height, unit, variant = 0) {
+      const W = Math.max(16, Math.round((width * scale) / 8) * 8);
+      const H = Math.max(16, Math.round((height * scale) / 8) * 8);
+      const u = Math.max(4, Math.round(unit * scale));
+      const key = `${W}x${H}/${u}/${variant}`;
+      if (!cache.has(key)) {
+        const stroke = paintedStroke(
+          brush, W, H, color, seed * 7919 + variant * 131 + 17,
+          size ?? brush.settings.size ?? 1, scribble ?? brush.settings.scribble ?? "auto",
+          coverage ?? brush.settings.coverage ?? 0.92, u,
+        );
+        // painted to fit, a box only stretches a little between repaints, so
+        // its ends are small: a line's would add up to more than the box
+        const ends = Math.round(Math.min(H * 0.2, W * 0.2, u * 0.6));
+        cache.set(key, Object.assign(stroke, { id: `box-${variant}`, top: ends, bottom: ends, left: ends, right: ends, ratio: W / H }));
+      }
+      return cache.get(key);
+    },
+  };
 }
 
 /**
@@ -229,12 +265,16 @@ export async function imageStrokes(images, { cap = 0.12 } = {}) {
 
 // A stroke's shape before it's painted: the tip's size, how far it reaches
 // along its path, and how much of each end mustn't stretch.
-function paintedStroke(brush, width, height, color, seed, size, scribble, coverage) {
+function paintedStroke(brush, width, height, color, seed, size, scribble, coverage, unit = height) {
   const s = brush.settings;
+  // a box (many lines tall): a broad brush fills it as a line's worth of
+  // marker, stacked down it, and fewer passes, since a box is a lot of ink
+  const box = height > unit * 1.5;
+  if (box && size >= 0.6) size = 0.74;
   const scribbles = size < 0.6;
   // the tip's visible size: a pen keeps its own; a broad brush fills the line,
   // leaving room to wobble
-  const vis = scribbles ? Math.max(2, size * height) : height * 0.74;
+  const vis = scribbles ? Math.max(2, size * unit) : height * 0.74;
   // how far the tip reaches along its path from its centre: half its width
   // (half its size if stamps turn, or if the path turns, as a scribble's does)
   const turns = s.randomTurn || (s.scatter ?? 0) > 0.15;
@@ -253,11 +293,11 @@ function paintedStroke(brush, width, height, color, seed, size, scribble, covera
     // how thick a line the tip draws as it moves along: a flat chisel draws a
     // thinner line than its size
     const across = turns ? vis : vis * (brush.tall / brush.extent);
-    shape = scribblePath(width, height, vis, style, across);
+    shape = scribblePath(width, height, vis, style, across, unit);
   }
   // a pen may go over the line several times; a broad brush rarely needs to
-  const passes = !scribbles ? 3 : size < 0.25 ? 5 : 3;
-  const run = (film) => paint(brush, width, height, vis, reach, shape, color, seed, coverage, passes, film);
+  const passes = box ? 2 : !scribbles ? 3 : size < 0.25 ? 5 : 3;
+  const run = (film) => paint(brush, width, height, vis, reach, shape, color, seed, coverage, passes, film, unit);
   let url;
   let stamps = 0;
   let passesUsed = passes;
@@ -267,11 +307,13 @@ function paintedStroke(brush, width, height, color, seed, size, scribble, covera
       const done = run();
       stamps = done.stamped;
       passesUsed = done.passes;
-      stroke.ink = inkOf(done.out);
+      // a box's edge is where its marks begin; a line's, where it reads as ink
+      stroke.ink = inkOf(done.out, box ? 0.12 : 0.2);
       return toURL(done.out);
     })());
   const stroke = {
     height,
+    unit,
     left: Math.round(shape.left),
     right: Math.round(shape.right),
     // where the ink is, until it's painted: a guess from the path
@@ -340,12 +382,13 @@ const SCRIBBLES = ["along", "stacked", "zigzag", "loops", "hatch", "dashes"];
 //   loops   cursive loops running along it
 //   hatch   separate marks across it, each a flick of the pen
 //   dashes  separate short marks along it, in staggered rows
-function scribblePath(width, height, pen, style, across = pen) {
-  const top = height * 0.09 + across / 2;
-  const bottom = height * 0.91 - across / 2;
+function scribblePath(width, height, pen, style, across = pen, unit = height) {
+  // unit: the height of a line of text, in image px; a box is many lines tall
+  const top = unit * 0.09 + across / 2;
+  const bottom = height - unit * 0.09 - across / 2;
   const band = Math.max(1, bottom - top);
   const mid = (top + bottom) / 2;
-  const margin = pen / 2 + height * 0.03;
+  const margin = pen / 2 + unit * 0.03;
   const line = (from, to, n, at) => {
     const out = [];
     for (let i = 0; i <= n; i++) out.push(at(from + ((to - from) * i) / n, i / n));
@@ -353,8 +396,8 @@ function scribblePath(width, height, pen, style, across = pen) {
   };
 
   if (style === "stacked") {
-    const ragged = height * 0.14; // how unevenly the strokes start and end
-    const x0 = Math.max(pen * 0.35, height * 0.04);
+    const ragged = unit * 0.14; // how unevenly the strokes start and end
+    const x0 = Math.max(pen * 0.35, unit * 0.04);
     const x1 = width - x0;
     return {
       left: x0 + ragged + pen * 1.3,
@@ -371,7 +414,7 @@ function scribblePath(width, height, pen, style, across = pen) {
           const a = x0 + rand() * ragged;
           const b = x1 - rand() * ragged * (rand() < 0.15 ? 2 : 1); // one now and then stops short
           const tilt = (rand() - 0.5) * pen * 0.5;
-          const wave = { a: pen * (0.04 + rand() * 0.06), f: (b - a) / (height * (3 + rand() * 4)), p: rand() * Math.PI * 2 };
+          const wave = { a: pen * (0.04 + rand() * 0.06), f: (b - a) / (unit * (3 + rand() * 4)), p: rand() * Math.PI * 2 };
           const mark = line(a, b, Math.max(2, Math.ceil((b - a) / 2)), (x, t) => [
             x,
             centre + tilt * (t - 0.5) + wave.a * Math.sin(wave.p + Math.PI * 2 * wave.f * t),
@@ -384,7 +427,7 @@ function scribblePath(width, height, pen, style, across = pen) {
   }
 
   if (style === "along") {
-    const ragged = height * 0.22; // how unevenly the rows end
+    const ragged = unit * 0.22; // how unevenly the rows end
     const x0 = margin + pen * 1.1; // room for the turns, which bulge outward
     const x1 = width - x0;
     return {
@@ -396,7 +439,7 @@ function scribblePath(width, height, pen, style, across = pen) {
         // reaches, overlapping the last; it lifts between some of them
         const marks = [];
         let path = [];
-        const reach = height * (4 + rand() * 5);
+        const reach = unit * (4 + rand() * 5);
         const bursts = Math.max(1, Math.round((x1 - x0) / reach));
         const span = (x1 - x0) / bursts;
         let rightward = rand() < 0.8; // most hands start at the left
@@ -466,7 +509,7 @@ function scribblePath(width, height, pen, style, across = pen) {
           // most passes reach nearly across; now and then one falls short
           const reach = (band / 2) * (rand() < 0.1 ? 0.45 + rand() * 0.3 : 0.8 + rand() * 0.2);
           const off = up ? -reach : reach;
-          tips.push([x + (lean + leaning(x / height / 2) * 0.1) * off, mid + off + drift(x / height) * band * 0.06]);
+          tips.push([x + (lean + leaning(x / unit / 2) * 0.1) * off, mid + off + drift(x / unit) * band * 0.06]);
           up = !up;
         }
         // straight-ish passes, each bowed a little, meeting at sharp tips
@@ -554,8 +597,8 @@ function scribblePath(width, height, pen, style, across = pen) {
   const x0 = margin;
   const x1 = width - margin;
   return {
-    left: x0 + height * 0.35,
-    right: x0 + height * 0.35,
+    left: x0 + unit * 0.35,
+    right: x0 + unit * 0.35,
     taper: [pen * 1.5, pen * 2.5],
     strokes(rand) {
       const rows = Math.max(2, Math.round(band / (across * (0.6 + rand() * 0.25))) + 1);
@@ -564,11 +607,11 @@ function scribblePath(width, height, pen, style, across = pen) {
       for (let r = 0; r < rows; r++) {
         const base = top + r * gap;
         const drift = wobble(rand);
-        let x = x0 + rand() * height * 0.3;
+        let x = x0 + rand() * unit * 0.3;
         while (x < x1 - pen) {
-          const end = Math.min(x1, x + height * (0.35 + rand() * 1.4));
+          const end = Math.min(x1, x + unit * (0.35 + rand() * 1.4));
           const tilt = (rand() - 0.5) * gap * 0.8;
-          const dash = line(x, end, Math.max(2, Math.ceil((end - x) / 3)), (dx, t) => [dx, base + tilt * (t - 0.5) + drift(dx / height) * gap * 0.25]);
+          const dash = line(x, end, Math.max(2, Math.ceil((end - x) / 3)), (dx, t) => [dx, base + tilt * (t - 0.5) + drift(dx / unit) * gap * 0.25]);
           marks.push(rand() < 0.85 ? dash : dash.reverse());
           x = end + pen * (0.2 + rand() * 1.2);
         }
@@ -605,7 +648,7 @@ function curve(path, a, b, c, d, n) {
 // each piece is the pen moving one way. Each piece is cropped to where it
 // inked, with where the pen started and ended in it and how much ink it added
 // to what was already down.
-function paint(brush, width, height, vis, reach, shape, color, seed, coverage, passes, film) {
+function paint(brush, width, height, vis, reach, shape, color, seed, coverage, passes, film, unit = height) {
   const s = brush.settings;
   const rand = random(seed);
   const out = canvas(width, height);
@@ -637,7 +680,8 @@ function paint(brush, width, height, vis, reach, shape, color, seed, coverage, p
   const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 2;
 
   const grain = brush.texture && m.createPattern(brush.texture, "repeat");
-  const grainScale = brush.texture && (height * 2.2 * clamp(s.grainScale ?? 1, 0.2, 4)) / brush.texture.width;
+  // the grain's size goes by the line's height, so a box's is the same as a line's
+  const grainScale = brush.texture && (unit * 2.2 * clamp(s.grainScale ?? 1, 0.2, 4)) / brush.texture.width;
   const paper = [rand() * 512, rand() * 512]; // where fixed grain sits
 
   // the mark so far, with its grain, onto a canvas
@@ -819,6 +863,9 @@ const STYLE = `
 .pt-stroke-text { position: absolute; left: 0; right: 0; overflow: clip; }
 .pt-stroke-copy { position: absolute; margin: 0; padding: 0; -webkit-text-fill-color: currentcolor; }
 /* both ends given: clip-path can't blend into none, it would flip halfway */
+/* the element's own text hidden while each line shows a copy of it, cut to
+   the line: to uncover it with the ink, or to indent it (stagger) */
+:where(.pt-stroked--clip) { -webkit-text-fill-color: transparent; text-decoration-color: transparent; }
 @keyframes pt-stroke-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes pt-stroke-fade { from { opacity: 0; translate: -0.6em 0; } }
 @keyframes pt-stroke-show { from { opacity: 0; } }
@@ -840,9 +887,7 @@ const STYLE = `
       animation: pt-stroke-piece linear both;
       animation-timeline: --pt-stroke-line;
     }
-    /* the text clipped to the ink: the element's own text is hidden, and each
-       line shows a copy of it, cut to the line, uncovered as the ink arrives */
-    :where(.pt-stroked--clip) { -webkit-text-fill-color: transparent; text-decoration-color: transparent; }
+    /* each line's copy of the text, uncovered as the ink arrives */
     .pt-stroke-text {
       animation: linear both;
       animation-timeline: --pt-stroke-line;
@@ -875,15 +920,23 @@ function filmOf(stroke, n) {
   if (!byCount) films.set(stroke, (byCount = new Map()));
   if (!byCount.has(n)) {
     byCount.set(n, stroke.film(n).then((pieces) => {
+      // the text is uncovered as far as the ink has reached, across and down
       const W = stroke.ratio * stroke.height;
-      const pct = (x) => clamp((x / W) * 100, 0, 100).toFixed(2);
-      let lo = pieces[0].from[0];
-      let hi = lo;
-      const steps = [`0% { clip-path: inset(0 ${(100 - pct(hi)).toFixed(2)}% 0 ${pct(lo)}%); }`];
+      const H = stroke.height;
+      const pct = (v, of) => clamp((v / of) * 100, 0, 100);
+      const inset = (x0, y0, x1, y1) =>
+        `clip-path: inset(${pct(y0, H).toFixed(2)}% ${(100 - pct(x1, W)).toFixed(2)}% ${(100 - pct(y1, H)).toFixed(2)}% ${pct(x0, W).toFixed(2)}%);`;
+      let [x0, y0] = pieces[0].from;
+      let [x1, y1] = [x0, y0];
+      // a line is uncovered from top to bottom at once; a box, as the ink goes down
+      const tall = H > (stroke.unit ?? H) * 1.5;
+      const steps = [`0% { ${tall ? inset(x0, y0, x1, y1) : inset(x0, 0, x1, H)} }`];
       for (const p of pieces) {
-        lo = Math.min(lo, p.box[0]);
-        hi = Math.max(hi, p.box[0] + p.box[2]);
-        steps.push(`${(p.end * 100).toFixed(2)}% { clip-path: inset(0 ${(100 - pct(hi)).toFixed(2)}% 0 ${pct(lo)}%); }`);
+        x0 = Math.min(x0, p.box[0]);
+        x1 = Math.max(x1, p.box[0] + p.box[2]);
+        y0 = Math.min(y0, p.box[1]);
+        y1 = Math.max(y1, p.box[1] + p.box[3]);
+        steps.push(`${(p.end * 100).toFixed(2)}% { ${tall ? inset(x0, y0, x1, y1) : inset(x0, 0, x1, H)} }`);
       }
       return { pieces, text: addKeyframes(steps.join(" ")) };
     }));
@@ -916,10 +969,15 @@ function filmOf(stroke, n) {
  * so a page sharing one set doesn't repeat across elements either. Returns a function that takes the
  * strokes away; its `strokes()` gives the strokes each line has now, and its
  * `ready` resolves once they first have them.
+ *
+ * With `box`, one surface covers the whole element (its padding box) instead
+ * of one per line: `strokes` is then either a set of images, picked by
+ * proportion, or a box maker like brushBoxes(), painted to fit (`variant`
+ * paints a different one at the same size).
  */
 export function strokeText(
   element,
-  { strokes, padX = "auto", padY = "touch", stagger = 0, grid, avoid = 3, reveal = "wipe", pieces = 24, clipText = true, before } = {},
+  { strokes, padX = "auto", padY = "touch", stagger = 0, grid, avoid = 3, reveal = "wipe", pieces = 24, clipText = true, before, box: asBox = false, variant = 0 } = {},
 ) {
   if (!document.getElementById("pt-strokes-style")) {
     const style = document.createElement("style");
@@ -939,7 +997,9 @@ export function strokeText(
   const running = !!reveal && CSS.supports("animation-timeline: view()") &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const display = getComputedStyle(element).display;
-  const clipping = running && clipText && !(display.startsWith("inline") && display !== "inline-block");
+  // the lines carry copies of the text when the ink uncovers it, or when
+  // they're indented (stagger), which needs no motion
+  const clipping = (running || stagger > 0) && clipText && !(display.startsWith("inline") && display !== "inline-block");
   const drawing = running && reveal === "draw";
 
   let chosen = [];
@@ -1037,8 +1097,26 @@ export function strokeText(
     return wrap;
   };
 
+  // a box is painted only once it comes within a screen of view: boxes are
+  // big, and each is painted for its own element
+  let nearView = Promise.resolve();
+  let watching = null;
+  if (asBox) {
+    nearView = new Promise((done) => {
+      watching = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          watching.disconnect();
+          done();
+        }
+      }, { rootMargin: "100% 0px 100% 0px" });
+      watching.observe(element);
+    });
+  }
+
   const draw = async () => {
     const current = ++version;
+    await nearView;
+    if (current !== version) return;
     const cs = getComputedStyle(element);
     const em = parseFloat(cs.fontSize);
     const lineHeight = cs.lineHeight === "normal" ? em * 1.2 : parseFloat(cs.lineHeight);
@@ -1053,7 +1131,10 @@ export function strokeText(
     // where each line's ink should be: as tall as the line-height (touching
     // the next; on a grid, exactly the line box) or padY above and below; as
     // much room beside as above
-    const targets = lines(element, layer).map((row) => {
+    const targets = asBox
+      ? [{ row: { left: 0, right: element.clientWidth, top: 0, bottom: element.clientHeight }, band: [0, element.clientHeight],
+          x: 0, y: 0, w: element.clientWidth, h: element.clientHeight }]
+      : lines(element, layer).map((row) => {
       const middle = (row.top + row.bottom) / 2;
       const reach = g ? 0.5 : 0.53;
       const [top, bottom] = padY === "touch"
@@ -1066,6 +1147,14 @@ export function strokeText(
       const band = [middle - lineHeight / 2, middle + lineHeight / 2];
       return { row, band, x: x0, y: top, w: x1 - x0, h: bottom - top };
     });
+    // a box maker paints one to fit (between repaints the last one stretches)
+    if (asBox && strokes.fit) {
+      const [t] = targets;
+      const s = t.w > 0 && t.h > 0 ? strokes.fit(t.w, t.h, lineHeight, variant) : null;
+      chosen = [];
+      await layOut(current, targets, s ? [s] : []);
+      return;
+    }
     const next = [];
     // what the element before ended on (it may still be laying out: wait)
     const prior = before ? await before() : [];
@@ -1075,6 +1164,16 @@ export function strokeText(
       const kept = chosen[i];
       next.push(kept && !recent.includes(kept) && miss(kept, t) < Math.log(1.25) ? kept : choose(strokes, t, recent));
     });
+    await layOut(current, targets, next);
+  };
+
+  // the strokes, once painted, on their lines (or box)
+  const layOut = async (current, targets, next) => {
+    const cs = getComputedStyle(element);
+    const em = parseFloat(cs.fontSize);
+    const contentRight = element.clientWidth - parseFloat(cs.paddingRight);
+    const g = gridSize(element, grid);
+    const snap = (v) => (g ? Math.round(v / g) * g : v);
     const urls = await Promise.all(next.map((s) => s.url()));
     if (current !== version) return;
     chosen = next;
@@ -1106,7 +1205,7 @@ export function strokeText(
       };
       const line = layer.children[i];
       const delay = (i * 37) % 7;
-      const range = reveal === "draw" ? [4 + delay, 40 + delay] : [6 + delay, 28 + delay];
+      const range = asBox ? (reveal === "draw" ? [2, 32] : [2, 22]) : reveal === "draw" ? [4 + delay, 40 + delay] : [6 + delay, 28 + delay];
       line.style.setProperty("--pt-stroke-range", `cover ${range[0]}% cover ${range[1]}%`);
       line.dataset.stroke = s.id;
       // where its ink is in the line: top, bottom, left, right
@@ -1124,14 +1223,18 @@ export function strokeText(
           near.observe(line);
         } else if (drawing) line.style.animationName = "pt-stroke-wipe"; // images have no pen to follow
       } else Object.assign(before, { box, range, indent, band: t.band });
+      // a box in percentages of the element, so it stretches with it at
+      // once (and is painted again to fit when the resize settles)
+      const [W0, H0] = [element.clientWidth || 1, element.clientHeight || 1];
+      const at = (v, of) => (asBox ? `${(v / of) * 100}%` : `${v}px`);
       Object.assign(line.style, {
-        left: `${box.x}px`,
-        top: `${box.y}px`,
-        width: `${box.w}px`,
-        height: `${box.h}px`,
+        left: at(box.x, W0),
+        top: at(box.y, H0),
+        width: at(box.w, W0),
+        height: at(box.h, H0),
         borderImageSource: `url("${urls[i]}")`,
-        borderImageSlice: `0 ${s.right} 0 ${s.left} fill`,
-        borderImageWidth: `0 ${s.right * k}px 0 ${s.left * k}px`,
+        borderImageSlice: `${s.top ?? 0} ${s.right} ${s.bottom ?? 0} ${s.left} fill`,
+        borderImageWidth: `${(s.top ?? 0) * k}px ${s.right * k}px ${(s.bottom ?? 0) * k}px ${s.left * k}px`,
       });
       place(line);
     });
@@ -1140,9 +1243,14 @@ export function strokeText(
     laidOut();
   };
 
+  // lines follow at once; a box stretches as it is, and is painted again to
+  // fit once the resizing has stopped
+  let settle = 0;
   const observer = new ResizeObserver(() => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(draw);
+    clearTimeout(settle);
+    if (asBox && chosen !== null && layer.children.length) settle = setTimeout(() => (frame = requestAnimationFrame(draw)), 250);
+    else frame = requestAnimationFrame(draw);
   });
   observer.observe(element);
   document.fonts?.ready.then(() => requestAnimationFrame(draw));
@@ -1150,7 +1258,9 @@ export function strokeText(
   const stop = () => {
     observer.disconnect();
     if (near) near.disconnect();
+    if (watching) watching.disconnect();
     cancelAnimationFrame(frame);
+    clearTimeout(settle);
     version++;
     layer.remove();
     element.classList.remove("pt-stroked", "pt-stroked--clip");
@@ -1308,9 +1418,9 @@ function extent(tip) {
 }
 
 // Where a stroke's ink is, in px of its image: the first and last columns
-// (across the middle rows) and rows (across the middle columns) that are at
-// least a fifth inked, so a ragged edge counts where it starts to read.
-function inkOf(c) {
+// (across the middle rows) and rows (across the middle columns) at least
+// `level` inked (a fifth, so a ragged edge counts where it starts to read).
+function inkOf(c, level = 0.2) {
   const { width: W, height: H } = c;
   const px = c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data;
   const inked = (x, y) => px[(y * W + x) * 4 + 3] > 96;
@@ -1319,10 +1429,10 @@ function inkOf(c) {
   const col = (x) => { let n = 0; for (let y = y0; y < y1; y++) n += inked(x, y); return n / (y1 - y0); };
   const row = (y) => { let n = 0; for (let x = x0; x < x1; x += 2) n += inked(x, y); return n / ((x1 - x0) / 2); };
   let left = 0, right = W, top = 0, bottom = H;
-  while (left < W - 1 && col(left) < 0.2) left++;
-  while (right > left + 1 && col(right - 1) < 0.2) right--;
-  while (top < H - 1 && row(top) < 0.2) top++;
-  while (bottom > top + 1 && row(bottom - 1) < 0.2) bottom--;
+  while (left < W - 1 && col(left) < level) left++;
+  while (right > left + 1 && col(right - 1) < level) right--;
+  while (top < H - 1 && row(top) < level) top++;
+  while (bottom > top + 1 && row(bottom - 1) < level) bottom--;
   return { left, right, top, bottom };
 }
 

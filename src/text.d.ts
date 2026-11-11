@@ -13,6 +13,14 @@ export interface TextOptions {
    * Procreate .brush or .brushset URL, or "images" (with `images`).
    */
   lines?: "marker" | "crayon" | "pen" | "images" | (string & {}) | boolean;
+  /**
+   * A surface behind the whole passage: a built-in brush (a marker box is
+   * marker strokes stacked down it; a pen scribbles it in), a brush file, or
+   * "images" (picked by proportion). Painted to fit, once near the screen.
+   */
+  box?: "marker" | "crayon" | "pen" | "images" | (string & {}) | boolean;
+  /** A box's padding: a step of the spacing scale, a number of em, or "none" ("base"). */
+  pad?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "10xl" | "none" | number;
   /** Image strokes: URLs, as a list or space-separated. */
   images?: string | string[];
   /** Which brush in a .brushset (by name); the first if not given. */
