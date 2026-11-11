@@ -1,6 +1,6 @@
 {
   "name": "Wall Cloud paint",
-  "about": "Hand-made paint strokes from Wall Cloud (2013), black on transparent, one per 100px row of the sprite.",
+  "about": "Hand-made paint strokes by Drew Schorno for Wall Cloud, black on transparent, one per 100px row of the sprite.",
   "sprite": "strokes.png",
   "height": 100,
   "widths": [

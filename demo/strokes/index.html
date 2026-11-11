@@ -64,20 +64,11 @@
 
       <h2>Rooster King's strokes</h2>
       <p class="note">
-        The 43 marker strokes from Rooster King, as images (<code>lines="images" images="…"</code>). Each is drawn
+        The 43 marker strokes from Rooster King, built in (<code>lines="rooster-king"</code>). Each is drawn
         as a nine-slice, so its brushy ends keep their shape and only the middle stretches. The poem is indented
         now and then, as Rooster King set its poems (<code>stagger="1.5"</code>).
       </p>
-      <pt-text class="poem rk" size="lg" lines="images" stagger="1.5" images="
-          ../rooster-king/img/strokes/80.png ../rooster-king/img/strokes/98.png ../rooster-king/img/strokes/115.png ../rooster-king/img/strokes/139.png ../rooster-king/img/strokes/164.png
-          ../rooster-king/img/strokes/205.png ../rooster-king/img/strokes/257.png ../rooster-king/img/strokes/260.png ../rooster-king/img/strokes/265.png ../rooster-king/img/strokes/266.png
-          ../rooster-king/img/strokes/289.png ../rooster-king/img/strokes/303.png ../rooster-king/img/strokes/317.png ../rooster-king/img/strokes/329.png ../rooster-king/img/strokes/375.png
-          ../rooster-king/img/strokes/377.png ../rooster-king/img/strokes/386.png ../rooster-king/img/strokes/400.png ../rooster-king/img/strokes/442.png ../rooster-king/img/strokes/461.png
-          ../rooster-king/img/strokes/492.png ../rooster-king/img/strokes/501.png ../rooster-king/img/strokes/530.png ../rooster-king/img/strokes/545.png ../rooster-king/img/strokes/555.png
-          ../rooster-king/img/strokes/578.png ../rooster-king/img/strokes/632.png ../rooster-king/img/strokes/675.png ../rooster-king/img/strokes/725.png ../rooster-king/img/strokes/818.png
-          ../rooster-king/img/strokes/830.png ../rooster-king/img/strokes/850.png ../rooster-king/img/strokes/860.png ../rooster-king/img/strokes/908.png ../rooster-king/img/strokes/929.png
-          ../rooster-king/img/strokes/935.png ../rooster-king/img/strokes/958.png ../rooster-king/img/strokes/977.png ../rooster-king/img/strokes/983.png ../rooster-king/img/strokes/990.png
-          ../rooster-king/img/strokes/1117.png ../rooster-king/img/strokes/1196.png ../rooster-king/img/strokes/1322.png">
+      <pt-text class="poem rk" size="lg" lines="rooster-king" stagger="1.5">
         the house on the hill had a door that stuck<br />
         and a window nobody opened<br />
         we used to say the wind lived there<br />
@@ -86,16 +77,7 @@
         it was only my uncle, practising the trumpet<br />
         badly, and with tremendous feeling
       </pt-text>
-      <pt-text class="prose rk" size="base" lines="images" images="
-          ../rooster-king/img/strokes/80.png ../rooster-king/img/strokes/98.png ../rooster-king/img/strokes/115.png ../rooster-king/img/strokes/139.png ../rooster-king/img/strokes/164.png
-          ../rooster-king/img/strokes/205.png ../rooster-king/img/strokes/257.png ../rooster-king/img/strokes/260.png ../rooster-king/img/strokes/265.png ../rooster-king/img/strokes/266.png
-          ../rooster-king/img/strokes/289.png ../rooster-king/img/strokes/303.png ../rooster-king/img/strokes/317.png ../rooster-king/img/strokes/329.png ../rooster-king/img/strokes/375.png
-          ../rooster-king/img/strokes/377.png ../rooster-king/img/strokes/386.png ../rooster-king/img/strokes/400.png ../rooster-king/img/strokes/442.png ../rooster-king/img/strokes/461.png
-          ../rooster-king/img/strokes/492.png ../rooster-king/img/strokes/501.png ../rooster-king/img/strokes/530.png ../rooster-king/img/strokes/545.png ../rooster-king/img/strokes/555.png
-          ../rooster-king/img/strokes/578.png ../rooster-king/img/strokes/632.png ../rooster-king/img/strokes/675.png ../rooster-king/img/strokes/725.png ../rooster-king/img/strokes/818.png
-          ../rooster-king/img/strokes/830.png ../rooster-king/img/strokes/850.png ../rooster-king/img/strokes/860.png ../rooster-king/img/strokes/908.png ../rooster-king/img/strokes/929.png
-          ../rooster-king/img/strokes/935.png ../rooster-king/img/strokes/958.png ../rooster-king/img/strokes/977.png ../rooster-king/img/strokes/983.png ../rooster-king/img/strokes/990.png
-          ../rooster-king/img/strokes/1117.png ../rooster-king/img/strokes/1196.png ../rooster-king/img/strokes/1322.png">
+      <pt-text class="prose rk" size="base" lines="rooster-king">
         This paragraph has no line breaks written into it. It wraps wherever the column ends, and each line it
         wraps into is measured, given the stroke closest to its length that the last few lines (here or in the
         poem above) haven't used, and given a new one only if it no longer fits when the column changes.
@@ -103,17 +85,17 @@
 
       <h2>Wall Cloud's strokes</h2>
       <p class="note">
-        Hand-painted strokes from Wall Cloud (2013), which did this same thing a decade earlier: each line measured,
+        Hand-painted strokes from Wall Cloud, which did this same thing years earlier: each line measured,
         the nearest stroke the lines around it hadn't used, the tips kept and the middle stretched. They come as
-        packs, a sprite of strokes and a small manifest (<code>lines="pack:packs/wallcloud-paint/"</code>), and as
-        shapes they take any colour.
+        built-in packs, a sprite of strokes and a small manifest (<code>lines="wallcloud-paint"</code>,
+        <code>"wallcloud-pen"</code>), and as shapes they take any colour.
       </p>
-      <pt-text class="poem" size="lg" lines="pack:packs/wallcloud-paint/" color="#efe8d6" stagger="1.5">
+      <pt-text class="poem" size="lg" lines="wallcloud-paint" color="#efe8d6" stagger="1.5">
         the house on the hill had a door that stuck<br />
         and a window nobody opened<br />
         we used to say the wind lived there
       </pt-text>
-      <pt-text class="prose" size="base" lines="pack:packs/wallcloud-pen/" color="#f4d03f">
+      <pt-text class="prose" size="base" lines="wallcloud-pen" color="#f4d03f">
         The pen strokes, in yellow: a paragraph with no line breaks written into it, wrapping wherever the column
         ends, each line on the nearest of twenty-six pen strokes it hasn't just used.
       </pt-text>

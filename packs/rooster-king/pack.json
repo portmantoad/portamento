@@ -1,0 +1,180 @@
+{
+  "name": "Rooster King",
+  "about": "The 43 marker strokes behind the poems in Drew Schorno's Rooster King, white on transparent, 150px tall, each named by its width.",
+  "height": 150,
+  "files": [
+    {
+      "src": "80.png",
+      "width": 80
+    },
+    {
+      "src": "98.png",
+      "width": 98
+    },
+    {
+      "src": "115.png",
+      "width": 115
+    },
+    {
+      "src": "139.png",
+      "width": 139
+    },
+    {
+      "src": "164.png",
+      "width": 164
+    },
+    {
+      "src": "205.png",
+      "width": 205
+    },
+    {
+      "src": "257.png",
+      "width": 257
+    },
+    {
+      "src": "260.png",
+      "width": 260
+    },
+    {
+      "src": "265.png",
+      "width": 265
+    },
+    {
+      "src": "266.png",
+      "width": 266
+    },
+    {
+      "src": "289.png",
+      "width": 289
+    },
+    {
+      "src": "303.png",
+      "width": 303
+    },
+    {
+      "src": "317.png",
+      "width": 317
+    },
+    {
+      "src": "329.png",
+      "width": 329
+    },
+    {
+      "src": "375.png",
+      "width": 375
+    },
+    {
+      "src": "377.png",
+      "width": 377
+    },
+    {
+      "src": "386.png",
+      "width": 386
+    },
+    {
+      "src": "400.png",
+      "width": 400
+    },
+    {
+      "src": "442.png",
+      "width": 442
+    },
+    {
+      "src": "461.png",
+      "width": 461
+    },
+    {
+      "src": "492.png",
+      "width": 492
+    },
+    {
+      "src": "501.png",
+      "width": 501
+    },
+    {
+      "src": "530.png",
+      "width": 530
+    },
+    {
+      "src": "545.png",
+      "width": 545
+    },
+    {
+      "src": "555.png",
+      "width": 555
+    },
+    {
+      "src": "578.png",
+      "width": 578
+    },
+    {
+      "src": "632.png",
+      "width": 632
+    },
+    {
+      "src": "675.png",
+      "width": 675
+    },
+    {
+      "src": "725.png",
+      "width": 725
+    },
+    {
+      "src": "818.png",
+      "width": 818
+    },
+    {
+      "src": "830.png",
+      "width": 830
+    },
+    {
+      "src": "850.png",
+      "width": 850
+    },
+    {
+      "src": "860.png",
+      "width": 860
+    },
+    {
+      "src": "908.png",
+      "width": 908
+    },
+    {
+      "src": "929.png",
+      "width": 929
+    },
+    {
+      "src": "935.png",
+      "width": 935
+    },
+    {
+      "src": "958.png",
+      "width": 958
+    },
+    {
+      "src": "977.png",
+      "width": 977
+    },
+    {
+      "src": "983.png",
+      "width": 983
+    },
+    {
+      "src": "990.png",
+      "width": 990
+    },
+    {
+      "src": "1117.png",
+      "width": 1117
+    },
+    {
+      "src": "1196.png",
+      "width": 1196
+    },
+    {
+      "src": "1322.png",
+      "width": 1322
+    }
+  ],
+  "cap": 0.12
+}

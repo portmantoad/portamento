@@ -1000,14 +1000,20 @@ script tag.
   little light through it) and torn paper (strips torn from a sheet, the
   paper's paler, fibrous core showing along each tear). Drawn pixel by
   pixel from noise and a little light; `color` sets the tape's or paper's.
-- `lines="pack:strokes/inkwash/"` uses a **pack**: strokes made ahead of
+- Three packs are built in, hand-made: `rooster-king` (the 43 white marker
+  strokes behind Rooster King's poems), `wallcloud-paint` (black paint) and
+  `wallcloud-pen` (a white dry pen), both from Wall Cloud. Any `color`
+  recolours them. They're files in `packs/`, fetched when used, from beside
+  portamento's own files; a site that bundles portamento serves them itself
+  (copy `node_modules/portamento/packs`) and says where with
+  `setPackBase("/packs/")`.
+- `lines="pack:strokes/inkwash/"` uses a **pack** of your own: strokes made ahead of
   time (scanned, painted by hand, rendered elsewhere) as one sprite and a
   `pack.json`: `{ "sprite": "strokes.png", "height": 100, "widths": [143,
   177, …], "cap": 0.4 }`, each stroke a 100px row as wide as its entry, its
   ends `cap` of the height that don't stretch (or `"files"`, one image
   each). With `color` each stroke is a shape filled with that colour, so one
-  pack is any colour. `demo/strokes/packs/` has two, hand-made for Wall
-  Cloud (2013).
+  pack is any colour. The built-in ones in `packs/` are examples.
 - Strokes reach past the text, and on a narrow screen past the window: give
   the page `overflow-x: clip` so it doesn't scroll sideways to show them.
 - `box` puts one surface behind the whole passage instead (or as well):

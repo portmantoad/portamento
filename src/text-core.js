@@ -6,6 +6,7 @@ import {
   BUILT_IN_BRUSHES, brushBoxes, brushStrokes, builtInBrush, imageStrokes, loadBrushes, packStrokes, strokeText,
 } from "./strokes.js";
 import { paperBoxes, paperStrokes, tapeBoxes, tapeStrokes } from "./surfaces.js";
+import { BUILT_IN_PACKS, packURL } from "./packs.js";
 
 // The type scale's values, for pages without typography.css loaded.
 const SIZES = {
@@ -52,9 +53,12 @@ async function makeSet(kind, o) {
     // as boxes, their tops and bottoms keep their shape too
     return kind === "box" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
   }
-  // a pack: strokes made ahead of time, as a sprite and a manifest
-  if (typeof source === "string" && source.startsWith("pack:")) {
-    const strokes = await packStrokes(source.slice(5), { color: o.color });
+  // a pack: strokes made ahead of time, as a sprite and a manifest; the
+  // built-in ones by name (Rooster King's, Wall Cloud's paint and pen)
+  const pack = BUILT_IN_PACKS.includes(source) ? packURL(source)
+    : typeof source === "string" && source.startsWith("pack:") ? source.slice(5) : null;
+  if (pack) {
+    const strokes = await packStrokes(pack, { color: o.color });
     return kind === "box" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
   }
   // surfaces that aren't brushes: masking tape (cream unless a colour's given)

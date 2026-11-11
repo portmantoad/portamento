@@ -1,6 +1,6 @@
 {
   "name": "Wall Cloud pen",
-  "about": "Hand-made pen strokes from Wall Cloud (2013), white on transparent, one per 100px row of the sprite.",
+  "about": "Hand-made pen strokes by Drew Schorno for Wall Cloud, white on transparent, one per 100px row of the sprite.",
   "sprite": "strokes.png",
   "height": 100,
   "widths": [

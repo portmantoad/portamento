@@ -3,6 +3,7 @@
 import { TEXT_KEYS, text } from "./text-core.js";
 
 export { TEXT_KEYS, text } from "./text-core.js";
+export { BUILT_IN_PACKS, setPackBase } from "./packs.js";
 
 // ----------------------------------------------------------- the element --
 

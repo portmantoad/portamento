@@ -440,7 +440,8 @@
         // a pack: strokes made ahead of time, a sprite and a manifest, recoloured
         {
           const { packStrokes } = await import("../../src/strokes.js");
-          const pack = await packStrokes("../strokes/packs/wallcloud-pen/", { color: "#ff0000" });
+          const { packURL } = await import("../../src/packs.js");
+          const pack = await packStrokes(packURL("wallcloud-pen"), { color: "#ff0000" });
           const img = new Image();
           img.src = await pack[3].url();
           await img.decode();
@@ -453,6 +454,21 @@
           check("pack: the sprite's rows as strokes, as wide as the manifest says, in the colour asked",
             pack.length === 26 && img.width === 249 && img.height === 100 && pack[3].left === 40 && red > 1000 && other === 0,
             `${pack.length} strokes; the 4th ${img.width}×${img.height}, ends ${pack[3].left}px; ${red} red px, ${other} not`);
+        }
+
+        // the built-in packs, by name: Rooster King's and Wall Cloud's
+        {
+          const wrap = document.createElement("div");
+          wrap.style.width = "400px";
+          wrap.innerHTML = ["rooster-king", "wallcloud-paint", "wallcloud-pen"]
+            .map((name) => `<pt-text data-pack="${name}" lines="${name}">one line<br>and a second</pt-text>`).join("");
+          document.body.insertBefore(wrap, document.getElementById("rk"));
+          const els = [...wrap.querySelectorAll("pt-text")];
+          for (const el of els) await settled(el);
+          const counts = els.map((el) => `${el.dataset.pack} ${el.querySelectorAll(":scope > .pt-stroke-layer > .pt-stroke").length}`);
+          check("built-in packs by name: rooster-king, wallcloud-paint, wallcloud-pen",
+            counts.every((c) => c.endsWith(" 2")), counts.join(", "));
+          wrap.remove();
         }
 
         let refused = "";

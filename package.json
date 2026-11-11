@@ -52,6 +52,7 @@
   "files": [
     "src",
     "dist",
+    "packs",
     "LICENSE"
   ],
   "sideEffects": [

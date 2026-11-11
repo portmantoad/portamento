@@ -10,17 +10,18 @@ export interface TextOptions {
   leading?: number | string;
   /**
    * Strokes behind each line: a built-in brush ("marker", "crayon", "pen"),
-   * masking tape ("tape") or torn paper ("paper"), a pack of strokes made
-   * ahead of time ("pack:" and its folder), a Procreate .brush or .brushset
-   * URL, or "images" (with `images`).
+   * masking tape ("tape") or torn paper ("paper"), a built-in pack of
+   * hand-made strokes ("rooster-king", "wallcloud-paint", "wallcloud-pen"),
+   * a pack of your own ("pack:" and its folder), a Procreate .brush or
+   * .brushset URL, or "images" (with `images`).
    */
-  lines?: "marker" | "crayon" | "pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
+  lines?: "marker" | "crayon" | "pen" | "tape" | "paper" | "rooster-king" | "wallcloud-paint" | "wallcloud-pen" | "images" | (string & {}) | boolean;
   /**
    * A surface behind the whole passage: a built-in brush (a marker box is
    * marker strokes stacked down it; a pen scribbles it in), a brush file, or
    * "images" (picked by proportion). Painted to fit, once near the screen.
    */
-  box?: "marker" | "crayon" | "pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
+  box?: "marker" | "crayon" | "pen" | "tape" | "paper" | "rooster-king" | "wallcloud-paint" | "wallcloud-pen" | "images" | (string & {}) | boolean;
   /** A box's padding: a step of the spacing scale, a number of em, or "none" ("base"). */
   pad?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "10xl" | "none" | number;
   /** Image strokes: URLs, as a list or space-separated. */
@@ -70,6 +71,15 @@ export function text(
 
 /** Defines <pt-text>. Runs automatically on import. */
 export function defineText(): void;
+
+/** The packs built in, by name. */
+export const BUILT_IN_PACKS: readonly ["rooster-king", "wallcloud-paint", "wallcloud-pen"];
+
+/**
+ * Where the built-in packs are served from, if not beside portamento's own
+ * files (a URL ending in "/" holding the folders in node_modules/portamento/packs).
+ */
+export function setPackBase(url: string): void;
 
 declare global {
   interface HTMLElementTagNameMap {

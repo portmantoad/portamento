@@ -122,9 +122,10 @@ A separate module, loaded only when a page uses it:
    photographs; a trial on Gauntlet looked right (tape over the collages,
    paper beside the missing-cat poster), not adopted yet.
 3. **Packs.** Done, early: `packStrokes()` and `lines="pack:…"`, a sprite
-   and a pack.json (or one file per stroke), recolourable. The first two are
-   Drew's hand-made Wall Cloud strokes (pen and paint), in the demo for now,
-   not the library.
+   and a pack.json (or one file per stroke), recolourable. Built in:
+   `rooster-king`, `wallcloud-paint`, `wallcloud-pen` (Drew's hand-made
+   strokes), in `packs/`, fetched beside portamento's files (or from
+   `setPackBase()`).
 4. **WebGL effects**, for headers and hero images.
 
 ## Still open
