@@ -45,7 +45,9 @@ function setOf(kind, o) {
 
 async function makeSet(kind, o) {
   const value = o[kind];
-  const source = value === true || value === "" ? (o.images ? "images" : "marker") : value;
+  // no source named: the hand-drawn marker for lines; for a box, the marker
+  // drawn in code, since a box is painted to fit
+  const source = value === true || value === "" ? (o.images ? "images" : kind === "box" ? "dry-marker" : "marker") : value;
   if (source === "images" || (!source && o.images)) {
     const list = Array.isArray(o.images) ? o.images : String(o.images ?? "").split(/\s+/).filter(Boolean);
     if (!list.length) throw new Error(`portamento: ${kind}="images" needs images="…" (image URLs)`);
@@ -54,7 +56,7 @@ async function makeSet(kind, o) {
     return kind === "box" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
   }
   // a pack: strokes made ahead of time, as a sprite and a manifest; the
-  // built-in ones by name (Rooster King's, Wall Cloud's paint and pen)
+  // built-in ones by name (marker, watercolor, pen: hand-drawn)
   const pack = BUILT_IN_PACKS.includes(source) ? packURL(source)
     : typeof source === "string" && source.startsWith("pack:") ? source.slice(5) : null;
   if (pack) {

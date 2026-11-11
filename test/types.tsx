@@ -114,7 +114,7 @@ handle.destroy();
 text(document.body, { size: "huge" });
 const ptText: HTMLElement = document.createElement("pt-text");
 const keys: readonly string[] = TEXT_KEYS;
-const pen = builtInBrush("pen");
+const pen = builtInBrush("felt-pen");
 // @ts-expect-error not a built-in
 builtInBrush("quill");
 const stopped = strokeText(document.body, { strokes: brushStrokes(pen), before: async () => [] });

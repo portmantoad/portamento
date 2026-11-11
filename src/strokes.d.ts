@@ -104,13 +104,13 @@ export interface BrushOptions {
 }
 
 /** The built-in brushes: drawn in code, no files. */
-export const BUILT_IN_BRUSHES: readonly ["marker", "crayon", "pen"];
+export const BUILT_IN_BRUSHES: readonly ["dry-marker", "crayon", "felt-pen"];
 
 /**
- * A built-in brush: "marker" (a dry chisel marker, one pass), "crayon"
- * (two or three strokes stacked) or "pen" (a felt pen that scribbles).
+ * A built-in brush: "dry-marker" (a dry chisel marker, one pass), "crayon"
+ * (two or three strokes stacked) or "felt-pen" (a felt pen that scribbles).
  */
-export function builtInBrush(name: "marker" | "crayon" | "pen"): Brush;
+export function builtInBrush(name: "dry-marker" | "crayon" | "felt-pen"): Brush;
 
 /** A brush from a tip and grain image and how it's stamped, whatever program it came from. */
 export function brush(options?: BrushOptions): Brush;

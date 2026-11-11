@@ -87,12 +87,12 @@ export function brush({
 // ------------------------------------------------------------ built-ins --
 
 /** The brushes built in: no files, drawn in code. */
-export const BUILT_IN_BRUSHES = ["marker", "crayon", "pen"];
+export const BUILT_IN_BRUSHES = ["dry-marker", "crayon", "felt-pen"];
 const builtIns = new Map();
 
 /**
- * A built-in brush: "marker" (a dry chisel marker, broad enough for one pass),
- * "crayon" (between, so two or three strokes stacked) or "pen" (a felt pen
+ * A built-in brush: "dry-marker" (a dry chisel marker, broad enough for one
+ * pass), "crayon" (between, so two or three strokes stacked) or "felt-pen" (a felt pen
  * that scribbles).
  */
 export function builtInBrush(name) {
@@ -102,8 +102,8 @@ export function builtInBrush(name) {
   if (!builtIns.has(name)) {
     const grain = paperGrain();
     builtIns.set(name, {
-      marker: () => brush({
-        name: "marker", tip: chiselTip(), grain,
+      "dry-marker": () => brush({
+        name: "dry-marker", tip: chiselTip(), grain,
         spacing: 0.03, jitter: 0.02, scatter: 0.015, sizeJitter: 0.08, opacityJitter: 0.25, taper: 0.3,
         grainDepth: 0.35, grainScale: 1.5,
       }),
@@ -111,8 +111,8 @@ export function builtInBrush(name) {
         name: "crayon", grain, size: 0.38,
         spacing: 0.04, jitter: 0.03, sizeJitter: 0.1, opacityJitter: 0.2, taper: 0.35, grainDepth: 0.7, grainScale: 0.6,
       }),
-      pen: () => brush({
-        name: "pen", grain, size: 0.1,
+      "felt-pen": () => brush({
+        name: "felt-pen", grain, size: 0.1,
         spacing: 0.1, sizeJitter: 0.1, opacityJitter: 0.15, taper: 0.5, grainDepth: 0.25,
       }),
     }[name]());

@@ -984,10 +984,14 @@ script tag.
   `8xl`; it has the scale's values built in, so typography.css is
   optional). `leading` adds grid lines to the line-height; with `lines` it's
   two unless you say otherwise, so the strokes have room.
-- `lines` is a built-in brush (`marker`, a dry chisel marker, one pass;
-  `crayon`, two or three strokes stacked; `pen`, a felt pen that
-  scribbles), a Procreate `.brush` or `.brushset` URL (`pick` chooses a
-  brush in a set by name), or `images` with `images="…"`.
+- `lines` takes hand-drawn strokes, built in: `marker` (the 43 white marker
+  strokes behind Rooster King's poems), `watercolor` (black paint) and
+  `pen` (a white dry pen), both from Wall Cloud, all drawn by hand by Drew
+  Schorno; any `color` recolours them. Or a brush drawn in code:
+  `dry-marker` (a dry chisel marker, one pass), `crayon` (two or three
+  strokes stacked) or `felt-pen` (a felt pen that scribbles). Or a Procreate
+  `.brush` or `.brushset` URL (`pick` chooses a brush in a set by name), or
+  `images` with `images="…"`.
 - Every option below is an attribute too, in kebab-case: `color`,
   `brush-size`, `scribble`, `coverage`, `seed`, `reveal`, `pieces`,
   `stagger`, `grid`, `pad-x`, `pad-y`, `clip-text`, `avoid`. Changing one
@@ -1000,10 +1004,8 @@ script tag.
   little light through it) and torn paper (strips torn from a sheet, the
   paper's paler, fibrous core showing along each tear). Drawn pixel by
   pixel from noise and a little light; `color` sets the tape's or paper's.
-- Three packs are built in, hand-made: `rooster-king` (the 43 white marker
-  strokes behind Rooster King's poems), `wallcloud-paint` (black paint) and
-  `wallcloud-pen` (a white dry pen), both from Wall Cloud. Any `color`
-  recolours them. They're files in `packs/`, fetched when used, from beside
+- The hand-drawn ones (`marker`, `watercolor`, `pen`) are packs, files in
+  `packs/`, fetched when used, from beside
   portamento's own files; a site that bundles portamento serves them itself
   (copy `node_modules/portamento/packs`) and says where with
   `setPackBase("/packs/")`.
@@ -1017,9 +1019,10 @@ script tag.
 - Strokes reach past the text, and on a narrow screen past the window: give
   the page `overflow-x: clip` so it doesn't scroll sideways to show them.
 - `box` puts one surface behind the whole passage instead (or as well):
-  the same sources, a marker box being marker strokes stacked down it, a
-  pen box the pen scribbling it in, a tape box strips of tape laid down it
-  (overlaps darker), and a paper box a sheet torn on every side. `pad` is its padding, a step of the
+  the same sources: a `dry-marker` box is marker strokes stacked down it
+  (the default), a `felt-pen` box the pen scribbling it in, a tape box
+  strips of tape laid down it (overlaps darker), a paper box a sheet torn on
+  every side; hand-drawn strokes and images are picked by proportion. `pad` is its padding, a step of the
   spacing scale (`base`, 1rem, unless you say). Each box is painted to fit
   its element once it comes within a screen of view, stretches while the
   page is resized, and is painted again to fit when the resize stops.

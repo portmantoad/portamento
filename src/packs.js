@@ -3,7 +3,9 @@
 // says, for a site that serves them itself). Docs: README.md.
 
 /** The packs built in, by name. */
-export const BUILT_IN_PACKS = ["rooster-king", "wallcloud-paint", "wallcloud-pen"];
+// marker: Rooster King's 43 white marker strokes; watercolor: Wall Cloud's
+// paint; pen: Wall Cloud's pen. All drawn by hand by Drew Schorno.
+export const BUILT_IN_PACKS = ["marker", "watercolor", "pen"];
 
 // where this file is: as dist/text.js in a script tag, the script's own
 // address (there's no import.meta in a classic script); as a module, its
@@ -15,8 +17,8 @@ let base = null;
 
 /**
  * Where the built-in packs are served from, if not beside portamento's own
- * files: a URL ending in "/", with rooster-king/, wallcloud-paint/ and
- * wallcloud-pen/ in it (copied from node_modules/portamento/packs).
+ * files: a URL ending in "/", with marker/, watercolor/ and pen/ in it
+ * (copied from node_modules/portamento/packs).
  */
 export function setPackBase(url) {
   base = url;

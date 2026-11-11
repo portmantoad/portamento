@@ -9,19 +9,20 @@ export interface TextOptions {
   /** Grid lines added to the line-height (a number, or "+2"); 2 with lines, else 0. */
   leading?: number | string;
   /**
-   * Strokes behind each line: a built-in brush ("marker", "crayon", "pen"),
-   * masking tape ("tape") or torn paper ("paper"), a built-in pack of
-   * hand-made strokes ("rooster-king", "wallcloud-paint", "wallcloud-pen"),
+   * Strokes behind each line: hand-drawn strokes ("marker", "watercolor",
+   * "pen"), a brush drawn in code ("dry-marker", "crayon", "felt-pen"),
+   * masking tape ("tape") or torn paper ("paper"),
    * a pack of your own ("pack:" and its folder), a Procreate .brush or
    * .brushset URL, or "images" (with `images`).
    */
-  lines?: "marker" | "crayon" | "pen" | "tape" | "paper" | "rooster-king" | "wallcloud-paint" | "wallcloud-pen" | "images" | (string & {}) | boolean;
+  lines?: "marker" | "watercolor" | "pen" | "dry-marker" | "crayon" | "felt-pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
   /**
-   * A surface behind the whole passage: a built-in brush (a marker box is
-   * marker strokes stacked down it; a pen scribbles it in), a brush file, or
-   * "images" (picked by proportion). Painted to fit, once near the screen.
+   * A surface behind the whole passage: a brush drawn in code (a dry-marker
+   * box, the default, is marker strokes stacked down it; a felt-pen box is
+   * scribbled in), tape or paper, a brush file, or hand-drawn strokes or
+   * images (picked by proportion). Painted to fit, once near the screen.
    */
-  box?: "marker" | "crayon" | "pen" | "tape" | "paper" | "rooster-king" | "wallcloud-paint" | "wallcloud-pen" | "images" | (string & {}) | boolean;
+  box?: "marker" | "watercolor" | "pen" | "dry-marker" | "crayon" | "felt-pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
   /** A box's padding: a step of the spacing scale, a number of em, or "none" ("base"). */
   pad?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "10xl" | "none" | number;
   /** Image strokes: URLs, as a list or space-separated. */
@@ -73,7 +74,7 @@ export function text(
 export function defineText(): void;
 
 /** The packs built in, by name. */
-export const BUILT_IN_PACKS: readonly ["rooster-king", "wallcloud-paint", "wallcloud-pen"];
+export const BUILT_IN_PACKS: readonly ["marker", "watercolor", "pen"];
 
 /**
  * Where the built-in packs are served from, if not beside portamento's own

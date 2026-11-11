@@ -53,7 +53,7 @@
     <main>
       <header>
         <p class="tag">portamento/strokes</p>
-        <h1><pt-text class="title" lines="marker" color="#f2efe8" reveal="none" seed="99">Strokes behind each line</pt-text></h1>
+        <h1><pt-text class="title" lines="dry-marker" color="#f2efe8" reveal="none" seed="99">Strokes behind each line</pt-text></h1>
         <p class="note">
           Every line of text gets its own brush stroke, picked by how long the line is, and never the
           same stroke as the lines just before it. Resize the window: the text rewraps and the strokes follow.
@@ -64,11 +64,11 @@
 
       <h2>Rooster King's strokes</h2>
       <p class="note">
-        The 43 marker strokes from Rooster King, built in (<code>lines="rooster-king"</code>). Each is drawn
+        The 43 marker strokes from Rooster King, built in (<code>lines="marker"</code>). Each is drawn
         as a nine-slice, so its brushy ends keep their shape and only the middle stretches. The poem is indented
         now and then, as Rooster King set its poems (<code>stagger="1.5"</code>).
       </p>
-      <pt-text class="poem rk" size="lg" lines="rooster-king" stagger="1.5">
+      <pt-text class="poem rk" size="lg" lines="marker" stagger="1.5">
         the house on the hill had a door that stuck<br />
         and a window nobody opened<br />
         we used to say the wind lived there<br />
@@ -77,7 +77,7 @@
         it was only my uncle, practising the trumpet<br />
         badly, and with tremendous feeling
       </pt-text>
-      <pt-text class="prose rk" size="base" lines="rooster-king">
+      <pt-text class="prose rk" size="base" lines="marker">
         This paragraph has no line breaks written into it. It wraps wherever the column ends, and each line it
         wraps into is measured, given the stroke closest to its length that the last few lines (here or in the
         poem above) haven't used, and given a new one only if it no longer fits when the column changes.
@@ -87,15 +87,15 @@
       <p class="note">
         Hand-painted strokes from Wall Cloud, which did this same thing years earlier: each line measured,
         the nearest stroke the lines around it hadn't used, the tips kept and the middle stretched. They come as
-        built-in packs, a sprite of strokes and a small manifest (<code>lines="wallcloud-paint"</code>,
-        <code>"wallcloud-pen"</code>), and as shapes they take any colour.
+        built-in packs, a sprite of strokes and a small manifest (<code>lines="watercolor"</code>,
+        <code>"pen"</code>), and as shapes they take any colour.
       </p>
-      <pt-text class="poem" size="lg" lines="wallcloud-paint" color="#efe8d6" stagger="1.5">
+      <pt-text class="poem" size="lg" lines="watercolor" color="#efe8d6" stagger="1.5">
         the house on the hill had a door that stuck<br />
         and a window nobody opened<br />
         we used to say the wind lived there
       </pt-text>
-      <pt-text class="prose" size="base" lines="wallcloud-pen" color="#f4d03f">
+      <pt-text class="prose" size="base" lines="pen" color="#f4d03f">
         The pen strokes, in yellow: a paragraph with no line breaks written into it, wrapping wherever the column
         ends, each line on the nearest of twenty-six pen strokes it hasn't just used.
       </pt-text>
@@ -133,7 +133,7 @@
       <div class="controls">
         <div class="drop" id="drop">Drop a <code>.brush</code> or <code>.brushset</code> here, or <input type="file" id="file" accept=".brush,.brushset" /></div>
         <label>Brush <select id="pick">
-          <option value="marker">marker</option><option value="crayon">crayon</option><option value="pen">pen</option>
+          <option value="dry-marker">dry-marker</option><option value="crayon">crayon</option><option value="felt-pen">felt-pen</option>
         </select></label>
         <label>Scribble <select id="scribble">
           <option>auto</option><option>stacked</option><option>along</option><option>zigzag</option><option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
@@ -145,13 +145,13 @@
         <label>Colour <input type="color" id="color" value="#f4d03f" /></label>
       </div>
       <p id="status"></p>
-      <pt-text class="poem painted" size="lg" lines="marker" color="#f4d03f" reveal="draw" stagger="1.5">
+      <pt-text class="poem painted" size="lg" lines="dry-marker" color="#f4d03f" reveal="draw" stagger="1.5">
         a list of things the sea returned<br />
         one shoe, the left<br />
         a postcard with the stamp still on<br />
         most of a boat
       </pt-text>
-      <pt-text class="prose painted" size="base" lines="marker" color="#f4d03f" reveal="draw">
+      <pt-text class="prose painted" size="base" lines="dry-marker" color="#f4d03f" reveal="draw">
         Each stroke is made once, the first time a line needs that length, and kept. The set has eighteen
         lengths and four different strokes at each, so a page of lines can run a long way before you would
         ever see the same one twice. Nothing here is a picture of a stroke made in advance: change the brush
