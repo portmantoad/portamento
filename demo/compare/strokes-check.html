@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: strokes check</title>
+    <style>
+      body { margin: 0; padding: 1rem; background: #111; color: #eee; font: 14px/1.5 system-ui, sans-serif; }
+      h1 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+      table { border-collapse: collapse; margin: 1rem 0; font: 12px/1.4 ui-monospace, monospace; }
+      td { border: 1px solid #333; padding: 0.25rem 0.5rem; vertical-align: top; }
+      .pass { color: #6f6; } .fail { color: #f66; } .skip { color: #999; }
+      .text { font: italic 18px/2.3 Georgia, serif; color: #111; width: 520px; margin: 0 0 1rem; }
+      .scaled { transform: scale(0.5); transform-origin: 0 0; width: 520px; height: 120px; }
+    </style>
+  </head>
+  <body>
+    <h1>Strokes check: lines found, strokes picked, brushes read</h1>
+    <p id="status">running…</p>
+    <table id="results"></table>
+    <p class="text" id="rk">The house on the hill had a door that stuck, and a window nobody opened; we used to say the
+      wind lived there. It did not. It was only my uncle, practising the trumpet badly and with tremendous feeling,
+      every evening for a year.</p>
+    <p class="text" id="marked">Some of <em>this text is in italics that run across a line break</em>, and some
+      <a href="#">is a link that does the same thing, too</a>, so a line is made of several pieces.</p>
+    <div class="scaled"><p class="text" id="small">Under a transform that halves it, the strokes still sit on the lines.</p></div>
+    <script type="module">
+      import { brush, brushStrokes, imageStrokes, loadBrushes, strokeText } from "../../src/strokes.js";
+
+      const ua = navigator.userAgent;
+      const browser =
+        (/Firefox\/([\d.]+)/.exec(ua) && `firefox-${RegExp.$1}`) ||
+        (/Edg\/([\d.]+)/.exec(ua) && `edge-${RegExp.$1}`) ||
+        (/Chrome\/([\d.]+)/.exec(ua) && `chrome-${RegExp.$1}`) ||
+        (/Version\/([\d.]+).*Safari/.exec(ua) && `safari-${RegExp.$1}`) ||
+        "unknown";
+      const checks = [];
+      const check = (name, ok, detail = "") => checks.push({ name, ok: ok === null ? null : !!ok, detail });
+      const wait = (t) => new Promise((r) => setTimeout(r, t));
+
+      // the element's lines, found a different way from the module: by word
+      function wordLines(el) {
+        const rows = [];
+        const range = document.createRange();
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (node.parentElement.closest(".pt-stroke-layer")) continue;
+          for (const m of node.data.matchAll(/\S+/g)) {
+            range.setStart(node, m.index);
+            range.setEnd(node, m.index + m[0].length);
+            for (const r of range.getClientRects()) {
+              const row = rows.find((row) => Math.abs(row.mid - (r.top + r.bottom) / 2) < r.height / 2);
+              if (row) { row.left = Math.min(row.left, r.left); row.right = Math.max(row.right, r.right); }
+              else rows.push({ mid: (r.top + r.bottom) / 2, left: r.left, right: r.right });
+            }
+          }
+        }
+        return rows.sort((a, b) => a.mid - b.mid);
+      }
+      // waits until every line has its stroke
+      async function settled(el) {
+        for (let i = 0; i < 100; i++) {
+          await wait(50);
+          const strokes = el.querySelectorAll(".pt-stroke");
+          if (strokes.length && [...strokes].every((s) => s.style.borderImageSource.includes("url"))) {
+            await wait(150);
+            return [...el.querySelectorAll(".pt-stroke")];
+          }
+        }
+        return [];
+      }
+      function fits(el, name) {
+        const lines = wordLines(el);
+        const strokes = [...el.querySelectorAll(".pt-stroke")];
+        const boxes = strokes.map((s) => s.getBoundingClientRect());
+        const inside = lines.every((line, i) => {
+          const b = boxes[i];
+          return b && b.left <= line.left + 1 && b.right >= line.right - 1 && b.top <= line.mid && b.bottom >= line.mid;
+        });
+        check(`${name}: one stroke per line`, lines.length === strokes.length, `${lines.length} lines, ${strokes.length} strokes`);
+        check(`${name}: each stroke covers its line`, inside,
+          lines.map((l, i) => `${Math.round(l.left)}–${Math.round(l.right)} in ${Math.round(boxes[i]?.left)}–${Math.round(boxes[i]?.right)}`).join(", "));
+        return strokes;
+      }
+      const ids = (strokes) => strokes.map((s) => +s.dataset.stroke);
+      const noRepeats = (list, avoid) => list.every((id, i) => !list.slice(Math.max(0, i - avoid), i).includes(id));
+
+      try {
+        // Rooster King's image strokes
+        const widths = [80, 98, 115, 139, 164, 205, 257, 260, 265, 266, 289, 303, 317, 329, 375, 377, 386, 400, 442,
+          461, 492, 501, 530, 545, 555, 578, 632, 675, 725, 818, 830, 850, 860, 908, 929, 935, 958, 977, 983, 990,
+          1117, 1196, 1322];
+        const rk = await imageStrokes(widths.map((w) => `../rooster-king/img/strokes/${w}.png`));
+        check("image strokes: all 43 load with their sizes", rk.length === 43 && rk.every((s) => s.height === 150),
+          `ratios ${rk[0].ratio.toFixed(2)} to ${rk[42].ratio.toFixed(2)}`);
+
+        const el = document.getElementById("rk");
+        strokeText(el, { strokes: rk });
+        await settled(el);
+        const wide = fits(el, "520px column");
+        check("520px column: no stroke within 3 lines of itself", noRepeats(ids(wide), 3), ids(wide).join(","));
+        const slice = getComputedStyle(wide[0]).borderImageSlice;
+        check("strokes are nine-slices with the middle filled", /fill/.test(slice), slice);
+
+        // resize: the lines change, and the strokes follow
+        const before = ids(wide);
+        el.style.width = "300px";
+        await wait(100);
+        const narrow = await settled(el);
+        fits(el, "300px column");
+        check("300px column: no stroke within 3 lines of itself", noRepeats(ids(narrow), 3), ids(narrow).join(","));
+        el.style.width = "520px";
+        await wait(100);
+        await settled(el);
+        check("back at 520px: the same lines get strokes again", ids([...el.querySelectorAll(".pt-stroke")]).length === before.length,
+          `${before.join(",")} → ${ids([...el.querySelectorAll(".pt-stroke")]).join(",")}`);
+
+        // markup inside the text
+        const marked = document.getElementById("marked");
+        strokeText(marked, { strokes: rk });
+        await settled(marked);
+        fits(marked, "text with <em> and <a> across lines");
+
+        // under a scale transform
+        const small = document.getElementById("small");
+        strokeText(small, { strokes: rk });
+        await settled(small);
+        fits(small, "inside scale(0.5)");
+
+        // the reveal
+        const timelines = CSS.supports("animation-timeline: view()");
+        const name = getComputedStyle(wide[0]).animationName;
+        check("reveal: wipes where scroll timelines run, none where not",
+          timelines && !matchMedia("(prefers-reduced-motion: reduce)").matches ? name === "pt-stroke-wipe" : name === "none",
+          `timelines ${timelines}, animation ${name}`);
+
+        // a painted brush
+        const tip = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+        const tg = tip.getContext("2d");
+        tg.fillStyle = "#000"; tg.fillRect(0, 0, 64, 64);
+        tg.fillStyle = "#fff"; tg.beginPath(); tg.arc(32, 32, 16, 0, Math.PI * 2); tg.fill();
+        const painted = brushStrokes(brush({ tip, spacing: 0.05 }), { color: "#ff0000", steps: 2, variants: 2, height: 80 });
+        const img = new Image();
+        img.src = await painted[3].url();
+        await img.decode();
+        const c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0);
+        const at = (x, y) => g.getImageData(x, y, 1, 1).data;
+        const mid = at(img.width >> 1, img.height >> 1);
+        const corner = at(1, 1);
+        check("painted stroke: the size asked for", Math.abs(img.width / img.height - painted[3].ratio) < 0.02 && img.height === 80,
+          `${img.width}×${img.height}`);
+        check("painted stroke: solid in the middle, clear at the corner, in its colour",
+          mid[3] > 220 && mid[0] > 200 && mid[1] < 40 && corner[3] === 0, `middle ${mid.join(",")}, corner ${corner.join(",")}`);
+        check("painted strokes: each variant different", painted[2].url() !== painted[3].url(), "");
+
+        // a Procreate brush, if one has been put in .pt-check/brush (they're not in the repo)
+        const local = await fetch("/.pt-check/brush/ballpoint.brush").then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+        if (local) {
+          const [b] = await loadBrushes(local);
+          check("Procreate .brush: read its settings, tip and grain",
+            b.name === "Ballpoint Smooth" && b.texture && b.settings.spacing > 0 && b.extent > 0.2,
+            `${b.name}, spacing ${b.settings.spacing?.toFixed(4)}, tip extent ${b.extent.toFixed(2)}, grain ${!!b.texture}`);
+          const set = await fetch("/.pt-check/brush/real-ink.brushset").then((r) => r.blob());
+          const all = await loadBrushes(set);
+          check("Procreate .brushset: every brush in it", all.length === 30, `${all.length} brushes`);
+        } else check("Procreate brushes (none in .pt-check/brush, skipped)", null, "");
+      } catch (error) {
+        check("ran without errors", false, String(error.stack || error));
+      }
+
+      const run = checks.filter((c) => c.ok !== null);
+      const passed = run.filter((c) => c.ok).length;
+      document.getElementById("status").innerHTML =
+        `<b class="${passed === run.length ? "pass" : "fail"}">${passed}/${run.length} checks passed</b> (${browser})`;
+      document.getElementById("results").innerHTML = checks
+        .map((c) => `<tr><td class="${c.ok === null ? "skip" : c.ok ? "pass" : "fail"}">${c.ok === null ? "SKIP" : c.ok ? "PASS" : "FAIL"}</td><td>${c.name}</td><td>${c.detail}</td></tr>`)
+        .join("");
+      fetch("/__pt-check", { method: "POST", body: JSON.stringify({ browser: `strokes-${browser}`, ua, passed, total: run.length, checks }) }).catch(() => {});
+    </script>
+  </body>
+</html>

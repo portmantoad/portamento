@@ -23,6 +23,10 @@
       "types": "./src/markers.d.ts",
       "default": "./src/markers.js"
     },
+    "./strokes": {
+      "types": "./src/strokes.d.ts",
+      "default": "./src/strokes.js"
+    },
     "./elements": {
       "types": "./src/elements.d.ts",
       "default": "./src/elements.js"

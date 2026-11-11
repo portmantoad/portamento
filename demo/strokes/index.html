@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: strokes</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:ital,wght@1,400;1,600&display=swap" />
+    <style>
+      html { background: #1d1c22; color: #f2efe8; font: 18px/1.55 system-ui, sans-serif; }
+      body { margin: 0; padding: 0 1rem 40vh; }
+      main { max-width: 38rem; margin: 0 auto; }
+      header { min-height: 70vh; display: grid; align-content: end; padding-bottom: 3rem; }
+      h1 { font-size: clamp(2.6rem, 9vw, 5rem); line-height: 1; margin: 0 0 1rem; }
+      h2 { font-size: 1.4rem; margin: 5rem 0 0.4rem; }
+      .note { color: #b9b4c8; margin: 0 0 2rem; }
+      .tag { font: 12px/1.4 ui-monospace, monospace; color: #9cf; }
+      code { font: 0.85em ui-monospace, monospace; }
+
+      /* the stroked text: dark on the strokes, lines spaced so they don't touch */
+      .poem, .prose {
+        font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
+        font-style: italic;
+        color: #141318;
+        line-height: 2.3;
+        margin: 0 0 2.5rem;
+      }
+      .poem { font-size: 1.25rem; }
+      .prose { font-size: 1.15rem; }
+      .stroke-me { color: #141318; display: inline; line-height: 1.5; }
+
+      /* ?ids shows which stroke each line got */
+      .show-ids .pt-stroke::after {
+        content: attr(data-stroke);
+        position: absolute; right: -0.2em; top: -0.9em;
+        font: 10px/1 ui-monospace, monospace; font-style: normal;
+        color: #9cf; background: #1d1c22; padding: 1px 3px;
+      }
+
+      .controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin: 0 0 2rem; }
+      .controls label { display: flex; gap: 0.4rem; align-items: center; }
+      .drop {
+        border: 2px dashed #57536a; border-radius: 8px; padding: 1rem; text-align: center; color: #b9b4c8;
+      }
+      .drop.over { border-color: #9cf; color: #f2efe8; }
+      select, input[type="color"] { font: inherit; font-size: 0.9rem; }
+      #status { font: 12px/1.4 ui-monospace, monospace; color: #9cf; min-height: 1.4em; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="tag">portamento/strokes</p>
+        <h1><span class="stroke-me" id="title">Strokes behind each line</span></h1>
+        <p class="note">
+          Every line of text gets its own brush stroke, picked by how long the line is, and never the
+          same stroke as the lines just before it. Resize the window: the text rewraps and the strokes follow.
+          <a href="?ids" style="color:#9cf">Show which stroke each line got.</a>
+        </p>
+      </header>
+
+      <h2>Rooster King's strokes</h2>
+      <p class="note">
+        The 43 marker strokes from Rooster King, as images. Each is drawn as a nine-slice, so its brushy ends
+        keep their shape and only the middle stretches.
+      </p>
+      <p class="poem rk">
+        the house on the hill had a door that stuck<br />
+        and a window nobody opened<br />
+        we used to say the wind lived there<br />
+        <br />
+        it did not<br />
+        it was only my uncle, practising the trumpet<br />
+        badly, and with tremendous feeling
+      </p>
+      <p class="prose rk">
+        This paragraph has no line breaks written into it. It wraps wherever the column ends, and each line it
+        wraps into is measured, given the stroke closest to its length that the last few lines haven't used, and
+        given a new one only if it no longer fits when the column changes.
+      </p>
+
+      <h2>Painted from a brush</h2>
+      <p class="note">
+        These strokes are painted in the browser by stamping a brush's tip along a wavering line, with its
+        spacing, jitter, scatter, taper and grain. This one is a made-up dry marker; drop in a Procreate brush to
+        use yours.
+      </p>
+      <div class="controls">
+        <div class="drop" id="drop">Drop a <code>.brush</code> or <code>.brushset</code> here, or <input type="file" id="file" accept=".brush,.brushset" /></div>
+        <label>Brush <select id="pick"></select></label>
+        <label>Colour <input type="color" id="color" value="#f4d03f" /></label>
+      </div>
+      <p id="status"></p>
+      <p class="poem painted">
+        a list of things the sea returned<br />
+        one shoe, the left<br />
+        a postcard with the stamp still on<br />
+        most of a boat
+      </p>
+      <p class="prose painted">
+        Each stroke is made once, the first time a line needs that length, and kept. The set has eighteen
+        lengths and four different strokes at each, so a page of lines can run a long way before you would
+        ever see the same one twice. Nothing here is a picture of a stroke made in advance: change the brush
+        or the colour and they are all painted again.
+      </p>
+    </main>
+
+    <script type="module">
+      import { brush, brushStrokes, imageStrokes, loadBrushes, strokeText } from "../../src/strokes.js";
+
+      const params = new URLSearchParams(location.search);
+      if (params.has("ids")) document.body.classList.add("show-ids");
+      const status = document.getElementById("status");
+
+      // Rooster King: the image strokes, named by their width
+      const widths = [80, 98, 115, 139, 164, 205, 257, 260, 265, 266, 289, 303, 317, 329, 375, 377, 386, 400, 442,
+        461, 492, 501, 530, 545, 555, 578, 632, 675, 725, 818, 830, 850, 860, 908, 929, 935, 958, 977, 983, 990,
+        1117, 1196, 1322];
+      const rk = await imageStrokes(widths.map((w) => `../rooster-king/img/strokes/${w}.png`));
+      for (const el of document.querySelectorAll(".rk")) strokeText(el, { strokes: rk });
+
+      // a made-up dry marker: a speckled oval tip and a soft paper grain
+      // a chisel tip: a tall column of bristles with gaps, so stamping it
+      // sideways drags dry streaks along the stroke
+      function markerTip() {
+        const c = Object.assign(document.createElement("canvas"), { width: 256, height: 256 });
+        const g = c.getContext("2d");
+        g.fillStyle = "#000";
+        g.fillRect(0, 0, 256, 256);
+        let seed = 11;
+        const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        for (let y = 14; y < 242; y += 2) {
+          if (r() < 0.14) continue; // a dry bristle
+          const edge = Math.min(y - 14, 242 - y) < 16;
+          const v = Math.round(255 * (edge ? 0.35 + r() * 0.4 : 0.75 + r() * 0.25));
+          g.fillStyle = `rgb(${v},${v},${v})`;
+          g.fillRect(118 + r() * 6, y, 14 + r() * 6, 2);
+        }
+        return c;
+      }
+      function paperGrain() {
+        const n = 256, c = Object.assign(document.createElement("canvas"), { width: n, height: n });
+        const g = c.getContext("2d"), img = g.createImageData(n, n);
+        for (let i = 0; i < n * n; i++) {
+          const v = 150 + Math.random() * 105;
+          img.data.set([v, v, v, 255], i * 4);
+        }
+        g.putImageData(img, 0, 0);
+        return c;
+      }
+      const marker = brush({
+        name: "Dry marker (made up)", tip: markerTip(), grain: paperGrain(),
+        spacing: 0.03, jitter: 0.02, scatter: 0.015, sizeJitter: 0.08, opacityJitter: 0.25, taper: 0.3, grainDepth: 0.35, grainScale: 1.5,
+      });
+
+      const pick = document.getElementById("pick");
+      const color = document.getElementById("color");
+      let brushes = [marker];
+      let undo = [];
+      function restroke() {
+        undo.forEach((stop) => stop());
+        const chosen = brushes[pick.selectedIndex] ?? marker;
+        const strokes = brushStrokes(chosen, { color: color.value, seed: pick.selectedIndex + 1 });
+        undo = [...document.querySelectorAll(".painted")].map((el) => strokeText(el, { strokes }));
+        status.textContent = `${chosen.name}`;
+      }
+      function list(next) {
+        brushes = next;
+        pick.replaceChildren(...brushes.map((b) => new Option(b.name)));
+        restroke();
+      }
+      pick.onchange = restroke;
+      color.onchange = restroke;
+
+      async function open(source, label) {
+        status.textContent = `reading ${label}…`;
+        try {
+          const found = await loadBrushes(source);
+          list([marker, ...found]);
+          pick.selectedIndex = found.length ? 1 : 0;
+          restroke();
+        } catch (error) {
+          status.textContent = String(error.message ?? error);
+        }
+      }
+      const drop = document.getElementById("drop");
+      drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+      drop.ondragleave = () => drop.classList.remove("over");
+      drop.ondrop = (e) => {
+        e.preventDefault();
+        drop.classList.remove("over");
+        const file = e.dataTransfer.files[0];
+        if (file) open(file, file.name);
+      };
+      document.getElementById("file").onchange = (e) => e.target.files[0] && open(e.target.files[0], e.target.files[0].name);
+
+      list([marker]);
+      // ?brush=url loads one (for local testing with your own brushes)
+      if (params.get("brush")) open(params.get("brush"), params.get("brush"));
+
+      // the title, with the marker, bigger
+      strokeText(document.getElementById("title"), {
+        strokes: brushStrokes(marker, { color: "#f2efe8", height: 160, seed: 99 }),
+        reveal: false,
+      });
+    </script>
+  </body>
+</html>

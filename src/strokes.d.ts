@@ -1,0 +1,107 @@
+/** A brush, ready to paint strokes with. Made by `brush()` or `loadBrushes()`. */
+export interface Brush {
+  name: string;
+  settings: Readonly<Record<string, number | boolean>>;
+  /** what share of its square the tip fills (its larger side) */
+  extent: number;
+  /** what share of its square the tip fills along the stroke */
+  wide: number;
+}
+
+/** One stroke a line can be given. */
+export interface Stroke {
+  id: number;
+  /** width ÷ height */
+  ratio: number;
+  /** the image's height in px */
+  height: number;
+  /** how many px of each end are brushy and don't stretch */
+  left: number;
+  right: number;
+  /** the image's URL (painted strokes are painted the first time it's asked for) */
+  url(): Promise<string>;
+}
+
+export interface BrushOptions {
+  name?: string;
+  /** greyscale, white where the brush paints; none is a soft round tip */
+  tip?: CanvasImageSource | null;
+  /** greyscale paper or bristle texture, white where paint takes */
+  grain?: CanvasImageSource | null;
+  invertTip?: boolean;
+  invertGrain?: boolean;
+  /** gap between stamps, as a share of the tip's size (0.08) */
+  spacing?: number;
+  /** sideways wobble of each stamp, 0–1 */
+  jitter?: number;
+  /** random turn of each stamp, 0–1 (1 is any angle) */
+  scatter?: number;
+  /** how much stamps turn with the stroke's direction, 0–1 */
+  follow?: number;
+  /** start each stroke with the tip at a random angle */
+  randomTurn?: boolean;
+  /** squash of the tip across the stroke, 0.1–1 */
+  roundness?: number;
+  sizeJitter?: number;
+  opacityJitter?: number;
+  /** how thin the ends get, 0–1 (0.4) */
+  taper?: number;
+  /** how faint the ends get, 0–1 */
+  endOpacity?: number;
+  /** how much the grain shows, 0–1 (0.5) */
+  grainDepth?: number;
+  /** the grain's size; 1 is about twice the stroke's height */
+  grainScale?: number;
+}
+
+/** A brush from a tip and grain image and how it's stamped, whatever program it came from. */
+export function brush(options?: BrushOptions): Brush;
+
+/** The brushes in a Procreate .brush or .brushset (a URL, Blob or ArrayBuffer). */
+export function loadBrushes(source: string | URL | Blob | ArrayBuffer): Promise<Brush[]>;
+
+/**
+ * The strokes a brush paints: `steps` lengths from `shortest` to `longest`
+ * (width ÷ height), `variants` different strokes at each.
+ */
+export function brushStrokes(
+  brush: Brush,
+  options?: {
+    /** px; the strokes scale to the lines, so this is their resolution (96) */
+    height?: number;
+    color?: string;
+    shortest?: number;
+    longest?: number;
+    steps?: number;
+    variants?: number;
+    /** the same seed paints the same strokes */
+    seed?: number;
+  },
+): Stroke[];
+
+/**
+ * Strokes from images you have: URLs, or { src, cap } where cap is how much
+ * of each end, as a share of the image's height, shouldn't stretch (0.12).
+ */
+export function imageStrokes(
+  images: Array<string | { src: string; cap?: number }>,
+  options?: { cap?: number },
+): Promise<Stroke[]>;
+
+/**
+ * Puts a stroke behind each line of the element's text, and again whenever
+ * it changes size. Returns a function that takes them away.
+ */
+export function strokeText(
+  element: HTMLElement,
+  options: {
+    strokes: Stroke[];
+    /** padding around each line, in em (0.45 and 0.3) */
+    padX?: number;
+    padY?: number;
+    /** how many lines back a stroke isn't reused (3) */
+    avoid?: number;
+    /** draw each line's stroke in as it scrolls into view ("wipe") */
+    reveal?: "wipe" | "fade" | false;
+  },
+): () => void;
