@@ -54,10 +54,11 @@ now ported to portamento, each with a phone layout:
   with its columns and motion as attributes, and it matches the original
   element for element at every scroll position, from 390px to 1800px.
 - `demo/portfolio/`: a design portfolio whose parallax ran on Rellax, a
-  scroll-listener library. The same motion is now scroll-driven CSS, with
-  no script at all for it: every parallax image lands on the pixel Rellax
-  put it at while it's on screen, and the page matches the original
-  element for element on phones.
+  scroll-listener library, with hand-placed collages that fell into one
+  column of images on phones. Rebuilt on the grid: each project's collage
+  is a group of overlap layers (`build.py` writes them from a table, with
+  a phone arrangement as width maps), and the motion is scroll-driven CSS
+  matched to Rellax's formula.
 
 `demo/swarm/` is a stress test: 250 shapes, each drifting, spinning,
 scaling, fading and (half of them) blurring or shifting colour its own way,

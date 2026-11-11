@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-pt-widths="phone:651">
 	<head>
 		<meta charset="utf-8">
 		<title>Drew Schorno Portfolio Site</title>
@@ -21,14 +21,14 @@ CUSTOM STYLES GO HERE
  ======================================================================= */
 
 /*
- * Drew Schorno's portfolio from before portamento, moved off Rellax (a
- * scroll-listener parallax library) onto scroll-driven CSS. Rellax with
- * center: true moved each element speed * (50 - 100 * t) px, t being its
- * progress across the screen, so speed s is y-start 50s px to y-end -50s px
- * over the default cover range: the header's -3 is -150px to 150px, the
- * images' 1.5 is 75px to -75px. The scroll button fades out over the first
- * 4rem of scrolling instead of listening for scroll. No script runs while
- * you scroll; the page needs none for the parallax at all.
+ * Drew Schorno's portfolio from before portamento, rebuilt on it. It used
+ * Rellax (a scroll-listener parallax library) and hand-placed collages that
+ * fell into one column of images on phones. Now every block sits on
+ * portamento's grid: the header and the text are layers, each project's
+ * collage is a group of overlap layers (build.py writes them from a table,
+ * desktop and phone), and the drifting images, the header's background and
+ * the scroll button are scroll-driven CSS. Rellax's speed s with center:
+ * true is y-start 50s px to y-end -50s px, so 1.5 is 75px and -3 is 150px.
  */
 
 *, *:before, *:after {
@@ -226,19 +226,19 @@ dd{
   text-rendering: optimizeLegibility;
 }
 
-header{
-  position: relative;
-  min-height: 100vh;
-  padding: 0 0 2rem;
-  margin: 0 auto 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center; 
+/*
+ * The layout is portamento's 12-column grid: the body is 36rem (the old
+ * collages' width), every text column and collage sits on it, and the phone
+ * layout (below 651px, "phone" on <html>) is width maps on the same layers.
+ * Each project's collage is a group of overlap layers written by build.py.
+ */
+:root{
+  --pt-body-width: min(36rem, calc(100vw - 1rem));
+  --pt-col-gap: min(1rem, 2.5vw);
 }
 
-header .background{
-  position: absolute;
-  top:0; left:0; bottom:0; right:0;
+/* the header: logo, deck and links over a drifting background */
+.intro .background{
   z-index: -10;
   background-image: url('img/background.jpg');
   background-position: bottom center;
@@ -270,15 +270,6 @@ header .background{
   z-index: 10;
   cursor: pointer;
 }
-
-/* where it can't hide as you scroll, leave it out */
-@media (prefers-reduced-motion: reduce) {
-  #scrollbutton{ display: none; }
-}
-@supports not (animation-timeline: scroll()) {
-  #scrollbutton{ display: none; }
-}
-
 #scrollbutton:before{
   content: "";
   display: block;
@@ -290,55 +281,31 @@ header .background{
   border-top: .5rem solid #fff;
   transform: translate(-50%, 0);
 }
+/* where it can't hide as you scroll, leave it out */
+@media (prefers-reduced-motion: reduce) {
+  #scrollbutton{ display: none; }
+}
+@supports not (animation-timeline: scroll()) {
+  #scrollbutton{ display: none; }
+}
 
-.wrap{
-  width: calc(38rem / 12 * 8);
-  max-width: calc(100% - 2rem);
-  margin: 0 auto;
+/* a layer's one wrapper fills its columns (the logo and the text) */
+pt-layer > .pt-layer__inner > div{
+  width: 100%;
+}
+
+/* each project's text: a column of the grid, with room above and below */
+.text{
   padding: 2rem 0;
 }
 
 .social{
   display: inline-block;
 }
-
 .social img{
   width:1.25rem; 
   padding:0;
 }
-
-.project{
-/*  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: 2rem;
-  grid-column-gap: 1rem;*/
-  position: relative;
-  width: calc(100vw - 1.5rem);
-  max-width: 36rem;
-  padding: 0 .5rem;
-  margin: 0 auto;
-}
-
-.project:before{
-  content: ""; 
-  display: block; 
-}
-
-.project img{
-  position: absolute;
-}
-
-
-.project--embed{
-  display: block;
-} 
-
-.project--embed iframe{
-  width:100%; 
-  height:90vh; 
-  max-height: 23rem;
-}
-
 
 .website{
   background: #fff;
@@ -348,6 +315,12 @@ header .background{
   overflow: hidden;
 }
 
+.embed iframe{
+  display: block;
+  width:100%; 
+  height:90vh; 
+  max-height: 23rem;
+}
 
 footer{
   background: #e4e4e4;
@@ -364,132 +337,22 @@ footer{
   display: block;
 }
 
-.ganaz:before{ padding-bottom: calc(100% / 36 * 27) }
-.ganaz_cover{ left: calc(100% / 12 * 2 + 0.5rem); width: calc(100% / 12 * 10 - 1rem); top: calc(100% / 27 * 3);}
-.ganaz_1{ left: calc(100% / 12 * 0 + 0.5rem); width: calc(100% / 12 * 8 - 1rem); top: calc(100% / 27 * 6);}
-.ganaz_2{ left: calc(100% / 12 * 3 + 0.5rem); width: calc(100% / 12 * 3 - 1rem); top: calc(100% / 27 * 13);}
-
-
-.expertise:before{ padding-bottom: calc(100% / 36 * 27) }
-.expertise_logo{ left: 0.5rem; width: calc(100% / 12 * 5 - 1rem); top: calc(100% / 27 * 3);}
-.expertise_1{ left: calc(100% / 12 * 5 + 0.5rem); width: calc(100% / 12 * 6 - 1rem); top: 0;}
-.expertise_2{ left: calc(100% / 12 * 6 + 0.5rem); width: calc(100% / 12 * 6 - 1rem); top: calc(100% / 27 * 10);}
-
-.pitbull:before{ padding-bottom: calc(100% / 36 * 28.25) }
-.pitbull_1{ left: calc(100% / 12 * 1 + 0.5rem); width: calc(100% / 12 * 5 - 1rem); top: 0;}
-.pitbull_2{ left: calc(100% / 12 * 6 + 0.5rem); width: calc(100% / 12 * 5 - 1rem); top: calc(100% / 28.25 * 2);}
-.pitbull_lips{ left: calc(100% / 12 * 3 + 0.5rem); width: calc(100% / 12 * 8 - 1rem); top: calc(100% / 28.25 * 6); z-index:-10;}
-
-.orchard:before{ padding-bottom: calc(100% / 36 * 22.75) }
-.orchard_1{ left: 0.5rem; width: calc(100% / 12 * 8 - 1rem); top: 0;}
-.orchard_2{ left: calc(100% / 12 * 8 + 0.5rem); width: calc(100% / 12 * 4 - 1rem); top: calc(100% / 22.75 * 2);}
-.orchard_3{ left: calc(100% / 12 * 5 + 0.5rem); width: calc(100% / 12 * 7 - 1rem); top: calc(100% / 22.75 * 10);}
-.orchard_style1{ left: 0.5rem; width: calc(100% / 12 * 5 - 1rem); top: calc(100% / 22.75 * 16);}
-
-
-.pinepoint{
-  display:flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
-.pinepoint_1, .pinepoint_2, .pinepoint_3, .pinepoint_4, .pinepoint_5, .pinepoint_6, .pinepoint_7, .pinepoint_8, .pinepoint_9, .pinepoint_10{
-  position: relative !important;
-  margin-bottom: 1rem;
-}
-
-.pinepoint_2, .pinepoint_3, .pinepoint_4, .pinepoint_5, .pinepoint_6, .pinepoint_7, .pinepoint_8, .pinepoint_9{
-  width: calc(50% - .5rem);
-}
-
-
-.echo_1, .echo_2, .echo_3, .echo_4{
-  position: relative !important;
-}
-
-
-/*.expertise_logo{ grid-column: 1 / 6; grid-row: 2/14;}
-.expertise_1{ grid-column: 6 / 12; grid-row: 1/14;}
-.expertise_2{ grid-column: 7 / 13; grid-row: 6/14;}
-.pitbull_1{ grid-column: 2 / 7; grid-row: 1/15;}
-.pitbull_2{ grid-column: 7 / 12; grid-row: 2/15;}
-.pitbull_lips{ grid-column: 4 / 12; grid-row: 4/15; z-index:-10;}
-.orchard_1{ grid-column: 1 / 9; grid-row: 1/2;}
-.orchard_2{ grid-column: 9 / 13; grid-row: 2/12;}
-.orchard_3{ grid-column: 6 / 13; grid-row: 6/12;}
-.orchard_style1{ grid-column: 1 / 6; grid-row: 9/12}*/
-
-
-.mobile-show{
-  display: none;
-}
-
-/*@media screen and (max-width: 950px) { 
-  .project{
-    grid-template-rows: calc((100vw - 2rem) / 36 * 2);
-  }
-}*/
-
-@media screen and (max-width: 650px) { 
-
-  /*
-   * On phones the collages stay collages: the same pieces overlapping and
-   * offset, rearranged for a narrow screen and larger, so the screenshots
-   * stay readable, with each collage's drifting image still drifting.
-   * Positions are percentages of the collage's width, as on desktop.
-   */
-  .project{
-    width: calc(100vw - 1rem);
-    padding: 0;
-  }
-
-  .ganaz:before{ padding-bottom: 110%; }
-  .ganaz_cover{ left: 14%; width: 86%; top: 0; }
-  .ganaz_1{ left: 0; width: 78%; top: 40%; }
-  .ganaz_2{ left: 63%; width: 32%; top: 50%; }
-
-  .expertise:before{ padding-bottom: 116%; }
-  .expertise_logo{ left: 68%; width: 30%; top: 68%; }
-  .expertise_1{ left: 28%; width: 70%; top: 0; }
-  .expertise_2{ left: 6%; width: 64%; top: 46%; }
-
-  .pitbull:before{ padding-bottom: 88%; }
-  .pitbull_1{ left: 4%; width: 52%; top: 0; }
-  .pitbull_2{ left: 46%; width: 52%; top: 8%; }
-  .pitbull_lips{ left: 30%; width: 66%; top: 24%; }
-
-  .orchard:before{ padding-bottom: 104%; }
-  .orchard_1{ left: 0; width: 80%; top: 0; }
-  .orchard_2{ left: 56%; width: 44%; top: 12%; }
-  .orchard_3{ left: 20%; width: 80%; top: 42%; }
-  .orchard_style1{ left: 0; width: 46%; top: 86%; }
-
-  /* Wall Cloud's embed is desktop-only; its three stills overlap instead */
-  #wallcloud:before{ padding-bottom: 104%; }
-  #wallcloud .mobile-show{ display: block; position: absolute; }
-  .wallcloud_1{ left: 0; width: 78%; top: 0; }
-  .wallcloud_2{ left: 22%; width: 78%; top: 30%; }
-  .wallcloud_3{ left: 6%; width: 60%; top: 64%; }
-
-  /* Pine Point keeps its two-column grid */
-  .pinepoint{ padding: 0; }
-
-  .mobile-hide{
-    display: none;
-  }
-
+.only-phone{ display: none; }
+@media screen and (max-width: 650px) {
+  .only-phone{ display: block; }
+  .only-desktop{ display: none; }
   hr{
     height: 3rem;
     margin: 2.5rem 0;
   }
 }
-
 </style>
 </head>
 <body>
-<header>
-  <div class="background pt-anim" style="--pt-y-start: -150px; --pt-y-end: 150px"></div>
-  <div class="wrap">
+<pt-group class="intro" min-height="100lvh">
+  <pt-layer overlap class="background" y-start="-150px" y-end="150px"></pt-layer>
+  <pt-layer col-start="phone:2 phone:3" col-end="phone:13 phone:10" min-height="100lvh" align-x="0">
+    <div>
     <img src="img/logo.svg" alt="Drew Schorno">
     <p class="ft-3 deck" style="max-width: 15em;">Designer, Writer, Front-End Coder, &amp; New Media Storyteller
     </p>
@@ -499,20 +362,22 @@ footer{
       <li><a href="https://www.linkedin.com/pub/drew-schorno/31/27a/320">LinkedIn</a></li>
       <li><a href="https://arcove.substack.com/">Blog</a></li>
     </ul>
-  </div>
+  
+    </div>
+  </pt-layer>
   <button id="scrollbutton" class="pt-anim" type="button" aria-label="Scroll down"
     style="--pt-timeline: scroll(); --pt-range: 0px 4rem; --pt-y-end: 100%; --pt-opacity-end: 0"></button>
-</header>
+</pt-group>
 
-
-
-<div class="project ganaz" id="ganaz">
-  <img class="ganaz_cover" src="img/ganaz_cover.jpg" >
-  <img class="ganaz_1 website" src="img/ganaz_1.jpg" >
-  <img class="ganaz_2 website pt-anim" style="--pt-y-start: 75px; --pt-y-end: -75px" src="img/ganaz_2.png" >
-</div>
-
-<div class="wrap">
+<!-- collage:ganaz -->
+<pt-group class="collage" id="ganaz" min-height="phone:calc(var(--pt-body-width) * 1.1) phone:calc(var(--pt-body-width) * 0.75)">
+  <pt-layer overlap col-start="4" col-end="13" align-x="0" align-y="0" translate-y="phone:0.0% phone:11.1%"><img src="img/ganaz_cover.jpg" alt="A farm worker using her phone" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="2" col-end="phone:10 phone:9" align-x="0" align-y="0" translate-y="phone:36.4% phone:22.3%"><img class="website" src="img/ganaz_1.jpg" alt="Ganaz's admin interface" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:10 phone:5" col-end="phone:13 phone:7" align-x="0" align-y="0" translate-y="phone:45.5% phone:48.1%" y-start="75px" y-end="-75px"><img class="website" src="img/ganaz_2.png" alt="Ganaz's mobile interface" loading="lazy"></pt-layer>
+</pt-group>
+<!-- /collage:ganaz -->
+<pt-layer class="text" col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-x="0">
+  <div>
   <h2>Ganaz</h2>
 
   <p class="ft-2 deck">Ganaz is a startup making a workforce management platform that enables farms to communicate directly with their multilingual migrant workers over SMS. I joined the team in a hybrid design and front-end development role.</p>
@@ -530,25 +395,25 @@ footer{
 
 
   <p><a href="https://paper.dropbox.com/doc/Drew-Schorno-Visual-Design-Examples--Ae3CGIqIzjoTN4fJMbuId6qUAg-5a2cW4EpOc14tyrOBskVr#:uid=589801330124928306622186&h2=Ganaz">View More</a></p>
-</div>
+  </div>
+</pt-layer>
 
 <hr>
 
-<div class="project pinepoint" id="pinepoint">
-  <img class="pinepoint_1" src="img/pinepoint-1.jpeg" >
-  <img class="pinepoint_2" src="img/pinepoint-2.jpeg" >
-  <img class="pinepoint_3" src="img/pinepoint-3.jpeg" >
-  <img class="pinepoint_4" src="img/pinepoint-4.jpeg" >
-  <img class="pinepoint_5" src="img/pinepoint-5.jpeg" >
-  <img class="pinepoint_6" src="img/pinepoint-6.jpeg" >
-  <img class="pinepoint_7" src="img/pinepoint-7.jpeg" >
-  <!-- <img class="pinepoint_8" src="img/pinepoint-8.png" > -->
-  <!-- <img class="pinepoint_9" src="img/pinepoint-9.jpeg" > -->
-  <img class="pinepoint_10" src="img/pinepoint-10.jpg" >
-</div>
-
-
-<div class="wrap">
+<!-- collage:pinepoint -->
+<pt-group class="collage" id="pinepoint" min-height="phone:calc(var(--pt-body-width) * 2.62) phone:calc(var(--pt-body-width) * 1.24)">
+  <pt-layer overlap col-start="2" col-end="phone:11 phone:7" align-x="0" align-y="0" translate-y="0.0%"><img src="img/pinepoint-1.jpeg" alt="A watercolour of Pine Point's last sign" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:6 phone:7" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:17.2% phone:4.0%"><img class="website" src="img/pinepoint-2.jpeg" alt="The project's title screen" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:2 phone:3" col-end="phone:9 phone:7" align-x="0" align-y="0" translate-y="phone:29.8% phone:24.2%"><img class="website" src="img/pinepoint-3.jpeg" alt="A page about the town's planning" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:7 phone:8" col-end="13" align-x="0" align-y="0" translate-y="phone:40.1% phone:26.6%" y-start="75px" y-end="-75px"><img class="website" src="img/pinepoint-4.jpeg" alt="A collage of yearbook photos" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="2" col-end="phone:8 phone:6" align-x="0" align-y="0" translate-y="phone:49.6% phone:45.2%"><img class="website" src="img/pinepoint-5.jpeg" alt="A page of memories over a photo of an empty room" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:7 phone:6" col-end="phone:13 phone:10" align-x="0" align-y="0" translate-y="phone:59.2% phone:49.2%"><img class="website" src="img/pinepoint-6.jpeg" alt="A freight train beside a burning sky" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:2 phone:10" col-end="phone:9 phone:13" align-x="0" align-y="0" translate-y="phone:68.7% phone:51.6%"><img class="website" src="img/pinepoint-7.jpeg" alt="A grid of home-video stills" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:2 phone:3" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:81.3% phone:67.7%"><img src="img/pinepoint-10.jpg" alt="The project's festival laurels" loading="lazy"></pt-layer>
+</pt-group>
+<!-- /collage:pinepoint -->
+<pt-layer class="text" col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-x="0">
+  <div>
   <h2>Welcome to Pine Point</h2>
 
   <p class="ft-2 deck">Welcome to Pine Point is an interactive project about memory, nostalgia and sense of place that takes viewers back to the now-erased-from-the-map mining community of Pine Point, Northwest Territories.</p>
@@ -561,18 +426,20 @@ footer{
   <p>I played an important role in the production of the project, providing design, illustration, sound editing, motion graphics, and video editing (including the production of the official trailer).</p>
 
   <p>The project won a slew of awards including 2 Webbys (Documentary: Individual Episode & Netart), and was featured in The Paris Review, New York Times, Time Magazine, Le Monde, Variety, Ad Age, and Forbes. It has proven to have an unusual staying power for an interactive piece: it was called “tragically divine” in the New York Times as recently as 2020, a full ten years after its initial release.</p>
-</div>
+  </div>
+</pt-layer>
 
 <hr>
 
-<div class="project expertise" id="expertise">
-  <img class="expertise_logo" src="img/expertise_logo.svg">
-  <img class="expertise_1 website" src="img/expertise_1.jpg" >
-  <img class="expertise_2 website pt-anim" style="--pt-y-start: 75px; --pt-y-end: -75px" src="img/expertise_2.jpg" >
-</div>
-
-
-<div class="wrap">
+<!-- collage:expertise -->
+<pt-group class="collage" id="expertise" min-height="phone:calc(var(--pt-body-width) * 1.16) phone:calc(var(--pt-body-width) * 0.75)">
+  <pt-layer overlap col-start="phone:10 phone:2" col-end="phone:13 phone:6" align-x="0" align-y="0" translate-y="phone:58.6% phone:11.1%"><img src="img/expertise_logo.svg" alt="Expertise" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:5 phone:7" col-end="12" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/expertise_1.jpg" alt="An Expertise review page" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:3 phone:8" col-end="phone:10 phone:13" align-x="0" align-y="0" translate-y="phone:39.7% phone:37.1%" y-start="75px" y-end="-75px"><img class="website" src="img/expertise_2.jpg" alt="Another Expertise review page" loading="lazy"></pt-layer>
+</pt-group>
+<!-- /collage:expertise -->
+<pt-layer class="text" col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-x="0">
+  <div>
   <h2>Expertise</h2>
 
 <p class="ft-2 deck">Expertise is a startup designed to conquer the local services space. Everything was designed from the ground up with scale in mind to try to eat Thumbtack's lunch.</p>
@@ -583,17 +450,20 @@ footer{
 
 
   <p><a href="https://paper.dropbox.com/doc/Drew-Schorno-Visual-Design-Examples--Ae3CGIqIzjoTN4fJMbuId6qUAg-5a2cW4EpOc14tyrOBskVr#:uid=261525973512887006445007&h2=Expertise">View More</a></p>
-</div>
+  </div>
+</pt-layer>
 
 <hr>
 
-<div class="project pitbull" id="pitbull">
-  <img class="pitbull_1 pt-anim" style="--pt-y-start: 75px; --pt-y-end: -75px" src="img/pitbull_1.png" />
-  <img class="pitbull_2" src="img/pitbull_2.png" />
-  <img class="pitbull_lips" src="img/pitbulls_lips.jpg" />
-</div>
-
-<div class="wrap">
+<!-- collage:pitbull -->
+<pt-group class="collage" id="pitbull" min-height="phone:calc(var(--pt-body-width) * 0.88) phone:calc(var(--pt-body-width) * 0.785)">
+  <pt-layer overlap col-start="phone:6 phone:5" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:27.3% phone:21.3%"><img src="img/pitbulls_lips.jpg" alt="" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:2 phone:3" col-end="7" align-x="0" align-y="0" translate-y="0.0%" y-start="75px" y-end="-75px"><img src="img/pitbull_1.png" alt="Pitbull's Facebook post of the album cover" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="8" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:9.1% phone:7.1%"><img src="img/pitbull_2.png" alt="A comment on the post" loading="lazy"></pt-layer>
+</pt-group>
+<!-- /collage:pitbull -->
+<pt-layer class="text" col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-x="0">
+  <div>
   <h2>Pitbull: Original Hits</h2>
 
   <p class="ft-2 deck">I designed an album cover for rapper and pop icon Pitbull at the height of his popularity.<span style="font-style: initial;">😎</span></p> 
@@ -603,18 +473,23 @@ footer{
   <p>I talked with some people at the label more familiar with his body of work, and discovered that he is known for a signature expression: <em>slightly pursed lips</em> + <em>a knowing smirk</em>. I noticed the expression over and over again in his photos, and I was inspired to make a parody of Andy Warhol's "Marilyn Monroe's Lips" as a joke. The label manager was initially horrified, but after seeing it in context we decided to use that same close-cropped photo as the final cover. Thinking of him as a <em>icon</em> (in the Warhol sense), and allowing <em>play</em> into the process led to a fairly striking and recognizable image.</p>
 
   <p>I also designed a custom typeface inspired by his early album covers and club flyers, and we worked with metallic inks to make the cover shine. Pitbull and his team were very satisfied with the final design.</p>
-</div>
+  </div>
+</pt-layer>
 
 <hr>
 
-<div class="project project--embed" id="wallcloud">
-  <iframe class="website mobile-hide" src="https://youngunknowns.com/wallcloud/" frameborder="0" allowfullscreen ></iframe>
-  <img class="mobile-show wallcloud_1 website" src="img/wallcloud_1.gif" >
-  <img class="mobile-show wallcloud_2 website" src="img/wallcloud_2.jpg" >
-  <img class="mobile-show wallcloud_3 website" src="img/wallcloud_3.gif" >
-</div>
-
-<div class="wrap">
+<pt-layer class="embed only-desktop" col-start="2" col-end="13">
+  <iframe class="website" title="Wall Cloud" src="https://youngunknowns.com/wallcloud/" frameborder="0" allowfullscreen></iframe>
+</pt-layer>
+<!-- collage:wallcloud -->
+<pt-group class="collage only-phone" id="wallcloud" min-height="calc(var(--pt-body-width) * 1.04)">
+  <pt-layer overlap col-start="2" col-end="10" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/wallcloud_1.gif" alt="Wall Cloud's title spread" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="5" col-end="13" align-x="0" align-y="0" translate-y="28.8%"><img class="website" src="img/wallcloud_2.jpg" alt="A spread of a storefront at night" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="3" col-end="9" align-x="0" align-y="0" translate-y="61.5%"><img class="website" src="img/wallcloud_3.gif" alt="A spread through a rainy window" loading="lazy"></pt-layer>
+</pt-group>
+<!-- /collage:wallcloud -->
+<pt-layer class="text" col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-x="0">
+  <div>
   <h2>Wall Cloud</h2>
 
   <p class="ft-2 deck">Building on some ideas from Pine Point, I noticed that there might be a reusable format: a series of digital spreads set to music and meant to be read in sequence. This is an interactive music video and proof of concept project.</p>
@@ -624,19 +499,21 @@ footer{
   <p>Code created for this project was also used in the project <a href="http://89.lossur.es/">"Living Los Sures: 89 Steps"</a>.</p>
 
   <p>"Wall Cloud" received some attention at The Orchard and I was asked to spec out what it would cost to create these projects for album releases at scale, but they balked at the budget I proposed (which included ample pay for illustrators, poets, and other creators). In retrospect I should have been more conservative.</p>
-</div>
+  </div>
+</pt-layer>
 
 <hr>
 
-<div class="project echo" id="echo">
-  <img class="echo_1" src="img/echo-1.jpg" >
-  <img class="echo_2" src="img/echo-2.png" >
-  <img class="echo_3" src="img/echo-3.jpg" >
-  <img class="echo_4" src="img/echo-4.jpg" >
-</div>
-
-
-<div class="wrap">
+<!-- collage:echo -->
+<pt-group class="collage" id="echo" min-height="phone:calc(var(--pt-body-width) * 1.42) phone:calc(var(--pt-body-width) * 0.88)">
+  <pt-layer overlap col-start="2" col-end="phone:13 phone:9" align-x="0" align-y="0" translate-y="0.0%"><img src="img/echo-2.png" alt="Echo extends your senses and allows you to reveal images and audio hidden on an alternate plane" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:5 phone:8" col-end="13" align-x="0" align-y="0" translate-y="phone:26.8% phone:30.7%" y-start="75px" y-end="-75px"><img src="img/echo-1.jpg" alt="Light through blinds on a wall" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="2" col-end="phone:11 phone:10" align-x="0" align-y="0" translate-y="phone:49.3% phone:47.7%"><img src="img/echo-3.jpg" alt="The gallery during the show" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:6 phone:8" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:66.9% phone:65.9%"><img src="img/echo-4.jpg" alt="Presenting at Tribeca Hacks" loading="lazy"></pt-layer>
+</pt-group>
+<!-- /collage:echo -->
+<pt-layer class="text" col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-x="0">
+  <div>
   <h2>e c h o</h2>
 
   <p class="ft-2 deck">I led a multi-disciplinary team of designers, technologists, and filmmakers to victory at a competitive hackathon and was invited to present the project at the 2014 Tribeca Film festival. The goal of the hackathon was to explore new forms of storytelling with mobile and wearable technology.</p>
@@ -644,18 +521,21 @@ footer{
  <p>Our team was comprised of Deniz Tortum (filmmaker/story concept creator), Pamela Mendoza (UI designer), Stephen Thomas, Femi King, and Raphael Vasquez (developers), and myself. I took on the role of facilitating the creative brainstorming sessions, leading the direction of the project and story, delegating tasks, and presenting the project both in front of a panel of judges and (after beating 5 other teams) at the Tribeca Film Festival.</p>
 
  <p>The concept of our project, e c h o, was an augmented reality gallery show based around the idea of invisible artwork existing on an alternate plane, and the potential for wearable technology to extend our senses. As the viewer wanders around the gallery space, their smartwatch vibrates as they get closer and closer to a hidden artwork, and they run their smartphone along the flat surface of a seemingly blank wall to uncover the imagery and audio hidden there. We created artwork for the retrospective of an artist that never existed—Kaylie Evans, which is also the name of a girl that I made up in high school, snuck into the high school yearbook, and organized a large group of students to vote "most memorable".</p>
-</div>
+  </div>
+</pt-layer>
 
 <hr>
 
-<div class="project orchard" id="orchard">
-  <img class="orchard_1 website" src="img/orchard_1.jpg">
-  <img class="orchard_2 website" src="img/orchard_2.jpg">
-  <img class="orchard_3 website pt-anim" style="--pt-y-start: 75px; --pt-y-end: -75px" src="img/orchard_3.jpg">
-  <img class="orchard_style1" src="img/orchard_style1.png" >
-</div>
-
-<div class="wrap">
+<!-- collage:orchard -->
+<pt-group class="collage" id="orchard" min-height="phone:calc(var(--pt-body-width) * 1.04) phone:calc(var(--pt-body-width) * 0.632)">
+  <pt-layer overlap col-start="2" col-end="phone:11 phone:9" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/orchard_1.jpg" alt="The Orchard's homepage" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:9 phone:10" col-end="13" align-x="0" align-y="0" translate-y="phone:11.5% phone:8.9%"><img class="website" src="img/orchard_2.jpg" alt="An Orchard sign-in page" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:4 phone:7" col-end="13" align-x="0" align-y="0" translate-y="phone:40.4% phone:44.0%" y-start="75px" y-end="-75px"><img class="website" src="img/orchard_3.jpg" alt="An Orchard profiles page" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="2" col-end="phone:7 phone:6" align-x="0" align-y="0" translate-y="phone:82.7% phone:70.3%"><img src="img/orchard_style1.png" alt="Part of The Orchard's style guide" loading="lazy"></pt-layer>
+</pt-group>
+<!-- /collage:orchard -->
+<pt-layer class="text" col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-x="0">
+  <div>
   <h2>The Orchard</h2>
   <p class="ft-2 deck">The Orchard is a major distributor of music, film, and TV content, and I acted as the primary point person coordinating the design team and prioritizing needs across the corporate marketing team, an externally facing design studio that produced marketing materials for high profile bands and film/TV releases, a large legacy suite of products, an internal app store, and several sub-brands.</p>
   <p>I led a small team responsible for making microsites and marketing materials for album releases, but I was also not afraid to get my hands dirty and personally designed an album cover Pitbull, a full website redesign for Ra Ra Riot, and t-shirts for Broken Social Scene.</p>
@@ -663,38 +543,42 @@ footer{
   <p>We also formed a team of musicians to create compilation albums out of existing material, and there was a need for 30 – 50 album cover designs per day. I taught the whole team of ~10 people how to design album covers from scratch: creating lesson plans that taught the basics of design theory, how to use photoshop, and how to generate reusable brands/templates.</p>
 
   <p><a href="https://paper.dropbox.com/doc/Drew-Schorno-Visual-Design-Examples--Ae3CGIqIzjoTN4fJMbuId6qUAg-5a2cW4EpOc14tyrOBskVr#:uid=556048435173323402719297&h2=The-Orchard">View More</a></p>
-</div>
+  </div>
+</pt-layer>
 
 <hr>
 
-<div class="project project--embed" id="localore">
-  <!-- <iframe class="website mobile-hide" src="https://localore.net/" frameborder="0"></iframe> -->
-  <img style="position:relative; margin-bottom:1rem;" src="img/localore_1.gif">
-  <img style="position:relative; margin-bottom:1rem;" src="img/localore_2.gif">
-  <img style="position:relative; margin-bottom:1rem;" src="img/localore_3.gif">
-</div>
-
-<div class="wrap">
+<!-- collage:localore -->
+<pt-group class="collage" id="localore" min-height="phone:calc(var(--pt-body-width) * 1.22) phone:calc(var(--pt-body-width) * 0.86)">
+  <pt-layer overlap col-start="2" col-end="phone:12 phone:10" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/localore_1.gif" alt="Localore's map of projects" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:4 phone:6" col-end="13" align-x="0" align-y="0" translate-y="phone:32.8% phone:30.2%" y-start="75px" y-end="-75px"><img class="website" src="img/localore_2.gif" alt="The map, with a region highlighted" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="phone:2 phone:3" col-end="phone:10 phone:9" align-x="0" align-y="0" translate-y="phone:65.6% phone:60.5%"><img class="website" src="img/localore_3.gif" alt="A project's page on the map" loading="lazy"></pt-layer>
+</pt-group>
+<!-- /collage:localore -->
+<pt-layer class="text" col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-x="0">
+  <div>
   <h2>Localore</h2>
   <p class="ft-2 deck">Air Mediaworks is a funding source for local public TV and Radio Stations to make interactive stories. I created a site to showcase the year's funded projects and lead in the potential visitors.</p>
 
   <p>The overall idea of the map comes from one of their bold claims: the idea that when these projects all come together they can represent the American experience. I carved block prints of different sections of the US map, which then move independently on the site.</p>
 
   <p><a href="https://localore.net/">Visit the site here</a></p>
-</div>
-
+  </div>
+</pt-layer>
 
 <hr>
 
-<a href="https://www.dropbox.com/scl/fi/6m0pnr5d1twz5upbovjn6/Drew-Schorno-Design-Samples.paper?rlkey=9w4ilhcnuchy4uoqzm2ms4wpo&st=te2grai2&dl=0" class="wrap paperLink ft-2 deck">
+<pt-layer col-start="phone:2 phone:3" col-end="phone:13 phone:10">
+  <a href="https://www.dropbox.com/scl/fi/6m0pnr5d1twz5upbovjn6/Drew-Schorno-Design-Samples.paper?rlkey=9w4ilhcnuchy4uoqzm2ms4wpo&st=te2grai2&dl=0" class="paperLink ft-2 deck">
   Want to see more visual and interface design samples? Click here!
 </a>
+</pt-layer>
 
 <hr>
 
 <footer>
-  
-  <div class="wrap">
+  <pt-layer class="text" col-start="phone:2 phone:3" col-end="phone:13 phone:10" align-x="0">
+    <div>
     <img src="img/about2.jpg" style="margin-bottom: 1rem">
     <h2>About me</h2>
   
@@ -722,12 +606,14 @@ footer{
       </span>
     </p>
 
-  </div>
-
+  
+    </div>
+  </pt-layer>
 </footer>
 
-
+<script src="../../dist/portamento.js"></script>
 <script>
+  portamento.initScrollFallback();
   // one screen down, as the old scrollTo.js did, with the browser's own smooth scrolling
   document.getElementById("scrollbutton").addEventListener("click", function () {
     window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
