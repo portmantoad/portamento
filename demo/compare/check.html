@@ -22,7 +22,7 @@
     <div id="frame-box"><iframe id="frame" title="scene under test"></iframe></div>
     <table id="results"></table>
     <script type="module">
-      import { ANIM_KEYS, toStyle } from "../../src/props.js";
+      import { ANIM_KEYS, parseWidthMap, toStyle } from "../../src/props.js";
       import "../../src/elements.js";
       // Loads each compare page into an iframe whose width is the viewport width
       // under test, measures the row and the stack-below collage, and checks that
@@ -668,6 +668,26 @@
         check("older browser: a width map steps at its widths", Math.abs(mid.slide.left - mid.ref2.left) <= 1 && Math.abs(mid.hard.left - mid.ref2.left) > 10,
           `at 700px the 375:2 1000:6 map holds 2 (left ${Math.round(mid.slide.left)}, column 2 at ${Math.round(mid.ref2.left)}); 700:2 700:8 has switched (left ${Math.round(mid.hard.left)})`);
         frame.removeAttribute("srcdoc");
+      }
+
+      // a width map's values can hold spaces inside brackets (Lyra's logos use
+      // round(-80lvh, 1.5rem)); it splits only at the spaces between entries
+      {
+        const cases = {
+          "700:0px 700:round(-80lvh, 1.5rem)": ["0px", "round(-80lvh, 1.5rem)"],
+          "700:max(75lvh, 38rem) 1000:clamp(1rem, 2vw + 1rem, 3rem)": ["max(75lvh, 38rem)", "clamp(1rem, 2vw + 1rem, 3rem)"],
+          "sm:calc( 100% - 2rem ) lg:0": ["calc( 100% - 2rem )", "0"],
+        };
+        const got = Object.entries(cases).map(([map, want]) => {
+          try {
+            const values = parseWidthMap(map).map(([, v]) => v);
+            return [map, JSON.stringify(values) === JSON.stringify(want), values.join(" | ")];
+          } catch (error) {
+            return [map, false, error.message];
+          }
+        });
+        check("width maps: values with spaces inside brackets stay whole", got.every(([, ok]) => ok),
+          got.map(([map, , detail]) => `${map} → ${detail}`).join("; "));
       }
 
       const passed = checks.filter((c) => c.ok).length;
