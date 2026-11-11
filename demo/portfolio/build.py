@@ -36,10 +36,11 @@ COLLAGES = {
         ("expertise_1.jpg", "website", (7, 12, 0.0), (5, 12, 0.0), False, "An Expertise review page"),
         ("expertise_2.jpg", "website", (8, 13, 0.278), (3, 10, 0.46), True, "Another Expertise review page"),
     ]),
-    "pitbull": ((0.785, 0.88), [
+    "pitbull": ((0.785, 1.05), [
         ("pitbulls_lips.jpg", "", (5, 12, 0.167), (6, 13, 0.24), False, ""),
         ("pitbull_1.png", "", (3, 7, 0.0), (2, 7, 0.0), True, "Pitbull's Facebook post of the album cover"),
-        ("pitbull_2.png", "", (8, 12, 0.056), (8, 13, 0.08), False, "A comment on the post"),
+        # full width on phones, so the comment can be read
+        ("pitbull_2.png", "", (8, 12, 0.056), (2, 13, 0.89), False, "A comment on the post"),
     ]),
     "echo": ((0.88, 1.42), [
         ("echo-2.png", "", (2, 9, 0.0), (2, 13, 0.0), False, "Echo extends your senses and allows you to reveal images and audio hidden on an alternate plane"),
