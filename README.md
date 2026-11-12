@@ -70,14 +70,17 @@ now ported to portamento, each with a phone layout:
   stack (`stack-below`).
 - `demo/wallcloud/`: Wall Cloud (Young Unknowns, 2013), a "media book"
   setting the song "I Want to Lose" to a poem and still images, once
-  clicked through a page at a time, now scrolled. One section seventeen
-  screens tall: every picture and stanza a pinned layer on its timeline,
-  so the scroll turns the page, gliding, following the hand. Pictures
-  slide in from the right as they did, the poem fades in on Wall Cloud's
-  own watercolor strokes, its animations are filmstrips (the glitch
-  shuffled), and the arrow keys still turn a page. `build.py` writes it,
-  reading the poem from the original; checked page by page against the
-  original, running.
+  clicked through a page at a time, now scrolled. The poem scrolls, a
+  stanza a screen, as ordinary text on Wall Cloud's own watercolor
+  strokes; the pictures behind it turn by themselves, as they did, once
+  you reach them. Each picture and its pages are a timed section (a
+  chapter): its picture, a pinned layer, slides in from the right as the
+  chapter crosses the middle of the screen and out to the left as it
+  leaves (the other way scrolling up: a scroll-driven flag says which
+  side of the chapter you're on), and the frames inside it fade in on
+  their own pages, timed sections nested in it. Its animations are
+  filmstrips (the glitch shuffled), and the arrow keys still turn a page.
+  `build.py` writes it, reading the poem from the original.
 
 `demo/swarm/` is a stress test: 250 shapes, each drifting, spinning,
 scaling, fading and (half of them) blurring or shifting colour its own way,

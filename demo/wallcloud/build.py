@@ -4,69 +4,32 @@
 images, turned from a book you click through into one you scroll.
 
 The original advanced a page at a time (next, previous, arrow keys), two
-tracks in step: the pictures sliding in from the right, some with frames
-inside them fading in turn, and the poem fading a stanza at a time. 17
-pages. Here each page is a screen of scrolling, gliding, not snapping:
+tracks in step: pictures sliding in from the right, some with frames inside
+them fading in turn, and the poem fading in a stanza at a time. 17 pages.
+Here the two tracks part ways:
 
-- One <pt-section>, 17 screens tall. Everything is a pinned layer animated
-  on the section's timeline, so the scroll is the page turn: page k rests
-  at (k - 1)/16 of the way through, and the turn to the next happens over
-  the middle 70% of the scroll between them, following the hand.
-- Pictures slide in from the right and out to the left (x-start, x-hold,
-  x-end); the frames inside them fade in and out on their pages.
-- Stanzas fade in and out on theirs, on Wall Cloud's own watercolor strokes
-  (<pt-text lines="watercolor">), placed where the original's focal points
-  put them (align-x / align-y).
-- Its filmstrips are <pt-filmstrip>s; the glitch strips shuffle.
+- The poem scrolls: each stanza is ordinary text in the page, a screen
+  each, placed across it where the original's focal points put it, on Wall
+  Cloud's own watercolor strokes (<pt-text lines="watercolor">).
+- The pictures stay behind it and turn as the original's did, by
+  themselves, once you reach them: each picture's span of pages is a timed
+  <pt-section> (a chapter), and its picture, a pinned layer, slides in from
+  the right as the chapter crosses the middle of the screen, and out to the
+  left as it leaves (from the left and back out to the right, scrolling
+  up: a scroll-driven flag says which side of the chapter you're on). The
+  frames inside a picture fade in on their own pages: each page is a timed
+  section of its own, nested in its chapter.
+- Its animations are <pt-filmstrip>s (the glitch strips shuffle).
 - The poem's text, line breaks and indents are read from the original's
   HTML (WALLCLOUD, or ~/Downloads/wallcloud-master/wallcloud).
 
     python3 demo/wallcloud/build.py
 """
-import html
 import os
 import re
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.environ.get("WALLCLOUD", os.path.expanduser("~/Downloads/wallcloud-master/wallcloud"))
-PAGES = 17
-
-
-def at(k, f=0.0):
-    """How far through the book page k is (1 to 17), plus f of a page, as a contain range %."""
-    return max(0.0, min(100.0, (k - 1 + f) / (PAGES - 1) * 100))
-
-
-def turn(k):
-    """The turn from page k to k + 1: the middle 70% of the scroll between them."""
-    return f"contain {at(k, 0.15):.3f}% contain {at(k, 0.85):.3f}%"
-
-
-def slide(content, first, last, cls="", out="slide"):
-    """A picture on pages first to last: slides in from the right as `first`
-    turns up (unless it's the first page), and out to the left after `last`
-    (or fades, out="fade")."""
-    anim = {"x-start": "0%" if first == 1 else "100%", "x-hold": "0%", "in-range": turn(max(1, first - 1))}
-    if last < PAGES:
-        if out == "fade":
-            anim.update({"x-end": "0%", "opacity-start": "1", "opacity-hold": "1", "opacity-end": "0", "out-range": turn(last)})
-        else:
-            anim.update({"x-end": "-100%", "out-range": turn(last)})
-    else:
-        anim["x-end"] = "0%"
-        anim["out-range"] = turn(PAGES)
-    a = "".join(f' {k}="{v}"' for k, v in anim.items())
-    return f'<pt-layer pinned class="pic {cls}"><pt-anim{a}>{content}</pt-anim></pt-layer>'
-
-
-def fades(content, first, last, cls="", fade_in=True, style=""):
-    """Something on pages first to last, fading in as `first` turns up and out after `last`."""
-    a = {"opacity-start": "0" if fade_in and first > 1 else "1", "opacity-hold": "1",
-         "opacity-end": "0" if last < PAGES else "1",
-         "in-range": turn(max(1, first - 1)), "out-range": turn(min(last, PAGES))}
-    attrs = "".join(f' {k}="{v}"' for k, v in a.items())
-    s = f' style="{style}"' if style else ""
-    return f'<pt-anim class="{cls}"{attrs}{s}>{content}</pt-anim>'
 
 
 def bg(src, pos="center", extra=""):
@@ -99,67 +62,71 @@ for m in re.finditer(r'<p class="textBlock focalpoint pre([^"]*)"([^>]*)>(.*?)</
 assert len(stanzas) == 14, len(stanzas)
 
 
-def stanza(s, k):
+
+def words(s):
+    """A stanza: a screen of the page, placed across it as the original placed it."""
     color = 'color="#fff"' if s["light"] else 'color="rgb(8, 0, 57)"'
     cls = "stanza stanza--light" if s["light"] else "stanza"
-    text = f'<pt-text class="{cls}" lines="watercolor" {color} reveal="none" clip-text="false" leading="0">{s["body"]}</pt-text>'
-    return (f'<pt-layer pinned align-x="{s["x"]:g}" align-y="{s["y"]:g}" class="words">'
-            + fades(text, k, k) + "</pt-layer>")
+    return (f'<pt-layer class="words" align-x="{s["x"]:g}" align-y="{s["y"]:g}" min-height="100lvh">'
+            f'<pt-text class="{cls}" lines="watercolor" {color} reveal="none" clip-text="false" leading="0">{s["body"]}</pt-text>'
+            "</pt-layer>")
 
 
-# ------------------------------------------------------------ the pictures --
+def page(k, text="", over="", over_duration=None):
+    """Page k: its words, scrolling, and anything that fades in over the picture on it."""
+    o = ""
+    if over:
+        d = f' fade-duration="{over_duration}"' if over_duration else ""
+        o = f'<pt-layer pinned class="over"{d}>{over}</pt-layer>'
+    t = text or '<pt-layer class="words" min-height="100lvh"></pt-layer>'
+    return f'<pt-section timed class="page" data-page="{k}">{o}{t}</pt-section>'
 
-L = []
-# 1–2: the glitch strip, Meredith's silhouette over it, then the sidewalk
-L.append(slide(
-    film("glitch_strip.jpg", 8, shuffle=True)
-    + fades(bg("meredith_silohuette.png", extra=" background-color: rgba(40, 30, 70, 0.6)"), 1, 1, "fill")
-    + fades(bg("meredith_sidewalk-bw.png"), 2, 2, "fill"),
-    1, 2))
-L.append(slide(film("window-strip.jpg", 5), 3, 3))
-L.append(slide(bg("carwash.jpg"), 4, 4))
-L.append(slide(bg("gate.jpg"), 5, 5))
-L.append(slide(
+
+def chapter(picture, pages, turn="slide"):
+    """A picture and the pages it's behind: it turns (slides; or, turn="fade",
+    fades in; "fadeout", slides in and fades out) as the chapter crosses the
+    middle of the screen."""
+    return (f'<pt-section timed class="chapter chapter--{turn}"><div class="side">'
+            f'<pt-layer pinned class="pic">{picture}</pt-layer>' + "".join(pages) + "</div></pt-section>")
+
+
+S = stanzas
+C = []
+logo = '<pt-layer class="words" align-x="0.4" align-y="0.55" min-height="100lvh"><img class="logo" src="img/young-unknowns.png" alt="Young Unknowns: Wall Cloud"></pt-layer>'
+credits = '<pt-layer class="words" min-height="100lvh"><img class="credits" src="img/credits.png" alt="Wall Cloud. Music by Meredith Meyer (mixing by Merritt Jacob). Poem by Matthew Price. Media book by Drew Schorno."></pt-layer>'
+
+# 1–2: the glitch strip; Meredith's silhouette over it, then the sidewalk
+C.append(chapter(film("glitch_strip.jpg", 8, shuffle=True), [
+    page(1, logo, bg("meredith_silohuette.png", extra=" background-color: rgba(40, 30, 70, 0.6)"), "1.5s"),
+    page(2, "", bg("meredith_sidewalk-bw.png")),
+]))
+C.append(chapter(film("window-strip.jpg", 5), [page(3, words(S[0]))]))
+C.append(chapter(bg("carwash.jpg"), [page(4, words(S[1]))]))
+C.append(chapter(bg("gate.jpg"), [page(5, words(S[2]))]))
+C.append(chapter(
     '<div class="wok"><img src="img/wok-base.jpg" alt="">'
     '<pt-filmstrip src="img/wok-strip.jpg" frames="4" fps="6" class="wok__strip"></pt-filmstrip></div>',
-    6, 6))
-# 7: Meredith, blurred, and a strange texture coming up over her
-L.append(slide(bg("meredith_blurry.jpg") + fades(bg("texture-optim.png"), 7, 7, "fill"), 7, 7))
-L.append(slide(bg("halal.jpg"), 8, 8))
-L.append(slide(bg("street.jpg"), 9, 9))
-# 10–13: snow falling (10–12), and over it in turn the gate, the water, the car
-L.append(slide(
-    fades(film("snowfall-strip.jpg", 5), 10, 12, "fill", fade_in=False)
-    + fades(bg("meredith_gate.png", "80% 0%"), 11, 11, "fill")
-    + fades(bg("meredith_gate-water.jpg", "80% 0%"), 12, 12, "fill")
-    + fades(bg("auto-color.jpg"), 13, 13, "fill"),
-    10, 13))
-L.append(slide(film("train-strip.jpg", 7), 14, 14))
+    [page(6, words(S[3]))]))
+# 7: Meredith, blurred, and a strange texture slowly coming up over her
+C.append(chapter(bg("meredith_blurry.jpg"), [page(7, words(S[4]), bg("texture-optim.png"), "5s")]))
+C.append(chapter(bg("halal.jpg"), [page(8, words(S[5]))]))
+C.append(chapter(bg("street.jpg"), [page(9, words(S[6]))]))
+# 10–13: snow falling, and over it in turn the gate, the water, the car
+C.append(chapter(film("snowfall-strip.jpg", 5), [
+    page(10, words(S[7])),
+    page(11, words(S[8]), bg("meredith_gate.png", "80% 0%"), "2.5s"),
+    page(12, words(S[9]), bg("meredith_gate-water.jpg", "80% 0%"), "2.5s"),
+    page(13, words(S[10]), bg("auto-color.jpg"), "2.5s"),
+]))
+C.append(chapter(film("train-strip.jpg", 7), [page(14, words(S[11]))]))
 # 15: the coloured buildings slide in, and fade away
-L.append(slide(bg("colorbuildings.jpg"), 15, 15, out="fade"))
-# 16–17: the glitch, faint, fading in; darkening on the last page
-L.append(f'<pt-layer pinned class="pic">'
-         + fades(film("glitch_strip.jpg", 8, shuffle=True, style="opacity: 0.2")
-                 + fades('<div class="fill" style="background-color: rgba(50, 46, 51, 0.8)"></div>', 17, 17, "fill"),
-                 16, 17, "fill")
-         + "</pt-layer>")
-
-# --------------------------------------------------------------- the words --
-
-W = []
-# 1–2: the band's name
-W.append('<pt-layer pinned align-x="0.4" align-y="0.55" class="words">'
-         + fades('<img class="logo" src="img/young-unknowns.png" alt="Young Unknowns">', 1, 2) + "</pt-layer>")
-for i, s in enumerate(stanzas):
-    W.append(stanza(s, 3 + i))
-# 17: the credits
-W.append('<pt-layer pinned class="words">'
-         + fades('<img class="credits" src="img/credits.png" alt="Wall Cloud: a media book by Young Unknowns. Poem, music, images.">', 17, 17)
-         + "</pt-layer>")
-
-assert 3 + len(stanzas) == 17
+C.append(chapter(bg("colorbuildings.jpg"), [page(15, words(S[12]))], turn="fadeout"))
+# 16–17: the glitch, faint, fading in; darkening for the credits
+C.append(chapter(film("glitch_strip.jpg", 8, shuffle=True, style="opacity: 0.2"), [
+    page(16, words(S[13])),
+    page(17, credits, '<div class="fill" style="background-color: rgba(50, 46, 51, 0.8)"></div>', "2.5s"),
+], turn="fade"))
 
 shell = open(os.path.join(OUT, "page.html"), encoding="utf-8").read()
-open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
-    shell.replace("<!-- PAGES -->", "\n".join(["<!-- the pictures -->", *L, "", "<!-- the words -->", *W])))
-print(f"{len(L)} pictures, {len(W)} words")
+open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(shell.replace("<!-- PAGES -->", "\n".join(C)))
+print(f"{len(C)} chapters, {sum(c.count('class=\"page\"') for c in C)} pages")
