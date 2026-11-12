@@ -10,7 +10,8 @@ Here the two tracks part ways:
 
 - The poem scrolls: each stanza is ordinary text in the page, a screen
   each, placed across it where the original's focal points put it, on Wall
-  Cloud's own watercolor strokes (<pt-text lines="watercolor">).
+  Cloud's own watercolor strokes, wiping in a line at a time as you scroll
+  to them (<pt-text lines="watercolor">).
 - The pictures stay behind it and turn as the original's did, by
   themselves, once you reach them: each picture's span of pages is a timed
   <pt-section> (a chapter), and its picture, a pinned layer, slides in from
@@ -68,7 +69,7 @@ def words(s):
     color = 'color="#fff"' if s["light"] else 'color="rgb(8, 0, 57)"'
     cls = "stanza stanza--light" if s["light"] else "stanza"
     return (f'<pt-layer class="words" align-x="{s["x"]:g}" align-y="{s["y"]:g}" min-height="100lvh">'
-            f'<pt-text class="{cls}" lines="watercolor" {color} reveal="none" clip-text="false" leading="0">{s["body"]}</pt-text>'
+            f'<pt-text class="{cls}" lines="watercolor" {color} reveal="wipe" leading="0">{s["body"]}</pt-text>'
             "</pt-layer>")
 
 

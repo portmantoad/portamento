@@ -71,7 +71,7 @@ now ported to portamento, each with a phone layout:
 - `demo/wallcloud/`: Wall Cloud (Young Unknowns, 2013), a "media book"
   setting the song "I Want to Lose" to a poem and still images, once
   clicked through a page at a time, now scrolled. The poem scrolls, a
-  stanza a screen, as ordinary text on Wall Cloud's own watercolor
+  stanza a screen, as ordinary text wiping in line by line on Wall Cloud's own watercolor
   strokes; the pictures behind it turn by themselves, as they did, once
   you reach them. Each picture and its pages are a timed section (a
   chapter): its picture, a pinned layer, slides in from the right as the
