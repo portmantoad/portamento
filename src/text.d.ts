@@ -43,6 +43,18 @@ export interface TextOptions {
    * or a box it prints the text, not the strokes.
    */
   ink?: boolean | number | "" | "none";
+  /**
+   * WebGL effects on the text, driven by scrolling, for headlines:
+   * "aberration" (red and cyan split off it, wider as the page moves), "fluid"
+   * (the letters carried on a slow curling flow, pulled as the page moves),
+   * "mosh" (scrolling tears it into blocks, as a datamosh; a keyframe puts it
+   * back when scrolling stops). Several, space-separated. The text stays in
+   * the page to read and select; without WebGL 2 or with reduced motion it's
+   * plain.
+   */
+  effect?: "aberration" | "fluid" | "mosh" | (string & {}) | "none";
+  /** How strong the effects are (1). */
+  intensity?: number;
   /** How each line's stroke comes in as it scrolls into view ("wipe"). */
   reveal?: "wipe" | "fade" | "none" | false;
   /** Indent lines now and then by this many em a step (0). */

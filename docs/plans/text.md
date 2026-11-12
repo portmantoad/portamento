@@ -151,6 +151,12 @@ A separate module, loaded only when a page uses it:
    feDisplacementMap, spread with blur, noise and a threshold), like
    Rooster King's about page but on any background, in any colour, and as
    sharp in Safari (no feImage: Safari draws nothing for it).
+   Then the effects (`effect`, src/effects.js): aberration, fluid and a
+   datamosh (Tempest's textmosh model: block vectors, some wrong, each
+   block's difference sent or skipped, keyframe when scrolling stops), all
+   driven by scroll, in one shared WebGL 2 context, the text drawn into a
+   texture word by word and kept in the page. Hero images next: the point
+   there is motion (depth parallax, a living photo).
 
 ## Still open
 

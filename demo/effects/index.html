@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: text effects</title>
+    <link rel="stylesheet" href="../../src/typography.css" />
+    <style>
+      html { background: #1d1c22; color: #f2efe8; font: 18px/1.55 system-ui, sans-serif; }
+      body { margin: 0; padding: 0 1rem 60vh; overflow-x: clip; }
+      main { max-width: 56rem; margin: 0 auto; }
+      header { min-height: 80vh; display: grid; align-content: end; padding-bottom: 4rem; }
+      section { min-height: 90vh; display: grid; align-content: center; }
+      .tag { font: 12px/1.4 ui-monospace, monospace; color: #9cf; margin: 0 0 0.75rem; }
+      .note { color: #b9b4c8; max-width: 36rem; margin: 1.25rem 0 0; }
+      code { font: 0.85em ui-monospace, monospace; }
+      .head { font-weight: 800; letter-spacing: -0.025em; }
+      .serif { font-family: Georgia, serif; font-weight: 400; letter-spacing: 0; }
+      .light { background: #f3efe6; color: #17161b; margin: 0 -1rem; padding: 0 1rem; }
+      .light .note { color: #57536a; }
+      .light .tag { color: #3b6fa8; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="tag">portamento/text · effect</p>
+        <pt-text class="head" size="8xl" effect="fluid aberration" leading="0">Moving type</pt-text>
+        <p class="note">
+          Headlines that move with the page: <code>&lt;pt-text effect="…"&gt;</code> draws the text again in WebGL and
+          bends it as you scroll. The text is still there, to read, select and find. Scroll slowly, then quickly.
+        </p>
+      </header>
+
+      <section>
+        <p class="tag">effect="aberration"</p>
+        <pt-text class="head" size="7xl" effect="aberration" leading="0">Chromatic aberration</pt-text>
+        <p class="note">Red and cyan split off the letters, a little at rest and wider the faster the page moves.</p>
+      </section>
+
+      <section>
+        <p class="tag">effect="fluid"</p>
+        <pt-text class="head" size="7xl" effect="fluid" leading="0">A slow current</pt-text>
+        <p class="note">
+          The letters ride a curling flow that drifts through them, always a little, and pulls them about as the
+          page moves.
+        </p>
+      </section>
+
+      <section>
+        <p class="tag">effect="mosh"</p>
+        <pt-text class="head" size="7xl" effect="mosh" leading="0">Datamosh</pt-text>
+        <p class="note">
+          A codec with its keyframes cut, as in the Tempest of Mild Love video: scrolling moves the text a 16px block
+          at a time, some blocks wrongly, and only some send what changed, so the word tears and smears. When the page
+          stops, a keyframe puts it back.
+        </p>
+      </section>
+
+      <section>
+        <p class="tag">effect="mosh aberration" intensity="1.6"</p>
+        <pt-text class="head" size="7xl" effect="mosh aberration" intensity="1.6" leading="0">Both, harder</pt-text>
+      </section>
+
+      <section class="light">
+        <p class="tag">effect="fluid" ink, Georgia, on paper</p>
+        <pt-text class="head serif" size="7xl" effect="fluid" ink leading="0">A printed page, <i>swimming</i></pt-text>
+        <p class="note">With <code>ink</code>, the moving text is printed too.</p>
+      </section>
+    </main>
+    <script type="module" src="../../src/text.js"></script>
+  </body>
+</html>

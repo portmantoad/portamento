@@ -446,6 +446,33 @@
           wrap.remove();
         }
 
+        // effects: the text drawn by WebGL on a canvas inside the element, in
+        // its place; the text itself still there, transparent, to read and select
+        {
+          const wrap = document.createElement("div");
+          wrap.style.width = "700px";
+          wrap.innerHTML = `<pt-text id="t-fx" size="4xl" effect="mosh aberration" style="color:#141318">Moshed type</pt-text>`;
+          document.body.insertBefore(wrap, document.getElementById("rk"));
+          const el = document.getElementById("t-fx");
+          let canvas = null;
+          for (let i = 0; i < 60 && !(canvas = el.querySelector(".pt-fx-canvas")); i++) await wait(50);
+          await wait(300);
+          let inked = 0, total = 0;
+          if (canvas) {
+            const px = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+            for (let i = 3; i < px.length; i += 4) { total++; if (px[i] > 200) inked++; }
+          }
+          const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const gl = !!document.createElement("canvas").getContext("webgl2");
+          check("effects: the text drawn on a canvas in its place, the text still there to read",
+            !gl || reduced ? !canvas
+              : !!canvas && canvas.getAttribute("aria-hidden") === "true" && el.classList.contains("pt-fx--on") &&
+                inked / total > 0.05 && inked / total < 0.6 && el.textContent.trim() === "Moshed type" &&
+                getComputedStyle(el).webkitTextFillColor === "rgba(0, 0, 0, 0)",
+            `webgl2 ${gl}; canvas ${canvas?.width}×${canvas?.height}, ${Math.round((inked / Math.max(1, total)) * 100)}% inked`);
+          wrap.remove();
+        }
+
         // what isn't: a pack as a box (paper instead), the draw reveal (wipe
         // instead), and an unknown source (refused by name)
         {
