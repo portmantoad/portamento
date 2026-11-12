@@ -21,6 +21,7 @@ export interface TextOptions {
    * box, the default, is marker strokes stacked down it; a felt-pen box is
    * scribbled in), tape or paper, a brush file, or hand-drawn strokes or
    * images (picked by proportion). Painted to fit, once near the screen.
+   * Instead of lines, not as well: given both, the box is used.
    */
   box?: "marker" | "watercolor" | "pen" | "dry-marker" | "crayon" | "felt-pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
   /** A box's padding: a step of the spacing scale, a number of em, or "none" ("base"). */
@@ -33,14 +34,6 @@ export interface TextOptions {
   paper?: "white" | "cream" | "newsprint" | "kraft" | "washi" | "watercolor" | "recycled" | "black";
   /** How the paper's edges were made: torn (the default) or cut with scissors. */
   edge?: "cut" | "torn";
-  /** The lines' own colour, paper and edge, over `color`, `paper` and `edge` (which go to both). */
-  linesColor?: string;
-  linesPaper?: TextOptions["paper"];
-  linesEdge?: TextOptions["edge"];
-  /** The box's own colour, paper and edge, likewise. */
-  boxColor?: string;
-  boxPaper?: TextOptions["paper"];
-  boxEdge?: TextOptions["edge"];
   /** Image strokes: URLs, as a list or space-separated. */
   images?: string | string[];
   /** Which brush in a .brushset (by name); the first if not given. */

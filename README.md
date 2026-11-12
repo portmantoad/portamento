@@ -1027,7 +1027,7 @@ script tag.
   pack is any colour. The built-in ones in `packs/` are examples.
 - Strokes reach past the text, and on a narrow screen past the window: give
   the page `overflow-x: clip` so it doesn't scroll sideways to show them.
-- `box` puts one surface behind the whole passage instead (or as well):
+- `box` puts one surface behind the whole passage instead:
   the same sources: a `dry-marker` box is marker strokes stacked down it
   (the default), a `felt-pen` box the pen scribbling it in, a tape box
   strips of tape laid down it (each edge a faint line on the one below), a
@@ -1036,11 +1036,8 @@ script tag.
   spacing scale (`base`, 1rem, unless you say). Each box is painted to fit
   its element once it comes within a screen of view, stretches while the
   page is resized, and is painted again to fit when the resize stops.
-  With both a box and lines, `color`, `paper` and `edge` go to both;
-  `box-color`, `box-paper`, `box-edge` and `lines-color`, `lines-paper`,
-  `lines-edge` set one alone (white paper strips on a kraft sheet:
-  `box="paper" box-paper="kraft" lines="paper"`). `demo/boxes/` shows every
-  kind, with a playground.
+  A text has lines or a box, not both (given both, the box is used).
+  `demo/boxes/` shows every kind, with a playground.
 
 ```html
 <pt-text size="base" box="crayon" color="#f4d03f" pad="sm">

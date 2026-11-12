@@ -276,8 +276,13 @@ function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, 
   // only where there's tape (as paper strips' edges show, and no more)
   const over = canvas(flat.width, flat.height);
   const og = over.getContext("2d");
-  og.lineWidth = 2.4 * scale;
-  og.stroke(shape);
+  // soft: strokes of a few widths, faint, darkest at the edge
+  og.globalAlpha = 0.4;
+  for (const w of [1, 2.2, 3.6]) {
+    og.lineWidth = w * scale;
+    og.stroke(shape);
+  }
+  og.globalAlpha = 1;
   og.globalCompositeOperation = "destination-out";
   og.fill(shape);
   og.globalCompositeOperation = "destination-in";
@@ -320,7 +325,7 @@ function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, 
   });
 
   // its edge's line on the tape below
-  g.globalAlpha = 0.2;
+  g.globalAlpha = 0.14;
   g.drawImage(over, 0, 0);
   g.globalAlpha = 1;
 }
@@ -388,7 +393,8 @@ export function tapeBoxes({ color = TAPE, seed = 1, scale = Math.min(2, globalTh
             const rand = random(s);
             // tape about a line and a half wide, overlapping a little
             const tape = Math.min(H, unit * (1.3 + rand() * 0.3));
-            const rows = Math.max(1, Math.round((H - tape) / (tape * 0.85)) + 1);
+            // enough strips that each overlaps the next (rounding down left gaps)
+            const rows = Math.max(1, Math.ceil((H - tape) / (tape * 0.85)) + 1);
             const step = rows > 1 ? (H - tape) / (rows - 1) : 0;
             const tile = tapeTile(color, scale);
             for (let r = 0; r < rows; r++) {

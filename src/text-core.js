@@ -23,11 +23,7 @@ const SPACES = {
 // The options that change which strokes a set holds (the rest change how
 // they're laid on the text).
 const LOOK_KEYS = ["images", "pick", "paper", "edge", "color", "brushSize", "scribble", "coverage", "seed"];
-// what the lines and the box may each have their own of (lines-color,
-// box-paper): unless said, both use the shared one (color, paper)
-const OWN_KEYS = ["color", "paper", "edge"];
-const own = (kind, key) => kind + key[0].toUpperCase() + key.slice(1);
-const SET_KEYS = ["lines", "box", ...LOOK_KEYS, ...["lines", "box"].flatMap((kind) => OWN_KEYS.map((key) => own(kind, key)))];
+const SET_KEYS = ["lines", "box", ...LOOK_KEYS];
 const LAY_KEYS = ["reveal", "pieces", "stagger", "grid", "padX", "padY", "clipText", "avoid"];
 
 /** Every option `text()` and `<pt-text>` take, as options (attributes are kebab-case). */
@@ -41,9 +37,7 @@ const sets = new Map();
 const users = new Map(); // set key → Set of { element, strokes() }
 
 // The set for `lines` or `box`: what it is, by its source and look.
-function setOf(kind, shared) {
-  const o = { ...shared };
-  for (const key of OWN_KEYS) o[key] = shared[own(kind, key)] ?? shared[key];
+function setOf(kind, o) {
   const key = JSON.stringify([kind, o[kind], ...LOOK_KEYS.map((k) => o[k] ?? null)]);
   if (!sets.has(key)) sets.set(key, makeSet(kind, o));
   return { key, strokes: sets.get(key) };
@@ -132,7 +126,7 @@ const num = (v) => (v == null || v === "" ? undefined : +v);
 
 /**
  * Puts an element on the type scale (`size`, with `leading` grid lines added
- * to its line-height), with strokes behind its lines (`lines`) and/or a box
+ * to its line-height), with strokes behind its lines (`lines`) or a box
  * behind the whole of it (`box`, padded by `pad` from the spacing scale):
  * each a built-in brush, a brush file, or "images" with `images`. Lines add
  * two grid lines of leading unless `leading` says otherwise. Returns
@@ -152,7 +146,9 @@ export function text(element, options = {}) {
     for (const name of set) element.style.removeProperty(name);
     set.clear();
   };
-  const wants = (kind) => isOn(o[kind]) || (kind === "lines" && o.lines == null && o.box == null && o.images);
+  // lines or a box, not both: a box wins
+  const wants = (kind) =>
+    kind === "box" ? isOn(o.box) : !isOn(o.box) && (isOn(o.lines) || (o.lines == null && o.box == null && !!o.images));
 
   const style = () => {
     const leading = o.leading == null || o.leading === "" ? (wants("lines") ? 2 : 0) : parseFloat(o.leading);
@@ -188,6 +184,7 @@ export function text(element, options = {}) {
     unstroke();
     const kinds = ["lines", "box"].filter(wants);
     if (!kinds.length) return;
+    if (isOn(o.lines) && isOn(o.box)) console.warn("portamento: <pt-text> takes lines or a box, not both; using the box", element);
     const found = kinds.map((kind) => [kind, setOf(kind, o)]);
     const lists = await Promise.all(found.map(([, set]) => set.strokes));
     if (mine !== pending) return;
@@ -196,7 +193,6 @@ export function text(element, options = {}) {
       pieces: num(o.pieces),
       grid: o.grid ?? undefined,
     };
-    // lines first: the box's layer then goes in under theirs
     found.forEach(([kind, set], i) => {
       let current = null;
       const user = {
@@ -222,8 +218,7 @@ export function text(element, options = {}) {
             strokes: lists[i],
             box: true,
             variant: variant(set.key, element),
-            // with lines too, they see to the text
-            clipText: !kinds.includes("lines") && (o.clipText == null ? true : isOn(o.clipText)),
+            clipText: o.clipText == null ? true : isOn(o.clipText),
           });
       surfaces.push({ stop: current, key: set.key, user });
     });
