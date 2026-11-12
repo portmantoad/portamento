@@ -126,6 +126,9 @@ A separate module, loaded only when a page uses it:
    filled with it, only the edges drawn on their own. Paper's tiles are
    blank sheets rendered with patina (packs/paper/, scripts/paper-tiles.py),
    eight papers, `paper="kraft"`; a tear's fibres as long as the paper's.
+   The tear's pale core is a band that swells and dies away along the edge
+   (as a real tear's does, the split going one way then the other), filled
+   with a fibre mat; the loose fibres past it short and few.
    The same tiles are CSS backgrounds (paper.css, .pt-paper-kraft).
 3. **Packs.** Done, early: `packStrokes()` and `lines="pack:…"`, a sprite
    and a pack.json (or one file per stroke), recolourable. Built in by name:

@@ -155,12 +155,13 @@ function trace(path, points, first) {
 
 // Loose fibres past a torn edge (out = 1: to the edge's left as it runs; -1:
 // its right), or back into the pale rim: short, thin, slightly bent strokes,
-// mostly pointing away from the edge.
-function fibres(g, edge, out, { rand, length, density, width, color, alpha, curl = 0.5 }) {
+// mostly pointing away from the edge. `tail`: how much longer than `length`
+// the odd one runs; `weight(i)`: how likely one is at point i (0–1).
+function fibres(g, edge, out, { rand, length, density, width, color, alpha, curl = 0.5, tail = 2.2, weight }) {
   g.lineCap = "round";
   g.strokeStyle = color;
   for (let i = 1; i < edge.length; i++) {
-    if (rand() > density) continue;
+    if (rand() > density * (weight ? weight(i) : 1)) continue;
     const [x, y] = edge[i];
     const [px, py] = edge[i - 1];
     let nx = (y - py) * out;
@@ -169,7 +170,7 @@ function fibres(g, edge, out, { rand, length, density, width, color, alpha, curl
     [nx, ny] = [nx / n, ny / n];
     const turn = (rand() - 0.5) * 1.4;
     const [dx, dy] = [nx * Math.cos(turn) - ny * Math.sin(turn), nx * Math.sin(turn) + ny * Math.cos(turn)];
-    const len = length * (0.3 + rand() * rand() * 2.2);
+    const len = length * (0.3 + rand() * rand() * tail);
     const bend = (rand() - 0.5) * len * curl;
     g.globalAlpha = alpha * (0.4 + rand() * 0.6);
     g.lineWidth = width * (0.6 + rand() * 0.8);
@@ -471,40 +472,126 @@ function paperPiece(g, { x0, x1, y0, y1, slope = 0, seed, tear = [6, 6, 6, 6], s
   g.fillStyle = pattern;
   g.fill(shape);
 
-  // the torn core: paler (a dark paper's, lighter), fibrous
+  // the torn core: paler (a dark paper's, lighter). A tear splits the sheet
+  // at a slant, so along one stretch the core shows as a band, there and
+  // there wide, and along the next the tear went the other way and it hardly
+  // shows. Loose fibres are mostly where the band is: short, and few.
   const dark = paper.tint.reduce((a, b) => a + b, 0) / 3 < 110;
   const core = css(dark ? mix(paper.tint, [255, 255, 255], 0.28) : mix(paper.tint, [253, 252, 249], 0.75));
   const fibre = Math.min(paper.fibreLength, 4) * PX_PER_MM * scale; // (washi's 7mm fibres, kept to wisps)
-  g.save();
-  g.clip(shape);
-  sides.forEach((side, i) => {
-    if (!tear[i]) return;
-    const rim = (1 + rand() * 2.2) * scale;
-    g.globalAlpha = 0.6;
-    g.strokeStyle = core;
-    g.lineWidth = rim * 2;
-    g.beginPath();
-    trace(g, side, true);
-    g.stroke();
-    g.globalAlpha = 1;
-    fibres(g, side, -1, { rand, length: rim * 1.6, density: 0.6, width: 0.5 * scale, color: core, alpha: 0.5 });
-  });
-  g.restore();
+  const long = paper.fibreLength > 2;
+  const widest = (3 + Math.min(paper.fibreLength, 3)) * scale;
+  const bands = sides.map((side, i) => (tear[i] ? tornCore(g, shape, side, { rand, seed: seed + 31 + i, widest, scale, color: core, dark }) : null));
   // loose fibres past each torn edge (clockwise outline: out is to its left)
   sides.forEach((side, i) => {
-    if (!tear[i]) return;
-    // (long fibres, as washi's: fewer, fainter, finer, curling: a feathered edge)
-    const long = paper.fibreLength > 2;
+    if (!bands[i]) return;
+    const shows = (k) => (bands[i][k] > 0.8 * scale ? 1 : 0.15);
     fibres(g, side, 1, {
       rand,
-      length: Math.max(1.5 * scale, fibre * (long ? 0.9 : 1.4)),
-      density: long ? 0.12 : 0.28,
-      width: (long ? 0.35 : 0.45) * scale,
+      // (long fibres, as washi's: fewer, fainter, finer, curling: a feathered edge)
+      length: Math.max(scale, fibre * (long ? 0.3 : 0.8)),
+      density: long ? 0.07 : 0.14,
+      width: (long ? 0.35 : 0.4) * scale,
       color: core,
-      alpha: long ? 0.32 : 0.55,
+      alpha: long ? 0.3 : 0.45,
       curl: long ? 1.1 : 0.5,
+      tail: long ? 1.2 : 0.9,
+      weight: shows,
     });
   });
+}
+
+// A torn core's surface: a mat of short fibres in the core's colour, at
+// varied strength, so the band reads as fibre and not as a painted border.
+// Made once per colour and density, seamless.
+const coreTiles = new Map();
+function coreTile(color, scale) {
+  const key = color + scale;
+  if (!coreTiles.has(key)) {
+    const size = Math.round(64 * scale);
+    const c = canvas(size, size);
+    const g = c.getContext("2d");
+    const rand = random(7);
+    g.fillStyle = color;
+    g.globalAlpha = 0.45;
+    g.fillRect(0, 0, size, size);
+    g.strokeStyle = color;
+    g.lineCap = "round";
+    for (let k = 0; k < 220; k++) {
+      const [x, y] = [rand() * size, rand() * size];
+      const turn = rand() * Math.PI;
+      const len = (1.5 + rand() * 3.5) * scale;
+      const [dx, dy] = [Math.cos(turn) * len, Math.sin(turn) * len];
+      g.globalAlpha = 0.25 + rand() * 0.6;
+      g.lineWidth = (0.4 + rand() * 0.7) * scale;
+      // drawn again a tile over where it crosses an edge, so it wraps
+      for (const ox of [-size, 0, size]) {
+        for (const oy of [-size, 0, size]) {
+          g.beginPath();
+          g.moveTo(x + ox - dx / 2, y + oy - dy / 2);
+          g.lineTo(x + ox + dx / 2, y + oy + dy / 2);
+          g.stroke();
+        }
+      }
+    }
+    coreTiles.set(key, c);
+  }
+  return coreTiles.get(key);
+}
+
+// One torn edge's core, inside the sheet's `shape`: a band along `side`
+// whose width swells and dies away along it (up to `widest`), its inner
+// edge ragged and soft. Returns its width at each point.
+function tornCore(g, shape, side, { rand, seed, widest, scale, color, dark }) {
+  const swell = fbm(seed, 3);
+  const ragged = noise2(seed + 7);
+  const shows = -0.1 + rand() * 0.3; // how much of this edge shows its core
+  const n = side.length;
+  const widths = [];
+  const inner = [];
+  const fuzz = [];
+  // the band's inner edge is the split in the paper, not the tear's outline:
+  // measured from the outline smoothed, so it doesn't copy the tear's jags
+  const reach = Math.round(6 * scale);
+  const sums = [[0, 0]];
+  for (const [x, y] of side) sums.push([sums.at(-1)[0] + x, sums.at(-1)[1] + y]);
+  const smooth = (i) => {
+    const a = Math.max(0, i - reach);
+    const b = Math.min(n, i + reach + 1);
+    return [(sums[b][0] - sums[a][0]) / (b - a), (sums[b][1] - sums[a][1]) / (b - a)];
+  };
+  for (let i = 0; i < n; i++) {
+    const [x, y] = smooth(i);
+    // its direction over a few points, so the tear's jags don't turn it
+    const [ax, ay] = side[Math.max(0, i - 3)];
+    const [bx, by] = side[Math.min(n - 1, i + 3)];
+    const d = Math.hypot(bx - ax, by - ay) || 1;
+    const [ix, iy] = [-(by - ay) / d, (bx - ax) / d]; // inward (the outline runs clockwise)
+    // (points are about a CSS px apart); fibrous, so ragged finely
+    const amount = Math.min(1, Math.max(0, swell(i / 80, 0) * 2.6 + shows));
+    const w = amount * widest * (0.55 + 0.6 * ragged(i / 1.5, 0) + 0.25 * rand());
+    widths.push(w);
+    inner.push([x + ix * w, y + iy * w]);
+    const f = w ? w * 1.3 + 0.5 * scale : 0;
+    fuzz.push([x + ix * f, y + iy * f]);
+  }
+  const band = (edge, alpha) => {
+    g.globalAlpha = alpha;
+    g.beginPath();
+    trace(g, side, true);
+    trace(g, edge.reverse(), false);
+    g.closePath();
+    g.fill();
+  };
+  g.save();
+  g.clip(shape);
+  g.fillStyle = color;
+  band(fuzz, dark ? 0.1 : 0.16); // its soft inner edge
+  g.fillStyle = g.createPattern(coreTile(color, scale), "repeat");
+  band(inner, dark ? 0.75 : 0.9);
+  g.globalAlpha = 1;
+  g.restore();
+  return widths;
 }
 
 /**
