@@ -1006,8 +1006,12 @@ script tag.
   picks the sheet: `white` (the default), `cream`, `newsprint`, `kraft`,
   `washi`, `watercolor`, `recycled` or `black`, blank sheets rendered with
   patina, and a tear's fibres are as long as that paper's (washi's long and
-  wispy). `color` recolours the tape, or the paper keeping its texture. Each
-  surface is a tile, made or fetched once; a strip or sheet is its torn
+  wispy). `edge="cut"` cuts the paper with scissors instead: straight edges,
+  a snip at a time, not quite square (boxes are cut unless you say
+  `edge="torn"`; strips are torn unless you say `edge="cut"`). Strips show
+  their edges with a faint shadow hugging them, so you can tell one from
+  the next. `color` recolours the tape, or the paper keeping its texture. Each
+  surface is a tile, made or fetched once; a strip or sheet is its
   outline filled with it, and only the edges are drawn on their own, so a
   box takes tens of milliseconds.
 - The hand-drawn ones (`marker`, `watercolor`, `pen`) are packs, files in
@@ -1027,8 +1031,8 @@ script tag.
 - `box` puts one surface behind the whole passage instead (or as well):
   the same sources: a `dry-marker` box is marker strokes stacked down it
   (the default), a `felt-pen` box the pen scribbling it in, a tape box
-  strips of tape laid down it (overlaps darker), a paper box a sheet torn on
-  every side; hand-drawn strokes and images are picked by proportion. `pad` is its padding, a step of the
+  strips of tape laid down it (each edge a faint line on the one below), a
+  paper box a sheet cut with scissors (or torn, with `edge="torn"`); hand-drawn strokes and images are picked by proportion. `pad` is its padding, a step of the
   spacing scale (`base`, 1rem, unless you say). Each box is painted to fit
   its element once it comes within a screen of view, stretches while the
   page is resized, and is painted again to fit when the resize stops.

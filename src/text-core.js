@@ -22,7 +22,7 @@ const SPACES = {
 
 // The options that change which strokes a set holds (the rest change how
 // they're laid on the text).
-const LOOK_KEYS = ["images", "pick", "paper", "color", "brushSize", "scribble", "coverage", "seed"];
+const LOOK_KEYS = ["images", "pick", "paper", "edge", "color", "brushSize", "scribble", "coverage", "seed"];
 const SET_KEYS = ["lines", "box", ...LOOK_KEYS];
 const LAY_KEYS = ["reveal", "pieces", "stagger", "grid", "padX", "padY", "clipText", "avoid"];
 
@@ -67,8 +67,10 @@ async function makeSet(kind, o) {
   if (source === "tape" || source === "paper") {
     const look = { seed: o.seed == null ? 1 : +o.seed, ...(o.color ? { color: o.color } : {}) };
     if (source === "tape") return kind === "box" ? tapeBoxes(look) : tapeStrokes(look);
-    // which paper: a blank sheet rendered with patina (white unless said)
+    // which paper: a blank sheet rendered with patina (white unless said);
+    // cut with scissors or torn (boxes cut, lines torn, unless said)
     if (o.paper) look.paper = o.paper;
+    if (o.edge) look.edge = o.edge;
     return kind === "box" ? paperBoxes(look) : paperStrokes(look);
   }
   let b;

@@ -234,8 +234,8 @@ function tapeTile(color, scale) {
 // edges, turned by `slope` (px down per px along). Its long edges are cut
 // clean, a hair wavy, with a faint line of adhesive; its ends are mostly torn,
 // irregularly, the tear paler and fibrous with loose fibres past it, and now
-// and then cut straight. Over a strip already down it's a little darker, and
-// its edge casts a thin line on the one below.
+// and then cut straight. Over a strip already down, its edge casts a thin,
+// faint line on the one below.
 function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, tile }) {
   const rand = random(seed);
   const width = y1 - y0;
@@ -272,12 +272,14 @@ function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, 
   trace(shape, leftEnd);
   shape.closePath();
 
-  // where it will lie over tape already down (and the line its edge casts there)
+  // the line its edge casts on tape already down: just outside it, and
+  // only where there's tape (as paper strips' edges show, and no more)
   const over = canvas(flat.width, flat.height);
   const og = over.getContext("2d");
-  og.fill(shape);
-  og.lineWidth = 3 * scale;
+  og.lineWidth = 2.4 * scale;
   og.stroke(shape);
+  og.globalCompositeOperation = "destination-out";
+  og.fill(shape);
   og.globalCompositeOperation = "destination-in";
   og.drawImage(flat, 0, 0);
 
@@ -291,8 +293,8 @@ function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, 
   g.save();
   g.clip(shape);
   // the adhesive's faint line along each long edge
-  g.strokeStyle = "rgba(0, 0, 0, 0.07)";
-  g.lineWidth = 3.2 * scale;
+  g.strokeStyle = "rgba(0, 0, 0, 0.035)";
+  g.lineWidth = 2.4 * scale;
   for (const edge of [top, bottom]) {
     g.beginPath();
     trace(g, edge, true);
@@ -317,12 +319,10 @@ function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, 
     if (!e.cut) fibres(g, k ? rightEnd : leftEnd, 1, { rand, length: 2.5 * scale, density: 0.35, width: 0.45 * scale, color: pale, alpha: 0.45 });
   });
 
-  // over tape already down: a little darker, and its edge's thin line
-  g.globalCompositeOperation = "source-atop";
-  g.globalAlpha = 0.05;
+  // its edge's line on the tape below
+  g.globalAlpha = 0.2;
   g.drawImage(over, 0, 0);
   g.globalAlpha = 1;
-  g.globalCompositeOperation = "source-over";
 }
 
 /**
@@ -357,7 +357,7 @@ export function tapeStrokes({ color = TAPE, height = 96, shortest = 1.6, longest
             seed: s,
             tile: tapeTile(color, 2),
           });
-        }),
+        }, 0.28, 0.45),
       );
       strokes.push(Object.assign(stroke, { id: n }));
     }
@@ -458,16 +458,35 @@ function paperTile(kind, color) {
 // fibres are (washi's long and wispy, copy paper's short). An edge in
 // `along` was torn with the grain, as a long strip's sides are: it wanders
 // gently rather than jags. `skew`: how far each edge drifts, end to end, so
-// a strip's sides aren't quite parallel.
+// a strip's sides aren't quite parallel. A cut edge (`tear` 0) is cut
+// with scissors: straight, a snip at a time, with no core or fibres.
 function paperPiece(g, { x0, x1, y0, y1, slope = 0, seed, tear = [6, 6, 6, 6], along = [], skew = [0, 0, 0, 0], scale = 1, paper }) {
   const rand = random(seed);
   const edges = [0, 1, 2, 3].map((i) => fbm(seed + 11 + i, along[i] ? 2 : 5));
   const jag = [0, 1, 2, 3].map((i) => noise2(seed + 21 + i));
   const spans = [[x0, x1], [y0, y1], [x0, x1], [y0, y1]];
+  // a cut edge (tear 0): cut with scissors, a snip at a time, each snip
+  // straight but not quite in line with the last
+  const snips = spans.map(([a, b], i) => {
+    const r = random(seed + 41 + i);
+    const knots = [[a, 0]];
+    for (let t = a; t < b; ) {
+      t = Math.min(b, t + (40 + r() * 80) * scale);
+      knots.push([t, (r() - 0.5) * 1.2 * scale]);
+    }
+    return knots;
+  });
+  const snipAt = (i, t) => {
+    const knots = snips[i];
+    let k = 1;
+    while (k < knots.length - 1 && knots[k][0] < t) k++;
+    const [[ta, a], [tb, b]] = [knots[k - 1], knots[k]];
+    return a + (b - a) * Math.min(1, Math.max(0, (t - ta) / (tb - ta || 1)));
+  };
   const tornAt = (i, t) => {
     const [a, b] = spans[i];
     const drift = skew[i] * ((t - a) / (b - a || 1) - 0.5);
-    if (!tear[i]) return drift;
+    if (!tear[i]) return drift + snipAt(i, t);
     const wander = edges[i](t * (along[i] ? 0.005 : 0.012) / scale, i * 7) * tear[i] * 2.4;
     return drift + wander + (jag[i](t * 0.35 / scale, i) - 0.5) * tear[i] * (along[i] ? 0.12 : 0.35);
   };
@@ -615,10 +634,12 @@ function tornCore(g, shape, side, { rand, seed, widest, scale, color, dark }) {
 /**
  * Torn paper for lines: a strip per line, torn from a sheet of `paper`
  * (white unless said: see PAPERS), its long edges gently torn and its ends
- * roughly. `color` recolours the paper, keeping its texture.
+ * roughly; or cut with scissors (`edge` "cut"). `color` recolours the
+ * paper, keeping its texture.
  */
-export function paperStrokes({ paper = "white", color, height = 96, shortest = 1.6, longest = 30, steps = 16, variants = 3, seed = 1 } = {}) {
+export function paperStrokes({ paper = "white", color, edge = "torn", height = 96, shortest = 1.6, longest = 30, steps = 16, variants = 3, seed = 1 } = {}) {
   const strokes = [];
+  const cut = edge === "cut";
   for (let step = 0; step < steps; step++) {
     const ratio = shortest * (longest / shortest) ** (step / Math.max(1, steps - 1));
     for (let v = 0; v < variants; v++) {
@@ -641,11 +662,12 @@ export function paperStrokes({ paper = "white", color, height = 96, shortest = 1
             seed: s,
             scale: 2,
             paper: sheet,
-            // the long edges torn with the grain, smoothly, drifting a
-            // little so the strip's not quite even; the ends torn across it
-            tear: [H * 0.035, H * 0.09, H * 0.035, H * 0.09],
+            // torn: the long edges with the grain, smoothly, the ends
+            // across it. Either way drifting a little so the strip's not
+            // quite even (cut, its ends too: not quite square)
+            tear: cut ? [0, 0, 0, 0] : [H * 0.035, H * 0.09, H * 0.035, H * 0.09],
             along: [true, false, true, false],
-            skew: [(rand() - 0.5) * H * 0.08, 0, (rand() - 0.5) * H * 0.08, 0],
+            skew: [(rand() - 0.5) * H * 0.08, cut ? (rand() - 0.5) * H * 0.12 : 0, (rand() - 0.5) * H * 0.08, cut ? (rand() - 0.5) * H * 0.12 : 0],
           });
         }, 0.28, 0.45);
       });
@@ -655,8 +677,11 @@ export function paperStrokes({ paper = "white", color, height = 96, shortest = 1
   return strokes;
 }
 
-/** Torn paper for boxes: a sheet of `paper` torn on every side, the passage on it. */
-export function paperBoxes({ paper = "white", color, seed = 1, scale = Math.min(2, globalThis.devicePixelRatio || 1) } = {}) {
+/**
+ * Paper for boxes: a sheet of `paper`, the passage on it, cut with scissors
+ * (`edge` "cut", unless said) or torn on every side ("torn").
+ */
+export function paperBoxes({ paper = "white", color, edge = "cut", seed = 1, scale = Math.min(2, globalThis.devicePixelRatio || 1) } = {}) {
   const cache = new Map();
   return {
     box: true,
@@ -670,20 +695,27 @@ export function paperBoxes({ paper = "white", color, seed = 1, scale = Math.min(
         const ends = Math.round(Math.min(W * 0.15, H * 0.15, unit));
         const stroke = lazyStroke(W, H, unit, [ends, ends, ends, ends], async () => {
           const sheet = await paperTile(paper, color);
+          const cut = edge === "cut";
           return withShadow(W, H, (g) => {
             const tear = unit * 0.18;
+            const r = random(s);
+            const slope = (r() - 0.5) * 0.006;
+            // cut: each side a little off square, so the sheet's not quite
+            // a rectangle, and a faint shadow hugging it, its edge showing
+            const skew = cut ? [0, 1, 2, 3].map((i) => (r() - 0.5) * (i % 2 ? H : W) * 0.008) : undefined;
             paperPiece(g, {
               x0: tear * 1.6,
               x1: W - tear * 1.6,
               y0: tear * 1.6,
               y1: H - tear * 1.6,
-              slope: (random(s)() - 0.5) * 0.006,
+              slope,
               seed: s,
-              tear: [tear, tear, tear, tear],
+              tear: cut ? [0, 0, 0, 0] : [tear, tear, tear, tear],
+              skew,
               scale,
               paper: sheet,
             });
-          }, 0.25);
+          }, 0.25, cut ? 0.4 : 0);
         });
         cache.set(key, Object.assign(stroke, { id: `paper-${variant}` }));
       }

@@ -128,7 +128,11 @@ A separate module, loaded only when a page uses it:
    eight papers, `paper="kraft"`; a tear's fibres as long as the paper's.
    The tear's pale core is a band that swells and dies away along the edge
    (as a real tear's does, the split going one way then the other), filled
-   with a fibre mat; the loose fibres past it short and few.
+   with a fibre mat; the loose fibres past it short and few. A strip's long
+   edges torn with the grain (gently wandering), its ends across it. Cut
+   paper too (`edge="cut"`): straight, a snip at a time, slightly off
+   square, the default for boxes (Pine Point's look). Strips have a faint
+   shadow hugging their edges; tape overlaps show only a faint edge line.
    The same tiles are CSS backgrounds (paper.css, .pt-paper-kraft).
 3. **Packs.** Done, early: `packStrokes()` and `lines="pack:…"`, a sprite
    and a pack.json (or one file per stroke), recolourable. Built in by name:

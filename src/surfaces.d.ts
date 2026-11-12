@@ -17,8 +17,9 @@ export function tapeStrokes(options?: SurfaceOptions & { height?: number; shorte
 export function tapeBoxes(options?: SurfaceOptions & { scale?: number }): BoxMaker;
 /**
  * Torn paper for lines: a strip per line, torn from a sheet of `paper` (white). Its tear's fibres are as long
- * as the paper's (washi's long and wispy); `color` recolours the paper, keeping its texture.
+ * as the paper's (washi's long and wispy); `color` recolours the paper, keeping its texture. `edge` "cut":
+ * cut with scissors instead.
  */
-export function paperStrokes(options?: SurfaceOptions & { paper?: Paper; height?: number; shortest?: number; longest?: number; steps?: number; variants?: number }): Stroke[];
-/** Torn paper for boxes: a sheet of `paper` (white) torn on every side. */
-export function paperBoxes(options?: SurfaceOptions & { paper?: Paper; scale?: number }): BoxMaker;
+export function paperStrokes(options?: SurfaceOptions & { paper?: Paper; edge?: "torn" | "cut"; height?: number; shortest?: number; longest?: number; steps?: number; variants?: number }): Stroke[];
+/** Paper for boxes: a sheet of `paper` (white), cut with scissors, or with `edge` "torn", torn on every side. */
+export function paperBoxes(options?: SurfaceOptions & { paper?: Paper; edge?: "torn" | "cut"; scale?: number }): BoxMaker;

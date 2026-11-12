@@ -31,6 +31,8 @@ export interface TextOptions {
    * "recycled", "black"); white unless said.
    */
   paper?: "white" | "cream" | "newsprint" | "kraft" | "washi" | "watercolor" | "recycled" | "black";
+  /** How the paper's edges were made: cut with scissors or torn (boxes "cut", lines "torn"). */
+  edge?: "cut" | "torn";
   /** Image strokes: URLs, as a list or space-separated. */
   images?: string | string[];
   /** Which brush in a .brushset (by name); the first if not given. */
