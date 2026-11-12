@@ -129,7 +129,7 @@
       .curtains { z-index: 2; overflow: hidden; }
       .curtain {
         --overlap: (7vw - 25px);
-        position: absolute; top: 0; bottom: 0; display: flex; will-change: transform;
+        position: absolute; top: 0; bottom: 0; display: flex; will-change: translate;
         transition: translate 1.6s cubic-bezier(0.3, 0, 0.2, 1);
       }
       .curtain img { height: 100%; width: auto; max-width: none; flex: none; }
@@ -160,6 +160,8 @@
         .clouds--near .clouds__strip { animation: drift 60s linear infinite; }
       }
       @keyframes drift { to { translate: -50% 0; } }
+      /* still, once their section's off the screen */
+      @container style(--pt-in-view: 0) { .backdrop.clouds .clouds__strip { animation-play-state: paused; } }
 
       .where { width: calc(25vw + 100px); max-width: 100%; }
       .aumagique {
@@ -195,14 +197,16 @@
       }
     </style>
   </head>
-  <body class="pt-page-progress">
+  <body>
     <nav class="navbar">
       <a href="https://www.beardedladiescabaret.com/"><img src="img/nav_logo.png" alt="Bearded Ladies Cabaret" /></a>
       <a href="#top"><img src="img/nav_logo2.png" alt="Poison Cookie" /></a>
       <span>Intro&ensp;|&ensp;Paris</span>
       <span class="end">Now&ensp;|&ensp;About</span>
     </nav>
-    <div class="progress" aria-hidden="true"></div>
+    <!-- the page's progress, on the bar alone: on an ancestor it would restyle
+         everything inside it every frame of scrolling -->
+    <div class="progress pt-page-progress" aria-hidden="true"></div>
 
     <main>
 <!-- SECTIONS -->
