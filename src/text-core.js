@@ -25,12 +25,8 @@ const LOOK_KEYS = ["images", "paper", "edge", "color", "seed"];
 const SET_KEYS = ["lines", "box", ...LOOK_KEYS];
 const LAY_KEYS = ["reveal", "stagger", "grid", "padX", "padY", "clipText", "avoid", "ink"];
 
-// The WebGL effects (effects.js, loaded only when one is used).
-const FX_KEYS = ["effect", "intensity", "effectWhen", "effectRest"];
-const FX_NAMES = ["aberration", "fluid", "mosh"];
-
 /** Every option `text()` and `<pt-text>` take, as options (attributes are kebab-case). */
-export const TEXT_KEYS = ["size", "leading", "pad", ...SET_KEYS, ...LAY_KEYS, ...FX_KEYS];
+export const TEXT_KEYS = ["size", "leading", "pad", ...SET_KEYS, ...LAY_KEYS];
 
 // ----------------------------------------------------------- stroke sets --
 
@@ -147,14 +143,6 @@ export function text(element, options = {}) {
   // printed ink, for the text at its size now (a fluid rem changes it)
   const ink = () => inkFilter(parseFloat(getComputedStyle(element).fontSize), inkOf(o.ink));
   let warned = false;
-  // the effects asked for, known ones only
-  const effects = () => {
-    const asked = String(o.effect ?? "").split(/[\s,]+/).filter((k) => k && k !== "none" && k !== "false");
-    for (const k of asked) if (!FX_NAMES.includes(k)) console.warn(`portamento: no effect "${k}" (${FX_NAMES.join(", ")})`);
-    return asked.filter((k) => FX_NAMES.includes(k));
-  };
-  let fx = null; // the effect's handle, once its module has loaded
-  let fxWanted = 0;
 
   const style = () => {
     const leading = o.leading == null || o.leading === "" ? (wants("lines") ? 2 : 0) : parseFloat(o.leading);
@@ -178,7 +166,7 @@ export function text(element, options = {}) {
     }
     // printed ink: on the element, with nothing behind its text; with lines or
     // a box, on the lines' copies of the text instead, not on the strokes
-    if (inkOf(o.ink) && !wants("lines") && !wants("box") && !effects().length) {
+    if (inkOf(o.ink) && !wants("lines") && !wants("box")) {
       const cs = getComputedStyle(element);
       if (!warned && (cs.backgroundImage !== "none" || !/^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor))) {
         warned = true;
@@ -243,28 +231,6 @@ export function text(element, options = {}) {
     });
   };
 
-  // the WebGL effects: the text drawn on a canvas, printed ink on that
-  const refx = () => {
-    const kinds = effects();
-    const look = {
-      kinds,
-      intensity: o.intensity == null || o.intensity === "" ? 1 : Math.max(0, +o.intensity || 0),
-      when: o.effectWhen ?? undefined,
-      rest: o.effectRest ?? undefined,
-      filter: inkOf(o.ink) ? ink() : "",
-    };
-    const mine = ++fxWanted;
-    if (!kinds.length) {
-      fx?.destroy();
-      fx = null;
-    } else if (fx) fx.update(look);
-    else {
-      import("./effects.js").then(({ textEffect }) => {
-        if (mine === fxWanted && !fx) fx = textEffect(element, look);
-      }).catch((error) => console.error(error));
-    }
-  };
-
   const update = (next = {}) => {
     const before = o;
     o = { ...next };
@@ -272,7 +238,6 @@ export function text(element, options = {}) {
     // only what changes the strokes, or how they're laid, strokes it again
     const changed = [...SET_KEYS, ...LAY_KEYS].some((k) => String(before[k]) !== String(o[k]));
     if (changed) restroke().catch((error) => console.error(error));
-    if ([...FX_KEYS, "ink"].some((k) => String(before[k]) !== String(o[k]))) refx();
   };
 
   // without a size, the leading is added to a line-height worked out in px:
@@ -284,7 +249,7 @@ export function text(element, options = {}) {
 
   // the text inside changed (a framework re-rendering it, say): stroke it
   // again, the strokes' own layer and probe aside
-  const ours = (node) => node.nodeType === 1 && (node.classList.contains("pt-stroke-layer") || node.classList.contains("pt-stroke-probe") || node.classList.contains("pt-fx-canvas"));
+  const ours = (node) => node.nodeType === 1 && (node.classList.contains("pt-stroke-layer") || node.classList.contains("pt-stroke-probe"));
   let frame = 0;
   const edited = new MutationObserver((records) => {
     const real = records.some((r) =>
@@ -306,9 +271,6 @@ export function text(element, options = {}) {
       cancelAnimationFrame(frame);
       unstroke();
       clear();
-      fxWanted++;
-      fx?.destroy();
-      fx = null;
     },
   };
 }

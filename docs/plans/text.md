@@ -27,7 +27,7 @@ page-wide sets, Svelte and React), on the stroke engine in `src/strokes.js`.
 ```html
 <pt-text size="lg" lines="pen" stagger="1.5">…</pt-text>
 <pt-text size="base" box="tape" pad="sm">…</pt-text>
-<pt-text size="6xl" effect="ink-bleed" lines="marker">…</pt-text>
+<pt-text size="6xl" ink lines="marker">…</pt-text>
 ```
 
 - `size`: a step of the type scale (`xs` … `8xl`).
@@ -93,6 +93,11 @@ Painted in canvas, like the strokes, from noise and a little lighting:
 
 ## Effects: WebGL, for headers and hero images
 
+**Decided (November 2026): not in the library.** They were built and taken
+out: effects like these are hard to get right in general, and every project
+wants its own. What follows is how they were made, for doing them in a
+project (commit d301a09 has the code).
+
 A separate module, loaded only when a page uses it:
 
 - **One shared WebGL context** for every effect on the page (browsers cap
@@ -151,13 +156,13 @@ A separate module, loaded only when a page uses it:
    feDisplacementMap, spread with blur, noise and a threshold), like
    Rooster King's about page but on any background, in any colour, and as
    sharp in Safari (no feImage: Safari draws nothing for it).
-   Then the effects (`effect`, src/effects.js): aberration, fluid and a
-   datamosh (Tempest's textmosh model: block vectors, some wrong, each
-   block's difference sent or skipped, keyframe when scrolling stops), all
-   driven by where the text is on screen (strongest entering and leaving,
-   clean in between; or by scroll speed, or always), in one shared WebGL 2 context, the text drawn into a
-   texture word by word and kept in the page. Hero images next: the point
-   there is motion (depth parallax, a living photo).
+   Then WebGL effects were built (aberration, fluid, and a datamosh from
+   Tempest's textmosh model, strongest as the text enters and leaves the
+   screen, in one shared WebGL 2 context with the text drawn into a texture
+   and kept in the page) and taken out again (commit d301a09 has them):
+   effects like these are hard to get right in general, and each project
+   wants its own. They belong in the project, not the library. Hero images
+   likewise: the point there is motion (depth parallax, a living photo).
 
 ## Still open
 

@@ -107,10 +107,6 @@ handle.update({ box: "paper", paper: "kraft", edge: "cut", pad: "lg" });
 handle.update({ size: "5xl", ink: true });
 handle.update({ lines: "tape", ink: 1.5 });
 document.body.style.filter = inkFilter(18, 0.5);
-handle.update({ size: "6xl", effect: "fluid aberration", intensity: 1.5 });
-handle.update({ effect: "mosh", ink: true, effectWhen: "entering scrolling", effectRest: "20% 80%" });
-// @ts-expect-error intensity is a number
-handle.update({ intensity: "lots" });
 // @ts-expect-error ink is on, off or a strength
 handle.update({ ink: "heavy" });
 // @ts-expect-error packs aren't boxes

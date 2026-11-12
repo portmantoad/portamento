@@ -43,27 +43,6 @@ export interface TextOptions {
    * or a box it prints the text, not the strokes.
    */
   ink?: boolean | number | "" | "none";
-  /**
-   * WebGL effects on the text, for headlines: "aberration" (red and cyan
-   * split off it), "fluid" (the letters carried on a curling flow), "mosh"
-   * (torn into blocks as the page moves, as a datamosh; a keyframe puts it
-   * back once the effect's gone). Several, space-separated. By default they're
-   * strongest as the text comes onto the screen and goes off it, and gone in
-   * between (`effectWhen`, `effectRest`). The text stays in the page to read
-   * and select; without WebGL 2 or with reduced motion it's plain.
-   */
-  effect?: "aberration" | "fluid" | "mosh" | (string & {}) | "none";
-  /** How strong the effects are (1). */
-  intensity?: number;
-  /**
-   * What drives the effects, space-separated ("entering leaving"):
-   * "entering" (strongest coming onto the screen, gone by `effectRest`),
-   * "leaving" (building as it goes off), "scrolling" (the faster the page
-   * moves, the stronger), "always".
-   */
-  effectWhen?: string;
-  /** The band of the screen, from the top, where the text's middle rests with no effect ("30% 70%"). */
-  effectRest?: string;
   /** How each line's stroke comes in as it scrolls into view ("wipe"). */
   reveal?: "wipe" | "fade" | "none" | false;
   /** Indent lines now and then by this many em a step (0). */
