@@ -447,12 +447,22 @@ function paperTile(kind, color) {
 // each edge torn by `tear` px (0 for a cut edge), filled with its paper's
 // tile. Where it's torn the paper's core shows, paler and fibrous, in a rim
 // along the edge, and loose fibres stick out past it, as long as the paper's
-// fibres are (washi's long and wispy, copy paper's short).
-function paperPiece(g, { x0, x1, y0, y1, slope = 0, seed, tear = [6, 6, 6, 6], scale = 1, paper }) {
+// fibres are (washi's long and wispy, copy paper's short). An edge in
+// `along` was torn with the grain, as a long strip's sides are: it wanders
+// gently rather than jags. `skew`: how far each edge drifts, end to end, so
+// a strip's sides aren't quite parallel.
+function paperPiece(g, { x0, x1, y0, y1, slope = 0, seed, tear = [6, 6, 6, 6], along = [], skew = [0, 0, 0, 0], scale = 1, paper }) {
   const rand = random(seed);
-  const edges = [0, 1, 2, 3].map((i) => fbm(seed + 11 + i, 5));
+  const edges = [0, 1, 2, 3].map((i) => fbm(seed + 11 + i, along[i] ? 2 : 5));
   const jag = [0, 1, 2, 3].map((i) => noise2(seed + 21 + i));
-  const tornAt = (i, t) => (tear[i] ? edges[i](t * 0.012 / scale, i * 7) * tear[i] * 2.4 + (jag[i](t * 0.35 / scale, i) - 0.5) * tear[i] * 0.35 : 0);
+  const spans = [[x0, x1], [y0, y1], [x0, x1], [y0, y1]];
+  const tornAt = (i, t) => {
+    const [a, b] = spans[i];
+    const drift = skew[i] * ((t - a) / (b - a || 1) - 0.5);
+    if (!tear[i]) return drift;
+    const wander = edges[i](t * (along[i] ? 0.005 : 0.012) / scale, i * 7) * tear[i] * 2.4;
+    return drift + wander + (jag[i](t * 0.35 / scale, i) - 0.5) * tear[i] * (along[i] ? 0.12 : 0.35);
+  };
   const cx = (x0 + x1) / 2;
   const at = (x, y) => [x, y + slope * (x - cx)];
   const step = Math.max(1, scale);
@@ -623,8 +633,11 @@ export function paperStrokes({ paper = "white", color, height = 96, shortest = 1
             seed: s,
             scale: 2,
             paper: sheet,
-            // the long edges torn a little, the ends a lot
+            // the long edges torn with the grain, smoothly, drifting a
+            // little so the strip's not quite even; the ends torn across it
             tear: [H * 0.035, H * 0.09, H * 0.035, H * 0.09],
+            along: [true, false, true, false],
+            skew: [(rand() - 0.5) * H * 0.08, 0, (rand() - 0.5) * H * 0.08, 0],
           });
         });
       });
