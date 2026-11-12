@@ -500,8 +500,10 @@ function scribblePath(width, height, pen, style, across = pen, unit = height) {
             const base = clamp((downward ? top + i * gap : bottom - i * gap) + (rand() - 0.5) * gap * 0.7, top, bottom);
             const bow = (rand() - 0.5) * gap * 1.4;
             const drift = wobble(rand);
-            const a = (k ? from : from + rand() * ragged) + (k ? rand() * span * 0.1 : 0);
-            const b = (k === bursts - 1 ? to - rand() * ragged : to - rand() * span * 0.1);
+            // where one burst hands over to the next, each row ends and starts
+            // somewhere different, so the joins don't line up into a seam
+            const a = k ? from - rand() * span * 0.15 : from + rand() * ragged;
+            const b = k === bursts - 1 ? to - rand() * ragged : to + (rand() - 0.3) * span * 0.3;
             const [start, end] = rightward ? [a, b] : [b, a];
             const row = line(start, end, Math.max(2, Math.ceil(Math.abs(end - start) / 3)), (x) => {
               const u = (x - from) / (to - from);

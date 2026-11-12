@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: boxes</title>
+    <!-- the type and spacing scales a box's size and padding come from -->
+    <link rel="stylesheet" href="../../src/typography.css" />
+    <link rel="stylesheet" href="../../src/paper.css" />
+    <style>
+      html { background: #24232a; color: #f2efe8; font: 18px/1.55 system-ui, sans-serif; }
+      /* boxes reach a little past their element: don't scroll sideways to show it */
+      body { margin: 0; padding: 0 1rem 30vh; overflow-x: clip; }
+      main { max-width: 64rem; margin: 0 auto; }
+      header { padding: 5rem 0 2rem; max-width: 38rem; }
+      h1 { font-size: clamp(2.4rem, 8vw, 4.5rem); line-height: 1; margin: 0 0 1rem; }
+      h2 { font-size: 1.4rem; margin: 4.5rem 0 0.4rem; }
+      .note { color: #b9b4c8; margin: 0 0 2rem; max-width: 38rem; }
+      code { font: 0.85em ui-monospace, monospace; }
+      a { color: #9cf; }
+
+      /* a grid of boxes, each with the attributes that made it under it */
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 2.75rem 2.5rem; }
+      figure { margin: 0; }
+      figcaption { font: 12px/1.5 ui-monospace, monospace; color: #9cf; margin-top: 0.9rem; }
+      .grid pt-text { color: #17161b; font-family: Georgia, serif; }
+      .grid pt-text p { margin: 0; }
+
+      /* the playground */
+      .controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.1rem; align-items: center; margin: 0 0 1rem; font-size: 0.9rem; }
+      .controls label { display: flex; gap: 0.4rem; align-items: center; }
+      select, input { font: inherit; }
+      #code { font: 13px/1.5 ui-monospace, monospace; color: #9cf; margin: 0 0 2rem; word-break: break-all; }
+      #play { color: #17161b; font-family: Georgia, serif; max-width: 34rem; }
+      #play p { margin: 0 0 0.75rem; } #play p:last-child { margin: 0; }
+
+      .bg { padding: 1.5rem; font: 13px/1.5 ui-monospace, monospace; color: #17161b; min-height: 6rem; }
+      .bg.pt-paper-black { color: #eee; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p><code>portamento/text</code></p>
+        <h1>Boxes</h1>
+        <p class="note">
+          <code>&lt;pt-text box="…"&gt;</code> puts one surface behind a whole passage: brush strokes, hand-drawn
+          strokes, masking tape or paper. Each box is painted to fit its element when it comes near the screen,
+          and every one is different, even at the same size. Resize the window: they stretch, then paint again.
+        </p>
+      </header>
+
+      <h2>Play</h2>
+      <p class="note">Every option a box takes. The code for what you see is under the controls.</p>
+      <div class="controls">
+        <label>box <select id="box">
+          <option>paper</option><option>tape</option>
+          <option>dry-marker</option><option>crayon</option><option>felt-pen</option>
+          <option>marker</option><option>watercolor</option><option>pen</option>
+        </select></label>
+        <label data-for="paper">paper <select id="paper">
+          <option>white</option><option>cream</option><option>newsprint</option><option>kraft</option>
+          <option>washi</option><option>watercolor</option><option>recycled</option><option>black</option>
+        </select></label>
+        <label data-for="paper">edge <select id="edge"><option>torn</option><option>cut</option></select></label>
+        <label data-for="brush">scribble <select id="scribble">
+          <option>auto</option><option>stacked</option><option>along</option><option>zigzag</option>
+          <option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
+        </select></label>
+        <label data-for="brush">coverage <input type="range" id="coverage" min="0.3" max="1" step="0.01" value="0.92" /></label>
+        <label>color <input type="checkbox" id="tint" /> <input type="color" id="color" value="#f4d03f" /></label>
+        <label>pad <select id="pad">
+          <option>sm</option><option selected>base</option><option>lg</option><option>xl</option><option>2xl</option>
+        </select></label>
+        <label>size <select id="size"><option>sm</option><option selected>base</option><option>lg</option><option>xl</option></select></label>
+        <label>reveal <select id="reveal"><option>wipe</option><option>fade</option><option>draw</option><option>none</option></select></label>
+        <label>seed <input type="number" id="seed" value="1" min="1" style="width:4em" /></label>
+      </div>
+      <p id="code"></p>
+      <pt-text id="play" box="paper">
+        <p>In BC in the winter, the short dim days bleed into long nights, and streets end abruptly in undrawn fog
+        banks. There is apparently an epidemic of missing cats whose signs are themselves missing the information
+        you'd need to be able to help in any way.</p>
+        <p>A while back someone found a basement that had somehow escaped burial.</p>
+      </pt-text>
+
+      <h2>Paper</h2>
+      <p class="note">
+        Eight blank sheets rendered with patina, torn as a strip is: top and bottom gently, the sides roughly, the
+        paper's paler core showing along the tear. <code>edge="cut"</code> cuts it with scissors instead.
+      </p>
+      <div class="grid">
+        <figure><pt-text box="paper" reveal="none"><p>White copy paper, torn.</p></pt-text><figcaption>box="paper"</figcaption></figure>
+        <figure><pt-text box="paper" paper="cream" reveal="none"><p>Cream, a little warmer.</p></pt-text><figcaption>paper="cream"</figcaption></figure>
+        <figure><pt-text box="paper" paper="newsprint" reveal="none"><p>Newsprint, grey and soft.</p></pt-text><figcaption>paper="newsprint"</figcaption></figure>
+        <figure><pt-text box="paper" paper="kraft" reveal="none"><p>Kraft, brown and speckled.</p></pt-text><figcaption>paper="kraft"</figcaption></figure>
+        <figure><pt-text box="paper" paper="washi" reveal="none"><p>Washi, cloudy, long fibres.</p></pt-text><figcaption>paper="washi"</figcaption></figure>
+        <figure><pt-text box="paper" paper="watercolor" reveal="none"><p>Watercolour paper, toothy.</p></pt-text><figcaption>paper="watercolor"</figcaption></figure>
+        <figure><pt-text box="paper" paper="recycled" reveal="none"><p>Recycled, flecked.</p></pt-text><figcaption>paper="recycled"</figcaption></figure>
+        <figure><pt-text box="paper" paper="black" reveal="none" style="color:#eee"><p>Black construction paper.</p></pt-text><figcaption>paper="black"</figcaption></figure>
+        <figure><pt-text box="paper" edge="cut" reveal="none"><p>Cut with scissors: straight, a snip at a time.</p></pt-text><figcaption>edge="cut"</figcaption></figure>
+        <figure><pt-text box="paper" color="#e8b4b8" reveal="none"><p>Any colour, keeping the paper's texture.</p></pt-text><figcaption>color="#e8b4b8"</figcaption></figure>
+      </div>
+
+      <h2>Masking tape</h2>
+      <p class="note">
+        Strips laid down the passage, a little over each other, each edge a faint line on the one below; torn,
+        toothed ends; a little light through it.
+      </p>
+      <div class="grid">
+        <figure><pt-text box="tape" reveal="none"><p>Strips of masking tape, laid down the passage one under another.</p></pt-text><figcaption>box="tape"</figcaption></figure>
+        <figure><pt-text box="tape" color="#9ec5d6" reveal="none"><p>Tape in any colour: painter's blue.</p></pt-text><figcaption>color="#9ec5d6"</figcaption></figure>
+        <figure><pt-text box="tape" pad="xl" reveal="none"><p>More padding, more tape.</p></pt-text><figcaption>pad="xl"</figcaption></figure>
+      </div>
+
+      <h2>Brushes</h2>
+      <p class="note">
+        Painted in the browser to fit the box. A broad brush fills it in strokes stacked down it; a thin one
+        scribbles it in, in whichever way you pick. Drop in any Procreate brush with <code>box="brushes/x.brush"</code>.
+      </p>
+      <div class="grid">
+        <figure><pt-text box color="#f4d03f" reveal="none"><p>The default: marker strokes stacked down the passage, as many as it takes to cover it.</p></pt-text><figcaption>box (dry-marker)</figcaption></figure>
+        <figure><pt-text box="crayon" color="#f2a6a0" reveal="none"><p>Crayon: a waxy, grainy stroke, a few of them stacked down the passage.</p></pt-text><figcaption>box="crayon"</figcaption></figure>
+        <figure><pt-text box="felt-pen" color="#9fd8b0" reveal="none"><p>Felt pen: too thin to cover a line in one stroke, so it scribbles the passage in.</p></pt-text><figcaption>box="felt-pen"</figcaption></figure>
+        <figure><pt-text box="felt-pen" scribble="hatch" color="#9fd8b0" reveal="none"><p>Felt pen, hatched: short strokes across the passage, side by side.</p></pt-text><figcaption>scribble="hatch"</figcaption></figure>
+        <figure><pt-text box="felt-pen" scribble="mixed" color="#b7c4f2" reveal="none"><p>Mixed: a hand switching between ways of scribbling as it goes.</p></pt-text><figcaption>scribble="mixed"</figcaption></figure>
+        <figure><pt-text box="crayon" scribble="zigzag" color="#f2d19a" reveal="none"><p>Crayon, zigzagged back and forth along the passage.</p></pt-text><figcaption>scribble="zigzag"</figcaption></figure>
+      </div>
+
+      <h2>Hand-drawn</h2>
+      <p class="note">
+        The built-in packs, drawn by hand: a stroke picked whose proportions fit the box, stretched in the middle
+        so its ends keep their shape.
+      </p>
+      <div class="grid">
+        <figure><pt-text box="marker" reveal="none"><p>Rooster King's marker strokes.</p></pt-text><figcaption>box="marker"</figcaption></figure>
+        <figure><pt-text box="watercolor" color="#8fb8de" reveal="none"><p>Wall Cloud's watercolour.</p></pt-text><figcaption>box="watercolor" color="#8fb8de"</figcaption></figure>
+        <figure><pt-text box="pen" color="#f2efe8" reveal="none"><p>Wall Cloud's pen.</p></pt-text><figcaption>box="pen"</figcaption></figure>
+      </div>
+
+      <h2>Boxes and lines together</h2>
+      <p class="note">A box behind the passage and a strip behind each line on top of it.</p>
+      <div class="grid">
+        <figure><pt-text box="paper" paper="kraft" lines="paper" pad="lg" reveal="none">Torn strips<br />on a kraft sheet</pt-text><figcaption>box="paper" paper="kraft" lines="paper"</figcaption></figure>
+        <figure><pt-text box="tape" lines="marker" color="#f4d03f" pad="lg" reveal="none">marker lines<br />over tape</pt-text><figcaption>box="tape" lines="marker" color="#f4d03f"</figcaption></figure>
+      </div>
+
+      <h2>As they come into view</h2>
+      <p class="note">The reveal runs as each box scrolls in: <code>wipe</code>, <code>fade</code> or <code>draw</code>.</p>
+      <div class="grid">
+        <figure><pt-text box="paper" reveal="wipe"><p>Wiped on, left to right, the text with it.</p></pt-text><figcaption>reveal="wipe"</figcaption></figure>
+        <figure><pt-text box="tape" reveal="fade"><p>Faded in.</p></pt-text><figcaption>reveal="fade"</figcaption></figure>
+        <figure><pt-text box="felt-pen" color="#9fd8b0" reveal="draw"><p>Drawn on, the way the pen made it.</p></pt-text><figcaption>reveal="draw"</figcaption></figure>
+      </div>
+
+      <h2>Paper as a background</h2>
+      <p class="note">
+        Not a box: <code>paper.css</code> gives every element the same papers as a plain repeating background,
+        no torn edges, nothing to draw.
+      </p>
+      <div class="grid">
+        <div class="bg pt-paper-kraft">class="pt-paper-kraft"</div>
+        <div class="bg pt-paper-newsprint">class="pt-paper-newsprint"</div>
+        <div class="bg pt-paper-washi">class="pt-paper-washi"</div>
+        <div class="bg pt-paper-black">class="pt-paper-black"</div>
+      </div>
+    </main>
+
+    <script type="module">
+      import "../../src/text.js";
+
+      const play = document.getElementById("play");
+      const ids = ["box", "paper", "edge", "scribble", "coverage", "tint", "color", "pad", "size", "reveal", "seed"];
+      const c = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+      const brushes = ["dry-marker", "crayon", "felt-pen"];
+
+      // the controls set the playground's attributes; <pt-text> does the rest
+      function apply() {
+        const box = c.box.value;
+        const isPaper = box === "paper";
+        const isBrush = brushes.includes(box);
+        for (const label of document.querySelectorAll("[data-for]")) {
+          label.style.display = (label.dataset.for === "paper" ? isPaper : isBrush) ? "" : "none";
+        }
+        const attrs = {
+          box,
+          paper: isPaper ? c.paper.value : null,
+          edge: isPaper && c.edge.value !== "torn" ? c.edge.value : null,
+          scribble: isBrush ? c.scribble.value : null,
+          coverage: isBrush ? c.coverage.value : null,
+          // brushes need a colour (white otherwise); tape and paper keep their own unless you say
+          color: c.tint.checked || isBrush ? c.color.value : null,
+          pad: c.pad.value,
+          size: c.size.value,
+          reveal: c.reveal.value,
+          seed: c.seed.value === "1" ? null : c.seed.value,
+        };
+        for (const [name, value] of Object.entries(attrs)) {
+          value == null ? play.removeAttribute(name) : play.setAttribute(name, value);
+        }
+        play.style.color = isPaper && c.paper.value === "black" && !c.tint.checked ? "#eee" : "";
+        document.getElementById("code").textContent =
+          "<pt-text " + Object.entries(attrs).filter(([, v]) => v != null).map(([k, v]) => `${k}="${v}"`).join(" ") + ">…</pt-text>";
+      }
+      for (const control of Object.values(c)) control.oninput = apply;
+      apply();
+    </script>
+  </body>
+</html>
