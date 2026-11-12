@@ -134,6 +134,8 @@ A separate module, loaded only when a page uses it:
    square, but too clean to be the default: boxes are torn as strips are
    (top and bottom gently, sides roughly). Strips and boxes have a faint
    shadow hugging their edges; tape overlaps show only a faint edge line.
+   A text has lines or a box, not both. Packs aren't boxes: their strokes
+   are lines' strokes and blur and seam stretched over a passage.
    The same tiles are CSS backgrounds (paper.css, .pt-paper-kraft).
 3. **Packs.** Done, early: `packStrokes()` and `lines="pack:…"`, a sprite
    and a pack.json (or one file per stroke), recolourable. Built in by name:

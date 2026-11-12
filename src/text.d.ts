@@ -19,11 +19,12 @@ export interface TextOptions {
   /**
    * A surface behind the whole passage: a brush drawn in code (a dry-marker
    * box, the default, is marker strokes stacked down it; a felt-pen box is
-   * scribbled in), tape or paper, a brush file, or hand-drawn strokes or
-   * images (picked by proportion). Painted to fit, once near the screen.
+   * scribbled in), tape or paper, a brush file, or images (picked by
+   * proportion). Not a pack (marker, watercolor, pen): those are strokes for
+   * lines. Painted to fit, once near the screen.
    * Instead of lines, not as well: given both, the box is used.
    */
-  box?: "marker" | "watercolor" | "pen" | "dry-marker" | "crayon" | "felt-pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
+  box?: "dry-marker" | "crayon" | "felt-pen" | "tape" | "paper" | "images" | (string & {}) | boolean;
   /** A box's padding: a step of the spacing scale, a number of em, or "none" ("base"). */
   pad?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "10xl" | "none" | number;
   /**

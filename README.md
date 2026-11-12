@@ -1032,7 +1032,10 @@ script tag.
   (the default), a `felt-pen` box the pen scribbling it in, a tape box
   strips of tape laid down it (each edge a faint line on the one below), a
   paper box a sheet torn as the strips are, its top and bottom gently and
-  its sides roughly (or cut, with `edge="cut"`); hand-drawn strokes and images are picked by proportion. `pad` is its padding, a step of the
+  its sides roughly (or cut, with `edge="cut"`); images are picked by
+  proportion. Not the hand-drawn packs (`marker`, `watercolor`, `pen`):
+  they're strokes for lines, and stretched over a passage they blur and
+  seam, so a box naming one gets `dry-marker`. `pad` is its padding, a step of the
   spacing scale (`base`, 1rem, unless you say). Each box is painted to fit
   its element once it comes within a screen of view, stretches while the
   page is resized, and is painted again to fit when the resize stops.

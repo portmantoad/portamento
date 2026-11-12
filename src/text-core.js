@@ -59,10 +59,13 @@ async function makeSet(kind, o) {
   // built-in ones by name (marker, watercolor, pen: hand-drawn)
   const pack = BUILT_IN_PACKS.includes(source) ? packURL(source)
     : typeof source === "string" && source.startsWith("pack:") ? source.slice(5) : null;
-  if (pack) {
-    const strokes = await packStrokes(pack, { color: o.color });
-    return kind === "box" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
+  if (pack && kind === "box") {
+    // a pack's strokes are lines' strokes: stretched over a box, they blur and
+    // seam. A box is painted to fit instead
+    console.warn(`portamento: box="${source}" can't be a box (a pack is strokes for lines); using box="dry-marker"`);
+    return makeSet(kind, { ...o, box: "dry-marker" });
   }
+  if (pack) return packStrokes(pack, { color: o.color });
   // surfaces that aren't brushes: masking tape (cream unless a colour's given)
   if (source === "tape" || source === "paper") {
     const look = { seed: o.seed == null ? 1 : +o.seed, ...(o.color ? { color: o.color } : {}) };
