@@ -2,12 +2,13 @@
 
 A pack's strokes are drawn at one height (the marker's 150px). Behind a
 headline on a sharp screen they're shown three or four times that, and
-blur. This makes @2x and @4x copies of each stroke beside it, which
-packStrokes() picks from by the size a line needs.
+blur. This makes sharper copies (@2x unless --scales says, up to 4x) beside
+them, which packStrokes() picks from by the size a line needs: for a pack
+of files, @2x/{name}.webp; for a sprite, strokes@2x.webp, laid out the same.
 
 The strokes are one colour on transparent, so what's upscaled is their
 alpha, as a grey image: Real-ESRGAN (x4plus, from patina's models) on the
-GPU where there is one, then the @2x from the @4x, downsampled. Real-ESRGAN
+GPU where there is one, then down to each scale. Real-ESRGAN
 gives crisp edges and dry-brush streaks but smooths the marker's grain
 away, so the grain is put back: the stroke resized plainly, divided by its
 own local average, is the grain, and multiplies the upscale. Saved as WebP
@@ -79,42 +80,69 @@ def with_grain(big, alpha):
     return (np.clip(f(big) * grain, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
+def rgba(colour, alpha):
+    out = np.zeros((*alpha.shape, 4), np.uint8)
+    out[..., :3] = colour
+    out[..., 3] = alpha
+    return Image.fromarray(out, "RGBA")
+
+
+def colour_of(rgba):
+    ink = rgba[..., 3] > 10
+    return np.median(rgba[..., :3][ink], axis=0).astype(np.uint8) if ink.any() else np.array([255, 255, 255], np.uint8)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pack", type=Path)
     default = Path(os.environ.get("PATINA", Path.home() / "Documents/Dev/patina")) / "models/RealESRGAN_x4plus.pth"
     ap.add_argument("--model", type=Path, default=default)
+    ap.add_argument("--scales", default="2", help="which copies to make, as a comma list (2; up to 4)")
     ap.add_argument("--again", action="store_true", help="redo strokes already upscaled")
     args = ap.parse_args()
+    scales = sorted({int(s) for s in args.scales.split(",")})
+    assert all(1 < s <= 4 for s in scales), "scales are 2 to 4"
 
     manifest = json.loads((args.pack / "pack.json").read_text())
-    if "files" not in manifest:
-        sys.exit("only packs of separate files for now (a sprite's rows would bleed into each other)")
     dev = device()
     model = ModelLoader().load_from_file(str(args.model)).model.eval().to(dev)
     assert model.scale == 4, "expects a 4x model"
+    # each stroke's alpha, upscaled 4x with its grain, then down to each scale
+    sharpen = lambda alpha: with_grain(upscale_alpha(model, dev, alpha), alpha)
+    down = lambda big, w, h: big if big.shape == (h, w) else np.array(Image.fromarray(big).resize((w, h), Image.LANCZOS))
+    save = lambda im, path: im.save(path, quality=82, alpha_quality=85, method=6)
 
-    for scale in (2, 4):
-        (args.pack / f"@{scale}x").mkdir(exist_ok=True)
-    for entry in manifest["files"]:
-        name = Path(entry["src"]).with_suffix(".webp").name
-        if (args.pack / "@2x" / name).exists() and not args.again:
-            continue  # done already
-        src = Image.open(args.pack / entry["src"]).convert("RGBA")
-        rgba = np.array(src)
-        ink = rgba[..., 3] > 10
-        colour = np.median(rgba[..., :3][ink], axis=0).astype(np.uint8) if ink.any() else np.array([255, 255, 255], np.uint8)
-        big = with_grain(upscale_alpha(model, dev, rgba[..., 3]), rgba[..., 3])
-        for scale in (4, 2):
-            alpha = big if scale == 4 else np.array(Image.fromarray(big).resize((src.width * 2, src.height * 2), Image.LANCZOS))
-            out = np.zeros((*alpha.shape, 4), np.uint8)
-            out[..., :3] = colour
-            out[..., 3] = alpha
-            Image.fromarray(out, "RGBA").save(args.pack / f"@{scale}x" / name, quality=82, alpha_quality=85, method=6)
-        print(entry["src"], src.size, "→", (src.width * 4, src.height * 4), flush=True)
+    if "files" in manifest:
+        for scale in scales:
+            (args.pack / f"@{scale}x").mkdir(exist_ok=True)
+        for entry in manifest["files"]:
+            name = Path(entry["src"]).with_suffix(".webp").name
+            if all((args.pack / f"@{s}x" / name).exists() for s in scales) and not args.again:
+                continue  # done already
+            src = np.array(Image.open(args.pack / entry["src"]).convert("RGBA"))
+            h, w = src.shape[:2]
+            big = sharpen(src[..., 3])
+            for scale in scales:
+                save(rgba(colour_of(src), down(big, w * scale, h * scale)), args.pack / f"@{scale}x" / name)
+            print(entry["src"], (w, h), flush=True)
+        manifest["scales"] = {str(s): f"@{s}x/{{name}}.webp" for s in scales}
+    else:
+        # a sprite: each row on its own (padded with transparency, so rows
+        # don't bleed into each other), into a sprite of the same layout
+        sheet = np.array(Image.open(args.pack / manifest["sprite"]).convert("RGBA"))
+        h = manifest["height"]
+        colour = colour_of(sheet)
+        stem = Path(manifest["sprite"]).stem
+        outs = {s: np.zeros((sheet.shape[0] * s, sheet.shape[1] * s), np.uint8) for s in scales}
+        for i, w in enumerate(manifest["widths"]):
+            big = sharpen(sheet[i * h : (i + 1) * h, :w, 3])
+            for s in scales:
+                outs[s][i * h * s : (i + 1) * h * s, : w * s] = down(big, w * s, h * s)
+            print(f"row {i}", (w, h), flush=True)
+        for s in scales:
+            save(rgba(colour, outs[s]), args.pack / f"{stem}@{s}x.webp")
+        manifest["scales"] = {str(s): f"{stem}@{s}x.webp" for s in scales}
 
-    # where each scale's copy of a stroke is: {name} is its file's name without the extension
-    manifest["scales"] = {"2": "@2x/{name}.webp", "4": "@4x/{name}.webp"}
     (args.pack / "pack.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 

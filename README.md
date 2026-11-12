@@ -1027,12 +1027,12 @@ script tag.
   each). With `color` each stroke is a shape filled with that colour, so one
   pack is any colour. The built-in ones in `packs/` are examples.
 - Behind big type a pack's strokes are shown bigger than they were drawn,
-  and would blur. A pack can have sharper copies (`"scales": { "2":
-  "@2x/{name}.webp", "4": "@4x/{name}.webp" }` in its pack.json), and a line
-  shown bigger than the pack's height on its screen gets the smallest that
-  covers it, fetched only then. `marker` has them: its strokes upscaled 4x
-  with Real-ESRGAN, the marker's grain put back in
-  (`scripts/upscale-packs.py`).
+  and would blur. A pack can have sharper copies (`"scales"` in its
+  pack.json: `{ "2": "strokes@2x.webp" }` for a sprite, `{ "2":
+  "@2x/{name}.webp" }` for files), and a line shown bigger than the pack's
+  height on its screen gets the smallest that covers it, fetched only
+  then. The built-in packs have @2x copies: upscaled with Real-ESRGAN, the
+  grain put back in (`scripts/upscale-packs.py`).
 - Strokes reach past the text, and on a narrow screen past the window: give
   the page `overflow-x: clip` so it doesn't scroll sideways to show them.
 - `box` puts one surface behind the whole passage instead: a paper box (the
