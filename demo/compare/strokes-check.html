@@ -398,6 +398,26 @@
           wrap.remove();
         }
 
+        // big type: a pack's sharper copies (the marker's @2x and @4x), fetched
+        // only for lines shown bigger than the pack's height; body text keeps its own
+        {
+          const wrap = document.createElement("div");
+          wrap.style.width = "900px";
+          wrap.innerHTML = `<pt-text id="t-big" size="8xl" lines="marker" reveal="none" leading="0">Big</pt-text>
+            <pt-text id="t-body" size="sm" lines="marker" reveal="none">small</pt-text>`;
+          document.body.insertBefore(wrap, document.getElementById("rk"));
+          const [big, body] = ["t-big", "t-body"].map((id) => document.getElementById(id));
+          await settled(big);
+          await settled(body);
+          const src = (el) => el.querySelector(".pt-stroke").style.borderImageSource;
+          const slice = (el) => parseFloat(el.querySelector(".pt-stroke").style.borderImageSlice.split(" ")[1]);
+          const dpr = devicePixelRatio;
+          check("big type: a sharper copy of the stroke, its slices scaled; small type the stroke itself",
+            /@[24]x\/\d+\.webp/.test(src(big)) && slice(big) >= 2 * 18 && /blob:/.test(src(body)) && slice(body) === 18,
+            `dpr ${dpr}; big ${src(big).slice(-24)} slice ${slice(big)}; small ${src(body).slice(0, 12)}… slice ${slice(body)}`);
+          wrap.remove();
+        }
+
         // printed ink: a filter on the text alone, made from noise the filter
         // makes itself (Safari draws nothing for one with an image in it), one
         // per size; with strokes, on the lines' copies of the text, not the strokes

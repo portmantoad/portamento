@@ -20,6 +20,12 @@
  * height, is brushy and shouldn't stretch. (Or "files": [{ "src", "width"
  * }] for one image each.) With `color`, each stroke is used as a shape and
  * filled with it, so one pack can be any colour.
+ *
+ * With "files", "scales" gives sharper copies for big type, such as
+ * { "2": "@2x/{name}.webp", "4": "@4x/{name}.webp" } ({name}: the file's
+ * name without its extension; scripts/upscale-packs.py makes them). A line
+ * shown bigger than the pack's height on its screen gets the smallest that
+ * covers it, fetched when it's first needed.
  */
 export async function packStrokes(url, { color } = {}) {
   const at = new URL(url.endsWith(".json") ? url : url.replace(/\/?$/, "/pack.json"), location.href);
@@ -35,6 +41,9 @@ export async function packStrokes(url, { color } = {}) {
     ? await Promise.all(pack.files.map(async (f) => ({ img: await load(f.src), x: 0, y: 0, w: f.width })))
     : await load(pack.sprite).then((sprite) => pack.widths.map((w, i) => ({ img: sprite, x: 0, y: i * h, w })));
   const ends = Math.round((pack.cap ?? 0.12) * h);
+  const scales = pack.files && pack.scales
+    ? Object.entries(pack.scales).map(([f, pattern]) => [+f, pattern]).sort((a, b) => a[0] - b[0])
+    : [];
   return Promise.all(
     pieces.map(async ({ img, x, y, w }, id) => {
       const c = canvas(w, h);
@@ -46,7 +55,31 @@ export async function packStrokes(url, { color } = {}) {
         g.fillRect(0, 0, w, h);
       }
       const url = await toURL(c);
-      return { id, height: h, ratio: w / h, left: ends, right: ends, ink: inkOf(c), url: () => Promise.resolve(url) };
+      const stroke = { id, height: h, ratio: w / h, left: ends, right: ends, ink: inkOf(c), url: () => Promise.resolve(url) };
+      if (scales.length) {
+        // a sharper copy for a line shown `need` device px tall: the smallest
+        // scale that covers it (none, under the pack's own height)
+        const name = pack.files[id].src.replace(/^.*\//, "").replace(/\.[^.]*$/, "");
+        const sharper = new Map();
+        stroke.sharp = (need) => {
+          if (!(need > h * 1.1)) return Promise.resolve({ url, scale: 1 });
+          const [f, pattern] = scales.find(([f]) => h * f >= need * 0.9) ?? scales.at(-1);
+          if (!sharper.has(f)) {
+            sharper.set(f, load(pattern.replace("{name}", name)).then(async (big) => {
+              if (!color) return { url: big.src, scale: f };
+              const cb = canvas(big.naturalWidth, big.naturalHeight);
+              const gb = cb.getContext("2d");
+              gb.drawImage(big, 0, 0);
+              gb.globalCompositeOperation = "source-in";
+              gb.fillStyle = color;
+              gb.fillRect(0, 0, cb.width, cb.height);
+              return { url: await toURL(cb), scale: f };
+            }).catch(() => ({ url, scale: 1 }))); // (missing: the pack's own)
+          }
+          return sharper.get(f);
+        };
+      }
+      return stroke;
     }),
   );
 }
@@ -289,7 +322,13 @@ export function strokeText(
     const contentRight = element.clientWidth - parseFloat(cs.paddingRight);
     const g = gridSize(element, grid);
     const snap = (v) => (g ? Math.round(v / g) * g : v);
-    const urls = await Promise.all(next.map((s) => s.url()));
+    // each stroke's image: a sharper copy, if it has them, when it's shown
+    // bigger than it was drawn on this screen
+    const dpr = globalThis.devicePixelRatio || 1;
+    const images = await Promise.all(next.map((s, i) => {
+      const shown = (targets[i].h / (s.ink.bottom - s.ink.top)) * s.height * dpr;
+      return s.sharp ? s.sharp(shown) : s.url().then((url) => ({ url, scale: 1 }));
+    }));
     if (current !== version) return;
     chosen = next;
     while (layer.children.length > targets.length) layer.lastChild.remove();
@@ -340,8 +379,9 @@ export function strokeText(
         top: at(box.y, H0),
         width: at(box.w, W0),
         height: at(box.h, H0),
-        borderImageSource: `url("${urls[i]}")`,
-        borderImageSlice: `${s.top ?? 0} ${s.right} ${s.bottom ?? 0} ${s.left} fill`,
+        borderImageSource: `url("${images[i].url}")`,
+        // (in the image's own px: a sharper copy's are bigger)
+        borderImageSlice: [s.top ?? 0, s.right, s.bottom ?? 0, s.left].map((v) => v * images[i].scale).join(" ") + " fill",
         borderImageWidth: `${(s.top ?? 0) * k}px ${s.right * k}px ${(s.bottom ?? 0) * k}px ${s.left * k}px`,
       });
       place(line);

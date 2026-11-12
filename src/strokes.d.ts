@@ -12,6 +12,12 @@ export interface Stroke {
   url(): Promise<string>;
   /** where the ink is in the image, in px: the first and last columns and rows at least a fifth inked */
   ink: { left: number; right: number; top: number; bottom: number };
+  /**
+   * a pack's stroke with sharper copies ("scales" in its pack.json): the
+   * image for a line shown `need` device px tall, and its scale against
+   * `height` (1 for the stroke's own)
+   */
+  sharp?(need: number): Promise<{ url: string; scale: number }>;
 }
 
 /** A box maker: a stroke painted to fit a box. */
