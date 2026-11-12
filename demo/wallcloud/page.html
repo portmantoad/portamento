@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Young Unknowns – Wall Cloud</title>
+    <meta name="description" content="Wall Cloud: a media book about the looming shadow of an inevitable turning point, setting Young Unknowns' single “I Want to Lose” to poetry and still images." />
+    <!-- written by build.py from this file: edit this, then run it -->
+    <link rel="stylesheet" href="../../src/index.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cutive+Mono&display=swap" />
+    <style>
+      html { background: rgb(8, 0, 57); color: #fff; font: 16px/20px "Cutive Mono", Georgia, serif; }
+      body { margin: 0; overflow-x: clip; }
+
+      /* the book: 17 pages, a screen of scrolling each */
+      .book { height: calc(17 * 100lvh); }
+
+      /* a picture fills the screen; its pieces fill it too */
+      .pic .pt-layer__inner, .pic pt-anim, .fill { position: absolute; inset: 0; display: block; }
+      .fill { background-size: cover; background-position: center; }
+      /* each picture clipped to its own frame as it slides, not just the screen */
+      .pic, .pic pt-anim { overflow: hidden; }
+
+      /* the wok: the photo covering the screen, its pan animated where it sits */
+      .wok {
+        position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+        width: max(100vw, 100vh * 1.5); aspect-ratio: 1200 / 800;
+      }
+      .wok img { width: 100%; height: 100%; display: block; }
+      .wok__strip { position: absolute; left: 40%; top: 30%; width: 25.33%; }
+
+      /* the words, on the poem's own watercolor strokes */
+      /* placed against the whole window, as the original placed them */
+      .words { pointer-events: none; }
+      .stanza { white-space: pre; line-height: 2.5em; color: #fff; text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.1); }
+      .stanza--light { color: rgb(8, 0, 57); text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.1); }
+      .logo { width: 500px; max-width: 70vw; max-height: 70vh; object-fit: contain; display: block; }
+      .credits { width: 432px; max-width: 85vw; max-height: 75vh; object-fit: contain; display: block; }
+      /* (the original scaled its stanzas down to 0.8 on small screens; the
+         longest lines need a little more on a phone) */
+      @media (max-width: 640px) { .stanza { font-size: min(12.8px, 3.15vw); } }
+
+      /* the bar: the song, and where you are */
+      .bar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: 44px; padding: 0 14px;
+        display: flex; align-items: center; gap: 12px; color: #fff; font-size: 14px;
+        background: linear-gradient(transparent, rgba(8, 0, 57, 0.6));
+      }
+      .bar button {
+        all: unset; cursor: pointer; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 3px;
+      }
+      .bar button:focus-visible { outline: 2px solid #fff; }
+      .bar .page { margin-left: auto; font-variant-numeric: tabular-nums; }
+      .hint { opacity: 0.8; transition: opacity 0.6s; }
+      .scrolled .hint { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <pt-section class="book">
+<!-- PAGES -->
+      </pt-section>
+    </main>
+
+    <div class="bar">
+      <button type="button" class="song" aria-pressed="false">♪ Play the song</button>
+      <span class="hint">scroll to turn the pages ↓</span>
+      <span class="page" aria-live="off">1/17</span>
+    </div>
+    <audio class="track" src="song.mp3" preload="none"></audio>
+
+    <script src="../../dist/portamento.js"></script>
+    <script type="module" src="../../src/text.js"></script>
+    <script>
+      portamento.initScrollFallback();
+
+      // a page is a screen of scrolling (100lvh: measured, as browsers' bars come and go)
+      const probe = Object.assign(document.createElement("div"), { style: "position:absolute;height:100lvh;visibility:hidden" });
+      document.body.append(probe);
+      const pageHeight = () => probe.offsetHeight || innerHeight;
+      const pages = 17;
+      const current = () => Math.min(pages, Math.max(1, Math.round(scrollY / pageHeight()) + 1));
+
+      // where you are, as the original's page number
+      const number = document.querySelector(".page");
+      let frame = 0;
+      addEventListener("scroll", () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          // (only when it changes: writing it lays the page out again)
+          const text = `${current()}/${pages}`;
+          if (number.textContent !== text) number.textContent = text;
+          document.body.classList.toggle("scrolled", scrollY > 10);
+        });
+      }, { passive: true });
+
+      // the arrow keys still turn a page, as they did
+      addEventListener("keydown", (e) => {
+        if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        scrollTo({ top: (current() - 1 + step) * pageHeight(), behavior: reduced ? "auto" : "smooth" });
+      });
+
+      // the song: browsers only start sound on a click or key, not a scroll
+      const track = document.querySelector(".track");
+      const song = document.querySelector(".song");
+      song.addEventListener("click", () => (track.paused ? track.play() : track.pause()));
+      track.addEventListener("play", () => { song.textContent = "❚❚ Pause the song"; song.setAttribute("aria-pressed", "true"); });
+      track.addEventListener("pause", () => { song.textContent = "♪ Play the song"; song.setAttribute("aria-pressed", "false"); });
+    </script>
+  </body>
+</html>

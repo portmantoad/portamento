@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Young Unknowns – Wall Cloud</title>
+    <meta name="description" content="Wall Cloud: a media book about the looming shadow of an inevitable turning point, setting Young Unknowns' single “I Want to Lose” to poetry and still images." />
+    <!-- written by build.py from this file: edit this, then run it -->
+    <link rel="stylesheet" href="../../src/index.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cutive+Mono&display=swap" />
+    <style>
+      html { background: rgb(8, 0, 57); color: #fff; font: 16px/20px "Cutive Mono", Georgia, serif; }
+      body { margin: 0; overflow-x: clip; }
+
+      /* the book: 17 pages, a screen of scrolling each */
+      .book { height: calc(17 * 100lvh); }
+
+      /* a picture fills the screen; its pieces fill it too */
+      .pic .pt-layer__inner, .pic pt-anim, .fill { position: absolute; inset: 0; display: block; }
+      .fill { background-size: cover; background-position: center; }
+      /* each picture clipped to its own frame as it slides, not just the screen */
+      .pic, .pic pt-anim { overflow: hidden; }
+
+      /* the wok: the photo covering the screen, its pan animated where it sits */
+      .wok {
+        position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+        width: max(100vw, 100vh * 1.5); aspect-ratio: 1200 / 800;
+      }
+      .wok img { width: 100%; height: 100%; display: block; }
+      .wok__strip { position: absolute; left: 40%; top: 30%; width: 25.33%; }
+
+      /* the words, on the poem's own watercolor strokes */
+      /* placed against the whole window, as the original placed them */
+      .words { pointer-events: none; }
+      .stanza { white-space: pre; line-height: 2.5em; color: #fff; text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.1); }
+      .stanza--light { color: rgb(8, 0, 57); text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.1); }
+      .logo { width: 500px; max-width: 70vw; max-height: 70vh; object-fit: contain; display: block; }
+      .credits { width: 432px; max-width: 85vw; max-height: 75vh; object-fit: contain; display: block; }
+      /* (the original scaled its stanzas down to 0.8 on small screens; the
+         longest lines need a little more on a phone) */
+      @media (max-width: 640px) { .stanza { font-size: min(12.8px, 3.15vw); } }
+
+      /* the bar: the song, and where you are */
+      .bar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: 44px; padding: 0 14px;
+        display: flex; align-items: center; gap: 12px; color: #fff; font-size: 14px;
+        background: linear-gradient(transparent, rgba(8, 0, 57, 0.6));
+      }
+      .bar button {
+        all: unset; cursor: pointer; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 3px;
+      }
+      .bar button:focus-visible { outline: 2px solid #fff; }
+      .bar .page { margin-left: auto; font-variant-numeric: tabular-nums; }
+      .hint { opacity: 0.8; transition: opacity 0.6s; }
+      .scrolled .hint { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <pt-section class="book">
+<!-- the pictures -->
+<pt-layer pinned class="pic "><pt-anim x-start="0%" x-hold="0%" in-range="contain 0.938% contain 5.312%" x-end="-100%" out-range="contain 7.187% contain 11.562%"><pt-filmstrip class="fill" src="img/glitch_strip.jpg" frames="8" fps="10" fit="cover" shuffle></pt-filmstrip><pt-anim class="fill" opacity-start="1" opacity-hold="1" opacity-end="0" in-range="contain 0.938% contain 5.312%" out-range="contain 0.938% contain 5.312%"><div class="fill" style="background-image: url(img/meredith_silohuette.png); background-position: center; background-color: rgba(40, 30, 70, 0.6)"></div></pt-anim><pt-anim class="fill" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 0.938% contain 5.312%" out-range="contain 7.187% contain 11.562%"><div class="fill" style="background-image: url(img/meredith_sidewalk-bw.png); background-position: center;"></div></pt-anim></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 7.187% contain 11.562%" x-end="-100%" out-range="contain 13.438% contain 17.812%"><pt-filmstrip class="fill" src="img/window-strip.jpg" frames="5" fps="10" fit="cover"></pt-filmstrip></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 13.438% contain 17.812%" x-end="-100%" out-range="contain 19.688% contain 24.062%"><div class="fill" style="background-image: url(img/carwash.jpg); background-position: center;"></div></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 19.688% contain 24.062%" x-end="-100%" out-range="contain 25.938% contain 30.312%"><div class="fill" style="background-image: url(img/gate.jpg); background-position: center;"></div></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 25.938% contain 30.312%" x-end="-100%" out-range="contain 32.188% contain 36.562%"><div class="wok"><img src="img/wok-base.jpg" alt=""><pt-filmstrip src="img/wok-strip.jpg" frames="4" fps="6" class="wok__strip"></pt-filmstrip></div></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 32.188% contain 36.562%" x-end="-100%" out-range="contain 38.438% contain 42.812%"><div class="fill" style="background-image: url(img/meredith_blurry.jpg); background-position: center;"></div><pt-anim class="fill" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 32.188% contain 36.562%" out-range="contain 38.438% contain 42.812%"><div class="fill" style="background-image: url(img/texture-optim.png); background-position: center;"></div></pt-anim></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 38.438% contain 42.812%" x-end="-100%" out-range="contain 44.688% contain 49.062%"><div class="fill" style="background-image: url(img/halal.jpg); background-position: center;"></div></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 44.688% contain 49.062%" x-end="-100%" out-range="contain 50.938% contain 55.312%"><div class="fill" style="background-image: url(img/street.jpg); background-position: center;"></div></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 50.938% contain 55.312%" x-end="-100%" out-range="contain 75.938% contain 80.312%"><pt-anim class="fill" opacity-start="1" opacity-hold="1" opacity-end="0" in-range="contain 50.938% contain 55.312%" out-range="contain 69.688% contain 74.062%"><pt-filmstrip class="fill" src="img/snowfall-strip.jpg" frames="5" fps="10" fit="cover"></pt-filmstrip></pt-anim><pt-anim class="fill" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 57.188% contain 61.562%" out-range="contain 63.438% contain 67.812%"><div class="fill" style="background-image: url(img/meredith_gate.png); background-position: 80% 0%;"></div></pt-anim><pt-anim class="fill" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 63.438% contain 67.812%" out-range="contain 69.688% contain 74.062%"><div class="fill" style="background-image: url(img/meredith_gate-water.jpg); background-position: 80% 0%;"></div></pt-anim><pt-anim class="fill" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 69.688% contain 74.062%" out-range="contain 75.938% contain 80.312%"><div class="fill" style="background-image: url(img/auto-color.jpg); background-position: center;"></div></pt-anim></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 75.938% contain 80.312%" x-end="-100%" out-range="contain 82.188% contain 86.562%"><pt-filmstrip class="fill" src="img/train-strip.jpg" frames="7" fps="10" fit="cover"></pt-filmstrip></pt-anim></pt-layer>
+<pt-layer pinned class="pic "><pt-anim x-start="100%" x-hold="0%" in-range="contain 82.188% contain 86.562%" x-end="0%" opacity-start="1" opacity-hold="1" opacity-end="0" out-range="contain 88.438% contain 92.812%"><div class="fill" style="background-image: url(img/colorbuildings.jpg); background-position: center;"></div></pt-anim></pt-layer>
+<pt-layer pinned class="pic"><pt-anim class="fill" opacity-start="0" opacity-hold="1" opacity-end="1" in-range="contain 88.438% contain 92.812%" out-range="contain 100.000% contain 100.000%"><pt-filmstrip class="fill" src="img/glitch_strip.jpg" frames="8" fps="10" fit="cover" shuffle style="opacity: 0.2"></pt-filmstrip><pt-anim class="fill" opacity-start="0" opacity-hold="1" opacity-end="1" in-range="contain 94.688% contain 99.062%" out-range="contain 100.000% contain 100.000%"><div class="fill" style="background-color: rgba(50, 46, 51, 0.8)"></div></pt-anim></pt-anim></pt-layer>
+
+<!-- the words -->
+<pt-layer pinned align-x="0.4" align-y="0.55" class="words"><pt-anim class="" opacity-start="1" opacity-hold="1" opacity-end="0" in-range="contain 0.938% contain 5.312%" out-range="contain 7.187% contain 11.562%"><img class="logo" src="img/young-unknowns.png" alt="Young Unknowns"></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.75" align-y="0.8" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 7.187% contain 11.562%" out-range="contain 13.438% contain 17.812%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"><span>Your shoulder blade is a projection</span>
+      <span>that conforms to the socket of my eye.</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.35" align-y="0.6" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 13.438% contain 17.812%" out-range="contain 19.688% contain 24.062%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"><span>I want to touch it,</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.45" align-y="0.8" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 19.688% contain 24.062%" out-range="contain 25.938% contain 30.312%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"> <span>to read the soft curls of your back hair </span>
+<span>with my fingers cupped like ears.</span>
+     <span>To find the never-uttered password</span>
+    <span>which opens the cave of your self.</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.85" align-y="0.75" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 25.938% contain 30.312%" out-range="contain 32.188% contain 36.562%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"><span>But you do not resonate</span>
+<span>to such strumming</span>
+
+            <span>and the damp air</span>
+                <span>trembles, waiting.</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.65" align-y="0.65" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 32.188% contain 36.562%" out-range="contain 38.438% contain 42.812%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"><span>How do I say what I can’t say?</span>
+                 <span>I am leaving you—</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.8" align-y="0.5" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 38.438% contain 42.812%" out-range="contain 44.688% contain 49.062%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"><span>This park bench bites my thighs</span>
+        <span>like a church pew, I am leaving you—</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.8" align-y="0.6" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 44.688% contain 49.062%" out-range="contain 50.938% contain 55.312%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0">       <span>the street lights tremble like spiderwebs </span>
+<span>in a storm. I am leaving you— The earth</span>
+    <span>has opened its chest and I am falling</span>
+<span>toward the glow of its heart.</span>
+
+             <span>There is just one question:</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.2" align-y="0.2" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 50.938% contain 55.312%" out-range="contain 57.188% contain 61.562%"><pt-text class="stanza stanza--light" lines="watercolor" color="#fff" reveal="none" clip-text="false" leading="0"><span>When you remember the hurricane</span>
+  <span>in which we first said I love you,</span>
+
+             <span>do you think of the storm itself—</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.25" align-y="0.2" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 57.188% contain 61.562%" out-range="contain 63.438% contain 67.812%"><pt-text class="stanza stanza--light" lines="watercolor" color="#fff" reveal="none" clip-text="false" leading="0">        <span>the wind and the chittering </span>
+               <span>window panes; the lightning,</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.3" align-y="0.2" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 63.438% contain 67.812%" out-range="contain 69.688% contain 74.062%"><pt-text class="stanza stanza--light" lines="watercolor" color="#fff" reveal="none" clip-text="false" leading="0"><span>flashbulb blue, which lit</span>
+<span>our naked bodies</span>
+<span>in a single</span>
+        <span>brilliant</span>
+               <span>moment?</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.5" align-y="0.5" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 69.688% contain 74.062%" out-range="contain 75.938% contain 80.312%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"><span>Or do you think of the morning after:</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.3" align-y="0.8" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 75.938% contain 80.312%" out-range="contain 82.188% contain 86.562%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"><span>wet gurgling from the busted skylight</span>
+      <span>and cold beans for breakfast.</span>
+  </pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.5" align-y="0.36" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 82.188% contain 86.562%" out-range="contain 88.438% contain 92.812%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"><span>Windows, shy as us,</span>
+      <span>facing the cloudy dawn</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned align-x="0.5" align-y="0.5" class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="0" in-range="contain 88.438% contain 92.812%" out-range="contain 94.688% contain 99.062%"><pt-text class="stanza" lines="watercolor" color="rgb(8, 0, 57)" reveal="none" clip-text="false" leading="0"><span>in cloaks of maple leaves, red and gold.</span></pt-text></pt-anim></pt-layer>
+<pt-layer pinned class="words"><pt-anim class="" opacity-start="0" opacity-hold="1" opacity-end="1" in-range="contain 94.688% contain 99.062%" out-range="contain 100.000% contain 100.000%"><img class="credits" src="img/credits.png" alt="Wall Cloud: a media book by Young Unknowns. Poem, music, images."></pt-anim></pt-layer>
+      </pt-section>
+    </main>
+
+    <div class="bar">
+      <button type="button" class="song" aria-pressed="false">♪ Play the song</button>
+      <span class="hint">scroll to turn the pages ↓</span>
+      <span class="page" aria-live="off">1/17</span>
+    </div>
+    <audio class="track" src="song.mp3" preload="none"></audio>
+
+    <script src="../../dist/portamento.js"></script>
+    <script type="module" src="../../src/text.js"></script>
+    <script>
+      portamento.initScrollFallback();
+
+      // a page is a screen of scrolling (100lvh: measured, as browsers' bars come and go)
+      const probe = Object.assign(document.createElement("div"), { style: "position:absolute;height:100lvh;visibility:hidden" });
+      document.body.append(probe);
+      const pageHeight = () => probe.offsetHeight || innerHeight;
+      const pages = 17;
+      const current = () => Math.min(pages, Math.max(1, Math.round(scrollY / pageHeight()) + 1));
+
+      // where you are, as the original's page number
+      const number = document.querySelector(".page");
+      let frame = 0;
+      addEventListener("scroll", () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          // (only when it changes: writing it lays the page out again)
+          const text = `${current()}/${pages}`;
+          if (number.textContent !== text) number.textContent = text;
+          document.body.classList.toggle("scrolled", scrollY > 10);
+        });
+      }, { passive: true });
+
+      // the arrow keys still turn a page, as they did
+      addEventListener("keydown", (e) => {
+        if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        scrollTo({ top: (current() - 1 + step) * pageHeight(), behavior: reduced ? "auto" : "smooth" });
+      });
+
+      // the song: browsers only start sound on a click or key, not a scroll
+      const track = document.querySelector(".track");
+      const song = document.querySelector(".song");
+      song.addEventListener("click", () => (track.paused ? track.play() : track.pause()));
+      track.addEventListener("play", () => { song.textContent = "❚❚ Pause the song"; song.setAttribute("aria-pressed", "true"); });
+      track.addEventListener("pause", () => { song.textContent = "♪ Play the song"; song.setAttribute("aria-pressed", "false"); });
+    </script>
+  </body>
+</html>

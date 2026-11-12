@@ -68,6 +68,16 @@ now ported to portamento, each with a phone layout:
   `--pt-in-view` with no script, the art it blended in a canvas is
   unblended once into transparent images, and on phones its collages
   stack (`stack-below`).
+- `demo/wallcloud/`: Wall Cloud (Young Unknowns, 2013), a "media book"
+  setting the song "I Want to Lose" to a poem and still images, once
+  clicked through a page at a time, now scrolled. One section seventeen
+  screens tall: every picture and stanza a pinned layer on its timeline,
+  so the scroll turns the page, gliding, following the hand. Pictures
+  slide in from the right as they did, the poem fades in on Wall Cloud's
+  own watercolor strokes, its animations are filmstrips (the glitch
+  shuffled), and the arrow keys still turn a page. `build.py` writes it,
+  reading the poem from the original; checked page by page against the
+  original, running.
 
 `demo/swarm/` is a stress test: 250 shapes, each drifting, spinning,
 scaling, fading and (half of them) blurring or shifting colour its own way,
