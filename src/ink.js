@@ -14,9 +14,10 @@ const NS = "http://www.w3.org/2000/svg";
 let defs = null;
 const made = new Map(); // key → filter id
 
-// How strong at this size: the roughness grows with the type, but more
-// slowly than it, so a headline isn't blotted and small text stays legible.
-const scaled = (px, strength) => Math.max(0.35, Math.sqrt(px / 18)) * strength;
+// How strong at this size: in step with the type, so the roughness is the
+// same share of a letter at any size (a headline's as rough as it looks
+// printed; body text barely, and stays easy to read).
+const scaled = (px, strength) => Math.max(0.2, px / 36) * strength;
 
 /**
  * A CSS filter value that prints text set at `fontSize` px, made once per
