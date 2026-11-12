@@ -1,12 +1,15 @@
-// Custom elements: <pt-section>, <pt-group>, <pt-row>, <pt-layer>, <pt-anim>. Docs: README.md.
+// Custom elements: <pt-section>, <pt-group>, <pt-row>, <pt-layer>, <pt-anim>,
+// <pt-filmstrip>. Docs: README.md.
 import {
   ANIM_KEYS, GROUP_KEYS, LAYER_ANIM_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS,
   toVars,
 } from "./props.js";
+import { FILMSTRIP_KEYS, filmstrip } from "./filmstrip.js";
 
 const LAYER_ALL_KEYS = [...LAYER_KEYS, ...LAYER_ANIM_KEYS];
 
 export { defineWidths } from "./props.js";
+export { filmstrip, FILMSTRIP_KEYS } from "./filmstrip.js";
 
 const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
@@ -186,7 +189,29 @@ export function defineElements() {
     static observedAttributes = observing(ANIM_KEYS);
   }
 
+  // a filmstrip: its own setup (the image, its frame shape, pausing off screen)
+  class PtFilmstrip extends HTMLElement {
+    static observedAttributes = observing(FILMSTRIP_KEYS);
+    #film = null;
+    options() {
+      const o = {};
+      for (const [attr, key] of attrMap(FILMSTRIP_KEYS)) if (this.hasAttribute(attr)) o[key] = this.getAttribute(attr);
+      return o;
+    }
+    connectedCallback() {
+      this.#film = filmstrip(this, this.options());
+    }
+    attributeChangedCallback() {
+      this.#film?.update(this.options());
+    }
+    disconnectedCallback() {
+      this.#film?.destroy();
+      this.#film = null;
+    }
+  }
+
   for (const [name, ctor] of [
+    ["pt-filmstrip", PtFilmstrip],
     ["pt-section", PtSection],
     ["pt-group", PtGroup],
     ["pt-row", PtRow],

@@ -899,3 +899,87 @@ pt-section {
     --pt-page-progress: 1;
   }
 }
+
+/*
+ * Filmstrips: a short animation from one image, its frames stacked top to
+ * bottom, played like film: <pt-filmstrip src="train.jpg" frames="7" fps="10">,
+ * or .pt-filmstrip with its custom properties. Docs: README.md (Filmstrips).
+ *
+ *   --pt-src     the image, as url(…) (the element sets it from src)
+ *   --pt-frames  how many frames are in it (1)
+ *   --pt-fps     frames a second (10)
+ *   --pt-ratio   one frame's width ÷ height (the element works it out)
+ *   fit="cover"  fills the element (sized by you, or its positioned parent),
+ *                cropped around --pt-focus-x / --pt-focus-y (0 to 1, 0.5)
+ *   scrub        the frames follow the scroll instead of the clock:
+ *                --pt-scrub-range (cover), --pt-scrub-timeline (its own pass
+ *                through the screen; --pt-group in a pinned layer),
+ *                --pt-loops (1) times across it
+ *   --pt-still   the frame shown with reduced motion (0, the first)
+ *
+ * The frames are a background on ::before, stepped through by an animation,
+ * so cover can crop them as object-fit does. The element pauses while off
+ * the screen (data-pt-paused); without its script it just plays.
+ */
+
+:is(.pt-filmstrip, pt-filmstrip) {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--pt-ratio, auto);
+}
+
+:is(.pt-filmstrip, pt-filmstrip)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pt-src, none) 0 0 / 100% calc(var(--pt-frames, 1) * 100%) no-repeat;
+  /* N frames, each 1/N of the run: jump-none starts on the first and ends on the last */
+  animation: pt-filmstrip calc(var(--pt-frames, 1) / var(--pt-fps, 10) * 1s) steps(var(--pt-frames, 1), jump-none) infinite;
+}
+
+@keyframes pt-filmstrip {
+  from { background-position-y: 0%; }
+  to { background-position-y: 100%; }
+}
+
+/* off the screen: still */
+:is(.pt-filmstrip, pt-filmstrip)[data-pt-paused]::before {
+  animation-play-state: paused;
+}
+
+/* cover: fills the element, the frame cropped around the focus point */
+:is(.pt-filmstrip--cover, pt-filmstrip[fit="cover"]) {
+  aspect-ratio: auto;
+  container-type: size;
+}
+:is(.pt-filmstrip--cover, pt-filmstrip[fit="cover"])::before {
+  inset: auto;
+  left: calc(var(--pt-focus-x, 0.5) * 100%);
+  top: calc(var(--pt-focus-y, 0.5) * 100%);
+  width: max(100cqw, 100cqh * var(--pt-ratio, 1));
+  aspect-ratio: var(--pt-ratio, 1);
+  translate: calc(var(--pt-focus-x, 0.5) * -100%) calc(var(--pt-focus-y, 0.5) * -100%);
+}
+
+/* scrub: the scroll plays it, by the element's own pass through the screen
+   (a named timeline, since the frames are on its ::before), or another's */
+@supports (animation-timeline: view()) {
+  :is(.pt-filmstrip--scrub, pt-filmstrip[scrub]:not([scrub="false"])) {
+    view-timeline: --pt-filmstrip;
+  }
+  :is(.pt-filmstrip--scrub, pt-filmstrip[scrub]:not([scrub="false"]))::before {
+    animation-duration: auto;
+    animation-iteration-count: var(--pt-loops, 1);
+    animation-timeline: var(--pt-scrub-timeline, --pt-filmstrip);
+    animation-range: var(--pt-scrub-range, cover);
+    animation-fill-mode: both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.pt-filmstrip, pt-filmstrip)::before {
+    animation: none;
+    background-position-y: calc(var(--pt-still, 0) / max(1, var(--pt-frames, 1) - 1) * 100%);
+  }
+}

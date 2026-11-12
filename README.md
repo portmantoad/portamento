@@ -197,6 +197,7 @@ feature: [`minHeight` and `height`](#2-sections-and-layers),
 | `portamento/layout.css` | layers, rows, screen widths, overlap, pinning, blend modes | overlap layers need a positioned parent (`.pt-group` from `section.css`, or your own `position: relative`); pinned layers need `section.css` |
 | `portamento/anim.css` | `.pt-anim` and `<pt-anim>` | nothing |
 | `portamento/section.css` | groups, sections, in-view fades, `.pt-fade` | nothing |
+| `portamento/filmstrip.css` | filmstrips | nothing (the element pauses them off screen) |
 
 Pinned layers need `section.css` twice over: for their fade, and for the
 section's `--pt-group` timeline that animations inside them run on.
@@ -711,6 +712,36 @@ blends with what's behind it *inside its stacking context*, and pinned
 layers and `.pt-anim` elements that move, scale, rotate, filter or fade
 each create one. To blend a whole pinned layer with the page, put the blend
 on the layer, not on its child.
+
+### Filmstrips
+
+A filmstrip is a short animation from one image: its frames stacked top to
+bottom, played like film, as Wall Cloud's train and snowfall were. No video,
+no GIF: one JPEG and a CSS animation stepping through it.
+
+```html
+<pt-filmstrip src="train-strip.jpg" frames="7" fps="10"></pt-filmstrip>
+<pt-filmstrip src="snowfall-strip.jpg" frames="5" fit="cover" focus-x=".3"></pt-filmstrip>
+<pt-filmstrip src="train-strip.jpg" frames="7" scrub loops="3"></pt-filmstrip>
+```
+
+- `frames` (how many the image holds) and `fps` (10). The frame's shape
+  comes from the image (its width ÷ its height ÷ `frames`), or `ratio`.
+- By default it's as wide as you make it and as tall as a frame. `fit="cover"`
+  fills the element instead (give it a size, or `position: absolute; inset:
+  0` in a positioned parent), cropped around `focus-x` / `focus-y` (0 to
+  1), as `object-fit: cover` and `object-position` would.
+- It pauses while it's off the screen, and with reduced motion it shows one
+  frame (`still`, the first).
+- `scrub` plays it with the scroll instead of the clock: its frames follow
+  its own pass through the screen (`scrub-range`, `cover`), `loops` times.
+  In a pinned layer, give it `scrub-timeline="--pt-group"`.
+
+Without the script, `.pt-filmstrip` with `--pt-src: url(…)`, `--pt-frames`,
+`--pt-fps` and `--pt-ratio` plays the same (`.pt-filmstrip--cover`,
+`.pt-filmstrip--scrub`), just without pausing off screen. In Svelte,
+`<Filmstrip src frames>` or `use:filmstrip`; in React, `<Filmstrip>`;
+`filmstrip(element, options)` from `portamento/elements` does it by hand.
 
 ### Reduced motion
 

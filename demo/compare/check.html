@@ -690,6 +690,45 @@
           got.map(([map, , detail]) => `${map} → ${detail}`).join("; "));
       }
 
+      // filmstrips: a sprite of frames, stepped through at its frame rate;
+      // its frame shape from the image; cover cropping; paused off screen;
+      // scrub on the scroll
+      {
+        const N = 5, S = 40;
+        const sprite = Object.assign(document.createElement("canvas"), { width: S, height: S * N });
+        const sg = sprite.getContext("2d");
+        for (let i = 0; i < N; i++) { sg.fillStyle = `hsl(${i * 70} 80% 50%)`; sg.fillRect(0, i * S, S, S); }
+        const src = sprite.toDataURL();
+        const box = document.createElement("div");
+        box.innerHTML = `<pt-filmstrip id="fs-play" frames="${N}" fps="10" style="width:80px"></pt-filmstrip>
+          <div style="position:relative;width:300px;height:100px"><pt-filmstrip id="fs-cover" frames="${N}" fit="cover" style="position:absolute;inset:0"></pt-filmstrip></div>
+          <div style="height:300vh"></div><pt-filmstrip id="fs-far" frames="${N}" style="width:40px"></pt-filmstrip>
+          <pt-filmstrip id="fs-scrub" frames="${N}" scrub loops="2" style="width:40px"></pt-filmstrip>`;
+        document.body.append(box);
+        for (const el of box.querySelectorAll("pt-filmstrip")) el.setAttribute("src", src);
+        const fs = (id) => document.getElementById(id);
+        for (let i = 0; i < 40 && !fs("fs-play").style.getPropertyValue("--pt-ratio"); i++) await sleep(25);
+        const seen = new Set();
+        for (let i = 0; i < 14; i++) { seen.add(getComputedStyle(fs("fs-play"), "::before").backgroundPositionY); await sleep(50); }
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        check("filmstrip: steps through its frames at its rate, its frame shape from the image",
+          fs("fs-play").style.getPropertyValue("--pt-ratio") === "1" && fs("fs-play").offsetHeight === 80 &&
+            (reduced ? seen.size === 1 : seen.size >= 4 && [...seen].every((v) => ["0%", "25%", "50%", "75%", "100%"].includes(v))),
+          `ratio ${fs("fs-play").style.getPropertyValue("--pt-ratio")}, ${fs("fs-play").offsetHeight}px tall, frames seen ${[...seen].join(" ")}`);
+        const cover = getComputedStyle(fs("fs-cover"), "::before");
+        check("filmstrip: cover fills its box, cropping the frame",
+          Math.round(parseFloat(cover.width)) === 300 && Math.round(parseFloat(cover.height)) === 300, `frame ${cover.width} × ${cover.height} in 300 × 100`);
+        await sleep(100);
+        const far = fs("fs-far");
+        check("filmstrip: paused off the screen", far.hasAttribute("data-pt-paused") && getComputedStyle(far, "::before").animationPlayState === "paused",
+          `paused ${far.hasAttribute("data-pt-paused")}, ${getComputedStyle(far, "::before").animationPlayState}`);
+        const timeline = getComputedStyle(fs("fs-scrub"), "::before").animationTimeline;
+        check("filmstrip: scrub plays it on its own pass through the screen",
+          !CSS.supports("animation-timeline: view()") || (timeline === "--pt-filmstrip" && getComputedStyle(fs("fs-scrub"), "::before").animationIterationCount === "2"),
+          `timeline ${timeline}`);
+        box.remove();
+      }
+
       const passed = checks.filter((c) => c.ok).length;
       document.getElementById("status").innerHTML =
         `<b class="${passed === checks.length ? "pass" : "fail"}">${passed}/${checks.length} checks passed</b>`;

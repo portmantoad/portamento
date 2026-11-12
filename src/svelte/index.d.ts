@@ -2,6 +2,7 @@ import { SvelteComponent } from "svelte";
 import type { Action } from "svelte/action";
 import type { HTMLAttributes } from "svelte/elements";
 import type { TextOptions } from "../text.js";
+import type { FilmstripOptions } from "../filmstrip.js";
 import type {
   AnimOptions,
   GroupOptions,
@@ -105,3 +106,15 @@ export class Text extends SvelteComponent<TextProps> {}
 /** use:text={{ size: "lg", lines: "pen" }}: what <Text> does, on any element. */
 export const text: Action<HTMLElement, TextOptions | undefined>;
 export type { TextOptions };
+
+/** A short animation from one image of stacked frames (see <pt-filmstrip>). */
+export type FilmstripProps = FilmstripOptions &
+  Omit<HTMLAttributes<HTMLElement>, keyof FilmstripOptions | "class" | "style"> & {
+    as?: keyof HTMLElementTagNameMap;
+    class?: string;
+    style?: string;
+  };
+export class Filmstrip extends SvelteComponent<FilmstripProps> {}
+/** use:filmstrip={{ src, frames: 7 }}: what <Filmstrip> does, on any element. */
+export const filmstrip: Action<HTMLElement, FilmstripOptions | undefined>;
+export type { FilmstripOptions };

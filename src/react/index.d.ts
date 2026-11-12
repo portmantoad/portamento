@@ -1,5 +1,6 @@
 import type { CSSProperties, ElementType, HTMLAttributes, ReactElement, ReactNode } from "react";
 import type { TextOptions } from "../text.js";
+import type { FilmstripOptions } from "../filmstrip.js";
 import type {
   AnimOptions,
   GroupOptions,
@@ -103,3 +104,11 @@ export type TextProps = TextOptions &
   };
 export function Text(props: TextProps): ReactElement;
 export type { TextOptions };
+
+/** A short animation from one image of stacked frames (see <pt-filmstrip>). */
+export type FilmstripProps = FilmstripOptions &
+  Omit<HTMLAttributes<HTMLElement>, keyof FilmstripOptions | "children"> & {
+    as?: ElementType;
+  };
+export function Filmstrip(props: FilmstripProps): ReactElement;
+export type { FilmstripOptions };

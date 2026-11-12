@@ -8,7 +8,8 @@ import { showMarkers } from "portamento/markers";
 import { imageStrokes, packStrokes, strokeText, type Stroke } from "portamento/strokes";
 import { inkFilter, text, TEXT_KEYS } from "portamento/text";
 import { Text } from "portamento/react";
-import { defineWidths as defineElementWidths } from "portamento/elements";
+import { defineWidths as defineElementWidths, filmstrip } from "portamento/elements";
+import { Filmstrip } from "portamento/react";
 
 defineWidths({ phone: 700 });
 defineElementWidths({ tablet: 1000 });
@@ -120,3 +121,12 @@ const stopped = strokeText(document.body, { strokes: painted, before: async () =
 const settledP: Promise<void> = stopped.ready;
 const reactText = <Text as="p" size="lg" lines="watercolor" color="#fd0" className="poem">a line</Text>;
 export { ptText, keys, settledP, reactText };
+
+const film = filmstrip(document.body, { src: "train.jpg", frames: 7, fps: 12, fit: "cover", focusX: 0.3 });
+film.update({ src: "train.jpg", frames: 7, scrub: true, loops: 3 });
+film.destroy();
+// @ts-expect-error fit is contain or cover
+filmstrip(document.body, { fit: "fill" });
+const reactFilm = <Filmstrip src="train.jpg" frames={7} fps={10} className="train" />;
+const filmEl: HTMLElement = document.createElement("pt-filmstrip");
+export { reactFilm, filmEl };
