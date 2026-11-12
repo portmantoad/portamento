@@ -190,7 +190,7 @@ feature: [`minHeight` and `height`](#2-sections-and-layers),
 
 ### Loading only part of the CSS
 
-`portamento` is all three files; each is also exported on its own:
+`portamento` is all four files; each is also exported on its own:
 
 | File | Gives you | Needs |
 | --- | --- | --- |
