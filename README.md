@@ -59,6 +59,15 @@ now ported to portamento, each with a phone layout:
   is a group of overlap layers (`build.py` writes them from a table, with
   a phone arrangement as width maps), and the motion is scroll-driven CSS
   matched to Rellax's formula.
+- `demo/paris/`: the Paris chapter of Poison Cookie (Bearded Ladies
+  Cabaret, 2020), a scrapbook of postcards holding videos, torn posters
+  and curtained interviews, first built in Gatsby on a 3D-perspective
+  scroll box. Each of its ~40 sections is a `<pt-section>` (`build.py`
+  writes them): its perspective depths become `parallax` that keeps each
+  layer's relative depth, the curtains open from the section's
+  `--pt-in-view` with no script, the art it blended in a canvas is
+  unblended once into transparent images, and on phones its collages
+  stack (`stack-below`).
 
 `demo/swarm/` is a stress test: 250 shapes, each drifting, spinning,
 scaling, fading and (half of them) blurring or shifting colour its own way,
