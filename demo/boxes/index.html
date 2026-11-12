@@ -58,17 +58,21 @@
           <option>dry-marker</option><option>crayon</option><option>felt-pen</option>
           <option>marker</option><option>watercolor</option><option>pen</option>
         </select></label>
-        <label data-for="paper">paper <select id="paper">
+        <label data-for="paper">box-paper <select id="paper">
           <option>white</option><option>cream</option><option>newsprint</option><option>kraft</option>
           <option>washi</option><option>watercolor</option><option>recycled</option><option>black</option>
         </select></label>
-        <label data-for="paper">edge <select id="edge"><option>torn</option><option>cut</option></select></label>
+        <label data-for="paper">box-edge <select id="edge"><option>torn</option><option>cut</option></select></label>
         <label data-for="brush">scribble <select id="scribble">
           <option>auto</option><option>stacked</option><option>along</option><option>zigzag</option>
           <option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
         </select></label>
         <label data-for="brush">coverage <input type="range" id="coverage" min="0.3" max="1" step="0.01" value="0.92" /></label>
-        <label>color <input type="checkbox" id="tint" /> <input type="color" id="color" value="#f4d03f" /></label>
+        <label>box-color <input type="checkbox" id="tint" /> <input type="color" id="color" value="#f4d03f" /></label>
+        <label>lines <select id="lines">
+          <option value="">none</option><option>paper</option><option>tape</option><option>marker</option><option>pen</option><option>dry-marker</option>
+        </select></label>
+        <label data-for="lines">lines-color <input type="checkbox" id="linesTint" /> <input type="color" id="linesColor" value="#f2efe8" /></label>
         <label>pad <select id="pad">
           <option>sm</option><option selected>base</option><option>lg</option><option>xl</option><option>2xl</option>
         </select></label>
@@ -139,10 +143,16 @@
       </div>
 
       <h2>Boxes and lines together</h2>
-      <p class="note">A box behind the passage and a strip behind each line on top of it.</p>
+      <p class="note">
+        A box behind the passage and a strip behind each line on top of it. <code>color</code>, <code>paper</code> and
+        <code>edge</code> go to both; <code>box-color</code>, <code>lines-color</code> (and <code>box-paper</code>,
+        <code>lines-paper</code>, <code>box-edge</code>, <code>lines-edge</code>) set one alone.
+      </p>
       <div class="grid">
-        <figure><pt-text box="paper" paper="kraft" lines="paper" pad="lg" reveal="none">Torn strips<br />on a kraft sheet</pt-text><figcaption>box="paper" paper="kraft" lines="paper"</figcaption></figure>
-        <figure><pt-text box="tape" lines="marker" color="#f4d03f" pad="lg" reveal="none">marker lines<br />over tape</pt-text><figcaption>box="tape" lines="marker" color="#f4d03f"</figcaption></figure>
+        <figure><pt-text box="paper" box-paper="kraft" lines="paper" pad="lg" reveal="none">White strips<br />on a kraft sheet</pt-text><figcaption>box="paper" box-paper="kraft" lines="paper"</figcaption></figure>
+        <figure><pt-text box="paper" paper="newsprint" lines="paper" pad="lg" reveal="none">Newsprint strips<br />on newsprint</pt-text><figcaption>box="paper" lines="paper" paper="newsprint"</figcaption></figure>
+        <figure><pt-text box="tape" lines="marker" lines-color="#f4d03f" pad="lg" reveal="none">marker lines<br />over tape</pt-text><figcaption>box="tape" lines="marker" lines-color="#f4d03f"</figcaption></figure>
+        <figure><pt-text box="dry-marker" box-color="#e8b4b8" lines="paper" pad="lg" reveal="none">paper strips<br />on a pink marker box</pt-text><figcaption>box box-color="#e8b4b8" lines="paper"</figcaption></figure>
       </div>
 
       <h2>As they come into view</h2>
@@ -170,7 +180,7 @@
       import "../../src/text.js";
 
       const play = document.getElementById("play");
-      const ids = ["box", "paper", "edge", "scribble", "coverage", "tint", "color", "pad", "size", "reveal", "seed"];
+      const ids = ["box", "paper", "edge", "scribble", "coverage", "tint", "color", "lines", "linesTint", "linesColor", "pad", "size", "reveal", "seed"];
       const c = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
       const brushes = ["dry-marker", "crayon", "felt-pen"];
 
@@ -179,17 +189,19 @@
         const box = c.box.value;
         const isPaper = box === "paper";
         const isBrush = brushes.includes(box);
-        for (const label of document.querySelectorAll("[data-for]")) {
-          label.style.display = (label.dataset.for === "paper" ? isPaper : isBrush) ? "" : "none";
-        }
+        const lines = c.lines.value;
+        const shown = { paper: isPaper, brush: isBrush, lines: !!lines };
+        for (const label of document.querySelectorAll("[data-for]")) label.style.display = shown[label.dataset.for] ? "" : "none";
         const attrs = {
           box,
-          paper: isPaper ? c.paper.value : null,
-          edge: isPaper && c.edge.value !== "torn" ? c.edge.value : null,
+          "box-paper": isPaper ? c.paper.value : null,
+          "box-edge": isPaper && c.edge.value !== "torn" ? c.edge.value : null,
           scribble: isBrush ? c.scribble.value : null,
           coverage: isBrush ? c.coverage.value : null,
           // brushes need a colour (white otherwise); tape and paper keep their own unless you say
-          color: c.tint.checked || isBrush ? c.color.value : null,
+          "box-color": c.tint.checked || isBrush ? c.color.value : null,
+          lines: lines || null,
+          "lines-color": lines && (c.linesTint.checked || ["marker", "pen", "dry-marker"].includes(lines)) ? c.linesColor.value : null,
           pad: c.pad.value,
           size: c.size.value,
           reveal: c.reveal.value,
@@ -198,7 +210,7 @@
         for (const [name, value] of Object.entries(attrs)) {
           value == null ? play.removeAttribute(name) : play.setAttribute(name, value);
         }
-        play.style.color = isPaper && c.paper.value === "black" && !c.tint.checked ? "#eee" : "";
+        play.style.color = isPaper && c.paper.value === "black" && !c.tint.checked && !lines ? "#eee" : "";
         document.getElementById("code").textContent =
           "<pt-text " + Object.entries(attrs).filter(([, v]) => v != null).map(([k, v]) => `${k}="${v}"`).join(" ") + ">…</pt-text>";
       }

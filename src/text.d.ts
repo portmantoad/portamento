@@ -33,6 +33,14 @@ export interface TextOptions {
   paper?: "white" | "cream" | "newsprint" | "kraft" | "washi" | "watercolor" | "recycled" | "black";
   /** How the paper's edges were made: torn (the default) or cut with scissors. */
   edge?: "cut" | "torn";
+  /** The lines' own colour, paper and edge, over `color`, `paper` and `edge` (which go to both). */
+  linesColor?: string;
+  linesPaper?: TextOptions["paper"];
+  linesEdge?: TextOptions["edge"];
+  /** The box's own colour, paper and edge, likewise. */
+  boxColor?: string;
+  boxPaper?: TextOptions["paper"];
+  boxEdge?: TextOptions["edge"];
   /** Image strokes: URLs, as a list or space-separated. */
   images?: string | string[];
   /** Which brush in a .brushset (by name); the first if not given. */

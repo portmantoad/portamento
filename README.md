@@ -1036,6 +1036,11 @@ script tag.
   spacing scale (`base`, 1rem, unless you say). Each box is painted to fit
   its element once it comes within a screen of view, stretches while the
   page is resized, and is painted again to fit when the resize stops.
+  With both a box and lines, `color`, `paper` and `edge` go to both;
+  `box-color`, `box-paper`, `box-edge` and `lines-color`, `lines-paper`,
+  `lines-edge` set one alone (white paper strips on a kraft sheet:
+  `box="paper" box-paper="kraft" lines="paper"`). `demo/boxes/` shows every
+  kind, with a playground.
 
 ```html
 <pt-text size="base" box="crayon" color="#f4d03f" pad="sm">

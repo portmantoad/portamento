@@ -23,7 +23,11 @@ const SPACES = {
 // The options that change which strokes a set holds (the rest change how
 // they're laid on the text).
 const LOOK_KEYS = ["images", "pick", "paper", "edge", "color", "brushSize", "scribble", "coverage", "seed"];
-const SET_KEYS = ["lines", "box", ...LOOK_KEYS];
+// what the lines and the box may each have their own of (lines-color,
+// box-paper): unless said, both use the shared one (color, paper)
+const OWN_KEYS = ["color", "paper", "edge"];
+const own = (kind, key) => kind + key[0].toUpperCase() + key.slice(1);
+const SET_KEYS = ["lines", "box", ...LOOK_KEYS, ...["lines", "box"].flatMap((kind) => OWN_KEYS.map((key) => own(kind, key)))];
 const LAY_KEYS = ["reveal", "pieces", "stagger", "grid", "padX", "padY", "clipText", "avoid"];
 
 /** Every option `text()` and `<pt-text>` take, as options (attributes are kebab-case). */
@@ -37,7 +41,9 @@ const sets = new Map();
 const users = new Map(); // set key → Set of { element, strokes() }
 
 // The set for `lines` or `box`: what it is, by its source and look.
-function setOf(kind, o) {
+function setOf(kind, shared) {
+  const o = { ...shared };
+  for (const key of OWN_KEYS) o[key] = shared[own(kind, key)] ?? shared[key];
   const key = JSON.stringify([kind, o[kind], ...LOOK_KEYS.map((k) => o[k] ?? null)]);
   if (!sets.has(key)) sets.set(key, makeSet(kind, o));
   return { key, strokes: sets.get(key) };

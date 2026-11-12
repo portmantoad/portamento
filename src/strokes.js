@@ -487,18 +487,23 @@ function scribblePath(width, height, pen, style, across = pen, unit = height) {
         const bursts = Math.max(1, Math.round((x1 - x0) / reach));
         const span = (x1 - x0) / bursts;
         let rightward = rand() < 0.8; // most hands start at the left
+        // the hand keeps about the same rhythm from burst to burst, so one
+        // stretch isn't packed and the next gappy
+        const spacing = across * (0.55 + rand() * 0.15);
         for (let k = 0; k < bursts; k++) {
           const from = x0 + span * k - (k ? span * (0.1 + rand() * 0.15) : 0);
           const to = x0 + span * (k + 1);
-          const rows = Math.max(2, Math.round(band / (across * (0.55 + rand() * 0.3))) + 1);
+          const rows = Math.max(2, Math.round(band / (spacing * (0.95 + rand() * 0.1))) + 1);
           const gap = band / (rows - 1);
           const downward = rand() < 0.6;
           const slant = (rand() - 0.5) * gap * 1.6;
+          // rows in a burst bow together, as a wrist swinging the same arc does
+          const swing = (rand() - 0.5) * gap * 1.4;
           const burst = [];
           for (let i = 0; i < rows; i++) {
             // rows unevenly spaced, bowed, drifting enough now and then to cross
-            const base = clamp((downward ? top + i * gap : bottom - i * gap) + (rand() - 0.5) * gap * 0.7, top, bottom);
-            const bow = (rand() - 0.5) * gap * 1.4;
+            const base = clamp((downward ? top + i * gap : bottom - i * gap) + (rand() - 0.5) * gap * 0.5, top, bottom);
+            const bow = swing * (0.6 + rand() * 0.8);
             const drift = wobble(rand);
             // where one burst hands over to the next, each row ends and starts
             // somewhere different, so the joins don't line up into a seam
@@ -1082,11 +1087,14 @@ export function strokeText(
     if (copy) {
       // the copy shows through a window just its own line tall, so the lines
       // above and below (shifted, if indented) don't show
-      const { band } = state.get(line);
-      Object.assign(copy.parentNode.style, { top: `${band[0] - box.y}px`, height: `${band[1] - band[0]}px` });
+      // (a box, sized in %, may have moved with its element since it was
+      // laid: measured from where it is now, its window the whole element)
+      const [x, y] = asBox ? [line.offsetLeft, line.offsetTop] : [box.x, box.y];
+      const band = asBox ? [-1, element.clientHeight + 1] : state.get(line).band;
+      Object.assign(copy.parentNode.style, { top: `${band[0] - y}px`, height: `${band[1] - band[0]}px` });
       const cs = getComputedStyle(element);
       Object.assign(copy.style, {
-        left: `${parseFloat(cs.paddingLeft) - (box.x - state.get(line).indent)}px`,
+        left: `${parseFloat(cs.paddingLeft) - (x - state.get(line).indent)}px`,
         top: `${parseFloat(cs.paddingTop) - band[0]}px`,
         width: `${element.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)}px`,
       });
@@ -1295,8 +1303,12 @@ export function strokeText(
   const observer = new ResizeObserver(() => {
     cancelAnimationFrame(frame);
     clearTimeout(settle);
-    if (asBox && chosen !== null && layer.children.length) settle = setTimeout(() => (frame = requestAnimationFrame(draw)), 250);
-    else frame = requestAnimationFrame(draw);
+    if (asBox && chosen !== null && layer.children.length) {
+      // the text moves at once (its padding may be what changed); the box
+      // follows when it's painted again
+      for (const line of layer.children) if (state.has(line)) place(line);
+      settle = setTimeout(() => (frame = requestAnimationFrame(draw)), 250);
+    } else frame = requestAnimationFrame(draw);
   });
   observer.observe(element);
   document.fonts?.ready.then(() => requestAnimationFrame(draw));
