@@ -22,6 +22,12 @@ export interface FilmstripOptions {
   scrubRange?: string;
   /** With scrub, the timeline (its own pass through the screen; `--pt-group` in a pinned layer). */
   scrubTimeline?: string;
+  /**
+   * The frames in a new order each time round, each once a round and never
+   * twice in a row (1 2 3 4 5, 2 4 1 3 5, 4 2 …): on, or a seed for a
+   * different order.
+   */
+  shuffle?: boolean | number | string;
   /** The frame shown with reduced motion (0, the first). */
   still?: number | string;
 }

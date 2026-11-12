@@ -703,7 +703,8 @@
         box.innerHTML = `<pt-filmstrip id="fs-play" frames="${N}" fps="10" style="width:80px"></pt-filmstrip>
           <div style="position:relative;width:300px;height:100px"><pt-filmstrip id="fs-cover" frames="${N}" fit="cover" style="position:absolute;inset:0"></pt-filmstrip></div>
           <div style="height:300vh"></div><pt-filmstrip id="fs-far" frames="${N}" style="width:40px"></pt-filmstrip>
-          <pt-filmstrip id="fs-scrub" frames="${N}" scrub loops="2" style="width:40px"></pt-filmstrip>`;
+          <pt-filmstrip id="fs-scrub" frames="${N}" scrub loops="2" style="width:40px"></pt-filmstrip>
+          <pt-filmstrip id="fs-shuffle" frames="${N}" shuffle="3" style="width:40px"></pt-filmstrip>`;
         document.body.append(box);
         for (const el of box.querySelectorAll("pt-filmstrip")) el.setAttribute("src", src);
         const fs = (id) => document.getElementById(id);
@@ -726,6 +727,18 @@
         check("filmstrip: scrub plays it on its own pass through the screen",
           !CSS.supports("animation-timeline: view()") || (timeline === "--pt-filmstrip" && getComputedStyle(fs("fs-scrub"), "::before").animationIterationCount === "2"),
           `timeline ${timeline}`);
+        // shuffled: its own keyframes, every frame once a round, never twice running
+        const sh = getComputedStyle(fs("fs-shuffle"), "::before");
+        const rule = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
+          .find((r) => r.name === sh.animationName);
+        const order = rule ? [...rule.cssRules].slice(0, -1).map((k) => Math.round(parseFloat(k.style.backgroundPositionY) / (100 / (N - 1)))) : [];
+        const rounds = [];
+        for (let i = 0; i + N <= order.length; i += N) rounds.push(order.slice(i, i + N));
+        check("filmstrip: shuffle plays every frame once a round, in a new order, never twice running",
+          !!rule && ["step-end", "steps(1)", "steps(1, end)"].includes(sh.animationTimingFunction) && rounds.length >= 4 &&
+            rounds.every((r) => new Set(r).size === N) && order.every((f, i) => !i || f !== order[i - 1]) &&
+            new Set(rounds.map((r) => r.join(""))).size > 1,
+          `${sh.animationName}: ${rounds.slice(0, 4).map((r) => r.join("")).join(" ")} …`);
         box.remove();
       }
 

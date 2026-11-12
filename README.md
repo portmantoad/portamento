@@ -733,6 +733,10 @@ no GIF: one JPEG and a CSS animation stepping through it.
   1), as `object-fit: cover` and `object-position` would.
 - It pauses while it's off the screen, and with reduced motion it shows one
   frame (`still`, the first).
+- `shuffle` plays the frames in a new order each time round: every frame
+  once a round, never the same one twice running (1 2 3 4 5, 2 4 1 3 5,
+  4 2 …), for things that flicker rather than move. A number seeds a
+  different order.
 - `scrub` plays it with the scroll instead of the clock: its frames follow
   its own pass through the screen (`scrub-range`, `cover`), `loops` times.
   In a pinned layer, give it `scrub-timeline="--pt-group"`.

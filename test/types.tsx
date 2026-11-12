@@ -124,6 +124,8 @@ export { ptText, keys, settledP, reactText };
 
 const film = filmstrip(document.body, { src: "train.jpg", frames: 7, fps: 12, fit: "cover", focusX: 0.3 });
 film.update({ src: "train.jpg", frames: 7, scrub: true, loops: 3 });
+film.update({ src: "snow.jpg", frames: 5, shuffle: true });
+film.update({ src: "snow.jpg", frames: 5, shuffle: 4 });
 film.destroy();
 // @ts-expect-error fit is contain or cover
 filmstrip(document.body, { fit: "fill" });

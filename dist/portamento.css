@@ -916,6 +916,8 @@ pt-section {
  *                through the screen; --pt-group in a pinned layer),
  *                --pt-loops (1) times across it
  *   --pt-still   the frame shown with reduced motion (0, the first)
+ *   shuffle      the frames in a new order each time round, each once a
+ *                round (its script writes that sequence as keyframes)
  *
  * The frames are a background on ::before, stepped through by an animation,
  * so cover can crop them as object-fit does. The element pauses while off
@@ -934,8 +936,12 @@ pt-section {
   position: absolute;
   inset: 0;
   background: var(--pt-src, none) 0 0 / 100% calc(var(--pt-frames, 1) * 100%) no-repeat;
-  /* N frames, each 1/N of the run: jump-none starts on the first and ends on the last */
-  animation: pt-filmstrip calc(var(--pt-frames, 1) / var(--pt-fps, 10) * 1s) steps(var(--pt-frames, 1), jump-none) infinite;
+  /* N frames, each 1/N of the run: jump-none starts on the first and ends on
+     the last. Shuffled, the script's own keyframes, a frame each, held */
+  animation-name: var(--_pt-film-keyframes, pt-filmstrip);
+  animation-duration: calc(var(--_pt-film-length, var(--pt-frames, 1)) / var(--pt-fps, 10) * 1s);
+  animation-timing-function: var(--_pt-film-ease, steps(var(--pt-frames, 1), jump-none));
+  animation-iteration-count: infinite;
 }
 
 @keyframes pt-filmstrip {
