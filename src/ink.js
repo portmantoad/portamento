@@ -14,10 +14,12 @@ const NS = "http://www.w3.org/2000/svg";
 let defs = null;
 const made = new Map(); // key → filter id
 
-// How strong at this size: in step with the type, so the roughness is the
-// same share of a letter at any size (a headline's as rough as it looks
-// printed; body text barely, and stays easy to read).
-const scaled = (px, strength) => Math.max(0.2, px / 36) * strength;
+// How rough at this size. Two parts: roughness at the edges, which is the
+// paper's (about the same in px at any size, so body text shows it too),
+// and the ink spreading and the type moving, which grow with the type (on
+// body text they'd thicken it and blur its shapes). `k` is the type's size
+// against a 36px headline.
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 /**
  * A CSS filter value that prints text set at `fontSize` px, made once per
@@ -39,10 +41,15 @@ export function inkFilter(fontSize, strength = 1) {
       document.body.append(svg);
     }
     const id = `pt-ink-${made.size + 1}`;
-    const k = scaled(size, strength);
-    const blur = (0.5 * k).toFixed(3); // the ink's spread
-    const push = (1.3 * k).toFixed(3); // how far the type is nudged
-    const wave = (0.45 / Math.max(1, k)).toFixed(3); // the nudging's grain: coarser on bigger type
+    const k = size / 36;
+    const blur = (Math.max(0.45, 0.5 * k) * strength).toFixed(3); // how soft the edge is before it's cut: its roughness
+    const push = (Math.max(0.9, 1.3 * k) * strength).toFixed(3); // how far the type is nudged
+    const wave = (0.5 / Math.max(1, k)).toFixed(3); // the nudging's grain: coarser on bigger type
+    const grain = k < 1 ? 1.1 : 0.9; // the paper's grain at the edge
+    const rough = (clamp(0.6 * strength, 0.2, 0.9)).toFixed(3); // how much it roughens the edge
+    // where the edge is cut: at the type's own edge on body text (no thicker),
+    // further out on a headline (the ink spreads)
+    const cut = (-2 + 0.5 * clamp(k - 0.5, 0, 1)).toFixed(3);
     const filter = document.createElementNS(NS, "filter");
     filter.id = id;
     for (const [name, value] of Object.entries({
@@ -52,10 +59,10 @@ export function inkFilter(fontSize, strength = 1) {
       <feTurbulence type="fractalNoise" baseFrequency="${wave}" numOctaves="2" seed="3" result="wave" />
       <feDisplacementMap in="SourceGraphic" in2="wave" scale="${push}" xChannelSelector="R" yChannelSelector="G" result="moved" />
       <feGaussianBlur in="moved" stdDeviation="${blur}" result="soft" />
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="grain" />
+      <feTurbulence type="fractalNoise" baseFrequency="${grain}" numOctaves="1" seed="7" result="grain" />
       <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.33 0.33 0.33 0 0" result="noise" />
-      <feComposite in="soft" in2="noise" operator="arithmetic" k1="0" k2="1" k3="${(0.4 * Math.min(1.5, strength)).toFixed(3)}" k4="-0.2" result="mixed" />
-      <feComponentTransfer in="mixed" result="edge"><feFuncA type="linear" slope="5" intercept="-1.5" /></feComponentTransfer>
+      <feComposite in="soft" in2="noise" operator="arithmetic" k1="0" k2="1" k3="${rough}" k4="${(-rough / 2).toFixed(3)}" result="mixed" />
+      <feComponentTransfer in="mixed" result="edge"><feFuncA type="linear" slope="5" intercept="${cut}" /></feComponentTransfer>
       <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="colour" />
       <feComposite in="colour" in2="edge" operator="in" />`;
     defs.append(filter);

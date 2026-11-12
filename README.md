@@ -1115,9 +1115,11 @@ strokes, tape or paper behind it. Selected text is printed too.
 ```
 
 `ink` is on, or a strength (1; `0.5` lighter, `1.5` heavier). It's an SVG
-filter, made once per text size and strength, its roughness in step with
-the type: the same share of a letter at any size, so a headline looks
-printed and body text only faintly, staying easy to read. On its own it filters the whole element, so put a background on
+filter, made once per text size and strength. The roughness at the edges
+is the paper's, about the same at any size, so body text shows it too;
+the ink spreading and the letters shifting grow with the type, so a
+headline looks pressed into the page while body text keeps its weight and
+stays easy to read. On its own it filters the whole element, so put a background on
 a parent, not on the `<pt-text>` (it warns if you don't). `inkFilter(size,
 strength)` from `portamento/text` gives the CSS `filter` value, for text of
 your own.
