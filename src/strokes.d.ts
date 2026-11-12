@@ -87,6 +87,12 @@ export function strokeText(
     reveal?: "wipe" | "fade" | false;
     /** show the text only where the ink has arrived (true; only while a reveal runs) */
     clipText?: boolean;
+    /**
+     * a CSS filter for the text (such as portamento/text's `inkFilter`), asked
+     * for at each layout: it goes on each line's copy of the text, not on the
+     * strokes, and the lines then always carry copies
+     */
+    ink?: () => string;
   },
 ): (() => void) & {
   /** the strokes each line has now */

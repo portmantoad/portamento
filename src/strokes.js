@@ -139,10 +139,14 @@ const STYLE = `
  * of one per line: `strokes` is then either a set of images, picked by
  * proportion, or a box maker (tapeBoxes(), paperBoxes()) that paints one to
  * fit (`variant` paints a different one at the same size).
+ *
+ * `ink` (a function giving a CSS filter, such as portamento/text's printed
+ * ink) filters each line's copy of the text, and not the strokes: the lines
+ * then always carry copies.
  */
 export function strokeText(
   element,
-  { strokes, padX = "auto", padY = "touch", stagger = 0, grid, avoid = 3, reveal = "wipe", clipText = true, before, box: asBox = false, variant = 0 } = {},
+  { strokes, padX = "auto", padY = "touch", stagger = 0, grid, avoid = 3, reveal = "wipe", clipText = true, before, box: asBox = false, variant = 0, ink } = {},
 ) {
   if (!document.getElementById("pt-strokes-style")) {
     const style = document.createElement("style");
@@ -163,8 +167,9 @@ export function strokeText(
     !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const display = getComputedStyle(element).display;
   // the lines carry copies of the text when the ink uncovers it, or when
-  // they're indented (stagger), which needs no motion
-  const clipping = (running || stagger > 0) && clipText && !(display.startsWith("inline") && display !== "inline-block");
+  // they're indented (stagger), which needs no motion, or when the text is
+  // printed (ink: the filter goes on the copies, not on the strokes)
+  const clipping = (running || stagger > 0 || !!ink) && (clipText || !!ink) && !(display.startsWith("inline") && display !== "inline-block");
 
   let chosen = [];
   let version = 0;
@@ -187,6 +192,7 @@ export function strokeText(
       Object.assign(copy.parentNode.style, { top: `${band[0] - y}px`, height: `${band[1] - band[0]}px` });
       const cs = getComputedStyle(element);
       Object.assign(copy.style, {
+        filter: ink ? ink() : "",
         left: `${parseFloat(cs.paddingLeft) - (x - state.get(line).indent)}px`,
         top: `${parseFloat(cs.paddingTop) - band[0]}px`,
         width: `${element.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)}px`,

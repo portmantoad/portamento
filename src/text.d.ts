@@ -36,6 +36,13 @@ export interface TextOptions {
   color?: string;
   /** The same seed paints the same tape and paper (1). */
   seed?: number;
+  /**
+   * Printed ink: the text's edges nudged and spread unevenly, as type pressed
+   * into paper, in its own colours, on any background. On (`true`, or the
+   * bare attribute), or a strength (1; 1.5 heavier, 0.5 lighter). With lines
+   * or a box it prints the text, not the strokes.
+   */
+  ink?: boolean | number | "" | "none";
   /** How each line's stroke comes in as it scrolls into view ("wipe"). */
   reveal?: "wipe" | "fade" | "none" | false;
   /** Indent lines now and then by this many em a step (0). */
@@ -67,6 +74,14 @@ export function text(
 
 /** Defines <pt-text>. Runs automatically on import. */
 export function defineText(): void;
+
+/**
+ * The printed-ink filter for text set at `fontSize` px, as a CSS `filter`
+ * value (`url(#…)`), made once per size and `strength` (1). For printing text
+ * yourself, outside `<pt-text>`: put it on an element with nothing behind
+ * its text.
+ */
+export function inkFilter(fontSize: number, strength?: number): string;
 
 /** The packs built in, by name. */
 export const BUILT_IN_PACKS: readonly ["marker", "watercolor", "pen"];

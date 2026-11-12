@@ -146,7 +146,11 @@ A separate module, loaded only when a page uses it:
    Brushes painted in the page (built-in and Procreate) were tried and
    removed: not up to the packs. Box-shaped strokes, if wanted, would be a
    pack too: painted or rendered at box proportions.
-4. **WebGL effects**, for headers and hero images.
+4. **WebGL effects**, for headers and hero images. First, without WebGL:
+   printed ink (`ink`), an SVG filter on the text alone (nudged with
+   feDisplacementMap, spread with blur, noise and a threshold), like
+   Rooster King's about page but on any background, in any colour, and as
+   sharp in Safari (no feImage: Safari draws nothing for it).
 
 ## Still open
 

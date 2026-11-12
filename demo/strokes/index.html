@@ -30,6 +30,8 @@
       /* size and line-height come from <pt-text>: the type scale, plus two grid
          lines of leading for the strokes */
       .title { color: #141318; }
+      .ink-head { margin: 0 0 1rem; }
+      .ink-body { color: #f2efe8; margin: 0 0 2.5rem; font-family: Georgia, serif; }
 
       /* ?ids shows which stroke each line got */
       .show-ids .pt-stroke::after {
@@ -111,6 +113,23 @@
       <pt-text class="prose" size="base" box="tape">
         <p style="margin:0">A passage on masking tape: strips laid down it side by side, a little over each other,
         their ends torn and uneven.</p>
+      </pt-text>
+
+      <h2>Printed ink</h2>
+      <p class="note">
+        <code>ink</code> makes the text look printed: its edges nudged about and the ink spread unevenly into
+        the paper, in the text's own colours, on any background. With strokes behind it, the text is printed and
+        the strokes aren't. It's an SVG filter the browser runs, made once per size (<code>ink="1.5"</code> is
+        heavier). Highlight the text: the selection is printed too.
+      </p>
+      <pt-text class="ink-head" size="6xl" ink leading="0">A printed page</pt-text>
+      <pt-text class="ink-body" size="base" ink>
+        The townsite is still there. Roads are surreally intact, 40-year-old crosswalk paint defiantly holds on,
+        but there's little else. The roads are lined with nothing, as though a suburb was about to be built.
+      </pt-text>
+      <pt-text class="poem" size="lg" lines="tape" ink stagger="1.5">
+        masking tape<br />
+        with printed words on it
       </pt-text>
 
       <h2>Your own</h2>

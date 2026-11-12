@@ -994,7 +994,8 @@ script tag.
   tiles and torn outlines. (More strokes come as more packs: scanned,
   painted, or rendered with patina.)
 - Every option below is an attribute too, in kebab-case: `color`, `seed`,
-  `reveal`, `stagger`, `grid`, `pad-x`, `pad-y`, `clip-text`, `avoid`.
+  `ink` (printed ink, below), `reveal`, `stagger`, `grid`, `pad-x`,
+  `pad-y`, `clip-text`, `avoid`.
   Changing one strokes it again; so does changing the text inside.
 - Texts with the same source and look share one set of strokes for the
   page: each stroke is painted once, and no text starts on a stroke the
@@ -1099,6 +1100,34 @@ strokeText(document.querySelector(".poem"), { strokes });
   never past the element's edge, and never more than a fifth of its width.
   It moves each line's copy of the text, so it needs `clipText`; the
   element's own text stays where it is, for reading and selecting.
+
+### Printed ink
+
+`ink` makes text look printed, as if pressed into paper: its edges nudged
+about by under a pixel or two, and the ink spread unevenly past them. It
+keeps the text's own colours (a red link prints red), works on any
+background, and with `lines` or a `box` it prints the text and not the
+strokes, tape or paper behind it. Selected text is printed too.
+
+```html
+<pt-text size="6xl" ink>A printed page</pt-text>
+<pt-text size="base" lines="tape" ink="1.5">heavier ink on tape</pt-text>
+```
+
+`ink` is on, or a strength (1; `0.5` lighter, `1.5` heavier). It's an SVG
+filter, made once per text size and strength, its roughness growing more
+slowly than the type so headlines aren't blotted and small text stays
+legible. On its own it filters the whole element, so put a background on
+a parent, not on the `<pt-text>` (it warns if you don't). `inkFilter(size,
+strength)` from `portamento/text` gives the CSS `filter` value, for text of
+your own.
+
+It's made to draw the same everywhere, and quickly: the noise is the
+filter's own (Safari draws nothing for a filter that uses an image), and
+the ink's colour comes from one blur rather than thickening the glyphs.
+Scrolling a long printed page stays at the frame rate in Chrome, Safari
+and Firefox; where text animates under it (a wipe), Firefox, which runs
+these filters on the CPU, works hardest.
 
 ## Paper backgrounds
 

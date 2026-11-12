@@ -5,6 +5,7 @@
 import { imageStrokes, packStrokes, strokeText } from "./strokes.js";
 import { paperBoxes, paperStrokes, tapeBoxes, tapeStrokes } from "./surfaces.js";
 import { BUILT_IN_PACKS, packURL } from "./packs.js";
+import { inkFilter } from "./ink.js";
 
 // The type scale's values, for pages without typography.css loaded.
 const SIZES = {
@@ -22,7 +23,7 @@ const SPACES = {
 // they're laid on the text).
 const LOOK_KEYS = ["images", "paper", "edge", "color", "seed"];
 const SET_KEYS = ["lines", "box", ...LOOK_KEYS];
-const LAY_KEYS = ["reveal", "stagger", "grid", "padX", "padY", "clipText", "avoid"];
+const LAY_KEYS = ["reveal", "stagger", "grid", "padX", "padY", "clipText", "avoid", "ink"];
 
 /** Every option `text()` and `<pt-text>` take, as options (attributes are kebab-case). */
 export const TEXT_KEYS = ["size", "leading", "pad", ...SET_KEYS, ...LAY_KEYS];
@@ -110,6 +111,8 @@ async function strokesBefore(key, element) {
 // ------------------------------------------------------------- the text --
 
 const isOn = (v) => v != null && v !== false && v !== "false";
+// printed ink's strength: on (1), a number, or off (0)
+const inkOf = (v) => (!isOn(v) || v === "none" ? 0 : v === true || v === "" || v === "true" ? 1 : Math.max(0, parseFloat(v) || 0));
 const num = (v) => (v == null || v === "" ? undefined : +v);
 
 /**
@@ -137,6 +140,9 @@ export function text(element, options = {}) {
   // lines or a box, not both: a box wins
   const wants = (kind) =>
     kind === "box" ? isOn(o.box) : !isOn(o.box) && (isOn(o.lines) || (o.lines == null && o.box == null && !!o.images));
+  // printed ink, for the text at its size now (a fluid rem changes it)
+  const ink = () => inkFilter(parseFloat(getComputedStyle(element).fontSize), inkOf(o.ink));
+  let warned = false;
 
   const style = () => {
     const leading = o.leading == null || o.leading === "" ? (wants("lines") ? 2 : 0) : parseFloat(o.leading);
@@ -157,6 +163,16 @@ export function text(element, options = {}) {
     const pad = o.pad ?? (wants("box") ? "base" : null);
     if (pad != null && pad !== "none") {
       put("padding", SPACES[pad] != null ? `var(--spacing--${pad}, ${SPACES[pad]}rem)` : `${parseFloat(pad)}em`);
+    }
+    // printed ink: on the element, with nothing behind its text; with lines or
+    // a box, on the lines' copies of the text instead, not on the strokes
+    if (inkOf(o.ink) && !wants("lines") && !wants("box")) {
+      const cs = getComputedStyle(element);
+      if (!warned && (cs.backgroundImage !== "none" || !/^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor))) {
+        warned = true;
+        console.warn("portamento: ink prints the whole element, background too: put the background on a parent", element);
+      }
+      put("filter", ink());
     }
   };
 
@@ -183,7 +199,7 @@ export function text(element, options = {}) {
       console.warn('portamento: reveal="draw" is gone (it drew strokes painted in the page); using "wipe"');
       reveal = "wipe";
     }
-    const lay = { reveal, grid: o.grid ?? undefined };
+    const lay = { reveal, grid: o.grid ?? undefined, ink: inkOf(o.ink) ? ink : undefined };
     found.forEach(([kind, set], i) => {
       let current = null;
       const user = {
@@ -227,7 +243,7 @@ export function text(element, options = {}) {
   // without a size, the leading is added to a line-height worked out in px:
   // again when the element changes size, as a fluid rem will
   const resized = new ResizeObserver(() => {
-    if (!o.size && set.has("line-height")) style();
+    if ((!o.size && set.has("line-height")) || set.has("filter")) style();
   });
   resized.observe(element);
 

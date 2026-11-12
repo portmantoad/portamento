@@ -6,7 +6,7 @@ import { initScrollFallback } from "portamento/fallback";
 import { keepPlaceOnResize } from "portamento/anchor";
 import { showMarkers } from "portamento/markers";
 import { imageStrokes, packStrokes, strokeText, type Stroke } from "portamento/strokes";
-import { text, TEXT_KEYS } from "portamento/text";
+import { inkFilter, text, TEXT_KEYS } from "portamento/text";
 import { Text } from "portamento/react";
 import { defineWidths as defineElementWidths } from "portamento/elements";
 
@@ -104,6 +104,11 @@ export { fromPack, fromImages };
 const handle = text(document.body, { size: "lg", lines: "pen", reveal: "fade", stagger: 1.5, leading: "+2" });
 handle.update({ size: "xl", lines: "pack:strokes/inkwash/" });
 handle.update({ box: "paper", paper: "kraft", edge: "cut", pad: "lg" });
+handle.update({ size: "5xl", ink: true });
+handle.update({ lines: "tape", ink: 1.5 });
+document.body.style.filter = inkFilter(18, 0.5);
+// @ts-expect-error ink is on, off or a strength
+handle.update({ ink: "heavy" });
 // @ts-expect-error packs aren't boxes
 handle.update({ box: "marker" });
 handle.destroy();

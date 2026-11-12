@@ -398,6 +398,34 @@
           wrap.remove();
         }
 
+        // printed ink: a filter on the text alone, made from noise the filter
+        // makes itself (Safari draws nothing for one with an image in it), one
+        // per size; with strokes, on the lines' copies of the text, not the strokes
+        {
+          const wrap = document.createElement("div");
+          wrap.style.width = "400px";
+          wrap.innerHTML = `<pt-text id="t-ink" size="3xl" ink>Printed</pt-text>
+            <pt-text id="t-ink-small" size="sm" ink="0.5">small print</pt-text>
+            <pt-text id="t-ink-lines" size="base" lines="marker" ink reveal="none">printed<br>on strokes</pt-text>`;
+          document.body.insertBefore(wrap, document.getElementById("rk"));
+          const [big, small, lined] = ["t-ink", "t-ink-small", "t-ink-lines"].map((id) => document.getElementById(id));
+          await settled(lined);
+          const id = (el) => (/url\("?#([\w-]+)"?\)/.exec(getComputedStyle(el).filter) || [])[1];
+          const filter = document.getElementById(id(big) ?? "none");
+          const kinds = filter ? [...filter.children].map((n) => n.localName) : [];
+          check("ink: a filter on the text, from its own noise, nudged and spread; one per size and strength",
+            !!filter && kinds.includes("feTurbulence") && kinds.includes("feDisplacementMap") && !kinds.includes("feImage") &&
+              id(small) && id(small) !== id(big), `${id(big)} [${kinds.join(" ")}], small ${id(small)}`);
+          const copies = [...lined.querySelectorAll(".pt-stroke-copy")];
+          const strokes = [...lined.querySelectorAll(":scope > .pt-stroke-layer > .pt-stroke")];
+          check("ink with strokes: the lines' copies of the text are printed, not the strokes or the element",
+            copies.length === 2 && copies.every((c) => /url/.test(getComputedStyle(c).filter)) &&
+              strokes.every((l) => getComputedStyle(l).filter === "none") && getComputedStyle(lined).filter === "none" &&
+              lined.classList.contains("pt-stroked--clip"),
+            `${copies.length} copies ${copies.map((c) => getComputedStyle(c).filter).join(", ")}; element ${getComputedStyle(lined).filter}`);
+          wrap.remove();
+        }
+
         // what isn't: a pack as a box (paper instead), the draw reveal (wipe
         // instead), and an unknown source (refused by name)
         {
