@@ -39,21 +39,13 @@
         color: #9cf; background: #1d1c22; padding: 1px 3px;
       }
 
-      .controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin: 0 0 2rem; }
-      .controls label { display: flex; gap: 0.4rem; align-items: center; }
-      .drop {
-        border: 2px dashed #57536a; border-radius: 8px; padding: 1rem; text-align: center; color: #b9b4c8;
-      }
-      .drop.over { border-color: #9cf; color: #f2efe8; }
-      select, input[type="color"] { font: inherit; font-size: 0.9rem; }
-      #status { font: 12px/1.4 ui-monospace, monospace; color: #9cf; min-height: 1.4em; }
     </style>
   </head>
   <body>
     <main>
       <header>
         <p class="tag">portamento/strokes</p>
-        <h1><pt-text class="title" lines="dry-marker" color="#f2efe8" reveal="none" seed="99">Strokes behind each line</pt-text></h1>
+        <h1><pt-text class="title" lines="marker" reveal="none">Strokes behind each line</pt-text></h1>
         <p class="note">
           Every line of text gets its own brush stroke, picked by how long the line is, and never the
           same stroke as the lines just before it. Resize the window: the text rewraps and the strokes follow.
@@ -102,9 +94,8 @@
 
       <h2>Masking tape and torn paper</h2>
       <p class="note">
-        Not brushes: drawn pixel by pixel, from noise and a little light. Tape has fine crepe wrinkles across it,
-        torn, toothed ends and a little light through it, and darkens where strips overlap; torn paper shows its
-        paler, fibrous core along each tear. A strip per line (<code>lines="tape"</code>), or the whole passage
+        Painted to fit, from a tile of each surface: tape has a fine crepe across it, torn, toothed ends and a
+        little light through it; torn paper, rendered with patina, shows its paler, fibrous core along each tear. A strip per line (<code>lines="tape"</code>), or the whole passage
         on strips or a torn sheet (<code>box="tape"</code>, <code>box="paper"</code>).
       </p>
       <pt-text class="poem" size="lg" lines="tape" stagger="1.5">
@@ -122,95 +113,18 @@
         their ends torn and uneven.</p>
       </pt-text>
 
-      <h2>Painted from a brush</h2>
+      <h2>Your own</h2>
       <p class="note">
-        These strokes are painted in the browser by stamping a brush's tip along a wavering line, with its
-        spacing, jitter, scatter, taper and grain, and drawn on as you scroll, the way the pen made them. A
-        broad brush covers a line in one pass; a crayon-sized one takes two or three strokes, stacked; a pen or
-        pencil keeps its own thickness and scribbles the line in, in whichever way you pick. The marker, crayon
-        and pen are built in; drop in a Procreate brush to use yours.
+        Any strokes made ahead of time work the same way: scanned, painted by hand, or rendered elsewhere, as a
+        pack (a sprite and a small <code>pack.json</code>: <code>lines="pack:strokes/mine/"</code>) or as plain
+        images (<code>lines="images" images="a.png b.png …"</code>).
       </p>
-      <div class="controls">
-        <div class="drop" id="drop">Drop a <code>.brush</code> or <code>.brushset</code> here, or <input type="file" id="file" accept=".brush,.brushset" /></div>
-        <label>Brush <select id="pick">
-          <option value="dry-marker">dry-marker</option><option value="crayon">crayon</option><option value="felt-pen">felt-pen</option>
-        </select></label>
-        <label>Scribble <select id="scribble">
-          <option>auto</option><option>stacked</option><option>along</option><option>zigzag</option><option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
-        </select></label>
-        <label>Reveal <select id="reveal">
-          <option>draw</option><option>wipe</option><option>fade</option><option>none</option>
-        </select></label>
-        <label>Coverage <input type="range" id="coverage" min="0" max="1" step="0.01" value="0.92" /></label>
-        <label>Colour <input type="color" id="color" value="#f4d03f" /></label>
-      </div>
-      <p id="status"></p>
-      <pt-text class="poem painted" size="lg" lines="dry-marker" color="#f4d03f" reveal="draw" stagger="1.5">
-        a list of things the sea returned<br />
-        one shoe, the left<br />
-        a postcard with the stamp still on<br />
-        most of a boat
-      </pt-text>
-      <pt-text class="prose painted" size="base" lines="dry-marker" color="#f4d03f" reveal="draw">
-        Each stroke is made once, the first time a line needs that length, and kept. The set has eighteen
-        lengths and four different strokes at each, so a page of lines can run a long way before you would
-        ever see the same one twice. Nothing here is a picture of a stroke made in advance: change the brush
-        or the colour and they are all painted again.
-      </pt-text>
     </main>
 
     <script type="module">
       import "../../src/text.js";
-      import { loadBrushes } from "../../src/strokes.js";
 
-      const params = new URLSearchParams(location.search);
-      if (params.has("ids")) document.body.classList.add("show-ids");
-      const status = document.getElementById("status");
-      const painted = [...document.querySelectorAll(".painted")];
-      const [pick, scribble, reveal, coverage, color] = ["pick", "scribble", "reveal", "coverage", "color"].map((id) => document.getElementById(id));
-
-      // the controls set the painted texts' attributes; <pt-text> does the rest
-      function apply() {
-        const [lines, name] = pick.value.split("#");
-        for (const el of painted) {
-          el.setAttribute("lines", lines);
-          name ? el.setAttribute("pick", name) : el.removeAttribute("pick");
-          el.setAttribute("scribble", scribble.value);
-          el.setAttribute("reveal", reveal.value);
-          el.setAttribute("coverage", coverage.value);
-          el.setAttribute("color", color.value);
-        }
-        status.textContent = `lines="${lines.startsWith("blob:") ? "(your file)" : lines}"${name ? ` pick="${name}"` : ""} scribble="${scribble.value}" reveal="${reveal.value}" coverage="${coverage.value}"`;
-      }
-      for (const control of [pick, scribble, reveal, coverage, color]) control.onchange = apply;
-
-      // a dropped brush file: its brushes join the list, by a URL to the file
-      async function open(file, label) {
-        status.textContent = `reading ${label}…`;
-        try {
-          const url = typeof file === "string" ? file : URL.createObjectURL(file);
-          const found = await loadBrushes(url);
-          const options = found.map((b) => new Option(`${label}: ${b.name}`, `${url}#${b.name}`));
-          pick.append(...options);
-          pick.value = options[0].value;
-          apply();
-        } catch (error) {
-          status.textContent = String(error.message ?? error);
-        }
-      }
-      const drop = document.getElementById("drop");
-      drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
-      drop.ondragleave = () => drop.classList.remove("over");
-      drop.ondrop = (e) => {
-        e.preventDefault();
-        drop.classList.remove("over");
-        const file = e.dataTransfer.files[0];
-        if (file) open(file, file.name);
-      };
-      document.getElementById("file").onchange = (e) => e.target.files[0] && open(e.target.files[0], e.target.files[0].name);
-      // ?brush=url loads one (for local testing with your own brushes)
-      if (params.get("brush")) open(params.get("brush"), params.get("brush").split("/").pop());
-      apply();
+      if (new URLSearchParams(location.search).has("ids")) document.body.classList.add("show-ids");
     </script>
   </body>
 </html>

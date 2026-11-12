@@ -73,7 +73,7 @@ however the CSS is written.
 ways (custom elements, Svelte, React, and bare classes), and they render
 identically. [Recipes](#9-recipes) has copy-paste versions of a pinned hero,
 a fade section and horizontal scrolling (`demo/recipes/` runs them),
-[brush strokes](#10-brush-strokes-behind-text) puts a stroke behind each
+[brush strokes](#10-strokes-behind-text) puts a stroke behind each
 line of text (`demo/strokes/`), and every option and its default is listed
 in the [reference](#reference) at the end.
 
@@ -962,20 +962,20 @@ A row of panels that slides sideways while the reader scrolls down:
 - Pinned layers ignore the pointer, so links in the strip need
   `pointer-events: auto` on them.
 
-## 10. Brush strokes behind text
+## 10. Strokes behind text
 
 `<pt-text>` puts text on the [type scale](#a-type-scale-on-a-baseline-grid)
-and a brush stroke behind each of its lines, as Rooster King's poems have
-them. It's a separate script, since it measures the lines (the rest of
+and a stroke behind each of its lines, as Rooster King's poems have them,
+or one surface behind the whole passage. It's a separate script, since it measures the lines (the rest of
 portamento is CSS): `import "portamento/text"`, or `dist/text.js` in a
 script tag.
 
 ```html
-<pt-text size="lg" lines="pen" color="#f4d03f" reveal="draw" stagger="1.5">
+<pt-text size="lg" lines="pen" color="#f4d03f" stagger="1.5">
   a list of things the sea returned<br>one shoe, the left
 </pt-text>
 
-<pt-text size="base" lines="brushes/ink.brushset" pick="Real_Ink_13">…</pt-text>
+<pt-text size="base" lines="paper" paper="newsprint">…</pt-text>
 
 <pt-text size="base" lines="images" images="strokes/80.png strokes/555.png strokes/1322.png">…</pt-text>
 ```
@@ -987,19 +987,19 @@ script tag.
 - `lines` takes hand-drawn strokes, built in: `marker` (the 43 white marker
   strokes behind Rooster King's poems), `watercolor` (black paint) and
   `pen` (a white dry pen), both from Wall Cloud, all drawn by hand by Drew
-  Schorno; any `color` recolours them. Or a brush drawn in code:
-  `dry-marker` (a dry chisel marker, one pass), `crayon` (two or three
-  strokes stacked) or `felt-pen` (a felt pen that scribbles). Or a Procreate
-  `.brush` or `.brushset` URL (`pick` chooses a brush in a set by name), or
-  `images` with `images="…"`.
-- Every option below is an attribute too, in kebab-case: `color`,
-  `brush-size`, `scribble`, `coverage`, `seed`, `reveal`, `pieces`,
-  `stagger`, `grid`, `pad-x`, `pad-y`, `clip-text`, `avoid`. Changing one
-  strokes it again; so does changing the text inside.
+  Schorno; any `color` recolours them. Or masking tape or torn paper (`tape`,
+  `paper`, below), a pack of your own (`pack:…`), or `images` with
+  `images="…"`. Every stroke is made ahead of time, by hand or rendered
+  elsewhere; nothing is painted in the page but tape and paper, which are
+  tiles and torn outlines. (More strokes come as more packs: scanned,
+  painted, or rendered with patina.)
+- Every option below is an attribute too, in kebab-case: `color`, `seed`,
+  `reveal`, `stagger`, `grid`, `pad-x`, `pad-y`, `clip-text`, `avoid`.
+  Changing one strokes it again; so does changing the text inside.
 - Texts with the same source and look share one set of strokes for the
   page: each stroke is painted once, and no text starts on a stroke the
   one before it ended on.
-- `lines="tape"` and `lines="paper"` aren't brushes: masking tape (a strip
+- `lines="tape"` and `lines="paper"`: masking tape (a strip
   per line: ivory, a faint crinkle across it, a little see-through, its
   ends torn) and torn paper (strips torn from a sheet, the paper's paler,
   fibrous core showing along each tear, loose fibres past it). `paper`
@@ -1027,15 +1027,13 @@ script tag.
   pack is any colour. The built-in ones in `packs/` are examples.
 - Strokes reach past the text, and on a narrow screen past the window: give
   the page `overflow-x: clip` so it doesn't scroll sideways to show them.
-- `box` puts one surface behind the whole passage instead:
-  the same sources: a `dry-marker` box is marker strokes stacked down it
-  (the default), a `felt-pen` box the pen scribbling it in, a tape box
-  strips of tape laid down it (each edge a faint line on the one below), a
-  paper box a sheet torn as the strips are, its top and bottom gently and
-  its sides roughly (or cut, with `edge="cut"`); images are picked by
-  proportion. Not the hand-drawn packs (`marker`, `watercolor`, `pen`):
+- `box` puts one surface behind the whole passage instead: a paper box (the
+  default) is a sheet torn as the strips are, its top and bottom gently and
+  its sides roughly (or cut, with `edge="cut"`), a tape box strips of tape
+  laid down it (each edge a faint line on the one below); images are picked
+  by proportion. Not the hand-drawn packs (`marker`, `watercolor`, `pen`):
   they're strokes for lines, and stretched over a passage they blur and
-  seam, so a box naming one gets `dry-marker`. `pad` is its padding, a step of the
+  seam, so a box naming one gets paper. `pad` is its padding, a step of the
   spacing scale (`base`, 1rem, unless you say). Each box is painted to fit
   its element once it comes within a screen of view, stretches while the
   page is resized, and is painted again to fit when the resize stops.
@@ -1043,7 +1041,7 @@ script tag.
   `demo/boxes/` shows every kind, with a playground.
 
 ```html
-<pt-text size="base" box="crayon" color="#f4d03f" pad="sm">
+<pt-text size="base" box="paper" paper="kraft" pad="sm">
   <p>A passage in a box…</p>
 </pt-text>
 ```
@@ -1075,8 +1073,7 @@ strokeText(document.querySelector(".poem"), { strokes });
   is kept.
 - **Drawn in as it scrolls into view.** `reveal: "wipe"` (the default)
   wipes each line's stroke in left to right, `"fade"` fades and slides it,
-  `"draw"` draws a painted stroke the way the pen made it (see below), and
-  `false` shows it as it is. Like the rest, it's off with reduced motion,
+  and `false` shows it as it is. Like the rest, it's off with reduced motion,
   and without scroll timelines the strokes simply show.
 - **The text arrives with the ink.** While a reveal runs, the text is only
   seen where the stroke has got to (`clipText`, on by default): the
@@ -1102,83 +1099,6 @@ strokeText(document.querySelector(".poem"), { strokes });
   never past the element's edge, and never more than a fifth of its width.
   It moves each line's copy of the text, so it needs `clipText`; the
   element's own text stays where it is, for reading and selecting.
-
-### Painting strokes from a brush
-
-Instead of images, a brush can paint them, in the browser:
-
-```js
-import { brushStrokes, loadBrushes, strokeText } from "portamento/strokes";
-
-const [ink] = await loadBrushes("brushes/ink.brushset");
-strokeText(paragraph, { strokes: brushStrokes(ink, { color: "#f4d03f" }) });
-```
-
-`loadBrushes` reads Procreate `.brush` and `.brushset` files: each brush's
-tip, grain and settings. `brush({ tip, grain, ... })` makes one from images
-of your own (greyscale, white where it paints) and settings, so brushes from
-any program can be added. `brushStrokes` paints `steps` lengths (18) with
-`variants` different strokes at each (4), each the first time a line needs
-it; `seed` paints the same ones every time.
-
-How a brush covers a line depends on its `size`, its own thickness as a
-share of the line's height:
-
-- A broad brush, a paintbrush or a marker (0.6 and up; the default is 1),
-  is scaled to the line and covers it in one pass.
-- A crayon or a charcoal stick (0.25 to 0.6) keeps its thickness and takes
-  two or three strokes along the line, stacked, each starting and ending
-  raggedly.
-- A pen or pencil (under 0.25) keeps its thickness and scribbles the line
-  in.
-
-That's `scribble: "auto"`, the default; any of these styles can be asked
-for instead:
-
-| `scribble` | |
-|---|---|
-| `stacked` | separate strokes along the line, stacked to cover it (auto, from 0.25 up) |
-| `along` | rows back and forth along the line, in bursts, joined by tight turns (auto, under 0.25) |
-| `zigzag` | leaning passes up and down |
-| `loops` | cursive loops |
-| `hatch` | separate marks across the line |
-| `dashes` | separate short marks along it |
-| `mixed`, or a list | one picked per stroke |
-
-Every stroke is uneven in its own way: rows drift and cross, passes end
-short or overshoot, the pressure wavers. Procreate brushes get their size
-from the brush's own size setting, so pens scribble, charcoal stacks, and
-broad brushes take one pass. The rows go by the thickness of line the tip
-draws, so a flat chisel that draws a thin line takes more of them.
-
-So the text stays readable, a brush goes over the line again, as a hand
-would, until `coverage` (0.92) of the part behind the text is inked, up to
-five times for a pen and three for stacked strokes or a broad brush. Each mark is its own touch
-of the pen, with the grain falling somewhere new each time, so overlapping
-marks fill each other's gaps. A Procreate brush with its grain's offset
-jitter off keeps the grain fixed to the paper instead (`grainFixed`), and
-its gaps stay. Lower `coverage` for a sparser, more scribbly look; 0 is one
-pass. `size`, `scribble` and `coverage` on `brushStrokes` override the
-brush's.
-
-### Drawing them on
-
-`reveal: "draw"` draws each line's stroke as the pen made it, as the line
-scrolls in: a scribble going back and forth, stacked strokes going down one
-after another, hatch marks landing one by one. The stroke is painted again
-(the same seed paints the same stroke) and cut into about `pieces` pieces
-(24) as the pen goes, at least wherever it turns back after a long run, so
-each piece is the pen moving one way. On the line's own scroll timeline
-each piece is uncovered from where the pen started in it, the way it went,
-one after another, so the ink grows continuously; CSS runs it, and no image
-is swapped mid-scroll. Each piece gets time for the ink it adds, so going
-back over ink that's already down is quick. A line's pieces are painted
-when it comes within a screen of view, and only where the reveal runs.
-Image strokes have no pen to follow, so they wipe.
-
-```js
-strokeText(poem, { strokes: brushStrokes(pen), reveal: "draw" });
-```
 
 ## Paper backgrounds
 

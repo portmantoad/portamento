@@ -1,10 +1,8 @@
 // text(): text on the type scale, with strokes behind its lines. <pt-text>
 // (text.js), the Svelte action and component and the React component all use
 // it. No side effects, so bundles that don't use it leave it out. Docs:
-// README.md (Brush strokes behind text) and docs/plans/text.md.
-import {
-  BUILT_IN_BRUSHES, brushBoxes, brushStrokes, builtInBrush, imageStrokes, loadBrushes, packStrokes, strokeText,
-} from "./strokes.js";
+// README.md (Strokes behind text) and docs/plans/text.md.
+import { imageStrokes, packStrokes, strokeText } from "./strokes.js";
 import { paperBoxes, paperStrokes, tapeBoxes, tapeStrokes } from "./surfaces.js";
 import { BUILT_IN_PACKS, packURL } from "./packs.js";
 
@@ -22,9 +20,9 @@ const SPACES = {
 
 // The options that change which strokes a set holds (the rest change how
 // they're laid on the text).
-const LOOK_KEYS = ["images", "pick", "paper", "edge", "color", "brushSize", "scribble", "coverage", "seed"];
+const LOOK_KEYS = ["images", "paper", "edge", "color", "seed"];
 const SET_KEYS = ["lines", "box", ...LOOK_KEYS];
-const LAY_KEYS = ["reveal", "pieces", "stagger", "grid", "padX", "padY", "clipText", "avoid"];
+const LAY_KEYS = ["reveal", "stagger", "grid", "padX", "padY", "clipText", "avoid"];
 
 /** Every option `text()` and `<pt-text>` take, as options (attributes are kebab-case). */
 export const TEXT_KEYS = ["size", "leading", "pad", ...SET_KEYS, ...LAY_KEYS];
@@ -45,9 +43,9 @@ function setOf(kind, o) {
 
 async function makeSet(kind, o) {
   const value = o[kind];
-  // no source named: the hand-drawn marker for lines; for a box, the marker
-  // drawn in code, since a box is painted to fit
-  const source = value === true || value === "" ? (o.images ? "images" : kind === "box" ? "dry-marker" : "marker") : value;
+  // no source named: the hand-drawn marker for lines; for a box, torn paper,
+  // painted to fit
+  const source = value === true || value === "" ? (o.images ? "images" : kind === "box" ? "paper" : "marker") : value;
   if (source === "images" || (!source && o.images)) {
     const list = Array.isArray(o.images) ? o.images : String(o.images ?? "").split(/\s+/).filter(Boolean);
     if (!list.length) throw new Error(`portamento: ${kind}="images" needs images="…" (image URLs)`);
@@ -62,11 +60,11 @@ async function makeSet(kind, o) {
   if (pack && kind === "box") {
     // a pack's strokes are lines' strokes: stretched over a box, they blur and
     // seam. A box is painted to fit instead
-    console.warn(`portamento: box="${source}" can't be a box (a pack is strokes for lines); using box="dry-marker"`);
-    return makeSet(kind, { ...o, box: "dry-marker" });
+    console.warn(`portamento: box="${source}" can't be a box (a pack is strokes for lines); using box="paper"`);
+    return makeSet(kind, { ...o, box: "paper" });
   }
   if (pack) return packStrokes(pack, { color: o.color });
-  // surfaces that aren't brushes: masking tape (cream unless a colour's given)
+  // masking tape (cream unless a colour's given) and paper, painted to fit
   if (source === "tape" || source === "paper") {
     const look = { seed: o.seed == null ? 1 : +o.seed, ...(o.color ? { color: o.color } : {}) };
     if (source === "tape") return kind === "box" ? tapeBoxes(look) : tapeStrokes(look);
@@ -76,21 +74,8 @@ async function makeSet(kind, o) {
     if (o.edge) look.edge = o.edge;
     return kind === "box" ? paperBoxes(look) : paperStrokes(look);
   }
-  let b;
-  if (BUILT_IN_BRUSHES.includes(source)) b = builtInBrush(source);
-  else {
-    const found = await loadBrushes(source);
-    b = o.pick ? found.find((x) => x.name === o.pick) : found[0];
-    if (!b) throw new Error(`portamento: no brush${o.pick ? ` "${o.pick}"` : ""} in ${source}`);
-  }
-  const look = {
-    color: o.color ?? "#fff",
-    size: o.brushSize == null ? undefined : +o.brushSize,
-    scribble: o.scribble ?? undefined,
-    coverage: o.coverage == null ? undefined : +o.coverage,
-    seed: o.seed == null ? 1 : +o.seed,
-  };
-  return kind === "box" ? brushBoxes(b, look) : brushStrokes(b, look);
+  const kinds = kind === "box" ? "tape, paper, images" : `${BUILT_IN_PACKS.join(", ")}, pack:…, tape, paper, images`;
+  throw new Error(`portamento: no ${kind} "${source}" (${kinds})`);
 }
 
 // Each element's own box, different from others the same size.
@@ -131,7 +116,7 @@ const num = (v) => (v == null || v === "" ? undefined : +v);
  * Puts an element on the type scale (`size`, with `leading` grid lines added
  * to its line-height), with strokes behind its lines (`lines`) or a box
  * behind the whole of it (`box`, padded by `pad` from the spacing scale):
- * each a built-in brush, a brush file, or "images" with `images`. Lines add
+ * each a pack (lines), tape, paper, or "images" with `images`. Lines add
  * two grid lines of leading unless `leading` says otherwise. Returns
  * `update(options)` and `destroy()`.
  */
@@ -191,11 +176,14 @@ export function text(element, options = {}) {
     const found = kinds.map((kind) => [kind, setOf(kind, o)]);
     const lists = await Promise.all(found.map(([, set]) => set.strokes));
     if (mine !== pending) return;
-    const lay = {
-      reveal: o.reveal === "none" || o.reveal === "false" ? false : o.reveal ?? "wipe",
-      pieces: num(o.pieces),
-      grid: o.grid ?? undefined,
-    };
+    let reveal = o.reveal === "none" || o.reveal === "false" ? false : o.reveal ?? "wipe";
+    if (reveal === "draw") {
+      // it replayed a stroke painted in the page; strokes made ahead of time
+      // have no record of how they were made
+      console.warn('portamento: reveal="draw" is gone (it drew strokes painted in the page); using "wipe"');
+      reveal = "wipe";
+    }
+    const lay = { reveal, grid: o.grid ?? undefined };
     found.forEach(([kind, set], i) => {
       let current = null;
       const user = {

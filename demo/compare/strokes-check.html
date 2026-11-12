@@ -15,7 +15,7 @@
     </style>
   </head>
   <body>
-    <h1>Strokes check: lines found, strokes picked, brushes read</h1>
+    <h1>Strokes check: lines found, strokes picked, surfaces painted</h1>
     <p id="status">running…</p>
     <table id="results"></table>
     <p class="text" id="rk">The house on the hill had a door that stuck, and a window nobody opened; we used to say the
@@ -25,7 +25,7 @@
       <a href="#">is a link that does the same thing, too</a>, so a line is made of several pieces.</p>
     <div class="scaled"><p class="text" id="small">Under a transform that halves it, the strokes still sit on the lines.</p></div>
     <script type="module">
-      import { brush, brushStrokes, imageStrokes, loadBrushes, strokeText } from "../../src/strokes.js";
+      import { imageStrokes, strokeText } from "../../src/strokes.js";
       import "../../src/text.js";
 
       const ua = navigator.userAgent;
@@ -65,7 +65,7 @@
           await wait(50);
           const strokes = el.querySelectorAll(".pt-stroke");
           // one stroke per line (a box: one), each with its image: the redraw after a resize has run
-          const want = el.hasAttribute("box") && !el.hasAttribute("lines") ? 1 : wordLines(el).length;
+          const want = el.hasAttribute("box") ? 1 : wordLines(el).length;
           if (strokes.length === want && [...strokes].every((s) => s.style.borderImageSource.includes("url"))) {
             await wait(150);
             return [...el.querySelectorAll(".pt-stroke")];
@@ -167,138 +167,32 @@
           timelines && !matchMedia("(prefers-reduced-motion: reduce)").matches ? name === "pt-stroke-wipe" : name === "none",
           `timelines ${timelines}, animation ${name}`);
 
-        // a painted brush
-        const tip = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
-        const tg = tip.getContext("2d");
-        tg.fillStyle = "#000"; tg.fillRect(0, 0, 64, 64);
-        tg.fillStyle = "#fff"; tg.beginPath(); tg.arc(32, 32, 16, 0, Math.PI * 2); tg.fill();
-        const painted = brushStrokes(brush({ tip, spacing: 0.05 }), { color: "#ff0000", steps: 2, variants: 2, height: 80 });
-        const img = new Image();
-        img.src = await painted[3].url();
-        await img.decode();
-        const c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
-        const g = c.getContext("2d");
-        g.drawImage(img, 0, 0);
-        const at = (x, y) => g.getImageData(x, y, 1, 1).data;
-        const mid = at(img.width >> 1, img.height >> 1);
-        const corner = at(1, 1);
-        check("painted stroke: the size asked for", Math.abs(img.width / img.height - painted[3].ratio) < 0.02 && img.height === 80,
-          `${img.width}×${img.height}`);
-        check("painted stroke: solid in the middle, clear at the corner, in its colour",
-          mid[3] > 220 && mid[0] > 200 && mid[1] < 40 && corner[3] === 0, `middle ${mid.join(",")}, corner ${corner.join(",")}`);
-        check("painted strokes: each variant different", painted[2].url() !== painted[3].url(), "");
-
-        // a pen scribbles: every style goes over the line until the part behind
-        // the text is covered, and a single pass (coverage 0) covers less
-        const pen = brush({ size: 0.12, grain: (() => {
-          const n = 64, c = Object.assign(document.createElement("canvas"), { width: n, height: n });
-          const cg = c.getContext("2d"), img = cg.createImageData(n, n);
-          for (let i = 0; i < n * n; i++) { const v = (i * 7919) % 5 ? 255 : 0; img.data.set([v, v, v, 255], i * 4); }
-          cg.putImageData(img, 0, 0);
-          return c;
-        })(), grainDepth: 0.6 });
-        const behindText = async (style, coverage) => {
-          const [s] = brushStrokes(pen, { scribble: style, steps: 1, variants: 1, shortest: 6, longest: 6, height: 80, coverage });
-          const im = new Image();
-          im.src = await s.url();
-          await im.decode();
-          const cv = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height });
-          const cg = cv.getContext("2d");
-          cg.drawImage(im, 0, 0);
-          const px = cg.getImageData(Math.round(im.width * 0.15), 16, Math.round(im.width * 0.7), 48).data;
-          let inked = 0;
-          for (let i = 3; i < px.length; i += 4) if (px[i] > 96) inked++;
-          return inked / (px.length / 4);
-        };
-        const coverage = [];
-        for (const style of ["along", "stacked", "zigzag", "loops", "hatch", "dashes"]) coverage.push([style, await behindText(style, undefined), await behindText(style, 0)]);
-        check("scribbles: each style covers the part behind the text (default 0.92)",
-          coverage.every(([, c]) => c > 0.85), coverage.map(([n, c]) => `${n} ${Math.round(c * 100)}%`).join(", "));
-        check("scribbles: going over again only adds; the sparser styles take more than one pass",
-          coverage.every(([, c, one]) => one <= c) && coverage.some(([, c, one]) => one < c - 0.05), coverage.map(([n, , one]) => `${n} ${Math.round(one * 100)}%`).join(", "));
-        // auto: by size, a pen scribbles along and a crayon-sized brush stacks
-        const autoOf = (size) => brushStrokes(brush({ size }), { steps: 1, variants: 1 })[0];
-        const [thin, crayon] = [autoOf(0.1), autoOf(0.4)];
-        check("auto: a pen scribbles, a crayon-sized brush stacks two or three strokes",
-          thin.left !== crayon.left && (await crayon.url()).startsWith("blob:"), `pen ends ${thin.left}px, crayon ends ${crayon.left}px`);
-        // draw: the stroke cut into pieces as the pen made it, in order, paced
-        // by the ink each adds, and together the finished stroke
-        {
-          const [s] = brushStrokes(brush({ size: 0.1 }), { steps: 1, variants: 1, shortest: 5, longest: 5, height: 60, color: "#ff0000" });
-          const film = await s.film(8);
-          const ordered = film.every((p, i) => p.end > p.start && (!i || Math.abs(p.start - film[i - 1].end) < 1e-9));
-          const fin = await s.url();
-          const im = new Image();
-          im.src = fin;
-          await im.decode();
-          const [W, H] = [im.width, im.height];
-          const inkOf = async (draw) => {
-            const cv = Object.assign(document.createElement("canvas"), { width: W, height: H });
-            const cg = cv.getContext("2d");
-            await draw(cg);
-            const px = cg.getImageData(0, 0, W, H).data;
-            let ink = 0;
-            for (let i = 3; i < px.length; i += 4) ink += px[i] > 96 ? 1 : 0;
-            return ink;
-          };
-          const whole = await inkOf((cg) => cg.drawImage(im, 0, 0));
-          const pieced = await inkOf(async (cg) => {
-            for (const p of film) {
-              const pi = new Image();
-              pi.src = p.url;
-              await pi.decode();
-              cg.drawImage(pi, p.box[0], p.box[1]);
-            }
-          });
-          check("draw: pieces in order, paced 0 to 1, together the finished stroke",
-            ordered && Math.abs(film.at(-1).end - 1) < 1e-9 && Math.abs(pieced - whole) / whole < 0.05,
-            `${film.length} pieces, ink ${pieced} of ${whole}px`);
-        }
-
         // on the page, with room to scroll: a line placed partway through its
-        // range is partway drawn, partway uncovered, its text partway shown
+        // range is partway uncovered
         if (CSS.supports("animation-timeline: view()") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           const before = Object.assign(document.createElement("div"), { style: "height: 150vh" });
           const after = Object.assign(document.createElement("div"), { style: "height: 150vh" });
-          const drawn = document.createElement("p");
-          drawn.className = "text";
-          drawn.textContent = "Partway drawn.";
           const wiped = document.createElement("p");
           wiped.className = "text";
           wiped.textContent = "Partway wiped.";
-          document.body.append(before, drawn, wiped, after);
-          strokeText(drawn, { strokes: brushStrokes(brush({ size: 0.1 }), { color: "#fd0", seed: 5 }), reveal: "draw", pieces: 12 });
+          document.body.append(before, wiped, after);
           strokeText(wiped, { strokes: rk, reveal: "wipe" });
-          await settled(drawn);
           await settled(wiped);
-          const dLine = drawn.querySelector(".pt-stroke");
           const wLine = wiped.querySelector(".pt-stroke");
           // put a line about `at` of the way through cover
           const put = (line, at) => {
             const r = line.getBoundingClientRect();
             document.scrollingElement.scrollTop += r.top - (innerHeight - at * (innerHeight + r.height));
           };
-          put(dLine, 0.2);
-          for (let i = 0; i < 60 && !dLine.classList.contains("pt-stroke--pieces"); i++) await wait(100);
-          put(dLine, 0.2);
-          await wait(300);
-          const open = [...dLine.querySelectorAll(".pt-stroke-piece")].map((p) => getComputedStyle(p).clipPath);
-          // fully drawn: every inset 0
-          const done = open.filter((c) => /^inset\(/.test(c) && (c.match(/-?[\d.]+/g) || []).every((n) => +n === 0)).length;
-          const textClip = getComputedStyle(dLine.querySelector(".pt-stroke-text")).clipPath;
-          const own = getComputedStyle(dLine).borderImageSource;
-          check("draw: partway through its range, some pieces drawn, the rest to come, the text partway shown",
-            open.length > 2 && done > 0 && done < open.length && /inset/.test(textClip) && own === "none",
-            `${done} of ${open.length} pieces drawn; text ${textClip}; own image ${own}`);
-
           put(wLine, (0.06 + 0.28) / 2 + 0.03);
           await wait(300);
           const wipe = getComputedStyle(wLine).clipPath;
           const right = parseFloat((/inset\([^ ]+ ([\d.]+)%/.exec(wipe) || [])[1]);
-          check("wipe: partway through its range, partway uncovered (not flipped)",
-            right > 5 && right < 95, `clip ${wipe}`);
+          const textClip = getComputedStyle(wLine.querySelector(".pt-stroke-text")).clipPath;
+          check("wipe: partway through its range, partway uncovered (not flipped), the text with it",
+            right > 5 && right < 95 && /inset/.test(textClip), `clip ${wipe}; text ${textClip}`);
           document.scrollingElement.scrollTop = 0;
-          before.remove(); drawn.remove(); wiped.remove(); after.remove();
+          before.remove(); wiped.remove(); after.remove();
         }
 
         // stagger: some lines indented, text and stroke together, inside the
@@ -354,14 +248,14 @@
         }
 
         // <pt-text>: sizes from the scale (its own values without typography.css),
-        // lines with two grid lines of leading, built-in brushes, one set per page
+        // lines with two grid lines of leading, built-in packs, one set per page
         {
           const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
           const wrap = document.createElement("div");
           wrap.innerHTML = `
             <pt-text id="t-lg" size="lg" lines="pen" color="#fd0">one line here<br>and another</pt-text>
             <pt-text id="t-next" size="lg" lines="pen" color="#fd0">a third line<br>and a fourth</pt-text>
-            <pt-text id="t-tight" size="lg" lines="crayon" leading="0">no added leading</pt-text>
+            <pt-text id="t-tight" size="lg" lines="watercolor" color="#fd0" leading="0">no added leading</pt-text>
             <pt-text id="t-plain" size="2xl">size alone</pt-text>`;
           wrap.style.width = "520px";
           document.body.insertBefore(wrap, document.getElementById("rk"));
@@ -376,7 +270,7 @@
             `lg ${px("t-lg", "fontSize")}/${px("t-lg", "lineHeight")}rem, leading="0" ${px("t-tight", "lineHeight")}rem, 2xl alone ${px("t-plain", "fontSize")}/${px("t-plain", "lineHeight")}rem`);
           const ids = (id) => [...t(id).querySelectorAll(":scope > .pt-stroke-layer > .pt-stroke")].map((l) => l.dataset.stroke);
           const [a, b] = [ids("t-lg"), ids("t-next")];
-          check("<pt-text>: built-in pen; texts sharing a set don't repeat from one to the next",
+          check("<pt-text>: built-in pen pack; texts sharing a set don't repeat from one to the next",
             a.length === 2 && b.length === 2 && !b.some((id) => a.includes(id)), `${a.join(",")} then ${b.join(",")}`);
           // an attribute change strokes it again
           const before = t("t-tight").querySelector(".pt-stroke").style.borderImageSource;
@@ -391,11 +285,11 @@
         }
 
         // boxes: one surface over the padding box (pad from the spacing scale),
-        // painted to fit, its ink on the box's edges
+        // painted to fit, its ink on the box's edges; tape here, paper below
         {
           const wrap = document.createElement("div");
           wrap.style.width = "400px";
-          wrap.innerHTML = `<pt-text id="t-box" size="base" box="crayon" color="#fd0"><p style="margin:0">A passage in a box, long enough to wrap onto a few lines in four hundred pixels.</p></pt-text>`;
+          wrap.innerHTML = `<pt-text id="t-box" size="base" box="tape"><p style="margin:0">A passage in a box, long enough to wrap onto a few lines in four hundred pixels.</p></pt-text>`;
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const el = document.getElementById("t-box");
           await settled(el);
@@ -461,13 +355,13 @@
         {
           const wrap = document.createElement("div");
           wrap.style.width = "400px";
-          wrap.innerHTML = ["marker", "watercolor", "pen", "dry-marker", "crayon", "felt-pen"]
+          wrap.innerHTML = ["marker", "watercolor", "pen", "tape", "paper"]
             .map((name) => `<pt-text data-pack="${name}" lines="${name}">one line<br>and a second</pt-text>`).join("");
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const els = [...wrap.querySelectorAll("pt-text")];
           for (const el of els) await settled(el);
           const counts = els.map((el) => `${el.dataset.pack} ${el.querySelectorAll(":scope > .pt-stroke-layer > .pt-stroke").length}`);
-          check("built in by name: marker, watercolor, pen (hand-drawn), dry-marker, crayon, felt-pen (drawn in code)",
+          check("built in by name: marker, watercolor, pen (hand-drawn), tape, paper",
             counts.every((c) => c.endsWith(" 2")), counts.join(", "));
           wrap.remove();
         }
@@ -504,21 +398,32 @@
           wrap.remove();
         }
 
-        let refused = "";
-        try { brushStrokes(pen, { scribble: "spiral", steps: 1, variants: 1 }); } catch (e) { refused = e.message; }
-        check("scribbles: an unknown style is refused by name", /spiral/.test(refused), refused);
-
-        // a Procreate brush, if one has been put in .pt-check/brush (they're not in the repo)
-        const local = await fetch("/.pt-check/brush/ballpoint.brush").then((r) => (r.ok ? r.blob() : null)).catch(() => null);
-        if (local) {
-          const [b] = await loadBrushes(local);
-          check("Procreate .brush: read its settings, tip and grain",
-            b.name === "Ballpoint Smooth" && b.texture && b.settings.spacing > 0 && b.extent > 0.2,
-            `${b.name}, spacing ${b.settings.spacing?.toFixed(4)}, tip extent ${b.extent.toFixed(2)}, grain ${!!b.texture}`);
-          const set = await fetch("/.pt-check/brush/real-ink.brushset").then((r) => r.blob());
-          const all = await loadBrushes(set);
-          check("Procreate .brushset: every brush in it", all.length === 30, `${all.length} brushes`);
-        } else check("Procreate brushes (none in .pt-check/brush, skipped)", null, "");
+        // what isn't: a pack as a box (paper instead), the draw reveal (wipe
+        // instead), and an unknown source (refused by name)
+        {
+          const said = [];
+          const [warn, error] = [console.warn, console.error];
+          console.warn = (...a) => said.push(String(a[0]));
+          console.error = (...a) => said.push(String(a[0]?.message ?? a[0]));
+          const wrap = document.createElement("div");
+          wrap.style.width = "400px";
+          wrap.innerHTML = `<pt-text id="t-packbox" box="marker"><p style="margin:0">A pack named as a box.</p></pt-text>
+            <pt-text id="t-draw" lines="marker" reveal="draw">drawn, once</pt-text>
+            <pt-text id="t-unknown" lines="spiral">no such thing</pt-text>`;
+          document.body.insertBefore(wrap, document.getElementById("rk"));
+          await settled(document.getElementById("t-packbox"));
+          await settled(document.getElementById("t-draw"));
+          await wait(300);
+          console.warn = warn;
+          console.error = error;
+          const box = document.querySelector("#t-packbox > .pt-stroke-layer > .pt-stroke");
+          check("not a box: a pack named as one gets paper, with a warning",
+            box?.dataset.stroke === "paper-0" && said.some((m) => /can't be a box/.test(m)), `${box?.dataset.stroke}; ${said.join(" | ")}`);
+          check("draw is gone: it wipes instead, with a warning; an unknown source is refused by name",
+            document.getElementById("t-draw").dataset.ptStrokeReveal === "wipe" && said.some((m) => /reveal="draw"/.test(m)) &&
+              said.some((m) => /spiral/.test(m)), said.join(" | "));
+          wrap.remove();
+        }
       } catch (error) {
         check("ran without errors", false, String(error.stack || error));
       }

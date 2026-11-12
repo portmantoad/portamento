@@ -3,7 +3,7 @@
 What portamento does to text beyond laying it out: surfaces behind it
 (strokes behind each line, a box behind a passage) and effects on it (WebGL,
 on headers, and on hero images too). Agreed November 2026. Step 1 is built:
-`<pt-text>` in `src/text.js` (sizes, leading, lines, built-in brushes,
+`<pt-text>` in `src/text.js` (sizes, leading, lines, built-in packs,
 page-wide sets, Svelte and React), on the stroke engine in `src/strokes.js`.
 
 ## Decisions so far
@@ -25,7 +25,7 @@ page-wide sets, Svelte and React), on the stroke engine in `src/strokes.js`.
 ## The element
 
 ```html
-<pt-text size="lg" lines="pen" reveal="draw" stagger="1.5">…</pt-text>
+<pt-text size="lg" lines="pen" stagger="1.5">…</pt-text>
 <pt-text size="base" box="tape" pad="sm">…</pt-text>
 <pt-text size="6xl" effect="ink-bleed" lines="marker">…</pt-text>
 ```
@@ -33,32 +33,33 @@ page-wide sets, Svelte and React), on the stroke engine in `src/strokes.js`.
 - `size`: a step of the type scale (`xs` … `8xl`).
 - `leading`: grid lines added to the line-height (`+2`); lines default to +2.
 - `lines`: a surface behind each line. `box`: a surface behind the passage.
-  Either takes a built-in (`marker`, `crayon`, `pen`, `tape`, `paper`), a
-  brush file (`brushes/ink.brushset`, with `pick` for one brush in a set),
-  or images (`images="…"`, or a pack).
+  Lines take a pack (`marker`, `watercolor`, `pen`, or `pack:…`), `tape`,
+  `paper` or `images`; a box takes `paper` (the default), `tape` or
+  `images`. One or the other, not both.
 - `pad`: a box's padding from the spacing scale, so its edges are on the
   grid.
-- Everything the stroke engine takes already: `color`, `scribble`,
-  `coverage`, `reveal`, `pieces`, `stagger`, `grid`, `clip-text`, `seed`.
+- Everything the stroke engine takes already: `color`, `reveal`, `stagger`,
+  `grid`, `clip-text`, `seed`.
 - Strokes with the same source and colour are one set for the page: painted
   once, and the no-repeat rule runs across the page.
 - Importing `portamento/text` defines it; `dist/text.js` for a script tag.
   (`portamento/strokes` stays the engine underneath, for doing it by hand.)
-- `brush-size` is the brush's own thickness (the engine's `size`), since
-  `size` is the type size here.
+- **No painting in the page** (decided after trying it): strokes painted
+  in the browser from brushes (built-in, or Procreate files) never came up
+  to the hand-made strokes or the paper and tape, so they're gone, with the
+  draw reveal that replayed them. More strokes come as prerendered packs:
+  scanned, painted, or rendered with patina.
 
 ## Surfaces: lines and boxes are one engine
 
-A box is a tall line. Everything the line strokes do carries over: painted
-paths (a box fill is "along" with more rows, or "stacked" with more
-strokes), measuring the ink, picking by proportion with no repeats, the
-reveals and the text arriving with the ink, the grid. What's new is the
+A box is a tall line. Everything the line strokes do carries over:
+measuring the ink, picking by proportion with no repeats, the reveals and
+the text arriving with the ink, the grid. What's new is the
 nine-slice in two directions: corners and edges fixed, the middle
 stretched.
 
 Sources, all making nine-sliceable images:
 
-- **Brushes**: the built-ins and Procreate files, as now.
 - **Images**: your own, or a prerendered **pack** (patina output, scans): a
   folder of images and a small manifest (caps, and the ink bounds, which can
   be measured as now). `lines="pack:inkwash/"`.
@@ -111,9 +112,9 @@ A separate module, loaded only when a page uses it:
 ## Build order
 
 1. **The element, sizes, lines.** Done: `<pt-text>` wrapping the stroke
-   engine; `size` and `leading` (lines +2 by default); built-in marker,
-   crayon and pen; page-wide stroke sets; Svelte and React.
-2. **Boxes.** Brush boxes done: `box` and `pad`, each box painted to fit its
+   engine; `size` and `leading` (lines +2 by default); built-in strokes;
+   page-wide stroke sets; Svelte and React.
+2. **Boxes.** Done: `box` and `pad`, each box painted to fit its
    element (not picked from a set: boxes are few, and all different sizes),
    lazily, near the screen; the nine-slice in two directions covers resizing
    until it's painted again. Masking tape and torn paper done, for lines and
@@ -142,8 +143,9 @@ A separate module, loaded only when a page uses it:
    `marker` (Rooster King's), `watercolor` and `pen` (Wall Cloud's), Drew's
    hand-drawn strokes, in `packs/`, fetched beside portamento's files (or from
    `setPackBase()`).
-   The brushes drawn in code were renamed `dry-marker`, `crayon`, `felt-pen`
-   to make room.
+   Brushes painted in the page (built-in and Procreate) were tried and
+   removed: not up to the packs. Box-shaped strokes, if wanted, would be a
+   pack too: painted or rendered at box proportions.
 4. **WebGL effects**, for headers and hero images.
 
 ## Still open

@@ -1,26 +1,6 @@
-/**
- * How a brush thinner than the line fills it in: two or three separate
- * strokes along it, stacked; rows back and forth along it; leaning passes up
- * and down; cursive loops; separate marks across it; or separate marks along
- * it.
- */
-export type Scribble = "stacked" | "along" | "zigzag" | "loops" | "hatch" | "dashes";
-
-/** A brush, ready to paint strokes with. Made by `brush()` or `loadBrushes()`. */
-export interface Brush {
-  name: string;
-  settings: Readonly<Record<string, unknown>>;
-  /** what share of its square the tip fills (its larger side) */
-  extent: number;
-  /** what share of its square the tip fills along the stroke */
-  wide: number;
-  /** what share of its square the tip fills across the stroke: the line's thickness */
-  tall: number;
-}
-
 /** One stroke a line can be given. */
 export interface Stroke {
-  id: number;
+  id: number | string;
   /** width ÷ height */
   ratio: number;
   /** the image's height in px */
@@ -28,120 +8,11 @@ export interface Stroke {
   /** how many px of each end are brushy and don't stretch */
   left: number;
   right: number;
-  /** the image's URL (painted strokes are painted the first time it's asked for) */
+  /** the image's URL (a surface painted to fit is painted the first time it's asked for) */
   url(): Promise<string>;
-  /**
-   * where the ink is in the image, in px: the first and last columns and rows
-   * at least a fifth inked (for a painted stroke, a guess until it's painted)
-   */
+  /** where the ink is in the image, in px: the first and last columns and rows at least a fifth inked */
   ink: { left: number; right: number; top: number; bottom: number };
-  /**
-   * painted strokes only: the stroke cut into about `n` pieces (24) as the pen
-   * made it, in order: each piece's image and box in the stroke's image, where
-   * the pen started and ended in it, and when it's drawn (0 to 1), paced by
-   * the ink it adds
-   */
-  film?(n?: number): Promise<Array<{
-    url: string;
-    box: [number, number, number, number];
-    from: [number, number];
-    to: [number, number];
-    start: number;
-    end: number;
-  }>>;
 }
-
-export interface BrushOptions {
-  name?: string;
-  /** greyscale, white where the brush paints; none is a soft round tip */
-  tip?: CanvasImageSource | null;
-  /** greyscale paper or bristle texture, white where paint takes */
-  grain?: CanvasImageSource | null;
-  invertTip?: boolean;
-  invertGrain?: boolean;
-  /**
-   * the brush's own thickness, as a share of the line's height (1). From 0.6
-   * up it covers a line in one pass; below, it scribbles the line in
-   */
-  size?: number;
-  /**
-   * how it fills the line in: "auto" (stacked from size 0.25 up, along below),
-   * a style, a list to pick from per stroke, or "mixed"
-   */
-  scribble?: Scribble | "auto" | "mixed" | Array<Scribble | "auto" | "mixed">;
-  /**
-   * how much of the line behind the text to ink, 0–1 (0.92): the brush goes
-   * over the line again until it's covered, up to a few times
-   */
-  coverage?: number;
-  /** gap between stamps, as a share of the tip's size (0.08) */
-  spacing?: number;
-  /** sideways wobble of each stamp, 0–1 */
-  jitter?: number;
-  /** random turn of each stamp, 0–1 (1 is any angle) */
-  scatter?: number;
-  /** how much stamps turn with the stroke's direction, 0–1 */
-  follow?: number;
-  /** start each stroke with the tip at a random angle */
-  randomTurn?: boolean;
-  /** squash of the tip across the stroke, 0.1–1 */
-  roundness?: number;
-  sizeJitter?: number;
-  opacityJitter?: number;
-  /** how thin the ends get, 0–1 (0.4) */
-  taper?: number;
-  /** how faint the ends get, 0–1 */
-  endOpacity?: number;
-  /** how much the grain shows, 0–1 (0.5) */
-  grainDepth?: number;
-  /** the grain's size; 1 is about twice the stroke's height */
-  grainScale?: number;
-  /**
-   * the grain stays put on the paper, so every mark shows the same texture
-   * (false: it falls anew with each mark, so marks fill each other's gaps)
-   */
-  grainFixed?: boolean;
-}
-
-/** The built-in brushes: drawn in code, no files. */
-export const BUILT_IN_BRUSHES: readonly ["dry-marker", "crayon", "felt-pen"];
-
-/**
- * A built-in brush: "dry-marker" (a dry chisel marker, one pass), "crayon"
- * (two or three strokes stacked) or "felt-pen" (a felt pen that scribbles).
- */
-export function builtInBrush(name: "dry-marker" | "crayon" | "felt-pen"): Brush;
-
-/** A brush from a tip and grain image and how it's stamped, whatever program it came from. */
-export function brush(options?: BrushOptions): Brush;
-
-/** The brushes in a Procreate .brush or .brushset (a URL, Blob or ArrayBuffer). */
-export function loadBrushes(source: string | URL | Blob | ArrayBuffer): Promise<Brush[]>;
-
-/**
- * The strokes a brush paints: `steps` lengths from `shortest` to `longest`
- * (width ÷ height), `variants` different strokes at each.
- */
-export function brushStrokes(
-  brush: Brush,
-  options?: {
-    /** px; the strokes scale to the lines, so this is their resolution (96) */
-    height?: number;
-    color?: string;
-    shortest?: number;
-    longest?: number;
-    steps?: number;
-    variants?: number;
-    /** the same seed paints the same strokes */
-    seed?: number;
-    /** overrides the brush's size */
-    size?: number;
-    /** overrides the brush's scribble */
-    scribble?: Scribble | "auto" | "mixed" | Array<Scribble | "auto" | "mixed">;
-    /** overrides the brush's coverage */
-    coverage?: number;
-  },
-): Stroke[];
 
 /** A box maker: a stroke painted to fit a box. */
 export interface BoxMaker {
@@ -149,16 +20,6 @@ export interface BoxMaker {
   /** a stroke for a box this size (CSS px; `unit` is the line height); `variant` paints a different one */
   fit(width: number, height: number, unit: number, variant?: number): Stroke;
 }
-
-/**
- * Boxes a brush paints to fit, each kept for boxes within a few px of it: a
- * broad brush fills a box with marker strokes stacked down it, a pen
- * scribbles it in.
- */
-export function brushBoxes(
-  brush: Brush,
-  options?: { color?: string; size?: number; scribble?: Scribble | "auto" | "mixed"; coverage?: number; seed?: number; scale?: number },
-): BoxMaker;
 
 /**
  * A pack of strokes made ahead of time: `url` is its folder (with a
@@ -185,7 +46,7 @@ export function imageStrokes(
 export function strokeText(
   element: HTMLElement,
   options: {
-    /** a set of strokes; with `box`, a box maker (brushBoxes) too */
+    /** a set of strokes; with `box`, a box maker (tapeBoxes, paperBoxes) too */
     strokes: Stroke[] | BoxMaker;
     /** one surface over the whole element (its padding box), not one per line */
     box?: boolean;
@@ -221,12 +82,9 @@ export function strokeText(
     avoid?: number;
     /**
      * bring each line's stroke in as it scrolls into view: "wipe" (the
-     * default) uncovers it left to right, "fade" fades it in, "draw" draws it
-     * as the pen made it (painted strokes; image strokes wipe)
+     * default) uncovers it left to right, "fade" fades it in
      */
-    reveal?: "wipe" | "fade" | "draw" | false;
-    /** how many pieces "draw" cuts a stroke into, about (24) */
-    pieces?: number;
+    reveal?: "wipe" | "fade" | false;
     /** show the text only where the ink has arrived (true; only while a reveal runs) */
     clipText?: boolean;
   },

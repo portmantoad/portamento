@@ -5,7 +5,7 @@ import * as Svelte from "portamento/svelte";
 import { initScrollFallback } from "portamento/fallback";
 import { keepPlaceOnResize } from "portamento/anchor";
 import { showMarkers } from "portamento/markers";
-import { brush, brushStrokes, builtInBrush, imageStrokes, loadBrushes, strokeText } from "portamento/strokes";
+import { imageStrokes, packStrokes, strokeText, type Stroke } from "portamento/strokes";
 import { text, TEXT_KEYS } from "portamento/text";
 import { Text } from "portamento/react";
 import { defineWidths as defineElementWidths } from "portamento/elements";
@@ -84,40 +84,34 @@ stopMarkers();
 // @ts-expect-error root is a node, not a selector
 showMarkers({ root: ".page" });
 
-const marker = brush({ tip: document.createElement("canvas"), spacing: 0.05, taper: 0.4 });
-const painted = brushStrokes(marker, { color: "#fd0", variants: 3 });
-const scribbled = brushStrokes(brush({ size: 0.1, scribble: ["along", "loops"] }), { scribble: "mixed" });
-brushStrokes(brush({ size: 0.4 }), { scribble: ["auto", "stacked"] });
-// @ts-expect-error not a scribble
-brushStrokes(marker, { scribble: "spiral" });
-const fromFile = loadBrushes("brushes/ink.brushset").then((all) => brushStrokes(all[0]));
+declare const painted: Stroke[];
+const fromPack = packStrokes("strokes/inkwash/", { color: "#fd0" });
 const fromImages = imageStrokes(["a.png", { src: "b.png", cap: 0.2 }]);
 const unstroke: () => void = strokeText(document.body, { strokes: painted, reveal: "fade", avoid: 4 });
-strokeText(document.body, { strokes: painted, reveal: "draw", pieces: 32, clipText: false });
+strokeText(document.body, { strokes: painted, reveal: false, clipText: false });
 strokeText(document.body, { strokes: painted, padX: "auto", padY: 0.3, stagger: 2 });
 strokeText(document.body, { strokes: painted, grid: "0.25rem" });
 strokeText(document.body, { strokes: painted, grid: 4 });
 // @ts-expect-error padY is touch or a number
 strokeText(document.body, { strokes: painted, padY: "auto" });
-const firstFilm = painted[0].film?.(8).then((pieces) => pieces.map((p) => p.end - p.start));
 unstroke();
 // @ts-expect-error a reveal is wipe, fade or false
-strokeText(document.body, { strokes: painted, reveal: "slide" });
+strokeText(document.body, { strokes: painted, reveal: "draw" });
 // @ts-expect-error strokes are required
 strokeText(document.body, {});
-export { fromFile, fromImages, scribbled, firstFilm };
+export { fromPack, fromImages };
 
-const handle = text(document.body, { size: "lg", lines: "pen", reveal: "draw", stagger: 1.5, leading: "+2" });
-handle.update({ size: "xl", lines: "brushes/ink.brushset", pick: "Real_Ink_13" });
+const handle = text(document.body, { size: "lg", lines: "pen", reveal: "fade", stagger: 1.5, leading: "+2" });
+handle.update({ size: "xl", lines: "pack:strokes/inkwash/" });
+handle.update({ box: "paper", paper: "kraft", edge: "cut", pad: "lg" });
+// @ts-expect-error packs aren't boxes
+handle.update({ box: "marker" });
 handle.destroy();
 // @ts-expect-error not a step of the scale
 text(document.body, { size: "huge" });
 const ptText: HTMLElement = document.createElement("pt-text");
 const keys: readonly string[] = TEXT_KEYS;
-const pen = builtInBrush("felt-pen");
-// @ts-expect-error not a built-in
-builtInBrush("quill");
-const stopped = strokeText(document.body, { strokes: brushStrokes(pen), before: async () => [] });
+const stopped = strokeText(document.body, { strokes: painted, before: async () => [] });
 const settledP: Promise<void> = stopped.ready;
-const reactText = <Text as="p" size="lg" lines="crayon" color="#fd0" className="poem">a line</Text>;
+const reactText = <Text as="p" size="lg" lines="watercolor" color="#fd0" className="poem">a line</Text>;
 export { ptText, keys, settledP, reactText };

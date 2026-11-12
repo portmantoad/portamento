@@ -44,8 +44,8 @@
         <p><code>portamento/text</code></p>
         <h1>Boxes</h1>
         <p class="note">
-          <code>&lt;pt-text box="…"&gt;</code> puts one surface behind a whole passage: brush strokes, masking
-          tape or paper. Each box is painted to fit its element when it comes near the screen,
+          <code>&lt;pt-text box="…"&gt;</code> puts one surface behind a whole passage: torn paper or masking
+          tape. Each box is painted to fit its element when it comes near the screen,
           and every one is different, even at the same size. Resize the window: they stretch, then paint again.
         </p>
       </header>
@@ -53,26 +53,18 @@
       <h2>Play</h2>
       <p class="note">Every option a box takes. The code for what you see is under the controls.</p>
       <div class="controls">
-        <label>box <select id="box">
-          <option>paper</option><option>tape</option>
-          <option>dry-marker</option><option>crayon</option><option>felt-pen</option>
-        </select></label>
+        <label>box <select id="box"><option>paper</option><option>tape</option></select></label>
         <label data-for="paper">paper <select id="paper">
           <option>white</option><option>cream</option><option>newsprint</option><option>kraft</option>
           <option>washi</option><option>watercolor</option><option>recycled</option><option>black</option>
         </select></label>
         <label data-for="paper">edge <select id="edge"><option>torn</option><option>cut</option></select></label>
-        <label data-for="brush">scribble <select id="scribble">
-          <option>auto</option><option>stacked</option><option>along</option><option>zigzag</option>
-          <option>loops</option><option>hatch</option><option>dashes</option><option>mixed</option>
-        </select></label>
-        <label data-for="brush">coverage <input type="range" id="coverage" min="0.3" max="1" step="0.01" value="0.92" /></label>
-        <label>color <input type="checkbox" id="tint" /> <input type="color" id="color" value="#f4d03f" /></label>
+        <label>color <input type="checkbox" id="tint" /> <input type="color" id="color" value="#e8b4b8" /></label>
         <label>pad <select id="pad">
           <option>sm</option><option selected>base</option><option>lg</option><option>xl</option><option>2xl</option>
         </select></label>
         <label>size <select id="size"><option>sm</option><option selected>base</option><option>lg</option><option>xl</option></select></label>
-        <label>reveal <select id="reveal"><option>wipe</option><option>fade</option><option>draw</option><option>none</option></select></label>
+        <label>reveal <select id="reveal"><option>wipe</option><option>fade</option><option>none</option></select></label>
         <label>seed <input type="number" id="seed" value="1" min="1" style="width:4em" /></label>
       </div>
       <p id="code"></p>
@@ -112,26 +104,12 @@
         <figure><pt-text box="tape" pad="xl" reveal="none"><p>More padding, more tape.</p></pt-text><figcaption>pad="xl"</figcaption></figure>
       </div>
 
-      <h2>Brushes</h2>
-      <p class="note">
-        Painted in the browser to fit the box. A broad brush fills it in strokes stacked down it; a thin one
-        scribbles it in, in whichever way you pick. Drop in any Procreate brush with <code>box="brushes/x.brush"</code>.
-      </p>
-      <div class="grid">
-        <figure><pt-text box color="#f4d03f" reveal="none"><p>The default: marker strokes stacked down the passage, as many as it takes to cover it.</p></pt-text><figcaption>box (dry-marker)</figcaption></figure>
-        <figure><pt-text box="crayon" color="#f2a6a0" reveal="none"><p>Crayon: a waxy, grainy stroke, a few of them stacked down the passage.</p></pt-text><figcaption>box="crayon"</figcaption></figure>
-        <figure><pt-text box="felt-pen" color="#9fd8b0" reveal="none"><p>Felt pen: too thin to cover a line in one stroke, so it scribbles the passage in.</p></pt-text><figcaption>box="felt-pen"</figcaption></figure>
-        <figure><pt-text box="felt-pen" scribble="hatch" color="#9fd8b0" reveal="none"><p>Felt pen, hatched: short strokes across the passage, side by side.</p></pt-text><figcaption>scribble="hatch"</figcaption></figure>
-        <figure><pt-text box="felt-pen" scribble="mixed" color="#b7c4f2" reveal="none"><p>Mixed: a hand switching between ways of scribbling as it goes.</p></pt-text><figcaption>scribble="mixed"</figcaption></figure>
-        <figure><pt-text box="crayon" scribble="zigzag" color="#f2d19a" reveal="none"><p>Crayon, zigzagged back and forth along the passage.</p></pt-text><figcaption>scribble="zigzag"</figcaption></figure>
-      </div>
-
       <h2>As they come into view</h2>
-      <p class="note">The reveal runs as each box scrolls in: <code>wipe</code>, <code>fade</code> or <code>draw</code>.</p>
+      <p class="note">The reveal runs as each box scrolls in: <code>wipe</code> or <code>fade</code>.</p>
       <div class="grid">
         <figure><pt-text box="paper" reveal="wipe"><p>Wiped on, left to right, the text with it.</p></pt-text><figcaption>reveal="wipe"</figcaption></figure>
         <figure><pt-text box="tape" reveal="fade"><p>Faded in.</p></pt-text><figcaption>reveal="fade"</figcaption></figure>
-        <figure><pt-text box="felt-pen" color="#9fd8b0" reveal="draw"><p>Drawn on, the way the pen made it.</p></pt-text><figcaption>reveal="draw"</figcaption></figure>
+        
       </div>
 
       <h2>Paper as a background</h2>
@@ -151,25 +129,21 @@
       import "../../src/text.js";
 
       const play = document.getElementById("play");
-      const ids = ["box", "paper", "edge", "scribble", "coverage", "tint", "color", "pad", "size", "reveal", "seed"];
+      const ids = ["box", "paper", "edge", "tint", "color", "pad", "size", "reveal", "seed"];
       const c = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
-      const brushes = ["dry-marker", "crayon", "felt-pen"];
 
       // the controls set the playground's attributes; <pt-text> does the rest
       function apply() {
         const box = c.box.value;
         const isPaper = box === "paper";
-        const isBrush = brushes.includes(box);
-        const shown = { paper: isPaper, brush: isBrush };
+        const shown = { paper: isPaper };
         for (const label of document.querySelectorAll("[data-for]")) label.style.display = shown[label.dataset.for] ? "" : "none";
         const attrs = {
           box,
           paper: isPaper ? c.paper.value : null,
           edge: isPaper && c.edge.value !== "torn" ? c.edge.value : null,
-          scribble: isBrush ? c.scribble.value : null,
-          coverage: isBrush ? c.coverage.value : null,
-          // brushes need a colour (white otherwise); tape and paper keep their own unless you say
-          color: c.tint.checked || isBrush ? c.color.value : null,
+          // tape and paper keep their own colour unless you say
+          color: c.tint.checked ? c.color.value : null,
           pad: c.pad.value,
           size: c.size.value,
           reveal: c.reveal.value,
