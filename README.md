@@ -809,18 +809,18 @@ on, so leave them out of the page you ship.
 `--pt-progress` inside it: 0 as its top enters the bottom of the screen, 1
 as its bottom leaves the top (its `cover` range). `.pt-page-progress`
 exposes `--pt-page-progress` the same way, from the top of the page to the
-bottom. Use them in any calculation, e.g. a progress bar:
+bottom. Use them in any calculation, e.g. a progress bar, with the class on
+the bar itself:
 
 ```html
-<html class="pt-page-progress">
-  …
-  <div class="bar" style="transform-origin: left; scale: var(--pt-page-progress) 1"></div>
+<div class="bar pt-page-progress" style="transform-origin: left; scale: var(--pt-page-progress) 1"></div>
 ```
 
 They're opt-in because they inherit: a value that changes every frame
-makes the browser restyle everything inside the element that has it, so
-put `.pt-page-progress` on the bar itself rather than `<html>` if only the
-bar needs it. Browsers without scroll timelines keep them at 0.
+makes the browser restyle everything inside the element that has it. Put
+the class on the element that uses the value, never on `<html>` or
+`<body>`: on `<body>`, the Paris demo spent 11ms of every frame restyling
+the page, and Safari dropped to about 38fps. Browsers without scroll timelines keep them at 0.
 
 **When an animation runs.** These apply to every channel of a `.pt-anim`:
 
