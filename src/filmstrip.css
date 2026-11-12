@@ -14,8 +14,8 @@
  *                through the screen; --pt-group in a pinned layer),
  *                --pt-loops (1) times across it
  *   --pt-still   the frame shown with reduced motion (0, the first)
- *   shuffle      the frames in a new order each time round, each once a
- *                round (its script writes that sequence as keyframes)
+ *   shuffle      every transition between two frames once, in a random
+ *                order (its script writes that run as keyframes)
  *
  * The frames are a background on ::before, stepped through by an animation,
  * so cover can crop them as object-fit does. The element pauses while off

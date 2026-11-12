@@ -23,9 +23,10 @@ export interface FilmstripOptions {
   /** With scrub, the timeline (its own pass through the screen; `--pt-group` in a pinned layer). */
   scrubTimeline?: string;
   /**
-   * The frames in a new order each time round, each once a round and never
-   * twice in a row (1 2 3 4 5, 2 4 1 3 5, 4 2 …): on, or a seed for a
-   * different order.
+   * The frames in a random order with nothing repeating: every transition
+   * between two frames happens once a loop (5 frames: a loop of 20), so no
+   * frame follows itself and no pair, or longer run, comes round twice. On,
+   * or a seed for a different order.
    */
   shuffle?: boolean | number | string;
   /** The frame shown with reduced motion (0, the first). */

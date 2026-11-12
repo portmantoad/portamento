@@ -49,28 +49,36 @@ function random(seed) {
   };
 }
 
-// A shuffled run: `rounds` rounds, each every frame once in a new order, no
-// frame twice in a row (across rounds either), as keyframes, a frame each.
-// Made once per frame count and seed.
+// A shuffled run: every transition between two different frames exactly
+// once (an Eulerian circuit of the complete directed graph on the frames,
+// found by Hierholzer's algorithm with the edges in a seeded random order).
+// So no frame follows itself, every frame follows every other once, no pair,
+// and so no longer run, comes round twice in a loop; and the loop closes on
+// itself. N frames make a run of N × (N − 1). Made once per count and seed.
 let sheet = null;
 const shuffles = new Map();
-function shuffled(frames, seed, rounds = 8) {
+function shuffled(frames, seed) {
   const key = `${frames}-${seed}`;
   if (!shuffles.has(key)) {
     const rand = random(seed * 7919 + frames);
-    const order = [];
-    for (let r = 0; r < rounds; r++) {
-      let round;
-      do {
-        round = [...Array(frames).keys()];
-        for (let i = frames - 1; i > 0; i--) {
-          const j = Math.floor(rand() * (i + 1));
-          [round[i], round[j]] = [round[j], round[i]];
-        }
-      } while (frames > 1 && order.length && round[0] === order.at(-1)); // (and back round to the start)
-      order.push(...round);
+    // each frame's unused ways out, in a random order
+    const out = [...Array(frames).keys()].map((a) => {
+      const to = [...Array(frames).keys()].filter((b) => b !== a);
+      for (let i = to.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [to[i], to[j]] = [to[j], to[i]];
+      }
+      return to;
+    });
+    const stack = [Math.floor(rand() * frames)];
+    const circuit = [];
+    while (stack.length) {
+      const at = stack.at(-1);
+      if (out[at].length) stack.push(out[at].pop());
+      else circuit.push(stack.pop());
     }
-    if (frames > 1 && order[0] === order.at(-1)) order.push(order[1]);
+    // (the circuit ends where it began: that last step is the loop closing)
+    const order = circuit.reverse().slice(0, -1);
     const pct = (i) => ((i / order.length) * 100).toFixed(4);
     const at = (f) => `background-position-y: ${frames > 1 ? (f / (frames - 1)) * 100 : 0}%`;
     const name = `pt-filmstrip-shuffle-${key}`;
@@ -91,7 +99,8 @@ function shuffled(frames, seed, rounds = 8) {
  * Makes `node` a filmstrip: `src` (an image of `frames` frames, top to
  * bottom) at `fps`; `fit: "cover"` to fill it, cropped around
  * `focusX`/`focusY`; `scrub` to follow the scroll instead; `shuffle` (on,
- * or a seed) for a new order each time round. Returns
+ * or a seed) to play every transition between frames once, in a random
+ * order. Returns
  * `update(options)` and `destroy()`.
  */
 export function filmstrip(node, options = {}) {
