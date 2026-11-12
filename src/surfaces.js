@@ -110,8 +110,10 @@ function inkOf(c, level = 0.5) {
 }
 
 // A surface drawn into its own canvas, then onto the result with its shadow:
-// tape and paper lie on the page and lift a little from it.
-async function withShadow(W, H, draw, shadow = 0.28) {
+// tape and paper lie on the page and lift a little from it. `contact`: a
+// faint shadow hugging the edge all round, unmoved, as strips laid on each
+// other show where one ends and the next begins.
+async function withShadow(W, H, draw, shadow = 0.28, contact = 0) {
   const flat = canvas(W, H);
   await draw(flat.getContext("2d"), flat);
   const out = canvas(W, H);
@@ -120,6 +122,12 @@ async function withShadow(W, H, draw, shadow = 0.28) {
   o.shadowBlur = Math.max(2, Math.min(H, W) * 0.02);
   o.shadowOffsetY = Math.max(1, Math.min(H, W) * 0.006);
   o.drawImage(flat, 0, 0);
+  if (contact) {
+    o.shadowColor = `rgba(0, 0, 0, ${contact})`;
+    o.shadowBlur = Math.max(1, Math.min(H, W) * 0.012);
+    o.shadowOffsetY = 0;
+    o.drawImage(flat, 0, 0);
+  }
   // the shadow drew under it; draw it again on top so its edges are its own
   o.shadowColor = "transparent";
   o.drawImage(flat, 0, 0);
@@ -639,7 +647,7 @@ export function paperStrokes({ paper = "white", color, height = 96, shortest = 1
             along: [true, false, true, false],
             skew: [(rand() - 0.5) * H * 0.08, 0, (rand() - 0.5) * H * 0.08, 0],
           });
-        });
+        }, 0.28, 0.45);
       });
       strokes.push(Object.assign(stroke, { id: n }));
     }
