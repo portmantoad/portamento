@@ -42,11 +42,11 @@ export function inkFilter(fontSize, strength = 1) {
     }
     const id = `pt-ink-${made.size + 1}`;
     const k = size / 36;
-    const blur = (Math.max(0.45, 0.5 * k) * strength).toFixed(3); // how soft the edge is before it's cut: its roughness
-    const push = (Math.max(0.9, 1.3 * k) * strength).toFixed(3); // how far the type is nudged
+    const blur = (Math.max(0.35, 0.5 * k) * strength).toFixed(3); // how soft the edge is before it's cut: its roughness
+    const push = (Math.max(1.2, 1.3 * k) * strength).toFixed(3); // how far the type is nudged
     const wave = (0.5 / Math.max(1, k)).toFixed(3); // the nudging's grain: coarser on bigger type
-    const grain = k < 1 ? 1.1 : 0.9; // the paper's grain at the edge
-    const rough = (clamp(0.6 * strength, 0.2, 0.9)).toFixed(3); // how much it roughens the edge
+    const grain = k < 1 ? 1 : 0.9; // the paper's grain at the edge
+    const rough = (clamp(0.5 * strength, 0.2, 0.9)).toFixed(3); // how much it roughens the edge
     // where the edge is cut: at the type's own edge on body text (no thicker),
     // further out on a headline (the ink spreads)
     const cut = (-2 + 0.5 * clamp(k - 0.5, 0, 1)).toFixed(3);
