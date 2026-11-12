@@ -131,7 +131,8 @@ A separate module, loaded only when a page uses it:
    with a fibre mat; the loose fibres past it short and few. A strip's long
    edges torn with the grain (gently wandering), its ends across it. Cut
    paper too (`edge="cut"`): straight, a snip at a time, slightly off
-   square, the default for boxes (Pine Point's look). Strips have a faint
+   square, but too clean to be the default: boxes are torn as strips are
+   (top and bottom gently, sides roughly). Strips and boxes have a faint
    shadow hugging their edges; tape overlaps show only a faint edge line.
    The same tiles are CSS backgrounds (paper.css, .pt-paper-kraft).
 3. **Packs.** Done, early: `packStrokes()` and `lines="pack:…"`, a sprite

@@ -68,7 +68,7 @@ async function makeSet(kind, o) {
     const look = { seed: o.seed == null ? 1 : +o.seed, ...(o.color ? { color: o.color } : {}) };
     if (source === "tape") return kind === "box" ? tapeBoxes(look) : tapeStrokes(look);
     // which paper: a blank sheet rendered with patina (white unless said);
-    // cut with scissors or torn (boxes cut, lines torn, unless said)
+    // torn, or cut with scissors
     if (o.paper) look.paper = o.paper;
     if (o.edge) look.edge = o.edge;
     return kind === "box" ? paperBoxes(look) : paperStrokes(look);

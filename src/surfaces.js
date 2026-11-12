@@ -678,10 +678,11 @@ export function paperStrokes({ paper = "white", color, edge = "torn", height = 9
 }
 
 /**
- * Paper for boxes: a sheet of `paper`, the passage on it, cut with scissors
- * (`edge` "cut", unless said) or torn on every side ("torn").
+ * Paper for boxes: a sheet of `paper`, the passage on it, torn as a strip
+ * is (`edge` "torn", unless said: top and bottom gently, the sides roughly)
+ * or cut with scissors ("cut").
  */
-export function paperBoxes({ paper = "white", color, edge = "cut", seed = 1, scale = Math.min(2, globalThis.devicePixelRatio || 1) } = {}) {
+export function paperBoxes({ paper = "white", color, edge = "torn", seed = 1, scale = Math.min(2, globalThis.devicePixelRatio || 1) } = {}) {
   const cache = new Map();
   return {
     box: true,
@@ -700,9 +701,11 @@ export function paperBoxes({ paper = "white", color, edge = "cut", seed = 1, sca
             const tear = unit * 0.18;
             const r = random(s);
             const slope = (r() - 0.5) * 0.006;
-            // cut: each side a little off square, so the sheet's not quite
-            // a rectangle, and a faint shadow hugging it, its edge showing
-            const skew = cut ? [0, 1, 2, 3].map((i) => (r() - 0.5) * (i % 2 ? H : W) * 0.008) : undefined;
+            // each side a little off square, so the sheet's not quite a
+            // rectangle, and a faint shadow hugging it, its edge showing.
+            // Torn as a strip is: its top and bottom with the grain, gently,
+            // its sides across it
+            const skew = [0, 1, 2, 3].map((i) => (r() - 0.5) * (i % 2 ? H : W) * 0.008);
             paperPiece(g, {
               x0: tear * 1.6,
               x1: W - tear * 1.6,
@@ -710,12 +713,13 @@ export function paperBoxes({ paper = "white", color, edge = "cut", seed = 1, sca
               y1: H - tear * 1.6,
               slope,
               seed: s,
-              tear: cut ? [0, 0, 0, 0] : [tear, tear, tear, tear],
+              tear: cut ? [0, 0, 0, 0] : [tear * 0.4, tear, tear * 0.4, tear],
+              along: [true, false, true, false],
               skew,
               scale,
               paper: sheet,
             });
-          }, 0.25, cut ? 0.4 : 0);
+          }, 0.25, 0.4);
         });
         cache.set(key, Object.assign(stroke, { id: `paper-${variant}` }));
       }

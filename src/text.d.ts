@@ -31,7 +31,7 @@ export interface TextOptions {
    * "recycled", "black"); white unless said.
    */
   paper?: "white" | "cream" | "newsprint" | "kraft" | "washi" | "watercolor" | "recycled" | "black";
-  /** How the paper's edges were made: cut with scissors or torn (boxes "cut", lines "torn"). */
+  /** How the paper's edges were made: torn (the default) or cut with scissors. */
   edge?: "cut" | "torn";
   /** Image strokes: URLs, as a list or space-separated. */
   images?: string | string[];

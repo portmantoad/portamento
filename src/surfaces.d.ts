@@ -21,5 +21,5 @@ export function tapeBoxes(options?: SurfaceOptions & { scale?: number }): BoxMak
  * cut with scissors instead.
  */
 export function paperStrokes(options?: SurfaceOptions & { paper?: Paper; edge?: "torn" | "cut"; height?: number; shortest?: number; longest?: number; steps?: number; variants?: number }): Stroke[];
-/** Paper for boxes: a sheet of `paper` (white), cut with scissors, or with `edge` "torn", torn on every side. */
+/** Paper for boxes: a sheet of `paper` (white), torn as a strip is, or with `edge` "cut", cut with scissors. */
 export function paperBoxes(options?: SurfaceOptions & { paper?: Paper; edge?: "torn" | "cut"; scale?: number }): BoxMaker;
