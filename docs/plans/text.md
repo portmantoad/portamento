@@ -154,7 +154,8 @@ A separate module, loaded only when a page uses it:
    Then the effects (`effect`, src/effects.js): aberration, fluid and a
    datamosh (Tempest's textmosh model: block vectors, some wrong, each
    block's difference sent or skipped, keyframe when scrolling stops), all
-   driven by scroll, in one shared WebGL 2 context, the text drawn into a
+   driven by where the text is on screen (strongest entering and leaving,
+   clean in between; or by scroll speed, or always), in one shared WebGL 2 context, the text drawn into a
    texture word by word and kept in the page. Hero images next: the point
    there is motion (depth parallax, a living photo).
 

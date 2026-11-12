@@ -26,7 +26,7 @@ const SET_KEYS = ["lines", "box", ...LOOK_KEYS];
 const LAY_KEYS = ["reveal", "stagger", "grid", "padX", "padY", "clipText", "avoid", "ink"];
 
 // The WebGL effects (effects.js, loaded only when one is used).
-const FX_KEYS = ["effect", "intensity"];
+const FX_KEYS = ["effect", "intensity", "effectWhen", "effectRest"];
 const FX_NAMES = ["aberration", "fluid", "mosh"];
 
 /** Every option `text()` and `<pt-text>` take, as options (attributes are kebab-case). */
@@ -246,7 +246,13 @@ export function text(element, options = {}) {
   // the WebGL effects: the text drawn on a canvas, printed ink on that
   const refx = () => {
     const kinds = effects();
-    const look = { kinds, intensity: o.intensity == null || o.intensity === "" ? 1 : Math.max(0, +o.intensity || 0), filter: inkOf(o.ink) ? ink() : "" };
+    const look = {
+      kinds,
+      intensity: o.intensity == null || o.intensity === "" ? 1 : Math.max(0, +o.intensity || 0),
+      when: o.effectWhen ?? undefined,
+      rest: o.effectRest ?? undefined,
+      filter: inkOf(o.ink) ? ink() : "",
+    };
     const mine = ++fxWanted;
     if (!kinds.length) {
       fx?.destroy();

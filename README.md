@@ -1140,29 +1140,33 @@ these filters on the CPU, works hardest.
 
 ### Text effects
 
-`effect` makes a headline move with the page, in WebGL:
+`effect` makes a headline come apart and settle as it moves through the
+screen, in WebGL:
 
 ```html
 <pt-text size="8xl" effect="fluid aberration">Moving type</pt-text>
 <pt-text size="7xl" effect="mosh" intensity="1.5">Datamosh</pt-text>
 ```
 
-- `aberration`: red and cyan split off the letters, a little at rest and
-  wider the faster the page scrolls.
-- `fluid`: the letters ride a slow curling flow, always a little, pulled
-  about as the page scrolls.
+- `aberration`: red and cyan split off the letters.
+- `fluid`: the letters ride a curling current, pulled as the page moves.
 - `mosh`: a datamosh, the P-frame model from the Tempest of Mild Love
-  video. Scrolling moves the text a 16px block at a time (a few blocks
-  wrongly, as an encoder's bad matches are), and only some blocks send what
-  changed, so the word tears and smears. When scrolling stops, a keyframe
-  puts it back clean.
+  video. As the page moves the text moves a 16px block at a time (a few
+  blocks wrongly, as an encoder's bad matches are), and only some blocks
+  send what changed, so the word tears and smears; it comes on screen
+  already torn. Once the effect's gone, a keyframe puts it back clean.
 
-Several go together, space-separated; `intensity` (1) makes them stronger
-or gentler, and `ink` prints the moving text too. The text is drawn again
+By default each is strongest as the text comes onto the screen, gone while
+its middle is between 30% and 70% of the way down, and builds again as it
+leaves. `effect-when` says what drives it, any of `entering`, `leaving`
+(the default is both), `scrolling` (the faster the page moves, the
+stronger) and `always`; `effect-rest` is the band it rests in
+(`"20% 80%"`). Several effects go together, space-separated; `intensity`
+(1) makes them stronger or gentler, and `ink` prints the moving text too. The text is drawn again
 into a texture, word by word where the browser laid it out, in its own
 fonts and colours; the text itself stays in the page, transparent, to read,
 select and find. One WebGL context draws every effect on the page, each
-only while it's on screen and has something to do. Without WebGL 2, or
+only while it's on screen and changing: at rest, nothing runs. Without WebGL 2, or
 with reduced motion, the text is left plain. `effects.js` loads only when a
 text asks for one (in `dist/text.js` it's included). It's for headlines:
 the text is drawn into a texture, so long passages cost more, and text

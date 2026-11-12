@@ -264,23 +264,46 @@ addEventListener("scroll", wake, { passive: true });
 
 // --------------------------------------------------------------- effects --
 
+/** What can drive an effect (`when`). */
+export const WHEN = ["entering", "leaving", "scrolling", "always"];
+
+// `when` and `rest` as given (lists, or strings such as "entering leaving"
+// and "30% 70%"), as lists
+const listOf = (v, fallback) => (v == null || v === "" ? fallback : Array.isArray(v) ? v : String(v).split(/[\s,]+/).filter(Boolean));
+const restOf = (v) => {
+  const [a, b = a] = listOf(v, ["30%", "70%"]).map((x) => Math.min(1, Math.max(0, parseFloat(x) / (/%$/.test(x) || +x > 1 ? 100 : 1))));
+  return [Math.min(a, b), Math.max(a, b)];
+};
+
 /**
  * Puts `kinds` (from EFFECTS) on an element's text, at `intensity` (1).
- * Returns `update({ kinds, intensity, filter })` and `destroy()`. `filter`
- * (a CSS filter, as printed ink's) goes on the drawn text. Leaves the text
- * plain without WebGL 2 or with reduced motion.
+ * `when` says what drives them (from WHEN; "entering leaving" unless said):
+ * entering and leaving, the effect is strongest as the element comes onto
+ * the screen and off it, and gone while it's within `rest` (the band of the
+ * screen, from the top, its middle rests in: "30% 70%"); scrolling, the
+ * faster the page moves, the stronger; always, at full strength. Returns
+ * `update({ kinds, intensity, when, rest, filter })` and `destroy()`.
+ * `filter` (a CSS filter, as printed ink's) goes on the drawn text. Leaves
+ * the text plain without WebGL 2 or with reduced motion.
  */
-export function textEffect(element, { kinds = [], intensity = 1, filter = "" } = {}) {
+export function textEffect(element, { kinds = [], intensity = 1, when, rest, filter = "" } = {}) {
   if (!document.getElementById("pt-fx-style")) {
     const style = document.createElement("style");
     style.id = "pt-fx-style";
     style.textContent = STYLE;
     document.head.append(style);
   }
-  let o = { kinds, intensity, filter };
+  let o = {};
+  const take = (next) => {
+    o = { ...o, ...next };
+    o.when = listOf(o.when, ["entering", "leaving"]).filter((w) => WHEN.includes(w));
+    o.rest = restOf(o.rest);
+  };
+  take({ kinds, intensity, when, rest, filter });
   let state = null; // GL resources: { clean, a, b, fbo, w, h, margin }
   let visible = false;
-  let lastMove = 0;
+  let shown = -1; // the amount last drawn
+  let rolled = false; // the mosh has been run on ahead as it comes in
   let keyed = true;
   let step = 0;
   let frameCount = 0;
@@ -296,17 +319,26 @@ export function textEffect(element, { kinds = [], intensity = 1, filter = "" } =
       out.remove();
     },
     // one frame, if it's on screen and has something to do; true while it
-    // still has (the fluid always does)
+    // still has (a fluid in motion, or the page still moving)
     frame(now) {
       if (!visible || !state || shared.lost) return false;
-      const fluid = o.kinds.includes("fluid");
-      const mosh = o.kinds.includes("mosh");
+      const a = amount();
       const moving = Math.abs(velocity) > 0.3;
-      if (moving) lastMove = now;
-      const settling = now - lastMove < 400;
-      if (!fluid && !settling && drawn && (!mosh || keyed)) return false;
-      render(now, moving, settling);
-      return fluid || settling;
+      const flowing = o.kinds.includes("fluid") && a > 0.005;
+      const mosh = o.kinds.includes("mosh");
+      // the mosh moves on as the page does; once the effect's gone, a keyframe
+      const moshing = mosh && moving && a > 0.005;
+      const keying = mosh && !keyed && a <= 0.005;
+      // coming on screen torn: run on ahead a few frames, as a video's
+      // pre-roll, so it doesn't start clean
+      if (mosh && !rolled && a > 0.3) {
+        rolled = true;
+        for (let i = 0; i < 12; i++) render(now, a, true, false, true);
+      }
+      if (keying) rolled = false;
+      if (drawn && Math.abs(a - shown) < 0.002 && !flowing && !moshing && !keying) return false;
+      render(now, a, moshing, keying);
+      return flowing || moving;
     },
   };
 
@@ -352,11 +384,32 @@ export function textEffect(element, { kinds = [], intensity = 1, filter = "" } =
     element.classList.add("pt-fx", "pt-fx--on");
     keyed = true;
     drawn = false;
-    render(performance.now(), false, false);
+    shown = -1;
+    rolled = false;
+    fx.frame(performance.now());
     wake();
   };
 
-  const render = (now, moving, settling) => {
+  // how much of the effect now, 0 to 1: by where the element is on the
+  // screen, how fast the page moves, or always
+  const amount = () => {
+    const when = o.when;
+    let a = when.includes("always") ? 1 : 0;
+    if (when.includes("entering") || when.includes("leaving")) {
+      const r = element.getBoundingClientRect();
+      const middle = (r.top + r.height / 2) / innerHeight; // 0 at the top of the screen, 1 at the bottom
+      const [top, bottom] = o.rest;
+      const ease = (t) => t * t * (3 - 2 * t);
+      if (when.includes("entering") && middle > bottom) a = Math.max(a, ease(Math.min(1, (middle - bottom) / Math.max(0.05, 1 - bottom))));
+      if (when.includes("leaving") && middle < top) a = Math.max(a, ease(Math.min(1, (top - middle) / Math.max(0.05, top))));
+    }
+    if (when.includes("scrolling")) a = Math.max(a, Math.min(1, Math.abs(velocity) / 30));
+    return a;
+  };
+
+  // one frame of the effect at `a`: the mosh moved on a frame (moshing) or
+  // to a keyframe (keying), then the picture; `ahead`: the mosh only, not shown
+  const render = (now, a, moshing, keying, ahead = false) => {
     const { gl, canvas, show, mosh: m } = shared;
     const { w, h, dpr, em } = state;
     const k = o.intensity;
@@ -364,12 +417,10 @@ export function textEffect(element, { kinds = [], intensity = 1, filter = "" } =
       canvas.width = Math.max(canvas.width, w);
       canvas.height = Math.max(canvas.height, h);
     }
-    const speed = Math.min(1, Math.abs(velocity) / 30); // 0 still, 1 fast
     let source = state.clean;
     if (o.kinds.includes("mosh")) {
-      // a keyframe once it's settled; otherwise, the smear
-      const key = !settling && !keyed;
-      if (moving || key) {
+      const key = keying;
+      if (moshing || key) {
         frameCount++;
         if (frameCount % 4 === 0) step++;
         gl.useProgram(m.p);
@@ -386,14 +437,14 @@ export function textEffect(element, { kinds = [], intensity = 1, filter = "" } =
         gl.uniform2f(m.u.size, w, h);
         gl.uniform1f(m.u.block, 16 * dpr);
         gl.uniform1f(m.u.phase, step);
-        gl.uniform1f(m.u.amp, (0.4 + 1.8 * speed) * dpr * k);
+        gl.uniform1f(m.u.amp, (0.4 + 1.8 * a) * dpr * k);
         // (a slight lean the way the page moves; most of the motion is the
         // blocks' own, so the word stays where it is, torn up in blocks)
-        gl.uniform2f(m.u.drift, 0, Math.max(-0.6, Math.min(0.6, velocity * 0.02)) * dpr * k);
-        gl.uniform1f(m.u.wrong, 0.02 + 0.04 * speed * k);
-        // how many blocks get their difference sent: fewer the faster it
-        // scrolls, so the faster, the more it smears
-        gl.uniform1f(m.u.keep, 0.75 - 0.45 * speed * Math.min(1.5, k));
+        gl.uniform2f(m.u.drift, 0, Math.max(-0.6, Math.min(0.6, (ahead ? 10 : velocity) * 0.02)) * dpr * k);
+        gl.uniform1f(m.u.wrong, 0.02 + 0.04 * a * k);
+        // how many blocks get their difference sent: the stronger the
+        // effect, the fewer, and the more it smears
+        gl.uniform1f(m.u.keep, 0.75 - 0.45 * a * Math.min(1.5, k));
         gl.uniform1f(m.u.refresh, 0.05);
         gl.uniform1f(m.u.frame, frameCount % 1000);
         gl.uniform1f(m.u.key, key ? 1 : 0);
@@ -403,6 +454,7 @@ export function textEffect(element, { kinds = [], intensity = 1, filter = "" } =
       }
       source = state.a;
     }
+    if (ahead) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(show.p);
     gl.viewport(0, canvas.height - h, w, h);
@@ -415,15 +467,16 @@ export function textEffect(element, { kinds = [], intensity = 1, filter = "" } =
     gl.uniform2f(show.u.size, w, h);
     gl.uniform1f(show.u.time, now / 1000);
     const fluid = o.kinds.includes("fluid");
-    gl.uniform1f(show.u.flow, fluid ? em * dpr * (0.035 + 0.12 * speed) * k : 0);
+    gl.uniform1f(show.u.flow, fluid ? em * dpr * 0.18 * a * k : 0);
     gl.uniform1f(show.u.scale, em * dpr * 0.9);
-    gl.uniform1f(show.u.stretch, fluid ? Math.max(-1, Math.min(1, velocity / 25)) * em * dpr * 0.12 * k : 0);
-    gl.uniform1f(show.u.split, o.kinds.includes("aberration") ? em * dpr * (0.025 + 0.09 * speed) * k : 0);
+    gl.uniform1f(show.u.stretch, fluid ? Math.max(-1, Math.min(1, velocity / 25)) * em * dpr * 0.12 * a * k : 0);
+    gl.uniform1f(show.u.split, o.kinds.includes("aberration") ? em * dpr * 0.12 * a * k : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     const g = out.getContext("2d");
     g.clearRect(0, 0, w, h);
     g.drawImage(canvas, 0, 0, w, h, 0, 0, w, h);
     drawn = true;
+    shown = a;
   };
 
   // on screen or not; laid out again when it changes size; drawn again
@@ -460,7 +513,7 @@ export function textEffect(element, { kinds = [], intensity = 1, filter = "" } =
 
   return {
     update(next = {}) {
-      o = { ...o, ...next };
+      take(next);
       later();
     },
     destroy() {

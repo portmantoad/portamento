@@ -27,23 +27,23 @@
         <p class="tag">portamento/text · effect</p>
         <pt-text class="head" size="8xl" effect="fluid aberration" leading="0">Moving type</pt-text>
         <p class="note">
-          Headlines that move with the page: <code>&lt;pt-text effect="…"&gt;</code> draws the text again in WebGL and
-          bends it as you scroll. The text is still there, to read, select and find. Scroll slowly, then quickly.
+          Headlines that move with the page: <code>&lt;pt-text effect="…"&gt;</code> draws the text again in WebGL.
+          Each comes onto the screen distorted, settles clean by the middle, and comes apart again as it leaves
+          (<code>effect-when</code>, <code>effect-rest</code>). The text is still there, to read, select and find.
         </p>
       </header>
 
       <section>
         <p class="tag">effect="aberration"</p>
         <pt-text class="head" size="7xl" effect="aberration" leading="0">Chromatic aberration</pt-text>
-        <p class="note">Red and cyan split off the letters, a little at rest and wider the faster the page moves.</p>
+        <p class="note">Red and cyan split off the letters, wide as they arrive, together in the middle, apart as they go.</p>
       </section>
 
       <section>
         <p class="tag">effect="fluid"</p>
         <pt-text class="head" size="7xl" effect="fluid" leading="0">A slow current</pt-text>
         <p class="note">
-          The letters ride a curling flow that drifts through them, always a little, and pulls them about as the
-          page moves.
+          The letters arrive on a curling current, which stills as they settle and takes them again on the way out.
         </p>
       </section>
 
@@ -51,15 +51,21 @@
         <p class="tag">effect="mosh"</p>
         <pt-text class="head" size="7xl" effect="mosh" leading="0">Datamosh</pt-text>
         <p class="note">
-          A codec with its keyframes cut, as in the Tempest of Mild Love video: scrolling moves the text a 16px block
-          at a time, some blocks wrongly, and only some send what changed, so the word tears and smears. When the page
-          stops, a keyframe puts it back.
+          A codec with its keyframes cut, as in the Tempest of Mild Love video: as the page moves, the text moves a
+          16px block at a time, some blocks wrongly, and only some send what changed, so the word arrives torn up.
+          Once it's in, a keyframe puts it back; leaving, it tears again.
         </p>
       </section>
 
       <section>
         <p class="tag">effect="mosh aberration" intensity="1.6"</p>
         <pt-text class="head" size="7xl" effect="mosh aberration" intensity="1.6" leading="0">Both, harder</pt-text>
+      </section>
+
+      <section>
+        <p class="tag">effect="aberration" effect-when="scrolling"</p>
+        <pt-text class="head" size="7xl" effect="aberration" effect-when="scrolling" leading="0">Only while moving</pt-text>
+        <p class="note">Driven by how fast the page moves instead: still, it's clean; scroll quickly and it splits.</p>
       </section>
 
       <section class="light">
