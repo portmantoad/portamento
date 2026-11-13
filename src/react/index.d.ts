@@ -1,6 +1,7 @@
 import type { CSSProperties, ElementType, HTMLAttributes, ReactElement, ReactNode } from "react";
 import type { TextOptions } from "../text.js";
 import type { FilmstripOptions } from "../filmstrip.js";
+import type { GrainOptions } from "../grain.js";
 import type {
   AnimOptions,
   GroupOptions,
@@ -112,3 +113,11 @@ export type FilmstripProps = FilmstripOptions &
   };
 export function Filmstrip(props: FilmstripProps): ReactElement;
 export type { FilmstripOptions };
+
+/** Film grain over the page, or with `local` its positioned parent (see <pt-grain>). */
+export type GrainProps = GrainOptions &
+  Omit<HTMLAttributes<HTMLElement>, keyof GrainOptions | "children"> & {
+    as?: ElementType;
+  };
+export function Grain(props: GrainProps): ReactElement;
+export type { GrainOptions };

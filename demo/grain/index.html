@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento: grain</title>
+    <link rel="stylesheet" href="../../src/index.css" />
+    <style>
+      html { background: #080039; color: #f2efe8; font: 18px/1.55 system-ui, sans-serif; }
+      body { margin: 0; }
+      main { max-width: 64rem; margin: 0 auto; padding: 0 1rem 40vh; }
+      header { padding: 5rem 0 2rem; max-width: 38rem; }
+      h1 { font-size: clamp(2.4rem, 8vw, 4.5rem); line-height: 1; margin: 0 0 1rem; }
+      h2 { font-size: 1.4rem; margin: 4rem 0 0.4rem; }
+      p { max-width: 38rem; }
+      code { font: 0.85em ui-monospace, monospace; }
+      a { color: #9cf; }
+
+      /* the controls, along the bottom, above the grain */
+      .controls {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem;
+        align-items: center; padding: 0.7rem 1rem; background: rgba(8, 0, 57, 0.9); font-size: 0.85rem;
+      }
+      .controls label { display: flex; gap: 0.4rem; align-items: center; }
+      .controls output { font: 12px ui-monospace, monospace; min-width: 3.5em; }
+      select, input { font: inherit; }
+      #code { font: 13px/1.5 ui-monospace, monospace; color: #9cf; word-break: break-all; margin: 0.8rem 0 0; }
+
+      /* things to see it over */
+      .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+      .photos img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+      .light { background: #f1efe8; color: #17161b; padding: 2rem; margin: 2rem 0; }
+      .black { background: #000; padding: 6rem 2rem; margin: 2rem 0; text-align: center; color: #888; }
+
+      /* local: over a card, not the screen */
+      .card { position: relative; overflow: hidden; background: #24232a; padding: 2.5rem 2rem; max-width: 30rem; }
+      .card img { width: 100%; display: block; margin-top: 1rem; }
+    </style>
+  </head>
+  <body>
+    <pt-grain id="grain"></pt-grain>
+    <main>
+      <header>
+        <h1>Grain</h1>
+        <p>
+          <code>&lt;pt-grain&gt;</code>: film grain over the page. Two layers of plate dust, one
+          changing 8 times a second and one 12, each moved and stretched by stepped
+          animations whose loops share no factor, so it never visibly repeats. No script, no
+          repainting. It's the Lifestyle Computer Company homepage's.
+        </p>
+      </header>
+
+      <div class="controls">
+        <label>strength <input id="strength" type="range" min="0" max="2" step="0.05" value="1" /> <output for="strength"></output></label>
+        <label>fps <input id="fps" type="range" min="1" max="24" step="1" value="8" /> <output for="fps"></output></label>
+        <label>size <input id="size" type="range" min="4" max="80" step="1" value="40" /> <output for="size"></output></label>
+        <label>blend
+          <select id="blend">
+            <option>plus-lighter</option><option>screen</option><option>soft-light</option>
+            <option>overlay</option><option>difference</option><option>normal</option>
+          </select>
+        </label>
+        <label><input id="off" type="checkbox" /> off</label>
+      </div>
+      <p id="code"></p>
+
+      <h2>Over photographs</h2>
+      <div class="photos">
+        <img src="../wallcloud/img/carwash.jpg" alt="A car wash in winter" />
+        <img src="../wallcloud/img/halal.jpg" alt="A halal food shop at night" />
+        <img src="../wallcloud/img/street.jpg" alt="A snowy street" />
+      </div>
+
+      <h2>Over black</h2>
+      <div class="black">nothing but grain</div>
+
+      <h2>Over a light page</h2>
+      <div class="light">
+        <p>
+          <code>plus-lighter</code>, the default, only adds light: on dark pages the dust
+          glows, and on a page this light it all but disappears. For light pages, try
+          <code>difference</code>, or <code>normal</code> with a dark tile of your own
+          (<code>src</code>).
+        </p>
+      </div>
+
+      <h2>Local</h2>
+      <p>With <code>local</code> it covers its positioned parent instead of the screen.</p>
+      <div class="card">
+        <pt-grain local strength="1.5"></pt-grain>
+        <strong>A card with its own grain</strong>
+        <img src="../wallcloud/img/gate.jpg" alt="A gate" />
+      </div>
+    </main>
+
+    <script type="module">
+      import "../../src/elements.js";
+      const grain = document.getElementById("grain");
+      const ids = ["strength", "fps", "size", "blend"];
+      const read = () => {
+        const attrs = [];
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          const value = id === "size" ? `${el.value}rem` : el.value;
+          const out = document.querySelector(`output[for=${id}]`);
+          if (out) out.textContent = value;
+          const plain = { strength: "1", fps: "8", size: "40rem", blend: "plus-lighter" }[id] === value;
+          if (plain) grain.removeAttribute(id);
+          else { grain.setAttribute(id, value); attrs.push(`${id}="${value}"`); }
+        }
+        grain.hidden = document.getElementById("off").checked;
+        document.getElementById("code").textContent = `<pt-grain${attrs.map((a) => " " + a).join("")}></pt-grain>`;
+      };
+      // ?off: without it (for comparing)
+      if (new URLSearchParams(location.search).has("off")) document.getElementById("off").checked = true;
+      for (const el of document.querySelectorAll(".controls input, .controls select")) el.addEventListener("input", read);
+      read();
+    </script>
+  </body>
+</html>

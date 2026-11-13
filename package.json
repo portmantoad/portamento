@@ -12,6 +12,7 @@
     "./layout.css": "./src/layout.css",
     "./section.css": "./src/section.css",
     "./filmstrip.css": "./src/filmstrip.css",
+    "./grain.css": "./src/grain.css",
     "./typography.css": "./src/typography.css",
     "./paper.css": "./src/paper.css",
     "./fallback": {

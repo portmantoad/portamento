@@ -740,6 +740,46 @@
         box.remove();
       }
 
+      // grain: two layers over the screen, moving at their rates; its options;
+      // local over its parent; hidden hides it; its tile loads
+      {
+        const box = document.createElement("div");
+        box.innerHTML = `<pt-grain id="gr-page"></pt-grain>
+          <pt-grain id="gr-set" size="10rem" fps="4" strength="0.5" blend="screen"></pt-grain>
+          <div id="gr-parent" style="position:relative;width:200px;height:120px"><pt-grain id="gr-local" local></pt-grain></div>
+          <pt-grain id="gr-hidden" hidden></pt-grain>`;
+        document.body.append(box);
+        const gr = (id) => document.getElementById(id);
+        await sleep(50);
+        const page = gr("gr-page"), r = page.getBoundingClientRect(), cs = getComputedStyle(page);
+        const before = getComputedStyle(page, "::before"), after = getComputedStyle(page, "::after");
+        check("grain: two layers over the whole screen, on top, letting clicks through",
+          cs.position === "fixed" && Math.round(r.width) === document.documentElement.clientWidth && r.top === 0 && r.height >= innerHeight &&
+            cs.pointerEvents === "none" && cs.mixBlendMode === "plus-lighter" && page.getAttribute("aria-hidden") === "true" &&
+            before.animationName.split(", ").length === 8 && after.animationName.split(", ").length === 8 &&
+            before.opacity === "0.4" && after.opacity === "0.3" && before.animationComposition.startsWith("add"),
+          `${cs.position} ${Math.round(r.width)}×${Math.round(r.height)}, ${cs.mixBlendMode}, layers ${before.opacity} / ${after.opacity}, ${before.animationName.split(", ").length} animations`);
+        const moves = new Set();
+        for (let i = 0; i < 12; i++) { moves.add(getComputedStyle(page, "::before").transform); await sleep(60); }
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        check("grain: moves and stretches at its rate (still with reduced motion)", still ? moves.size === 1 : moves.size >= 4, `${moves.size} different frames in 0.7s`);
+        const set = gr("gr-set"), sb = getComputedStyle(set, "::before"), sa = getComputedStyle(set, "::after");
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        check("grain: size, fps, strength and blend",
+          Math.round(parseFloat(sb.backgroundSize)) === 10 * rem && Math.round(parseFloat(sa.backgroundSize)) === 7.5 * rem &&
+            sb.animationDuration.split(", ")[0] === "0.5s" && Math.abs(parseFloat(sa.animationDuration.split(", ")[0]) - 1 / 3) < 0.01 &&
+            getComputedStyle(set).opacity === "0.5" && getComputedStyle(set).mixBlendMode === "screen",
+          `tiles ${sb.backgroundSize} / ${sa.backgroundSize}, frames ${sb.animationDuration.split(", ")[0]} / ${sa.animationDuration.split(", ")[0]}, opacity ${getComputedStyle(set).opacity}, ${getComputedStyle(set).mixBlendMode}`);
+        const local = gr("gr-local").getBoundingClientRect(), parent = gr("gr-parent").getBoundingClientRect();
+        check("grain: local covers its parent; hidden hides it",
+          local.width === parent.width && local.height === parent.height && local.top === parent.top && getComputedStyle(gr("gr-hidden")).display === "none",
+          `local ${local.width}×${local.height} in ${parent.width}×${parent.height}, hidden: ${getComputedStyle(gr("gr-hidden")).display}`);
+        const url = /url\("?([^")]+)"?\)/.exec(before.backgroundImage)?.[1];
+        const loaded = await new Promise((done) => { const img = new Image(); img.onload = () => done(img.naturalWidth); img.onerror = () => done(0); img.src = url; });
+        check("grain: its tile loads", loaded > 0, `${url?.split("/").slice(-3).join("/")}: ${loaded}px`);
+        box.remove();
+      }
+
       const passed = checks.filter((c) => c.ok).length;
       document.getElementById("status").innerHTML =
         `<b class="${passed === checks.length ? "pass" : "fail"}">${passed}/${checks.length} checks passed</b>`;

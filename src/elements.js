@@ -1,15 +1,17 @@
 // Custom elements: <pt-section>, <pt-group>, <pt-row>, <pt-layer>, <pt-anim>,
-// <pt-filmstrip>. Docs: README.md.
+// <pt-filmstrip>, <pt-grain>. Docs: README.md.
 import {
   ANIM_KEYS, GROUP_KEYS, LAYER_ANIM_KEYS, LAYER_KEYS, ROW_KEYS, SECTION_KEYS,
   toVars,
 } from "./props.js";
 import { FILMSTRIP_KEYS, filmstrip } from "./filmstrip.js";
+import { GRAIN_KEYS, grain } from "./grain.js";
 
 const LAYER_ALL_KEYS = [...LAYER_KEYS, ...LAYER_ANIM_KEYS];
 
 export { defineWidths } from "./props.js";
 export { filmstrip, FILMSTRIP_KEYS } from "./filmstrip.js";
+export { grain, grainVars, GRAIN_KEYS } from "./grain.js";
 
 const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
@@ -210,8 +212,31 @@ export function defineElements() {
     }
   }
 
+  // grain: its options as custom properties
+  class PtGrain extends HTMLElement {
+    static observedAttributes = observing(GRAIN_KEYS);
+    #grain = null;
+    options() {
+      const o = {};
+      for (const [attr, key] of attrMap(GRAIN_KEYS)) if (this.hasAttribute(attr)) o[key] = this.getAttribute(attr);
+      return o;
+    }
+    connectedCallback() {
+      this.setAttribute("aria-hidden", "true");
+      this.#grain = grain(this, this.options());
+    }
+    attributeChangedCallback() {
+      this.#grain?.update(this.options());
+    }
+    disconnectedCallback() {
+      this.#grain?.destroy();
+      this.#grain = null;
+    }
+  }
+
   for (const [name, ctor] of [
     ["pt-filmstrip", PtFilmstrip],
+    ["pt-grain", PtGrain],
     ["pt-section", PtSection],
     ["pt-group", PtGroup],
     ["pt-row", PtRow],
