@@ -2,7 +2,7 @@
 // (text.js), the Svelte action and component and the React component all use
 // it. No side effects, so bundles that don't use it leave it out. Docs:
 // README.md (Strokes behind text) and docs/plans/text.md.
-import { imageStrokes, packStrokes, strokeText } from "./strokes.js";
+import { emProbe, imageStrokes, packStrokes, strokeText } from "./strokes.js";
 import { paperBoxes, paperStrokes, tapeBoxes, tapeStrokes } from "./surfaces.js";
 import { BUILT_IN_PACKS, packURL } from "./packs.js";
 import { inkFilter } from "./ink.js";
@@ -241,11 +241,15 @@ export function text(element, options = {}) {
   };
 
   // without a size, the leading is added to a line-height worked out in px:
-  // again when the element changes size, as a fluid rem will
+  // again when the element or its font changes size, as a fluid rem or a
+  // font sized by the window will (its box may not: capped, and its
+  // line-height fixed in px)
   const resized = new ResizeObserver(() => {
     if ((!o.size && set.has("line-height")) || set.has("filter")) style();
   });
   resized.observe(element);
+  const em = emProbe(element);
+  resized.observe(em);
 
   // the text inside changed (a framework re-rendering it, say): stroke it
   // again, the strokes' own layer and probe aside
@@ -267,6 +271,7 @@ export function text(element, options = {}) {
     destroy() {
       pending++;
       resized.disconnect();
+      em.remove();
       edited.disconnect();
       cancelAnimationFrame(frame);
       unstroke();

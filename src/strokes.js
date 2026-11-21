@@ -272,7 +272,9 @@ export function strokeText(
     wrap.className = "pt-stroke-text";
     const copy = document.createElement("div");
     copy.className = "pt-stroke-copy";
-    for (const node of element.childNodes) if (node !== layer) copy.append(node.cloneNode(true));
+    for (const node of element.childNodes) {
+      if (node !== layer && !node.classList?.contains("pt-stroke-probe")) copy.append(node.cloneNode(true));
+    }
     copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
     wrap.append(copy);
     return wrap;
@@ -476,12 +478,16 @@ export function strokeText(
     } else draw();
   });
   observer.observe(element);
+  // (and its font: text can wrap differently in a box that stays the same size)
+  const em = emProbe(element);
+  observer.observe(em);
   document.fonts?.ready.then(() => requestAnimationFrame(draw));
 
   const stop = () => {
     observer.disconnect();
     if (watching) watching.disconnect();
     surface?.destroy();
+    em.remove();
     cancelAnimationFrame(frame);
     clearTimeout(settle);
     version++;
@@ -492,6 +498,22 @@ export function strokeText(
   stop.strokes = () => chosen;
   stop.ready = ready; // resolves once the lines first have their strokes
   return stop;
+}
+
+/**
+ * A hidden span 1em wide in `element`, to watch with a ResizeObserver: text
+ * can wrap differently without its element changing size (a font sized by
+ * the window, in a box whose width is capped and whose line-height is fixed
+ * in px), and this changes size when its font does. Ignored by the copies of
+ * the text and by pt-text's watch for edits.
+ */
+export function emProbe(element) {
+  const probe = document.createElement("span");
+  probe.className = "pt-stroke-probe";
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText = "position: absolute; top: 0; left: 0; width: 1em; height: 0; overflow: hidden; visibility: hidden; pointer-events: none;";
+  element.prepend(probe);
+  return probe;
 }
 
 // The baseline grid in px: `grid` if given (px, or a CSS length), else the

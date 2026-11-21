@@ -351,6 +351,25 @@
           wrap.remove();
         }
 
+        // its font grows but its box doesn't (a font sized by the window, in a
+        // box whose size is fixed): the text wraps differently, and the
+        // strokes follow it
+        {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = `<pt-text id="t-font" lines="marker" reveal="none" style="width: 420px; height: 160px; font-size: 20px; line-height: 40px">A line of words that wraps one way at one size and another at the next</pt-text>`;
+          document.body.insertBefore(wrap, document.getElementById("rk"));
+          const el = document.getElementById("t-font");
+          await settled(el);
+          const box = el.getBoundingClientRect();
+          el.style.fontSize = "27px";
+          await settled(el);
+          const same = el.getBoundingClientRect();
+          check("font resized, box not: the box stayed the same size", same.width === box.width && same.height === box.height,
+            `${box.width}×${box.height} → ${same.width}×${same.height}`);
+          fits(el, "font resized, box not");
+          wrap.remove();
+        }
+
         // tape and paper: lines and boxes, their ink on the lines and the box
         {
           const wrap = document.createElement("div");
