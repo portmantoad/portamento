@@ -1136,9 +1136,14 @@ script tag.
   by proportion. Not the hand-drawn packs (`marker`, `watercolor`, `pen`):
   they're strokes for lines, and stretched over a passage they blur and
   seam, so a box naming one gets paper. `pad` is its padding, a step of the
-  spacing scale (`base`, 1rem, unless you say). Each box is painted to fit
-  its element once it comes within a screen of view, stretches while the
-  page is resized, and is painted again to fit when the resize stops.
+  spacing scale (`base`, 1rem, unless you say). Each box is painted once
+  it comes within a screen of view, bigger than its element, and cropped to
+  it: each corner pinned to the element's corner, the four cross-fading
+  across the middle. Resized, it follows in the same frame, showing more or
+  less of its middle: nothing stretches, and nothing is painted again
+  (unless the element outgrows it: then it's painted bigger, and what was
+  showing stays as it was). A tape box's strips are rows, the last pinned
+  to the bottom; as the box grows, the next comes out from under it.
   A text has lines or a box, not both (given both, the box is used).
   `demo/boxes/` shows every kind, with a playground.
 

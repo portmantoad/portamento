@@ -113,18 +113,21 @@ function inkOf(c, level = 0.5) {
 // tape and paper lie on the page and lift a little from it. `contact`: a
 // faint shadow hugging the edge all round, unmoved, as strips laid on each
 // other show where one ends and the next begins.
-async function withShadow(W, H, draw, shadow = 0.28, contact = 0) {
+// `basis`: the length its shadow is sized by (the surface's shorter side,
+// unless said: a box that's cropped to size gives its line height, so its
+// shadow is the same at any size).
+async function withShadow(W, H, draw, shadow = 0.28, contact = 0, basis = Math.min(H, W)) {
   const flat = canvas(W, H);
   await draw(flat.getContext("2d"), flat);
   const out = canvas(W, H);
   const o = out.getContext("2d");
   o.shadowColor = `rgba(0, 0, 0, ${shadow})`;
-  o.shadowBlur = Math.max(2, Math.min(H, W) * 0.02);
-  o.shadowOffsetY = Math.max(1, Math.min(H, W) * 0.006);
+  o.shadowBlur = Math.max(2, basis * 0.02);
+  o.shadowOffsetY = Math.max(1, basis * 0.006);
   o.drawImage(flat, 0, 0);
   if (contact) {
     o.shadowColor = `rgba(0, 0, 0, ${contact})`;
-    o.shadowBlur = Math.max(1, Math.min(H, W) * 0.012);
+    o.shadowBlur = Math.max(1, basis * 0.012);
     o.shadowOffsetY = 0;
     o.drawImage(flat, 0, 0);
   }
@@ -235,8 +238,11 @@ function tapeTile(color, scale) {
 // clean, a hair wavy, with a faint line of adhesive; its ends are mostly torn,
 // irregularly, the tear paler and fibrous with loose fibres past it, and now
 // and then cut straight. Over a strip already down, its edge casts a thin,
-// faint line on the one below.
-function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, tile }) {
+// faint line on the one below. `anchored`: everything in its left half
+// measured from its left end, and in its right half from its right, so the
+// same strip painted longer differs only in the middle (a box crops it to
+// size: see cropped()).
+function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, tile, anchored = false }) {
   const rand = random(seed);
   const width = y1 - y0;
   const cx = (x0 + x1) / 2;
@@ -253,10 +259,10 @@ function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, 
     if (e.cut) return e.lean * across;
     return e.lean * across + tears[k](v * 0.045 / scale, k * 5) * e.depth * 2 + tears[k](v * 0.4 / scale, k * 5 + 3) * 1.6 * scale;
   };
-  const edgeAt = (u) => wobble(u * 0.01 / scale, 0) * 0.8 * scale;
-  // the outline: along the top, down the right end, back along the bottom, up the left
   const left = x0 - cx;
   const right = x1 - cx;
+  const edgeAt = (u) => wobble((anchored ? (u < 0 ? u - left : 977 + right - u) : u) * 0.01 / scale, 0) * 0.8 * scale;
+  // the outline: along the top, down the right end, back along the bottom, up the left
   const step = Math.max(1, scale);
   const top = [], rightEnd = [], bottom = [], leftEnd = [];
   for (let u = left + endAt(0, y0); u <= right + endAt(1, y0); u += 8 * scale) top.push(at(u, y0 + edgeAt(u)));
@@ -288,11 +294,26 @@ function tapeStrip(g, flat, { x0, x1, y0, y1, slope = 0, base, seed, scale = 1, 
   og.globalCompositeOperation = "destination-in";
   og.drawImage(flat, 0, 0);
 
-  // the tape: its tile, turned with it
+  // the tape: its tile, turned with it (anchored: each half's from its own end)
   const pattern = g.createPattern(tile, "repeat");
-  pattern.setTransform(new DOMMatrix().translate(rand() * tile.width, rand() * tile.height).rotate((Math.atan(slope) * 180) / Math.PI));
-  g.fillStyle = pattern;
-  g.fill(shape);
+  const [tx, ty] = [rand() * tile.width, rand() * tile.height];
+  if (anchored) {
+    const W = g.canvas.width;
+    [[0, cx, tx], [cx, W, W - tx]].forEach(([a, b, ox]) => {
+      g.save();
+      g.beginPath();
+      g.rect(a, 0, b - a, g.canvas.height);
+      g.clip();
+      pattern.setTransform(new DOMMatrix().translate(ox, ty));
+      g.fillStyle = pattern;
+      g.fill(shape);
+      g.restore();
+    });
+  } else {
+    pattern.setTransform(new DOMMatrix().translate(tx, ty).rotate((Math.atan(slope) * 180) / Math.PI));
+    g.fillStyle = pattern;
+    g.fill(shape);
+  }
 
   const pale = css(mix(base, [252, 250, 244], 0.75));
   g.save();
@@ -417,6 +438,176 @@ export function tapeBoxes({ color = TAPE, seed = 1, scale = Math.min(2, globalTh
       }
       return cache.get(key);
     },
+    // live, in `line` (the element's box, `margin` px bigger all round): strips
+    // down it, each its own row, a little over the one above, and the last
+    // pinned to the bottom, over the rest. Taller, the last moves down and the
+    // next comes out from under it; wider, each strip shows more of its middle
+    mount(line, { unit: cssUnit, variant = 0 }) {
+      const s = seed * 7919 + variant * 131 + 23;
+      const holder = document.createElement("span");
+      holder.className = "pt-surface";
+      line.prepend(holder);
+      const margin = Math.ceil(cssUnit);
+      const tape = cssUnit * 1.45; // about a line and a half wide
+      const step = tape * 0.85; // overlapping a little
+      const pad = Math.ceil(cssUnit * 0.4); // room for its shadow
+      // three strips, each painted once (per size), the rows taking turns
+      const looks = [0, 1, 2].map((k) => {
+        const r = random(s + k * 53);
+        return { k, thick: tape * (0.92 + r() * 0.16), seed: s + k * 17, ends: [r(), r()] };
+      });
+      const rows = [];
+      const make = (k, bottom) => {
+        const r = random(s + 1000 + k * 7);
+        const look = looks[(k * 2 + variant) % looks.length];
+        const el = document.createElement("span");
+        el.className = "pt-surface-row";
+        const flip = r() < 0.5 ? -1 : 1;
+        const turn = (r() - 0.5) * 0.7; // deg: a hair off level
+        const jitter = (r() - 0.5) * tape * 0.08;
+        const h = look.thick + 2 * pad;
+        Object.assign(el.style, {
+          height: `${h}px`,
+          top: bottom
+            ? `max(${margin - pad}px, calc(100% - ${margin + look.thick + pad}px))`
+            : `${margin + k * step + jitter - pad}px`,
+          transform: `rotate(${turn}deg) scaleX(${flip})`,
+        });
+        const show = cropLayers(el, "x");
+        holder.append(el);
+        return { el, look, show };
+      };
+      const last = make(99, true);
+      let images = null; // the looks' images, and their size
+      const put = (row) => images && row.show(images.urls[row.look.k], images.w, row.look.thick + 2 * pad);
+      // how many rows above the last: enough to reach under it
+      let count = -1;
+      // (at once: text grows a whole line at a time, so a row fading in would
+      // leave a gap, and one fading out would hang below the box)
+      const layout = (h) => {
+        const reach = h - last.look.thick + 0.15 * tape; // the last's top, and a little under
+        const n = reach <= 0 ? 0 : Math.max(1, Math.ceil((reach - tape) / step) + 1);
+        if (n === count) return;
+        while (rows.length < n) {
+          const row = make(rows.length, false);
+          put(row);
+          last.el.before(row.el);
+          rows.push(row);
+        }
+        rows.forEach((row, k) => row.el.classList.toggle("pt-surface-row--off", k >= n));
+        count = n;
+      };
+      const box = liveBox({
+        unit: cssUnit,
+        margin,
+        paint: (w, _h, unit) => Promise.all(looks.map(async (look) => {
+          const W = Math.round((w + 2 * margin) * scale);
+          const H = Math.round((look.thick + 2 * pad) * scale);
+          const [y0, y1] = [pad * scale, (pad + look.thick) * scale];
+          const c = await withShadow(W, H, (g, flat) => {
+            tapeStrip(g, flat, {
+              scale,
+              x0: (margin + look.ends[0] * unit * 0.35) * scale,
+              x1: W - (margin + look.ends[1] * unit * 0.35) * scale,
+              y0,
+              y1,
+              base,
+              seed: look.seed,
+              tile: tapeTile(color, scale),
+              anchored: true,
+            });
+          }, 0.14, 0.3, unit * 6 * scale);
+          return toURL(c);
+        })),
+        show: (urls, [w]) => {
+          images = { urls, w: Math.round((w + 2 * margin) * scale) / scale };
+          [...rows, last].forEach(put);
+        },
+      });
+      return {
+        id: `tape-${variant}`,
+        margin,
+        ready: box.ready,
+        resize(w, h, lineHeight) {
+          box.resize(w, h, lineHeight);
+          layout(h);
+        },
+        destroy: () => (box.destroy(), holder.remove()),
+      };
+    },
+  };
+}
+
+// ------------------------------------------------------------ live boxes --
+//
+// A box that follows its element as the page is resized, without stretching
+// or being painted again: it's painted bigger than it's shown, and shown
+// cropped. In quarters (or, for a strip, halves), each pinned to its own
+// corner of the element and of the painting, cross-fading into each other
+// across the middle (portamento's style for .pt-crop: strokes.js). Resized,
+// a box just shows more or less of its middle. Painted anchored (each
+// quarter measured from its own corner), it can be painted bigger when the
+// element outgrows it, and nothing that was showing moves.
+
+// How far past what it's shown at a box is painted, so it can grow a while
+// before it's painted bigger (CSS px)
+const roomFor = (v) => Math.ceil(Math.max(v * 1.25, v + 128) / 64) * 64;
+// the cross-fade, either side of the middle (CSS px; as .pt-crop's)
+const SEAM = 16;
+
+function cropLayers(parent, split) {
+  const layers = (split === "x" ? ["l", "r"] : ["tl", "tr", "bl", "br"]).map((q) => {
+    const el = document.createElement("span");
+    el.className = `pt-crop pt-crop--${q}`;
+    parent.append(el);
+    return el;
+  });
+  return (url, w, h) => {
+    for (const el of layers) Object.assign(el.style, { backgroundImage: `url("${url}")`, backgroundSize: `${w}px ${h}px` });
+  };
+}
+
+// An image ready to show (so swapping it in doesn't blink).
+const decoded = async (url) => {
+  const img = new Image();
+  img.src = url;
+  await img.decode().catch(() => {});
+  return url;
+};
+
+// A live box: `paint(width, height)` (the element's size it's painted for,
+// rounded up: CSS px) resolves to an image URL, or the pieces' URLs; `show`
+// puts them up (given the size they were painted for). Painted again only when the element outgrows it, or its line
+// height changes by a fifth.
+function liveBox({ unit, paint, show, margin }) {
+  let room = null; // [w, h] it's painted (or being painted) to hold
+  let shown = [];
+  let version = 0;
+  let first;
+  const ready = new Promise((done) => (first = done));
+  let painted = unit;
+  const repaint = async (w, h) => {
+    const mine = ++version;
+    room = [roomFor(w), roomFor(h)];
+    const urls = [].concat(await paint(room[0], room[1], unit));
+    await Promise.all(urls.map(decoded));
+    if (mine !== version) return urls.forEach((u) => URL.revokeObjectURL(u));
+    show(urls, room);
+    shown.forEach((u) => URL.revokeObjectURL(u));
+    shown = urls;
+    first();
+  };
+  return {
+    margin,
+    ready,
+    resize(w, h, lineHeight = unit) {
+      if (Math.abs(lineHeight - painted) > painted * 0.2) [unit, painted, room] = [lineHeight, lineHeight, null];
+      if (!room || w + 2 * SEAM > room[0] || h + 2 * SEAM > room[1]) repaint(w, h).catch((e) => console.error(e));
+    },
+    destroy() {
+      version++;
+      shown.forEach((u) => URL.revokeObjectURL(u));
+    },
   };
 }
 
@@ -466,54 +657,109 @@ function paperTile(kind, color) {
 // gently rather than jags. `skew`: how far each edge drifts, end to end, so
 // a strip's sides aren't quite parallel. A cut edge (`tear` 0) is cut
 // with scissors: straight, a snip at a time, with no core or fibres.
-function paperPiece(g, { x0, x1, y0, y1, slope = 0, seed, tear = [6, 6, 6, 6], along = [], skew = [0, 0, 0, 0], scale = 1, paper }) {
+//
+// `anchored`: each quarter of the sheet is measured from its own corner (its
+// tears, its core and fibres, its paper's grain), so the same sheet painted
+// bigger differs only across its middle. A box crops it to its size that
+// way, and grows without anything moving (cropped()). Square and level:
+// `slope` and `skew` don't apply.
+function paperPiece(g, { x0, x1, y0, y1, slope = 0, seed, tear = [6, 6, 6, 6], along = [], skew = [0, 0, 0, 0], scale = 1, paper, anchored = false }) {
   const rand = random(seed);
+  if (anchored) [slope, skew] = [0, [0, 0, 0, 0]];
+  // each edge's tear, as a function of how far along it is from its end:
+  // anchored, both halves the same function, each from its own end, so
+  // where a box crops them they meet in the same place (its rim and fibres
+  // are each half's own)
   const edges = [0, 1, 2, 3].map((i) => fbm(seed + 11 + i, along[i] ? 2 : 5));
   const jag = [0, 1, 2, 3].map((i) => noise2(seed + 21 + i));
   const spans = [[x0, x1], [y0, y1], [x0, x1], [y0, y1]];
+  // how far along edge i a point at t is: from the start (anchored: from
+  // the end nearer it)
+  const along_ = (i, t) => {
+    const [a, b] = spans[i];
+    return anchored && t >= (a + b) / 2 ? b - t : t - a;
+  };
   // a cut edge (tear 0): cut with scissors, a snip at a time, each snip
-  // straight but not quite in line with the last
+  // straight but not quite in line with the last (measured as along_ is)
   const snips = spans.map(([a, b], i) => {
     const r = random(seed + 41 + i);
-    const knots = [[a, 0]];
-    for (let t = a; t < b; ) {
-      t = Math.min(b, t + (40 + r() * 80) * scale);
-      knots.push([t, (r() - 0.5) * 1.2 * scale]);
+    const knots = [[0, 0]];
+    for (let u = 0; u < b - a; ) {
+      u = Math.min(b - a, u + (40 + r() * 80) * scale);
+      knots.push([u, (r() - 0.5) * 1.2 * scale]);
     }
     return knots;
   });
-  const snipAt = (i, t) => {
+  const snipAt = (i, u) => {
     const knots = snips[i];
     let k = 1;
-    while (k < knots.length - 1 && knots[k][0] < t) k++;
-    const [[ta, a], [tb, b]] = [knots[k - 1], knots[k]];
-    return a + (b - a) * Math.min(1, Math.max(0, (t - ta) / (tb - ta || 1)));
+    while (k < knots.length - 1 && knots[k][0] < u) k++;
+    const [[ua, a], [ub, b]] = [knots[k - 1], knots[k]];
+    return a + (b - a) * Math.min(1, Math.max(0, (u - ua) / (ub - ua || 1)));
   };
   const tornAt = (i, t) => {
     const [a, b] = spans[i];
+    const u = along_(i, t);
     const drift = skew[i] * ((t - a) / (b - a || 1) - 0.5);
-    if (!tear[i]) return drift + snipAt(i, t);
-    const wander = edges[i](t * (along[i] ? 0.005 : 0.012) / scale, i * 7) * tear[i] * 2.4;
-    return drift + wander + (jag[i](t * 0.35 / scale, i) - 0.5) * tear[i] * (along[i] ? 0.12 : 0.35);
+    if (!tear[i]) return drift + snipAt(i, u);
+    const wander = edges[i](u * (along[i] ? 0.005 : 0.012) / scale, i * 7) * tear[i] * 2.4;
+    return drift + wander + (jag[i](u * 0.35 / scale, i) - 0.5) * tear[i] * (along[i] ? 0.12 : 0.35);
   };
   const cx = (x0 + x1) / 2;
   const at = (x, y) => [x, y + slope * (x - cx)];
   const step = Math.max(1, scale);
-  // the outline, clockwise: top (left to right), right (down), bottom (right to left), left (up)
-  const sides = [[], [], [], []];
-  for (let x = x0; x <= x1; x += step) sides[0].push(at(x, y0 + tornAt(0, x)));
-  for (let y = y0; y <= y1; y += step) sides[1].push(at(x1 + tornAt(1, y), y));
-  for (let x = x1; x >= x0; x -= step) sides[2].push(at(x, y1 + tornAt(2, x)));
-  for (let y = y1; y >= y0; y -= step) sides[3].push(at(x0 + tornAt(3, y), y));
+  const pointAt = [
+    (t) => at(t, y0 + tornAt(0, t)),
+    (t) => at(x1 + tornAt(1, t), t),
+    (t) => at(t, y1 + tornAt(2, t)),
+    (t) => at(x0 + tornAt(3, t), t),
+  ];
+  // each edge in halves, each from its own end towards the middle, and
+  // whether it runs clockwise (not anchored: whole, clockwise)
+  const run = (i, from, to, by) => {
+    const points = [];
+    for (let t = from; by > 0 ? t <= to : t >= to; t += by) points.push(pointAt[i](t));
+    return points;
+  };
+  const halves = spans.map(([a, b], i) => {
+    if (!anchored) return [{ points: i < 2 ? run(i, a, b, step) : run(i, b, a, -step), cw: 1, h: 0 }];
+    const mid = (a + b) / 2;
+    const A = run(i, a, mid - 1e-6, step);
+    const B = run(i, b, mid, -step);
+    return [{ points: A, cw: i < 2 ? 1 : -1, h: 0 }, { points: B, cw: i < 2 ? -1 : 1, h: 1 }];
+  });
+  // the outline, clockwise: top (left to right), right (down), bottom (right
+  // to left), left (up): the half running clockwise, then the other back
+  const sides = halves.map((hs) => {
+    const [first, second] = hs[0].cw > 0 ? hs : [hs[1], hs[0]];
+    return second ? [...first.points, ...[...second.points].reverse()] : first.points;
+  });
   const shape = new Path2D();
   sides.forEach((side, i) => trace(shape, side, i === 0));
   shape.closePath();
 
-  // the sheet: its paper's tile, drawn at the tile's own density (2x)
+  // the sheet: its paper's tile, drawn at the tile's own density (2x);
+  // anchored, each quarter's from its own corner
   const pattern = g.createPattern(paper.tile, "repeat");
-  pattern.setTransform(new DOMMatrix().translate(rand() * paper.tile.width, rand() * paper.tile.height).scale(scale / 2));
-  g.fillStyle = pattern;
-  g.fill(shape);
+  const [tx, ty] = [rand() * paper.tile.width, rand() * paper.tile.height];
+  if (anchored) {
+    const [W, H] = [g.canvas.width, g.canvas.height];
+    const [mx, my] = [Math.round(cx), Math.round((y0 + y1) / 2)];
+    for (const [qx, qy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      g.save();
+      g.beginPath();
+      g.rect(qx ? mx : 0, qy ? my : 0, qx ? W - mx : mx, qy ? H - my : my);
+      g.clip();
+      pattern.setTransform(new DOMMatrix().translate(qx ? W - tx : tx, qy ? H - ty : ty).scale(scale / 2));
+      g.fillStyle = pattern;
+      g.fill(shape);
+      g.restore();
+    }
+  } else {
+    pattern.setTransform(new DOMMatrix().translate(tx, ty).scale(scale / 2));
+    g.fillStyle = pattern;
+    g.fill(shape);
+  }
 
   // the torn core: paler (a dark paper's, lighter). A tear splits the sheet
   // at a slant, so along one stretch the core shows as a band, there and
@@ -524,13 +770,19 @@ function paperPiece(g, { x0, x1, y0, y1, slope = 0, seed, tear = [6, 6, 6, 6], a
   const fibre = Math.min(paper.fibreLength, 4) * PX_PER_MM * scale; // (washi's 7mm fibres, kept to wisps)
   const long = paper.fibreLength > 2;
   const widest = (3 + Math.min(paper.fibreLength, 3)) * scale;
-  const bands = sides.map((side, i) => (tear[i] ? tornCore(g, shape, side, { rand, seed: seed + 31 + i, widest, scale, color: core, dark }) : null));
-  // loose fibres past each torn edge (clockwise outline: out is to its left)
-  sides.forEach((side, i) => {
-    if (!bands[i]) return;
-    const shows = (k) => (bands[i][k] > 0.8 * scale ? 1 : 0.15);
-    fibres(g, side, 1, {
-      rand,
+  const cores = halves.map((hs, i) =>
+    hs.map(({ points, cw, h }) => {
+      if (!tear[i]) return null;
+      // anchored, each half its own chances, from its end
+      const r = anchored ? random(seed + 71 + i * 2 + h) : rand;
+      return { r, band: tornCore(g, shape, points, { rand: r, seed: seed + 31 + i + h * 4, widest, scale, color: core, dark, dir: cw }) };
+    }));
+  // loose fibres past each torn edge (out is to the left of a clockwise outline)
+  halves.forEach((hs, i) => hs.forEach(({ points, cw }, k) => {
+    if (!cores[i][k]) return;
+    const { r, band } = cores[i][k];
+    fibres(g, points, cw, {
+      rand: r,
       // (long fibres, as washi's: fewer, fainter, finer, curling: a feathered edge)
       length: Math.max(scale, fibre * (long ? 0.3 : 0.8)),
       density: long ? 0.07 : 0.14,
@@ -539,9 +791,9 @@ function paperPiece(g, { x0, x1, y0, y1, slope = 0, seed, tear = [6, 6, 6, 6], a
       alpha: long ? 0.3 : 0.45,
       curl: long ? 1.1 : 0.5,
       tail: long ? 1.2 : 0.9,
-      weight: shows,
+      weight: (j) => (band[j] > 0.8 * scale ? 1 : 0.15),
     });
-  });
+  }));
 }
 
 // A torn core's surface: a mat of short fibres in the core's colour, at
@@ -585,7 +837,7 @@ function coreTile(color, scale) {
 // One torn edge's core, inside the sheet's `shape`: a band along `side`
 // whose width swells and dies away along it (up to `widest`), its inner
 // edge ragged and soft. Returns its width at each point.
-function tornCore(g, shape, side, { rand, seed, widest, scale, color, dark }) {
+function tornCore(g, shape, side, { rand, seed, widest, scale, color, dark, dir = 1 }) {
   const swell = fbm(seed, 3);
   const ragged = noise2(seed + 7);
   const shows = -0.1 + rand() * 0.3; // how much of this edge shows its core
@@ -609,7 +861,7 @@ function tornCore(g, shape, side, { rand, seed, widest, scale, color, dark }) {
     const [ax, ay] = side[Math.max(0, i - 3)];
     const [bx, by] = side[Math.min(n - 1, i + 3)];
     const d = Math.hypot(bx - ax, by - ay) || 1;
-    const [ix, iy] = [-(by - ay) / d, (bx - ax) / d]; // inward (the outline runs clockwise)
+    const [ix, iy] = [(-(by - ay) / d) * dir, ((bx - ax) / d) * dir]; // inward (dir 1: it runs clockwise)
     // (points are about a CSS px apart); fibrous, so ragged finely
     const amount = Math.min(1, Math.max(0, swell(i / 80, 0) * 2.6 + shows));
     const w = amount * widest * (0.55 + 0.6 * ragged(i / 1.5, 0) + 0.25 * rand());
@@ -730,6 +982,46 @@ export function paperBoxes({ paper = "white", color, edge = "torn", seed = 1, sc
         cache.set(key, Object.assign(stroke, { id: `paper-${variant}` }));
       }
       return cache.get(key);
+    },
+    // live, in `line` (the element's box, `margin` px bigger all round): a
+    // sheet painted bigger than the element and cropped to it, each quarter
+    // pinned to its corner (liveBox)
+    mount(line, { unit: cssUnit, variant = 0 }) {
+      const s = seed * 7919 + variant * 131 + 29;
+      const holder = document.createElement("span");
+      holder.className = "pt-surface";
+      line.prepend(holder);
+      const show = cropLayers(holder, "xy");
+      const margin = Math.ceil(cssUnit * 0.5);
+      const box = liveBox({
+        unit: cssUnit,
+        margin,
+        paint: async (w, h, cssUnit) => {
+          const [W, H] = [Math.round((w + 2 * margin) * scale), Math.round((h + 2 * margin) * scale)];
+          const unit = cssUnit * scale;
+          const sheet = await paperTile(paper, color);
+          const cut = edge === "cut";
+          const c = await withShadow(W, H, (g) => {
+            const tear = unit * 0.18;
+            const m = margin * scale;
+            paperPiece(g, {
+              x0: m,
+              x1: W - m,
+              y0: m,
+              y1: H - m,
+              seed: s,
+              tear: cut ? [0, 0, 0, 0] : [tear * 0.4, tear, tear * 0.4, tear],
+              along: [true, false, true, false],
+              scale,
+              paper: sheet,
+              anchored: true,
+            });
+          }, 0.25, 0.4, unit * 6);
+          return toURL(c);
+        },
+        show: ([url], [w, h]) => show(url, Math.round((w + 2 * margin) * scale) / scale, Math.round((h + 2 * margin) * scale) / scale),
+      });
+      return { id: `paper-${variant}`, margin, ready: box.ready, resize: box.resize, destroy: () => (box.destroy(), holder.remove()) };
     },
   };
 }

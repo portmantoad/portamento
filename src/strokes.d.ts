@@ -20,9 +20,28 @@ export interface Stroke {
   sharp?(need: number): Promise<{ url: string; scale: number }>;
 }
 
-/** A box maker: a stroke painted to fit a box. */
+/** A live box, mounted by a box maker: it follows its element as it's resized. */
+export interface LiveBox {
+  /** how far past the element (CSS px) its surface reaches, all round: the line it's in is that much bigger */
+  margin: number;
+  /** names it (`data-stroke`) */
+  id?: string;
+  /** resolves once it's first painted */
+  ready: Promise<void>;
+  /** the element's padding box is now this size (CSS px), its line height `unit`: called as it resizes, in the same frame */
+  resize(width: number, height: number, unit: number): void;
+  destroy(): void;
+}
+
+/** A box maker: a stroke painted to fit a box, or (with `mount`) a live box that follows its element. */
 export interface BoxMaker {
   box: true;
+  /**
+   * a live box in `line` (the element's padding box, `margin` bigger all round once it says): one that
+   * follows the element as it's resized, in the same frame, without stretching or being painted again.
+   * Used instead of `fit` when a maker has both
+   */
+  mount?(line: HTMLElement, options: { unit: number; variant?: number }): LiveBox;
   /** a stroke for a box this size (CSS px; `unit` is the line height); `variant` paints a different one */
   fit(width: number, height: number, unit: number, variant?: number): Stroke;
 }

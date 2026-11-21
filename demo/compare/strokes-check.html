@@ -66,7 +66,9 @@
           const strokes = el.querySelectorAll(".pt-stroke");
           // one stroke per line (a box: one), each with its image: the redraw after a resize has run
           const want = el.hasAttribute("box") ? 1 : wordLines(el).length;
-          if (strokes.length === want && [...strokes].every((s) => s.style.borderImageSource.includes("url"))) {
+          // (a live box's image is on its cropped pieces)
+          const painted = (s) => s.style.borderImageSource.includes("url") || !!s.querySelector(".pt-crop")?.style.backgroundImage.includes("url");
+          if (strokes.length === want && [...strokes].every(painted)) {
             await wait(150);
             return [...el.querySelectorAll(".pt-stroke")];
           }
@@ -87,6 +89,45 @@
         return strokes;
       }
       const ids = (strokes) => strokes.map((s) => +s.dataset.stroke);
+      // where a live box's paint is, relative to its element's padding box
+      // (CSS px): from each cropped piece's image, where it's at least half
+      // covered, placed as the piece shows it (pinned to its corner)
+      const inks = new Map();
+      async function inkOfImage(url) {
+        if (!inks.has(url)) inks.set(url, (async () => {
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          const cv = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+          const g = cv.getContext("2d");
+          g.drawImage(img, 0, 0);
+          const d = g.getImageData(0, 0, img.width, img.height).data;
+          const a = (x, y) => d[(y * img.width + x) * 4 + 3] > 128;
+          const midY = Math.floor(img.height / 2), midX = Math.floor(img.width / 2);
+          let left = 0, right = img.width, top = 0, bottom = img.height;
+          while (left < img.width - 1 && !a(left, midY)) left++;
+          while (right > 1 && !a(right - 1, midY)) right--;
+          while (top < img.height - 1 && !a(midX, top)) top++;
+          while (bottom > 1 && !a(midX, bottom - 1)) bottom--;
+          return { w: img.width, h: img.height, left, right, top, bottom };
+        })());
+        return inks.get(url);
+      }
+      // the paint's edges [left, top, right, bottom], from a piece pinned
+      // left (or right) and top (or bottom) in its parent
+      async function paintEdges(piece, el) {
+        const cs = getComputedStyle(piece);
+        const ink = await inkOfImage(cs.backgroundImage.slice(5, -2));
+        const [bw, bh] = cs.backgroundSize.split(" ").map(parseFloat);
+        const k = bw / ink.w;
+        const box = piece.getBoundingClientRect(), at = el.getBoundingClientRect();
+        // (left-pinned, its image starts at the piece's left; right-pinned, ends at its right)
+        const x0 = cs.backgroundPositionX.startsWith("100%") ? box.right - bw : box.left;
+        const y0 = cs.backgroundPositionY.startsWith("100%") ? box.bottom - bh : box.top;
+        return [x0 + ink.left * k, y0 + ink.top * k, x0 + ink.right * k, y0 + ink.bottom * k]
+          .map((v, i) => v - (i % 2 ? at.top + el.clientTop : at.left + el.clientLeft));
+      }
+      const near = (a, b, by) => Math.abs(a - b) <= by;
       const noRepeats = (list, avoid) => list.every((id, i) => !list.slice(Math.max(0, i - avoid), i).includes(id));
 
       try {
@@ -293,17 +334,20 @@
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const el = document.getElementById("t-box");
           await settled(el);
-          const line = el.querySelector(":scope > .pt-stroke-layer > .pt-stroke");
           const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-          const [top, bottom, left, right] = line.dataset.ink.split(" ").map(Number);
-          const pct = (v) => parseFloat(v) / 100;
-          const [x, y, w, h] = [pct(line.style.left) * el.clientWidth, pct(line.style.top) * el.clientHeight, pct(line.style.width) * el.clientWidth, pct(line.style.height) * el.clientHeight];
-          const k = h / (line.offsetHeight || h);
-          const edges = [x + left, y + top, x + right * (w / line.offsetWidth), y + bottom * (h / line.offsetHeight)].map(Math.round);
-          check("box: one surface, the padding from the spacing scale, its ink on the padding box's edges",
+          const lh = parseFloat(getComputedStyle(el).lineHeight);
+          // its strips: the first's top on the box's, the last's bottom on the
+          // box's, and each one's ends near its sides (torn, a little in or out)
+          const rows = [...el.querySelectorAll(".pt-surface-row:not(.pt-surface-row--off)")];
+          const lefts = await Promise.all(rows.map((r) => paintEdges(r.querySelector(".pt-crop--l"), el)));
+          const rights = await Promise.all(rows.map((r) => paintEdges(r.querySelector(".pt-crop--r"), el)));
+          const firstTop = Math.min(...lefts.map((e) => e[1])), lastBottom = Math.max(...lefts.map((e) => e[3]));
+          const ends = rows.map((_, i) => [lefts[i][0], rights[i][2]]);
+          check("box: one surface, the padding from the spacing scale, its tape over the padding box",
             el.querySelectorAll(":scope > .pt-stroke-layer > .pt-stroke").length === 1 && parseFloat(getComputedStyle(el).paddingTop) === rem &&
-              Math.abs(edges[0]) <= 2 && Math.abs(edges[1]) <= 2 && Math.abs(edges[2] - el.clientWidth) <= 2 && Math.abs(edges[3] - el.clientHeight) <= 2,
-            `ink ${edges.join(" ")} in ${el.clientWidth}×${el.clientHeight}; padding ${getComputedStyle(el).paddingTop}; sized ${line.style.width} × ${line.style.height}`);
+              rows.length >= 2 && near(firstTop, 0, 3) && near(lastBottom, el.clientHeight, 3) &&
+              ends.every(([l, r]) => near(l, 0, lh * 0.5) && near(r, el.clientWidth, lh * 0.5)),
+            `${rows.length} strips, from ${firstTop.toFixed(1)} to ${lastBottom.toFixed(1)} in ${el.clientWidth}×${el.clientHeight}; ends ${ends.map((e) => e.map(Math.round).join("–")).join(", ")}`);
           wrap.remove();
         }
 
@@ -320,15 +364,33 @@
           await settled(tape);
           await settled(paper);
           const tapeLines = fits(tape, "lines=\"tape\"");
-          const sheet = paper.querySelector(":scope > .pt-stroke-layer > .pt-stroke");
-          const [top, bottom, left, right] = sheet.dataset.ink.split(" ").map(Number);
-          const scaleX = (parseFloat(sheet.style.width) / 100) * paper.clientWidth / sheet.offsetWidth;
-          const x = (parseFloat(sheet.style.left) / 100) * paper.clientWidth;
-          const y = (parseFloat(sheet.style.top) / 100) * paper.clientHeight;
-          const edges = [x + left * scaleX, y + top, x + right * scaleX, y + bottom].map(Math.round);
+          // the sheet: each corner's piece puts its paper on its corner of the padding box
+          const sheetEdges = async () => {
+            const q = (n) => paintEdges(paper.querySelector(`.pt-crop--${n}`), paper);
+            const [tl, br] = [await q("tl"), await q("br")];
+            return [tl[0], tl[1], br[2], br[3]];
+          };
+          const edges = (await sheetEdges()).map(Math.round);
           check("box=\"paper\": one torn sheet, its paper on the padding box's edges",
-            Math.abs(edges[0]) <= 3 && Math.abs(edges[1]) <= 3 && Math.abs(edges[2] - paper.clientWidth) <= 3 && Math.abs(edges[3] - paper.clientHeight) <= 3,
+            near(edges[0], 0, 3) && near(edges[1], 0, 3) && near(edges[2], paper.clientWidth, 3) && near(edges[3], paper.clientHeight, 3),
             `paper ${edges.join(" ")} in ${paper.clientWidth}×${paper.clientHeight}`);
+          // resized, it follows in the same frame, without being painted again;
+          // grown past what it was painted for, painted bigger
+          const image = () => paper.querySelector(".pt-crop--tl").style.backgroundImage;
+          const was = image();
+          wrap.style.width = "320px";
+          // (the next frame; or, in a window that's hidden and drawing no frames, soon)
+          await Promise.race([new Promise((r) => requestAnimationFrame(r)), wait(300)]);
+          const narrower = (await sheetEdges()).map(Math.round);
+          check("box=\"paper\": resized, it follows at once, cropped, not painted again",
+            image() === was && near(narrower[0], 0, 3) && near(narrower[2], paper.clientWidth, 3) && near(narrower[3], paper.clientHeight, 3),
+            `paper ${narrower.join(" ")} in ${paper.clientWidth}×${paper.clientHeight} the next frame; ${image() === was ? "same image" : "painted again"}`);
+          wrap.style.width = "900px";
+          for (let i = 0; i < 60 && image() === was; i++) await wait(50);
+          const wider = (await sheetEdges()).map(Math.round);
+          check("box=\"paper\": grown past its painting, painted bigger, still on its edges",
+            image() !== was && near(wider[0], 0, 3) && near(wider[2], paper.clientWidth, 3) && near(wider[3], paper.clientHeight, 3),
+            `paper ${wider.join(" ")} in ${paper.clientWidth}×${paper.clientHeight}`);
           wrap.remove();
         }
 
@@ -382,7 +444,7 @@
           const el = document.getElementById("t-kraft");
           await settled(el);
           const img = new Image();
-          img.src = el.querySelector(".pt-stroke").style.borderImageSource.slice(5, -2);
+          img.src = el.querySelector(".pt-crop--tl").style.backgroundImage.slice(5, -2);
           await img.decode();
           const cv = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
           const cg = cv.getContext("2d");

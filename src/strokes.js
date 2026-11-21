@@ -128,6 +128,29 @@ const STYLE = `
 /* the element's own text hidden while each line shows a copy of it, cut to
    the line: to uncover it with the ink, or to indent it (stagger) */
 :where(.pt-stroked--clip) { -webkit-text-fill-color: transparent; text-decoration-color: transparent; }
+/* a live box (a box maker's mount): painted bigger than it's shown and cropped
+   to its element, in quarters (a strip of tape: halves), each pinned to its
+   own corner, cross-fading into each other across the middle; added, their
+   weights come to exactly 1 (plus-lighter), so the seam can't show as a
+   lighter or darker band */
+.pt-surface { position: absolute; inset: 0; isolation: isolate; }
+.pt-surface-row { position: absolute; left: 0; right: 0; isolation: isolate; }
+.pt-surface-row--off { display: none; }
+.pt-crop {
+  position: absolute; inset: 0; background-repeat: no-repeat; mix-blend-mode: plus-lighter;
+  --_s: 16px;
+  --_l: linear-gradient(to right, #000 calc(50% - var(--_s)), #0000 calc(50% + var(--_s)));
+  --_r: linear-gradient(to right, #0000 calc(50% - var(--_s)), #000 calc(50% + var(--_s)));
+  --_t: linear-gradient(to bottom, #000 calc(50% - var(--_s)), #0000 calc(50% + var(--_s)));
+  --_b: linear-gradient(to bottom, #0000 calc(50% - var(--_s)), #000 calc(50% + var(--_s)));
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.pt-crop--tl { background-position: left top; -webkit-mask-image: var(--_l), var(--_t); mask-image: var(--_l), var(--_t); }
+.pt-crop--tr { background-position: right top; -webkit-mask-image: var(--_r), var(--_t); mask-image: var(--_r), var(--_t); }
+.pt-crop--bl { background-position: left bottom; -webkit-mask-image: var(--_l), var(--_b); mask-image: var(--_l), var(--_b); }
+.pt-crop--br { background-position: right bottom; -webkit-mask-image: var(--_r), var(--_b); mask-image: var(--_r), var(--_b); }
+.pt-crop--l { background-position: left top; -webkit-mask-image: var(--_l); mask-image: var(--_l); }
+.pt-crop--r { background-position: right top; -webkit-mask-image: var(--_r); mask-image: var(--_r); }
 @keyframes pt-stroke-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes pt-stroke-fade { from { opacity: 0; translate: -0.6em 0; } }
 @keyframes pt-stroke-show { from { opacity: 0; } }
@@ -178,8 +201,10 @@ const STYLE = `
  *
  * With `box`, one surface covers the whole element (its padding box) instead
  * of one per line: `strokes` is then either a set of images, picked by
- * proportion, or a box maker (tapeBoxes(), paperBoxes()) that paints one to
- * fit (`variant` paints a different one at the same size).
+ * proportion, or a box maker (tapeBoxes(), paperBoxes()) that mounts a live
+ * box, which follows the element as it's resized without stretching or
+ * being painted again (or, a maker without mount, paints one to fit).
+ * `variant` makes a different one at the same size.
  *
  * `ink` (a function giving a CSS filter, such as portamento/text's printed
  * ink) filters each line's copy of the text, and not the strokes: the lines
@@ -269,10 +294,43 @@ export function strokeText(
     });
   }
 
+  // a box maker that can mount a live box: one that follows its element as
+  // it's resized, without stretching or being painted again (surfaces.js)
+  const live = asBox && typeof strokes?.mount === "function";
+  let surface = null;
+  const lineHeightOf = (cs) => (cs.lineHeight === "normal" ? parseFloat(cs.fontSize) * 1.2 : parseFloat(cs.lineHeight));
+  const mountLive = () => {
+    const unit = lineHeightOf(getComputedStyle(element));
+    if (!surface) {
+      const line = document.createElement("span");
+      line.className = "pt-stroke";
+      if (clipping) line.append(copyText());
+      layer.append(line);
+      surface = strokes.mount(line, { unit, variant });
+      // the element's box, and the margin all round its surface reaches into
+      const M = surface.margin;
+      Object.assign(line.style, { left: `${-M}px`, top: `${-M}px`, width: `calc(100% + ${2 * M}px)`, height: `calc(100% + ${2 * M}px)` });
+      line.style.setProperty("--pt-stroke-range", "cover 2% cover 22%");
+      line.dataset.stroke = surface.id ?? "live";
+      state.set(line, { stroke: null, box: { x: -M, y: -M }, range: [2, 22], indent: 0, band: [0, 0] });
+      const text = line.querySelector(".pt-stroke-text");
+      if (text) text.style.animationName = reveal === "fade" ? "pt-stroke-show" : "pt-stroke-wipe";
+      surface.ready.then(() => {
+        if (!layer.isConnected) return;
+        chosen = [];
+        if (clipping) element.classList.add("pt-stroked--clip");
+        laidOut();
+      });
+    }
+    surface.resize(element.clientWidth, element.clientHeight, unit);
+    place(layer.firstChild);
+  };
+
   const draw = async () => {
     const current = ++version;
     await nearView;
     if (current !== version) return;
+    if (live) return mountLive();
     const cs = getComputedStyle(element);
     const em = parseFloat(cs.fontSize);
     const lineHeight = cs.lineHeight === "normal" ? em * 1.2 : parseFloat(cs.lineHeight);
@@ -303,7 +361,7 @@ export function strokeText(
       const band = [middle - lineHeight / 2, middle + lineHeight / 2];
       return { row, band, x: x0, y: top, w: x1 - x0, h: bottom - top };
     });
-    // a box maker paints one to fit (between repaints the last one stretches)
+    // a box maker without mount paints one to fit (between repaints the last one stretches)
     if (asBox && strokes.fit) {
       const [t] = targets;
       const s = t.w > 0 && t.h > 0 ? strokes.fit(t.w, t.h, lineHeight, variant) : null;
@@ -399,18 +457,23 @@ export function strokeText(
     laidOut();
   };
 
-  // lines follow at once; a box stretches as it is, and is painted again to
-  // fit once the resizing has stopped
+  // laid again as the element changes size, in the same frame (a resize
+  // observer runs after layout and before paint, and what it changes is
+  // laid out again before the paint), so nothing trails the text by a frame.
+  // A live box only crops differently. A box painted to fit (a box maker
+  // without mount) stretches as it is, and is painted again to fit once the
+  // resizing has stopped
   let settle = 0;
   const observer = new ResizeObserver(() => {
     cancelAnimationFrame(frame);
     clearTimeout(settle);
-    if (asBox && chosen !== null && layer.children.length) {
-      // the text moves at once (its padding may be what changed); the box
-      // follows when it's painted again
+    if (live) {
+      if (surface) mountLive();
+      else draw();
+    } else if (asBox && chosen !== null && layer.children.length) {
       for (const line of layer.children) if (state.has(line)) place(line);
       settle = setTimeout(() => (frame = requestAnimationFrame(draw)), 250);
-    } else frame = requestAnimationFrame(draw);
+    } else draw();
   });
   observer.observe(element);
   document.fonts?.ready.then(() => requestAnimationFrame(draw));
@@ -418,6 +481,7 @@ export function strokeText(
   const stop = () => {
     observer.disconnect();
     if (watching) watching.disconnect();
+    surface?.destroy();
     cancelAnimationFrame(frame);
     clearTimeout(settle);
     version++;
