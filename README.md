@@ -1434,5 +1434,6 @@ the same components.
 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
 (see `LICENSE`). It's free for personal projects, study, hobby work, and for
 charities, schools and public institutions. Commercial use, including client
-work, needs a licence from the author. That covers the library and the stroke,
+work, needs a licence: message [@dschorno](https://twitter.com/dschorno) on
+Twitter. That covers the library and the stroke,
 paper and grain images in `packs/`.
