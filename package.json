@@ -2,7 +2,7 @@
   "name": "portamento",
   "version": "0.1.0",
   "description": "Declarative scroll-driven animation and fluid layout for scrollytelling. The effects run in CSS: no scroll listeners. Svelte, React and custom elements.",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "author": "Andrew Schorno",
   "type": "module",
   "style": "./src/index.css",

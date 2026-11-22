@@ -1427,4 +1427,12 @@ scale, rotate, skew, opacity and parallax take width maps.
 
 `0.1.0`, pulled out of
 [Rooster King](https://roosterking.drewschorno.com) and the sites built on
-the same components. MIT licensed.
+the same components.
+
+## Licence
+
+[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)
+(see `LICENSE`). It's free for personal projects, study, hobby work, and for
+charities, schools and public institutions. Commercial use, including client
+work, needs a licence from the author. That covers the library and the stroke,
+paper and grain images in `packs/`.
