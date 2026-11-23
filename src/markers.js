@@ -62,7 +62,7 @@ export function showMarkers({ root = document } = {}) {
       const top = toPx(cs.getPropertyValue("--_pt-inset-top"));
       const bottom = toPx(cs.getPropertyValue("--_pt-inset-bottom"));
       const timed = section.matches(".pt-section--timed, pt-section[timed]");
-      const fade = timed ? 0 : toPx(cs.getPropertyValue("--pt-fade-distance") || "15dvh");
+      const fade = timed ? 0 : toPx(cs.getPropertyValue("--pt-fade-distance") || "40dvh");
       const key = `${Math.round(top)}|${Math.round(bottom)}|${Math.round(fade)}`;
       if (!pairs.has(key)) pairs.set(key, []);
       pairs.get(key).push(i + 1);

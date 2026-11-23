@@ -825,7 +825,7 @@ classes), use it as their opacity. You can also use it yourself, e.g.
 A section fades one of two ways:
 
 - **Scroll-linked (default).** It fades over `--pt-fade-distance` (default
-  `15dvh`) of scrolling, so the fade tracks the scrollbar.
+  `40dvh`) of scrolling, so the fade tracks the scrollbar.
 - **Timed: `.pt-section--timed`** (`timed` prop/attribute). It switches at
   the trigger line and fades over `--pt-fade-duration` (default `1s`), so
   the fade plays out even if the reader stops scrolling. A pinned layer can
@@ -1377,7 +1377,7 @@ except where noted.
 | `.pt-section--timed` | `timed` | off (scroll-linked) |
 | `--pt-trigger-inset` | `triggerInset` (two values: top, bottom) | `50dvh` |
 | `--pt-trigger-inset-top` / `-bottom` | `triggerInset="top bottom"` | `--pt-trigger-inset` |
-| `--pt-fade-distance` | `fadeDistance` | `15dvh` |
+| `--pt-fade-distance` | `fadeDistance` | `40dvh` |
 | `--pt-fade-duration` | `fadeDuration` | `1s` |
 | `--pt-stack-below` (also on groups and rows) | `stackBelow` | never (rows: `900px`) |
 | `--pt-full-width-below` (also on groups and rows; inherits) | `fullWidthBelow` | none |

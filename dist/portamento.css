@@ -787,7 +787,7 @@ pt-section {
 
 @supports (animation-timeline: view()) {
   :is(.pt-section, pt-section):not(.pt-section--timed, [timed]) {
-    --_pt-half-fade: calc(var(--pt-fade-distance, 15dvh) / 2);
+    --_pt-half-fade: calc(var(--pt-fade-distance, 40dvh) / 2);
     --pt-in-view: calc(var(--_pt-enter, 0) - var(--_pt-leave, 0));
 
     animation:

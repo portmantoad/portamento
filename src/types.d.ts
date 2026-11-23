@@ -101,7 +101,7 @@ export interface SectionOptions extends StyleShortcuts {
    * flow, in source order, e.g. `"700px"`. Default: never.
    */
   stackBelow?: string;
-  /** Scroll distance the scroll-linked fade takes at each edge. Default `15dvh`. */
+  /** Scroll distance the scroll-linked fade takes at each edge. Default `40dvh`. */
   fadeDistance?: string;
   /** Duration of a timed fade. Default `1s`. */
   fadeDuration?: string;
