@@ -203,7 +203,7 @@ feature: [`minHeight` and `height`](#2-sections-and-layers),
 
 ### Loading only part of the CSS
 
-`portamento` is all five files; each is also exported on its own:
+`portamento` is all four files; each is also exported on its own:
 
 | File | Gives you | Needs |
 | --- | --- | --- |
@@ -211,7 +211,6 @@ feature: [`minHeight` and `height`](#2-sections-and-layers),
 | `portamento/anim.css` | `.pt-anim` and `<pt-anim>` | nothing |
 | `portamento/section.css` | groups, sections, in-view fades, `.pt-fade` | nothing |
 | `portamento/filmstrip.css` | filmstrips | nothing (the element pauses them off screen) |
-| `portamento/grain.css` | film grain | nothing (its tile is `packs/grain/plate.webp`, loaded only when grain is used) |
 
 Pinned layers need `section.css` twice over: for their fade, and for the
 section's `--pt-group` timeline that animations inside them run on.
@@ -762,40 +761,6 @@ Without the script, `.pt-filmstrip` with `--pt-src: url(…)`, `--pt-frames`,
 `.pt-filmstrip--scrub`), just without pausing off screen. In Svelte,
 `<Filmstrip src frames>` or `use:filmstrip`; in React, `<Filmstrip>`;
 `filmstrip(element, options)` from `portamento/elements` does it by hand.
-
-### Grain
-
-Film grain over the page: the Lifestyle Computer Company homepage's, two
-layers of plate dust flickering over everything, one changing 8 times a
-second and the other 12.
-
-```html
-<pt-grain></pt-grain>
-<pt-grain strength="0.6" fps="12" size="24rem"></pt-grain>
-<div class="card" style="position: relative"><pt-grain local></pt-grain>…</div>
-```
-
-- It never visibly repeats, with no script: each layer is the tile moved
-  and stretched by eight stepped animations at once, added together
-  (`animation-composition: add`), whose loops of 2, 3, 5, 7, 11 and 13
-  steps share no factor, so a layer only comes round again after some
-  60,000 frames. The stretching changes the dust's spacing, so each frame
-  reads as new grain rather than the same grain moved.
-- It costs next to nothing: two layers moving and stretching on the
-  compositor, no repainting, nothing on the main thread.
-- `strength` (its opacity, 1: the layers at 0.4 and 0.3), `fps` (the first
-  layer's, 8; the second's is 1.5×), `size` (the first layer's tile,
-  `40rem`; the second's is ¾), `blend` (`plus-lighter`, which only adds
-  light: right for dark pages; on light ones try `difference`, or
-  `normal` with a dark tile of your own, `src`).
-- It sits over the page (`z-index: 100`, clicks pass through), or with
-  `local` over its positioned parent. With reduced motion it holds still.
-
-Without the script, `.pt-grain` with `--pt-grain-strength`, `--pt-grain-fps`,
-`--pt-grain-size`, `--pt-grain-blend` and `--pt-grain-src: url(…)` is the
-same (`.pt-grain--local`). In Svelte, `<Grain>` or `use:grain`; in React,
-`<Grain>`; `grain(element, options)` from `portamento/elements`.
-`demo/grain/` tries it over photographs, black and a light page.
 
 ### Reduced motion
 
@@ -1435,5 +1400,5 @@ the same components.
 (see `LICENSE`). It's free for personal projects, study, hobby work, and for
 charities, schools and public institutions. Commercial use, including client
 work, needs a licence: message [@dschorno](https://twitter.com/dschorno) on
-Twitter. That covers the library and the stroke,
-paper and grain images in `packs/`.
+Twitter. That covers the library and the stroke and paper images in
+`packs/`.

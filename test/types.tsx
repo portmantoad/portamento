@@ -8,8 +8,8 @@ import { showMarkers } from "portamento/markers";
 import { imageStrokes, packStrokes, strokeText, type Stroke } from "portamento/strokes";
 import { inkFilter, text, TEXT_KEYS } from "portamento/text";
 import { Text } from "portamento/react";
-import { defineWidths as defineElementWidths, filmstrip, grain, grainVars } from "portamento/elements";
-import { Filmstrip, Grain } from "portamento/react";
+import { defineWidths as defineElementWidths, filmstrip } from "portamento/elements";
+import { Filmstrip } from "portamento/react";
 
 defineWidths({ phone: 700 });
 defineElementWidths({ tablet: 1000 });
@@ -132,13 +132,3 @@ filmstrip(document.body, { fit: "fill" });
 const reactFilm = <Filmstrip src="train.jpg" frames={7} fps={10} className="train" />;
 const filmEl: HTMLElement = document.createElement("pt-filmstrip");
 export { reactFilm, filmEl };
-
-const noise = grain(document.body, { strength: 0.5, fps: 12, size: 128, blend: "soft-light" });
-noise.update({ src: "dust.webp", size: "8rem", local: true });
-noise.destroy();
-const noiseVars: Record<string, string> = grainVars({ fps: 8 });
-// @ts-expect-error local is a switch
-grain(document.body, { local: "yes" });
-const reactGrain = <Grain strength={0.6} />;
-const grainEl: HTMLElement = document.createElement("pt-grain");
-export { noiseVars, reactGrain, grainEl };

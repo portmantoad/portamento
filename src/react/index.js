@@ -2,7 +2,6 @@
 import { createElement, useEffect, useRef } from "react";
 import { TEXT_KEYS, text } from "../text-core.js";
 import { FILMSTRIP_KEYS, filmstrip } from "../filmstrip.js";
-import { GRAIN_KEYS, grain } from "../grain.js";
 import {
   ANIM_KEYS,
   GROUP_KEYS,
@@ -160,26 +159,4 @@ export function Filmstrip({ as = "div", ...props }) {
     handle.current?.update(options);
   }, [key]);
   return createElement(as, { ...rest, ref });
-}
-
-/** Film grain over the page, or with `local` its positioned parent (see <pt-grain>). */
-export function Grain({ as = "div", ...props }) {
-  const [options, rest] = pick(props, GRAIN_KEYS);
-  const ref = useRef(null);
-  const handle = useRef(null);
-  const key = JSON.stringify(options);
-  const last = useRef(key);
-  useEffect(() => {
-    handle.current = grain(ref.current, options);
-    return () => {
-      handle.current.destroy();
-      handle.current = null;
-    };
-  }, []);
-  useEffect(() => {
-    if (last.current === key) return; // set up with these already
-    last.current = key;
-    handle.current?.update(options);
-  }, [key]);
-  return createElement(as, { "aria-hidden": true, ...rest, ref });
 }

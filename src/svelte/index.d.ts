@@ -3,7 +3,6 @@ import type { Action } from "svelte/action";
 import type { HTMLAttributes } from "svelte/elements";
 import type { TextOptions } from "../text.js";
 import type { FilmstripOptions } from "../filmstrip.js";
-import type { GrainOptions } from "../grain.js";
 import type {
   AnimOptions,
   GroupOptions,
@@ -119,15 +118,3 @@ export class Filmstrip extends SvelteComponent<FilmstripProps> {}
 /** use:filmstrip={{ src, frames: 7 }}: what <Filmstrip> does, on any element. */
 export const filmstrip: Action<HTMLElement, FilmstripOptions | undefined>;
 export type { FilmstripOptions };
-
-/** Film grain over the page, or with `local` its positioned parent (see <pt-grain>). */
-export type GrainProps = GrainOptions &
-  Omit<HTMLAttributes<HTMLElement>, keyof GrainOptions | "class" | "style"> & {
-    as?: keyof HTMLElementTagNameMap;
-    class?: string;
-    style?: string;
-  };
-export class Grain extends SvelteComponent<GrainProps> {}
-/** use:grain={{ strength: 0.6 }}: what <Grain> does, on any element. */
-export const grain: Action<HTMLElement, GrainOptions | undefined>;
-export type { GrainOptions };
