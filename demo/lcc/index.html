@@ -263,7 +263,7 @@
     </style>
   </head>
   <body>
-    <pt-scene triggered class="intro">
+    <pt-frame triggered class="intro">
       <!-- the sunset, twice (one blurring more), drifting right and down across the whole page -->
       <pt-layer pinned height="max(75lvh, 38rem)" col-start="0 @phone:2" col-end="13 @phone:7" class="sunset" style="z-index: 0">
         <pt-anim range="exit-crossing 0% entry-crossing 100%" x-to="15vw" y-to="5lvh" filter-to="blur(2vw)">
@@ -276,14 +276,14 @@
         </pt-anim>
       </pt-layer>
 
-      <pt-scene triggered>
+      <pt-frame triggered>
         <pt-layer pinned height="max(75lvh, 38rem)" fade-duration="1s" col-start="0 @phone:2" col-end="13 @phone:7" class="logo" style="z-index: 10000">
           <img src="img/logo.png" width="2709" height="1889" alt="The Lifestyle Computer Company" />
         </pt-layer>
         <pt-layer col-start="1 @phone:8" col-end="12 @phone:11" align-y=".88 @phone:.6" min-height="100lvh @phone:max(75lvh, 38rem)">
           <div class="tagline">“We touch computers so you don’t have to”</div>
         </pt-layer>
-      </pt-scene>
+      </pt-frame>
 
       <pt-frame>
         <pt-layer col-start="0 @phone:3" col-end="13" rotate="-2deg">
@@ -340,7 +340,7 @@
         </pt-layer>
       </pt-frame>
 
-      <pt-scene triggered>
+      <pt-frame triggered>
         <pt-layer align-x=".2" align-y=".2">
           <p class="calltagline">We do it all... <span class="blur-in">give us <a href="mailto:inquiries@lcc.solutions">a call!</a></span></p>
         </pt-layer>
@@ -365,8 +365,8 @@
           </ul>
           <a href="mailto:inquiries@lcc.solutions" class="contact-link">Contact us</a>
         </pt-layer>
-      </pt-scene>
-    </pt-scene>
+      </pt-frame>
+    </pt-frame>
 
     <div class="noizz" style="--fps: 8; --width: 40rem; opacity: 0.4"></div>
     <div class="noizz" style="--fps: 12; --width: 30rem; opacity: 0.3"></div>

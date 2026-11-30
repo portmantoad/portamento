@@ -1,6 +1,6 @@
 // Type-checked with `npm run typecheck`. Valid usage must compile, and every
 // line marked as an expected error must really be one, or tsc fails.
-import { Layer, Scene, Frame, Row, Grid, Anim, anim, Filmstrip, defineWidths } from "portamento/react";
+import { Layer, Frame, Row, Anim, anim, Filmstrip, defineWidths } from "portamento/react";
 import { Text, Surface } from "portamento/react/text";
 import * as Svelte from "portamento/svelte";
 import * as SvelteText from "portamento/svelte/text";
@@ -15,15 +15,14 @@ defineWidths({ phone: 700 });
 defineElementWidths({ tablet: 1000 });
 
 export const ok = (
-  <Scene triggered progress fadeDuration="1.5s" enterAt="25dvh" exitAt="25dvh" minHeight={{ xs: 400, xl: "120lvh" }} blend="multiply">
-    <Layer pinned colStart={1} colEnd={8} alignX={0.2} alignY={{ xs: 0.8, xl: 0.3 }} overlap sceneFade fadeDuration="2s" height="60lvh @phone:max(75lvh, 38rem)" data-x="1">
+  <Frame triggered progress clip fadeDuration="1.5s" enterAt="25dvh" exitAt="25dvh" minHeight={{ xs: 400, xl: "120lvh" }} blend="multiply">
+    <Layer pinned colStart={1} colEnd={8} alignX={0.2} alignY={{ xs: 0.8, xl: 0.3 }} overlap fade fadeDuration="2s" height="60lvh @phone:max(75lvh, 38rem)" data-x="1">
       <Anim as="h1" parallax={0.4} xFrom="-30vw" opacityFrom={0} range="entry" composition="replace">
         hi
       </Anim>
       <img alt="" {...anim({ parallax: 1.3, filterTo: "blur(2px)" })} />
       <Anim opacityFrom={0} opacityHold={1} opacityTo={0} xHold="0px" filterHold="none" />
       <Anim xFrom={{ xs: "-10vw", xl: "-30vw" }} parallax="xs:1 lg:1.4" scaleTo={{ md: 0.8 }} />
-      <Layer widthKeyframes="hero-cols" widthKeyframesFrom="320px" widthKeyframesTo="1440px" />
       <Layer cols="full" translateX="70% @700:0%" translateY="-2rem" rotate="xs:-4deg md:0deg" scale={0.9} />
       <Layer hang cols="left..8" alignX={1} />
       <Layer overlap stretch colStart={{ phone: [0, 1] }} height={400} />
@@ -31,15 +30,15 @@ export const ok = (
       <Layer hang="1 @700:0" cols="0..10" alignX={1} />
       <Anim opacityHold={0.8} enterRange="cover 0% cover 20%" exitRange="cover 30% cover 50%" enterEase="ease-out" exitEase="ease-in" />
     </Layer>
-    <Frame sceneFade progress fullWidthBelow={900} minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="phone" />
+    <Frame fade progress fullWidthBelow={900} minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="phone" />
     <Row rowGap={{ xs: "1rem", "2xl": "3rem" }} minHeight={300}>
       <Layer cols="7..12" alignY={0} />
       <Layer colStart={{ xs: 2, 900: 1 }} colEnd={6} alignX="xs:.5 xl:0" />
     </Row>
-    <Grid rowGap="1.5rem" stackBelow={700}>
+    <Row wrap rowGap="1.5rem" stackBelow={700}>
       <Layer cols="body" />
-    </Grid>
-  </Scene>
+    </Row>
+  </Frame>
 );
 
 // @ts-expect-error pinned is a boolean
@@ -54,23 +53,23 @@ export const bad4 = <Frame blend="sparkly" />;
 export const bad6 = <Row rowGap={false} />;
 // @ts-expect-error old name: xStart was renamed to xFrom
 export const bad7 = <Layer xStart="10vw" />;
-// @ts-expect-error old name: fade was renamed to sceneFade
-export const bad8 = <Layer fade />;
+// @ts-expect-error old name: sceneFade was simplified to fade
+export const bad8 = <Layer sceneFade />;
 // @ts-expect-error progress is a boolean
-export const bad13 = <Scene progress="yes" />;
+export const bad13 = <Frame progress="yes" />;
 // @ts-expect-error stretch is a boolean
 export const bad9 = <Layer stretch="yes" />;
-// @ts-expect-error scenes run their own animations, so no width keyframes
-export const bad10 = <Scene widthKeyframes="hero" />;
+// @ts-expect-error widthKeyframes was removed in favor of fluid stops
+export const bad10 = <Layer widthKeyframes="hero" />;
 // @ts-expect-error filters aren't numbers, so no fluid stops
 export const bad11 = <Anim filterFrom={{ xs: "blur(2px)" }} />;
 // @ts-expect-error composition only takes add/replace/accumulate
 export const bad5 = anim({ composition: "multiply" });
 
-const rowProps: Svelte.RowProps = { rowGap: "1rem", sceneFade: true };
-const layerProps: Svelte.LayerProps = { pinned: true, colStart: { sm: 1, lg: 3 }, alignX: 0, blend: "screen", sceneFade: true };
+const rowProps: Svelte.RowProps = { rowGap: "1rem", wrap: true, fade: true };
+const layerProps: Svelte.LayerProps = { pinned: true, colStart: { sm: 1, lg: 3 }, alignX: 0, blend: "screen", fade: true };
 // @ts-expect-error old name: timed was renamed to triggered
-const badSvelte: Svelte.SceneProps = { timed: true };
+const badSvelte: Svelte.FrameProps = { timed: true };
 declare const node: HTMLElement;
 Svelte.anim(node, { parallax: 0.4, opacityFrom: 0 });
 SvelteText.text(node, { size: "lg", strokes: "pen" });
@@ -80,11 +79,9 @@ const stop: () => void = initFallback({ rootMargin: "-25% 0px" });
 const stopKeeping: () => void = keepPlaceOnResize();
 const el: HTMLElement = document.createElement("pt-layer");
 const row: HTMLElement = document.createElement("pt-row");
-const grid: HTMLElement = document.createElement("pt-grid");
-const scene: HTMLElement = document.createElement("pt-scene");
 const frame: HTMLElement = document.createElement("pt-frame");
 const ptAnim: HTMLElement = document.createElement("pt-anim");
-export { rowProps, layerProps, badSvelte, stop, stopKeeping, el, row, grid, scene, frame, ptAnim };
+export { rowProps, layerProps, badSvelte, stop, stopKeeping, el, row, frame, ptAnim };
 
 const stopMarkers: () => void = showMarkers({ root: document });
 stopMarkers();

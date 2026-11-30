@@ -9,26 +9,18 @@ const STYLE_KEYS = Object.keys(STYLE_PROPS);
 export const LAYER_KEYS = [
   "cols", "colStart", "colEnd", "alignX", "alignY",
   "translateX", "translateY", "rotate", "scale", "hang", "fadeDuration",
-  "widthKeyframes", "widthKeyframesFrom", "widthKeyframesTo",
-  ...STYLE_KEYS,
-];
-
-export const SCENE_KEYS = [
-  "fadeDistance", "fadeDuration", "enterAt", "exitAt", "stackBelow", "fullWidthBelow",
   ...STYLE_KEYS,
 ];
 
 export const FRAME_KEYS = [
-  "stackBelow", "fullWidthBelow", "widthKeyframes", "widthKeyframesFrom", "widthKeyframesTo",
+  "fadeDistance", "fadeDuration", "enterAt", "exitAt", "stackBelow", "fullWidthBelow",
   ...STYLE_KEYS,
 ];
 
 export const ROW_KEYS = [
-  "rowGap", "stackBelow", "fullWidthBelow", "widthKeyframes", "widthKeyframesFrom", "widthKeyframesTo",
+  "rowGap", "stackBelow", "fullWidthBelow",
   ...STYLE_KEYS,
 ];
-
-export const GRID_KEYS = ROW_KEYS;
 
 export const ANIM_KEYS = [
   "xFrom", "xHold", "xTo", "yFrom", "yHold", "yTo",
@@ -38,11 +30,7 @@ export const ANIM_KEYS = [
   "parallax", "drift", "parallaxHorizon",
   "range", "ease", "timeline", "composition",
   "enterRange", "exitRange", "enterEase", "exitEase",
-  "transformRange", "transformEase", "transformTimeline", "transformComposition",
-  "filterRange", "filterEase", "filterTimeline", "filterComposition",
-  "opacityRange", "opacityEase", "opacityTimeline",
-  "parallaxRange", "parallaxTimeline", "parallaxComposition",
-  "keyframes", "keyframesRange", "keyframesTimeline", "keyframesComposition",
+  "keyframes",
   "blend",
 ];
 
@@ -295,7 +283,6 @@ const TRANSFORM_KEYS = [
   "xFrom", "xHold", "xTo", "yFrom", "yHold", "yTo",
   "scaleFrom", "scaleHold", "scaleTo", "rotateFrom", "rotateHold", "rotateTo",
   "skewFrom", "skewHold", "skewTo",
-  "transformRange", "transformEase", "transformTimeline", "transformComposition",
 ];
 const TRANSFORM_HOLD_KEYS = ["xHold", "yHold", "scaleHold", "rotateHold", "skewHold"];
 const ENTER_EXIT_KEYS = ["enterRange", "exitRange", "enterEase", "exitEase"];
@@ -334,7 +321,7 @@ export function checkLayerConflicts(options) {
   ) {
     warnedParallaxTranslate = true;
     console.warn(
-      "portamento: combining static translateX/translateY with parallax/drift on the same Layer replaces translate unless parallaxComposition=\"add\" is set; wrap the animated element in <Anim> instead.",
+      "portamento: combining static translateX/translateY with parallax/drift on the same Layer replaces translate unless composition=\"add\" is set; wrap the animated element in <Anim> instead.",
     );
   }
 }

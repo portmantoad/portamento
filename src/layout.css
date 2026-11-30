@@ -1,4 +1,4 @@
-/* portamento: layers, rows, grids, fluid stops, overlap, pinning, blend modes. Docs: README.md. */
+/* portamento: layers, rows, fluid stops, overlap, pinning, blend modes. Docs: README.md. */
 
 /* 12 body columns indexed 1..12; 0 = left gutter edge, 13 = right gutter edge. */
 @property --pt-col-start { syntax: "<number>"; inherits: false; initial-value: 0; }
@@ -59,15 +59,15 @@ pt-layer {
 }
 
 /* Full width at or below --pt-full-width-below: layers span 0..13 unless their
-   columns have fluid stops of their own. Rows/grids keep their own rules below. */
+   columns have fluid stops of their own. Rows keep their own rules below. */
 @supports (width: calc(1px * tan(atan2(1px, 1px)))) {
-  :is(.pt-layer, pt-layer):not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+  :is(.pt-layer, pt-layer):not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
     --_pt-fw: clamp(0, tan(atan2(var(--pt-full-width-below, 0px) + 0.02px - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
     --_pt-cs: calc(var(--pt-col-start, 0) * (1 - var(--_pt-fw)));
     --_pt-ce: calc(var(--pt-col-end, 13) * (1 - var(--_pt-fw)) + 13 * var(--_pt-fw));
   }
 }
-:is(.pt-layer, pt-layer)[data-pt-full-width]:not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+:is(.pt-layer, pt-layer)[data-pt-full-width]:not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
   --_pt-cs: 0;
   --_pt-ce: 13;
 }
@@ -174,7 +174,7 @@ pt-layer::after {
 /* Custom elements only take their attributes once elements.js defines them,
    so until then keep the outermost ones hidden, fade them in once defined,
    and show them anyway after 3s if the script never runs. */
-:is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim):not(:defined):not(:is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim) *) {
+:is(pt-frame, pt-row, pt-layer, pt-anim):not(:defined):not(:is(pt-frame, pt-row, pt-layer, pt-anim) *) {
   opacity: 0;
   animation: pt-upgrade 0s 3s forwards;
 }
@@ -182,11 +182,11 @@ pt-layer::after {
   to { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-pt-upgrading] :is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim):not(:is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim) *) {
+  [data-pt-upgrading] :is(pt-frame, pt-row, pt-layer, pt-anim):not(:is(pt-frame, pt-row, pt-layer, pt-anim) *) {
     transition: opacity var(--pt-upgrade-duration, 0.6s) ease-out;
   }
   @starting-style {
-    [data-pt-upgrading] :is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim):not(:is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim) *) {
+    [data-pt-upgrading] :is(pt-frame, pt-row, pt-layer, pt-anim):not(:is(pt-frame, pt-row, pt-layer, pt-anim) *) {
       opacity: 0;
     }
   }
@@ -195,9 +195,7 @@ pt-layer::after {
 @property --pt-row-gap { syntax: "*"; inherits: false; }
 
 .pt-row,
-pt-row,
-.pt-grid,
-pt-grid {
+pt-row {
   --_pt-body: var(--pt-body-width, min(50rem, 100vw));
   --_pt-gap: var(--pt-col-gap, min(1rem, 3.5vw));
   --_pt-colw: calc((var(--_pt-body) - var(--_pt-gap) * 13) / 12);
@@ -210,11 +208,11 @@ pt-grid {
   overflow-x: clip;
   min-width: 0;
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid):is([stack-below], [style*="--pt-stack-below"]) {
+:is(.pt-row, pt-row):is([stack-below], [style*="--pt-stack-below"]) {
   /* 1 at or below --pt-stack-below */
   --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below) + 0.02px - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid) > * {
+:is(.pt-row, pt-row) > * {
   --_pt-cs: var(--pt-col-start, 0);
   --_pt-ce: var(--pt-col-end, 13);
   grid-column: calc(var(--_pt-cs) + 1) / calc(var(--_pt-ce) + 2);
@@ -222,77 +220,59 @@ pt-grid {
   min-width: 0;
 }
 @supports (width: round(1px, 1px)) {
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > * {
+  :is(.pt-row, pt-row) > * {
     grid-column: round(var(--_pt-cs) + 1) / round(var(--_pt-ce) + 2);
   }
 }
 /* a grid item needs none of a layer's column margins */
-:where(.pt-row, pt-row, .pt-grid, pt-grid) > :is(.pt-layer, pt-layer):not(:where(.pt-layer--pinned, [pinned])) {
+:where(.pt-row, pt-row) > :is(.pt-layer, pt-layer):not(:where(.pt-layer--pinned, [pinned])) {
   margin: 0;
 }
 @media (max-width: 900px) {
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > * {
+  :is(.pt-row, pt-row) > * {
     grid-row: auto;
   }
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+  :is(.pt-row, pt-row) > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
     --_pt-cs: min(var(--pt-col-start, 0), 1);
     --_pt-ce: max(var(--pt-col-end, 13), 12);
   }
 }
-/* a row or grid's own stack width overrides the media query either way */
+/* a row's own stack width overrides the media query either way */
 @container style(--_pt-stacked: 1) {
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > * {
+  :is(.pt-row, pt-row) > * {
     grid-row: auto;
   }
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+  :is(.pt-row, pt-row) > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
     --_pt-cs: min(var(--pt-col-start, 0), 1);
     --_pt-ce: max(var(--pt-col-end, 13), 12);
   }
 }
 @container style(--_pt-stacked: 0) {
-  :is(.pt-row, pt-row):is([stack-below], [style*="--pt-stack-below"]) > * {
+  :is(.pt-row, pt-row):is([stack-below], [style*="--pt-stack-below"]):not(.pt-row--wrap, [wrap]) > * {
     grid-row: 1;
   }
-  :is(.pt-row, pt-row, .pt-grid, pt-grid):is([stack-below], [style*="--pt-stack-below"]) > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+  :is(.pt-row, pt-row):is([stack-below], [style*="--pt-stack-below"]) > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
     --_pt-cs: var(--pt-col-start, 0);
     --_pt-ce: var(--pt-col-end, 13);
   }
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid)[data-pt-stacked] > * {
+:is(.pt-row, pt-row)[data-pt-stacked] > * {
   grid-row: auto;
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid)[data-pt-stacked] > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+:is(.pt-row, pt-row)[data-pt-stacked] > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
   --_pt-cs: min(var(--pt-col-start, 0), 1);
   --_pt-ce: max(var(--pt-col-end, 13), 12);
 }
-:is(.pt-row, pt-row)[data-pt-unstacked] > * {
+:is(.pt-row, pt-row)[data-pt-unstacked]:not(.pt-row--wrap, [wrap]) > * {
   grid-row: 1;
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid)[data-pt-unstacked] > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+:is(.pt-row, pt-row)[data-pt-unstacked] > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
   --_pt-cs: var(--pt-col-start, 0);
   --_pt-ce: var(--pt-col-end, 13);
 }
-/* Grid: children wrap onto rows like plain grid items, spaced by --pt-row-gap */
-:is(.pt-grid, pt-grid) > * {
+/* Wrap: children flow onto multiple rows like grid items, spaced by --pt-row-gap */
+:is(.pt-row--wrap, pt-row[wrap]) > * {
   grid-row: auto;
-}
-
-@property --pt-width-keyframes { syntax: "*"; inherits: false; }
-@property --pt-width-keyframes-from { syntax: "<length>"; inherits: false; initial-value: 375px; }
-@property --pt-width-keyframes-to { syntax: "<length>"; inherits: false; initial-value: 1536px; }
-
-:is(.pt-width-keyframes, [data-pt-width-keyframes], [style*="--pt-width-keyframes"]) {
-  animation: var(--pt-width-keyframes, none) 1s linear both paused;
-  animation-timeline: auto;
-  /* the viewport width picks the point in the paused animation */
-  animation-delay: calc(
-    -1s *
-      clamp(
-        0,
-        tan(atan2(var(--_pt-vw, 100vw) - var(--pt-width-keyframes-from, 375px), var(--pt-width-keyframes-to, 1536px) - var(--pt-width-keyframes-from, 375px))),
-        1
-      )
-  );
 }
 
 .pt-layer--overlap,
@@ -304,18 +284,18 @@ pt-layer[overlap] {
 @property --pt-stack-below { syntax: "*"; inherits: false; }
 @property --_pt-stacked { syntax: "<number>"; inherits: false; initial-value: 0; }
 
-:is(.pt-frame, .pt-scene, pt-frame, pt-scene):is([stack-below], [style*="--pt-stack-below"]) {
+:is(.pt-frame, pt-frame):is([stack-below], [style*="--pt-stack-below"]) {
   /* 1 at or below --pt-stack-below (when set) */
   --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below) + 0.02px - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
 }
 @container style(--_pt-stacked: 1) {
-  :is(.pt-frame, .pt-scene, pt-frame, pt-scene)
+  :is(.pt-frame, pt-frame)
     > :is(.pt-layer--overlap, pt-layer[overlap]) {
     position: relative;
     inset: auto;
   }
 }
-:is(.pt-frame, .pt-scene, pt-frame, pt-scene)[data-pt-stacked]
+:is(.pt-frame, pt-frame)[data-pt-stacked]
   > :is(.pt-layer--overlap, pt-layer[overlap]) {
   position: relative;
   inset: auto;
@@ -331,7 +311,7 @@ pt-layer[pinned] {
   pointer-events: none;
   opacity: var(--pt-in-view, 1);
   --_pt-pinned: 1;
-  --_pt-ctx-timeline: --pt-scene;
+  --_pt-ctx-timeline: --pt-frame;
 }
 
 /* Pinned layers with drift (symmetrical ±travel) honor align-y even when content

@@ -1,15 +1,13 @@
-// React components for layout, scenes, animation, and filmstrips.
+// React components for layout, frames, animation, and filmstrips.
 // For Text and Surface, import from "portamento/react/text". Docs: README.md.
 import { createElement, useEffect, useRef } from "react";
 import { FILMSTRIP_KEYS, filmstrip } from "../filmstrip.js";
 import {
   ANIM_KEYS,
   FRAME_KEYS,
-  GRID_KEYS,
   LAYER_ANIM_KEYS,
   LAYER_KEYS,
   ROW_KEYS,
-  SCENE_KEYS,
   animChannels,
   checkLayerConflicts,
   hasMappedCols,
@@ -31,7 +29,7 @@ export function Layer({
   stretch = false,
   hang = false,
   overlap = false,
-  sceneFade = false,
+  fade = false,
   className,
   style,
   children,
@@ -56,7 +54,6 @@ export function Layer({
       "data-pt-channels": channels,
       "data-pt-static": staticTf,
       "data-pt-mapped-cols": mappedCols ? "" : undefined,
-      "data-pt-width-keyframes": options.widthKeyframes ? "" : undefined,
       "data-pt-slow-parallax": slowMode ?? undefined,
       className: cx(
         "pt-layer",
@@ -65,7 +62,7 @@ export function Layer({
         stretch && "pt-layer--stretch",
         animated && "pt-anim",
         overlapClass(overlap),
-        sceneFade && "pt-scene-fade",
+        fade && "pt-fade",
         className,
       ),
       style: { ...toReactStyle(options, LAYER_KEYS), ...toReactStyle(animOptions, LAYER_ANIM_KEYS), ...style },
@@ -74,79 +71,55 @@ export function Layer({
   );
 }
 
-export function Scene({
+export function Frame({
   as = "section",
+  fade = false,
   triggered = false,
   clip = false,
-  sceneFade = false,
   progress = false,
   className,
   style,
+  children,
   ...props
 }) {
-  const [options, rest] = pick(props, SCENE_KEYS);
-  return createElement(as, {
-    ...rest,
-    className: cx(
-      "pt-scene",
-      triggered && "pt-scene--triggered",
-      clip && "pt-scene--clip",
-      sceneFade && "pt-scene-fade",
-      progress && "pt-progress",
-      className,
-    ),
-    style: { ...toReactStyle(options, SCENE_KEYS), ...style },
-  });
-}
-
-export function Frame({ as = "div", clip = false, sceneFade = false, progress = false, className, style, children, ...props }) {
   const [options, rest] = pick(props, FRAME_KEYS);
   return createElement(
     as,
     {
       ...rest,
-      "data-pt-width-keyframes": options.widthKeyframes ? "" : undefined,
-      className: cx("pt-frame", clip && "pt-frame--clip", sceneFade && "pt-scene-fade", progress && "pt-progress", className),
+      className: cx(
+        "pt-frame",
+        fade && "pt-frame--fade",
+        triggered && "pt-frame--triggered",
+        clip && "pt-frame--clip",
+        progress && "pt-progress",
+        className,
+      ),
       style: { ...toReactStyle(options, FRAME_KEYS), ...style },
     },
     children,
   );
 }
 
-export function Row({ as = "div", sceneFade = false, className, style, children, ...props }) {
+export function Row({ as = "div", wrap = false, fade = false, className, style, children, ...props }) {
   const [options, rest] = pick(props, ROW_KEYS);
   return createElement(
     as,
     {
       ...rest,
-      "data-pt-width-keyframes": options.widthKeyframes ? "" : undefined,
-      className: cx("pt-row", sceneFade && "pt-scene-fade", className),
+      className: cx("pt-row", wrap && "pt-row--wrap", fade && "pt-fade", className),
       style: { ...toReactStyle(options, ROW_KEYS), ...style },
     },
     children,
   );
 }
 
-export function Grid({ as = "div", sceneFade = false, className, style, children, ...props }) {
-  const [options, rest] = pick(props, GRID_KEYS);
-  return createElement(
-    as,
-    {
-      ...rest,
-      "data-pt-width-keyframes": options.widthKeyframes ? "" : undefined,
-      className: cx("pt-grid", sceneFade && "pt-scene-fade", className),
-      style: { ...toReactStyle(options, GRID_KEYS), ...style },
-    },
-    children,
-  );
-}
-
-export function Anim({ as = "div", sceneFade = false, className, style, ...props }) {
+export function Anim({ as = "div", fade = false, className, style, ...props }) {
   const [options, rest] = pick(props, ANIM_KEYS);
   return createElement(as, {
     ...rest,
     "data-pt-channels": animChannels(options),
-    className: cx("pt-anim", sceneFade && "pt-scene-fade", className),
+    className: cx("pt-anim", fade && "pt-fade", className),
     style: { ...toReactStyle(options, ANIM_KEYS), ...style },
   });
 }

@@ -28,7 +28,7 @@
     </nav>
 
     <main>
-<pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+<pt-frame triggered enter-at="0dvh" exit-at="0dvh">
   <pt-layer pinned drift="2">
     <img
       style="
@@ -75,8 +75,8 @@
       src="img/cherrycoke/pizzaslice.gif"
     />
   </pt-layer>
-</pt-scene>
-<pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+</pt-frame>
+<pt-frame triggered enter-at="0dvh" exit-at="0dvh">
   <pt-layer pinned y-to="-10lvh" style="z-index: -100">
     <img
       src="img/cherrycoke/treea.jpg"
@@ -88,8 +88,8 @@
     />
   </pt-layer>
 
-  <pt-scene triggered enter-at="0dvh" exit-at="0dvh">
-    <pt-layer pinned col-end="9" y-to="-50lvh" class="pt-scene-fade" style="z-index: -80; --pt-fade-duration: 1s">
+  <pt-frame triggered enter-at="0dvh" exit-at="0dvh">
+    <pt-layer pinned col-end="9" y-to="-50lvh" class="pt-fade" style="z-index: -80; --pt-fade-duration: 1s">
       <img
         style="
           width: 100vw;
@@ -104,7 +104,7 @@
     <pt-layer align-x=".7" align-y=".7" min-height="80lvh">
       <div class="textblock"><span class="stroked small-10" style="--indent: calc(0 * 2em)">When I first met him, </span><span class="stroked medium-2" style="--indent: calc(1 * 2em)">I hid myself in a stairwell and stared </span><span class="stroked small-9" style="--indent: calc(1 * 2em)">until he spotted me. </span></div>
     </pt-layer>
-  </pt-scene>
+  </pt-frame>
 
   <pt-layer col-start="6" parallax="1.2">
     <img
@@ -149,10 +149,10 @@
       <div class="textblock"><span class="stroked medium-13" style="--indent: calc(0 * 2em)">We decided to move into a shared room at the hostel to save money</span></div>
     </pt-layer>
   </pt-frame>
-</pt-scene>
+</pt-frame>
 
-<pt-scene triggered enter-at="0dvh" exit-at="0dvh">
-  <pt-layer pinned y-to="-20lvh" class="pt-scene-fade" style="z-index: -100; --pt-fade-duration: 1s">
+<pt-frame triggered enter-at="0dvh" exit-at="0dvh">
+  <pt-layer pinned y-to="-20lvh" class="pt-fade" style="z-index: -100; --pt-fade-duration: 1s">
     <img
       style="
         width: 100vw; 
@@ -171,9 +171,9 @@
   <pt-layer align-x=".7" min-height="80lvh">
     <div class="textblock"><span class="stroked medium-9" style="--indent: calc(0 * 2em)">I pretended nothing was happening all the way to the end.</span><span class="stroked small-13" style="--indent: calc(1 * 2em)">I walked him to the bus stop </span><span class="stroked small-15" style="--indent: calc(1 * 2em)">and gave him a final kiss goodbye.</span></div>
   </pt-layer>
-</pt-scene>
-<pt-scene triggered>
-  <pt-layer pinned class="pt-scene-fade" style="mix-blend-mode: plus-lighter; --pt-fade-duration: 1s">
+</pt-frame>
+<pt-frame triggered>
+  <pt-layer pinned class="pt-fade" style="mix-blend-mode: plus-lighter; --pt-fade-duration: 1s">
     
     <video
       class="autoplay"
@@ -203,7 +203,7 @@
   </pt-layer>
   
   <pt-layer overlap align-x="1" align-y="1" style="pointer-events: none; z-index: 1000"><a href="dog-bed.html" class="link">4. Dog Bed</a></pt-layer>
-</pt-scene>
+</pt-frame>
     </main>
 
     <div class="scrollnag">Scroll<span class="arrow" style="--duration: 900ms"></span><span class="arrow" style="--duration: 800ms"></span><span class="arrow" style="--duration: 700ms"></span></div>

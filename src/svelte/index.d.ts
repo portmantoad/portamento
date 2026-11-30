@@ -5,23 +5,19 @@ import type { FilmstripOptions } from "../filmstrip.js";
 import type {
   AnimOptions,
   FrameOptions,
-  GridOptions,
   LayerOptions,
   Overlap,
   Responsive,
   RowOptions,
-  SceneOptions,
 } from "../types.js";
 
-export type { AnimOptions, FrameOptions, GridOptions, LayerOptions, Overlap, RowOptions, SceneOptions };
+export type { AnimOptions, FrameOptions, LayerOptions, Overlap, RowOptions };
 
 type Base<Options> = Options &
   Omit<HTMLAttributes<HTMLElement>, keyof Options | "class" | "style"> & {
     as?: keyof HTMLElementTagNameMap;
     class?: string;
     style?: string;
-    /** Follow the scene's in-view state (adds `.pt-scene-fade`). */
-    sceneFade?: boolean;
   };
 
 export type LayerProps = Base<LayerOptions & Omit<AnimOptions, "blend">> & {
@@ -29,28 +25,28 @@ export type LayerProps = Base<LayerOptions & Omit<AnimOptions, "blend">> & {
   overlap?: Overlap;
   stretch?: boolean;
   hang?: boolean | Responsive<0 | 1>;
+  fade?: boolean;
 };
 
-export type SceneProps = Base<SceneOptions> & {
+export type FrameProps = Base<FrameOptions> & {
+  fade?: boolean;
   triggered?: boolean;
   clip?: boolean;
   progress?: boolean;
 };
 
-export type FrameProps = Base<FrameOptions> & {
-  clip?: boolean;
-  progress?: boolean;
+export type RowProps = Base<RowOptions> & {
+  wrap?: boolean;
+  fade?: boolean;
 };
 
-export type RowProps = Base<RowOptions>;
-export type GridProps = Base<GridOptions>;
-export type AnimProps = Base<AnimOptions>;
+export type AnimProps = Base<AnimOptions> & {
+  fade?: boolean;
+};
 
 export class Layer extends SvelteComponent<LayerProps> {}
-export class Scene extends SvelteComponent<SceneProps> {}
 export class Frame extends SvelteComponent<FrameProps> {}
 export class Row extends SvelteComponent<RowProps> {}
-export class Grid extends SvelteComponent<GridProps> {}
 export class Anim extends SvelteComponent<AnimProps> {}
 
 export const anim: Action<HTMLElement, AnimOptions | undefined>;

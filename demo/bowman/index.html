@@ -71,8 +71,8 @@
   <body>
     <pt-layer pinned class="rotato" style="background-image: url(img/fleuronpattern_blue.webp); z-index: -10"></pt-layer>
 
-    <pt-scene triggered>
-      <pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+    <pt-frame triggered>
+      <pt-frame triggered enter-at="0dvh" exit-at="0dvh">
         <pt-layer overlap class="platemask" style="top: calc((max(110lvh, 100vw / 4000 * 2668) + 5lvh) * 0.53); background: #94634b"></pt-layer>
         <pt-layer align-y="1" align-x=".7" style="position: relative">
           <pt-anim parallax="1.1">
@@ -98,9 +98,9 @@
             <p>Please create an account on <a href="https://my.vibe.camp/">my.vibe.camp</a> to purchase your ticket and enroll</p>
           </div>
         </pt-layer>
-      </pt-scene>
+      </pt-frame>
 
-      <pt-scene triggered enter-at="0dvh" exit-at="0dvh" stack-below="700px">
+      <pt-frame triggered enter-at="0dvh" exit-at="0dvh" stack-below="700px">
         <pt-layer pinned fade-duration="1500ms" class="rotato" style="z-index: -1; background-image: url(img/fleuronpattern_white.webp)"></pt-layer>
         <pt-layer overlap stretch col-start="0 @phone:1" col-end="10 @phone:7">
           <img class="deranged" src="img/deranged.webp" width="2000" height="2453" alt="" />
@@ -112,10 +112,10 @@
             <p>We have recruited a faculty made up of the finest scholastic minds on the timeline: Including (but certainly not limited to) Taco Belle (<a href="https://x.com/animalologist">@animalologist</a>), Wendell (<a href="https://x.com/wendell_britt">@wendell_britt</a>), Pranab (<a href="https://x.com/nopranablem">@nopranablem</a>), and David Yu.</p>
           </div>
         </pt-layer>
-      </pt-scene>
-    </pt-scene>
+      </pt-frame>
+    </pt-frame>
 
-    <pt-scene triggered>
+    <pt-frame triggered>
       <pt-layer pinned fade-duration="1500ms" class="rotato" style="z-index: -1; background-image: url(img/fleuronpattern_infrared.webp)"></pt-layer>
       <pt-layer overlap class="platemask" style="top: calc(15vw + 5rem + (max((100vw / 4000 * 2668), min(47lvh, 90vw)) * 0.56)); background: #00bcd4"></pt-layer>
       <pt-layer blend="multiply" style="position: relative"><h1 style="line-height: 15vw; margin-top: 5rem; color: #ff0000; font-weight: 900; font-style: italic; font-size: 15vw">Curriculum</h1></pt-layer>
@@ -135,9 +135,9 @@
           </ul>
         </div>
       </pt-layer>
-    </pt-scene>
+    </pt-frame>
 
-    <pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+    <pt-frame triggered enter-at="0dvh" exit-at="0dvh">
       <pt-layer pinned fade-duration="1500ms" class="rotato" style="z-index: -1; background-image: url(img/fleuronpattern_dark.webp)"></pt-layer>
       <pt-layer align-x=".35" align-y=".5" style="position: relative">
         <div class="moreinfo">
@@ -153,13 +153,13 @@
       <pt-layer style="position: relative">
         <pt-anim parallax="0.8"><img src="img/building.webp" width="1671" height="996" style="width: 100%; object-fit: cover; object-position: 40% 50%; min-height: 60lvh" alt="The building" /></pt-anim>
       </pt-layer>
-    </pt-scene>
+    </pt-frame>
 
-    <pt-scene triggered enter-at="-5dvh" exit-at="-5dvh" style="background: #fff">
-      <pt-layer fade-duration="1000ms" min-height="50lvh" scene-fade style="position: relative; text-align: center; font-style: italic">
+    <pt-frame triggered enter-at="-5dvh" exit-at="-5dvh" style="background: #fff">
+      <pt-layer fade-duration="1000ms" min-height="50lvh" fade style="position: relative; text-align: center; font-style: italic">
         <a href="https://lcc.solutions" style="color: #222; text-decoration: none">This website was brought to you by: <img src="img/lcc_palm.png" width="500" height="406" style="width: min(12em, 95vw); display: inline-block; vertical-align: middle; margin-bottom: 1em" alt="Lifestyle Computer Company" /></a>
       </pt-layer>
-    </pt-scene>
+    </pt-frame>
 
     <script src="../../dist/portamento.js"></script>
     <script>

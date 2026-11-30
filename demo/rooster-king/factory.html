@@ -103,7 +103,7 @@ html {
   style="--fps: 36; --width: 3rem; image-rendering: pixelated; mix-blend-mode: hard-light; opacity: var(--rk-noise)"
 ></div>
 
-<pt-scene triggered>
+<pt-frame triggered>
   <pt-layer pinned class="pt-anim" style="z-index: -100; background: #000">
     <style type="text/css">
       @keyframes factory__cowboy {
@@ -119,7 +119,7 @@ html {
     <div
       class="pt-anim"
       style="position: relative; width: calc(100vw + 6lvh); height: 85lvh; overflow: hidden; /*            --pt-y-to: -15lvh; */
-            --pt-transform-range: contain 0% cover 50%; --pt-x-to: -6lvh; --pt-keyframes: ease-out factory__cowboy both; --pt-keyframes-range: contain 0% cover 50%; --pt-timeline: --pt-scene"
+            --pt-transform-range: contain 0% cover 50%; --pt-x-to: -6lvh; --pt-keyframes: ease-out factory__cowboy both; --pt-keyframes-range: contain 0% cover 50%; --pt-timeline: --pt-frame pt-frame--fade"
     >
       <img
         src="img/factory/cowboy.jpg"
@@ -174,7 +174,7 @@ html {
     </pt-layer>
   </pt-frame>
 
-  <pt-scene triggered>
+  <pt-frame triggered>
     <pt-layer overlap col-end="9" align-y="0">
       <img
         src="img/factory/streetend.jpg"
@@ -220,7 +220,7 @@ html {
         
       </pt-layer>
     </pt-frame>
-    <pt-scene triggered style="margin-top:-50lvh;">
+    <pt-frame triggered style="margin-top:-50lvh;">
       <pt-layer overlap col-start="0 @mobile:1" col-end="9" parallax="1.25" style="mix-blend-mode: exclusion">
         <img
           src="img/factory/messbed.jpg"
@@ -233,12 +233,12 @@ html {
       <pt-layer align-x=".2" align-y=".4" min-height="100lvh">
         <div class="textblock"><span class="stroked small-11" style="--indent: calc(0 * 2em)">I wrote poems on my phone</span><span class="stroked small-13" style="--indent: calc(0 * 2em)">with deeply encrypted meanings</span><span class="stroked small-9" style="--indent: calc(0 * 2em)">and a defiant stance</span><span class="stroked small-9" style="--indent: calc(0 * 2em)">for the world to see:</span></div>
       </pt-layer>
-    </pt-scene>
-  </pt-scene>
-</pt-scene>
+    </pt-frame>
+  </pt-frame>
+</pt-frame>
 
-<pt-scene triggered>
-  <pt-layer pinned col-end="9" class="pt-scene-fade" style="--pt-fade-duration: 2s; mix-blend-mode: screen">
+<pt-frame triggered>
+  <pt-layer pinned col-end="9" class="pt-fade" style="--pt-fade-duration: 2s; mix-blend-mode: screen">
     <img
       src="img/factory/spin.webp"
       style="width:100vw; height: 100lvh; object-fit:cover;"
@@ -285,7 +285,7 @@ html {
     </pt-layer>
   </pt-frame>
 
-  <pt-scene triggered>
+  <pt-frame triggered>
     <pt-layer pinned style="mix-blend-mode: difference">
       <img
         src="img/factory/time.jpg"
@@ -306,14 +306,14 @@ html {
       />
     </pt-layer>
 
-    <pt-scene triggered enter-at="-100dvh" exit-at="-100dvh">
+    <pt-frame triggered enter-at="-100dvh" exit-at="-100dvh">
       <pt-layer pinned class="pt-anim" style="z-index: 9; background: rgb(127 127 127 / var(--rk-noise))"></pt-layer>
 
       <pt-layer min-height="100lvh">
         <div class="textblock"><span class="stroked small-13" style="--indent: calc(0 * 2em)">As the world collapsed around</span><span class="stroked small-9" style="--indent: calc(0 * 2em)">me, I was trapped in</span><span class="stroked small-5" style="--indent: calc(0 * 2em)">an eternal</span><span class="stroked small-2" style="--indent: calc(0 * 2em)">sta</span><span class="stroked small-1" style="--indent: calc(0 * 2em)">t</span><span class="stroked small-1" style="--indent: calc(0 * 2em)">i</span><span class="stroked small-1" style="--indent: calc(0 * 2em)">c</span></div>
       </pt-layer>
 
-      <pt-scene triggered>
+      <pt-frame triggered>
         <pt-layer pinned style="background: rgb(255,255,255)"></pt-layer>
 
         <pt-layer min-height="100lvh" style="position: relative; z-index: 900">
@@ -328,10 +328,10 @@ html {
         </pt-layer>
 
         <pt-layer overlap align-x="1" align-y="1" style="pointer-events: none; z-index: 1000"><a href="sky.html" class="link">7. Sky Writing</a></pt-layer>
-      </pt-scene>
-    </pt-scene>
-  </pt-scene>
-</pt-scene>
+      </pt-frame>
+    </pt-frame>
+  </pt-frame>
+</pt-frame>
     </main>
 
     <div class="scrollnag">Scroll<span class="arrow" style="--duration: 900ms"></span><span class="arrow" style="--duration: 800ms"></span><span class="arrow" style="--duration: 700ms"></span></div>

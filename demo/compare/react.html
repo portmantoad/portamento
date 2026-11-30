@@ -18,10 +18,10 @@
     <script type="module">
       import { createElement as h } from "react";
       import { createRoot } from "react-dom/client";
-      import { Layer, Scene, Frame, Row, Anim } from "../../src/react/index.js";
+      import { Layer, Frame, Row, Anim } from "../../src/react/index.js";
 
       const Page = () => [
-        h(Scene, { key: "s", fadeDistance: "20dvh", minHeight: "150lvh" },
+        h({ key: "s", fadeDistance: "20dvh", minHeight: "150lvh" },
           h(Layer, { pinned: true, cols: "body", alignX: 0, alignY: 0.4 },
             h(Anim, { as: "h1", "data-t": "title", parallax: 0.4 }, "portamento")),
           h(Layer, { overlap: true, colStart: { xs: 2, xl: 6 }, colEnd: 12, alignX: 1, alignY: 0.7 },
@@ -38,12 +38,12 @@
             "In, hold, out."),
           h(Anim, { as: "p", className: "card", "data-t": "inout2", xFrom: "-20vw", xHold: "0px", xTo: "20vw", opacityFrom: 0, opacityHold: 0.8, opacityTo: 0.2, enterRange: "cover 0% cover 20%", exitRange: "cover 30% cover 50%" },
             "Custom in and out.")),
-        h(Scene, { key: "t", triggered: true, fadeDuration: "1.2s", enterAt: "25dvh", exitAt: "25dvh", stackBelow: 900, style: { minHeight: "120lvh" } },
+        h({ key: "t", triggered: true, fadeDuration: "1.2s", enterAt: "25dvh", exitAt: "25dvh", stackBelow: 900, style: { minHeight: "120lvh" } },
           h(Layer, { pinned: true, alignX: 0.8, alignY: { xs: 0.8, xl: 0.3 } },
             h("span", { className: "tag", "data-t": "timed" }, "triggered fade")),
           h(Layer, { overlap: true, cols: "7..12", alignY: 0.2 },
             h("p", { className: "card", "data-t": "ovl" }, "Overlaps on desktop only.")),
-          h(Layer, { sceneFade: true, cols: "1..6", alignX: 0, style: { minHeight: "100lvh" } },
+          h(Layer, { fade: true, cols: "1..6", alignX: 0, style: { minHeight: "100lvh" } },
             h("p", { className: "card", "data-t": "flow" }, "In flow."))),
         h(Row, { key: "r", rowGap: "1.5rem" },
           h(Layer, { cols: "7..12", alignY: 0 },

@@ -2,33 +2,38 @@
 <script>
   import { FRAME_KEYS, toStyle } from "../props.js";
 
-  export let as = "div";
+  export let as = "section";
+  export let fade = false;
+  export let triggered = false;
   export let clip = false;
+  export let progress = false;
+  export let fadeDistance = undefined;
+  export let fadeDuration = undefined;
+  export let enterAt = undefined;
+  export let exitAt = undefined;
   export let stackBelow = undefined;
   export let fullWidthBelow = undefined;
-  export let progress = false;
   export let minHeight = undefined;
   export let height = undefined;
-  export let widthKeyframes = undefined;
-  export let widthKeyframesFrom = undefined;
-  export let widthKeyframesTo = undefined;
   export let blend = undefined;
-  export let sceneFade = false;
   let className = "";
   export { className as class };
   export let style = "";
 
-  $: options = { stackBelow, fullWidthBelow, minHeight, height, blend, widthKeyframes, widthKeyframesFrom, widthKeyframesTo };
+  $: options = {
+    fadeDistance, fadeDuration, enterAt, exitAt,
+    stackBelow, fullWidthBelow, minHeight, height, blend,
+  };
   $: vars = toStyle(options, FRAME_KEYS);
 </script>
 
 <svelte:element
   this={as}
   class="pt-frame {className}"
-  class:pt-scene-fade={sceneFade}
+  class:pt-frame--fade={fade}
+  class:pt-frame--triggered={triggered}
   class:pt-frame--clip={clip}
   class:pt-progress={progress}
-  data-pt-width-keyframes={widthKeyframes ? "" : undefined}
   style="{vars} {style}"
   {...$$restProps}
 >

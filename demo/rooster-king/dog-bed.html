@@ -28,8 +28,8 @@
     </nav>
 
     <main>
-<pt-scene triggered>
-  <pt-layer pinned class="pt-scene-fade" style="--pt-fade-duration: 1s">
+<pt-frame triggered>
+  <pt-layer pinned class="pt-fade" style="--pt-fade-duration: 1s">
     <img
       src="img/dog-bed/morning.webp"
       style="
@@ -75,7 +75,7 @@
   </pt-frame>
 
   <pt-frame>
-    <pt-layer overlap align-x="1" parallax="1.25" class="pt-scene-fade" style="margin-top: -50lvh">
+    <pt-layer overlap align-x="1" parallax="1.25" class="pt-fade" style="margin-top: -50lvh">
       <img
         src="img/dog-bed/collage-4.webp"
         style="
@@ -96,8 +96,8 @@
       <div class="textblock"><span class="stroked medium-8" style="--indent: calc(0 * 2em)">My boyfriend's mother offered to buy us a bedroom set</span><span class="spacer small-1" style="--indent: calc(0 * 2em)"></span><span class="stroked small-12" style="--indent: calc(1 * 2em)">She was shocked to discover </span><span class="stroked medium-4" style="--indent: calc(2 * 2em)">we had gone with as cheap an option as Ikea</span></div>
     </pt-layer>
   </pt-frame>
-</pt-scene>
-<pt-scene triggered enter-at="0px" exit-at="0px" style="margin-bottom: 20lvh;">
+</pt-frame>
+<pt-frame triggered enter-at="0px" exit-at="0px" style="margin-bottom: 20lvh;">
   <pt-layer pinned col-end="12" y-to="-10lvh" style="z-index: -100">
     <img
       src="img/dog-bed/noir.jpg"
@@ -135,8 +135,8 @@
       <img src="img/dog-bed/pitbull2.webp" style="width:100vw" />
     </pt-layer>
   </pt-frame>
-</pt-scene>
-<pt-scene triggered style="padding:10lvh 0">
+</pt-frame>
+<pt-frame triggered style="padding:10lvh 0">
   <pt-layer overlap>
     <img
       src="img/dog-bed/meatmarket_processed.jpg"
@@ -158,9 +158,9 @@
   <pt-layer align-x=".8" min-height="50lvh">
     <div class="textblock"><span class="stroked medium-5" style="--indent: calc(0 * 2em)">When I didn't let him in the bathroom with me,</span><span class="stroked medium-4" style="--indent: calc(1 * 2em)">he shivered in fear and pissed on the floor.</span><span class="stroked medium-4" style="--indent: calc(0 * 2em)">He wedged himself between my thighs to sleep.</span><span class="spacer small-1" style="--indent: calc(0 * 2em)"></span><span class="stroked medium-3" style="--indent: calc(0 * 2em)">The next day I lied to the animal shelter </span><span class="stroked small-13" style="--indent: calc(1 * 2em)">and told them I was allergic.</span></div>
   </pt-layer>
-</pt-scene>
-<pt-scene triggered>
-  <pt-layer pinned y-to="-10lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-to="brightness(.3) contrast(1.5)" filter-range="entry-crossing" class="pt-scene-fade" style="--pt-fade-duration: 1s; mix-blend-mode: screen">
+</pt-frame>
+<pt-frame triggered>
+  <pt-layer pinned y-to="-10lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-to="brightness(.3) contrast(1.5)" filter-range="entry-crossing" class="pt-fade" style="--pt-fade-duration: 1s; mix-blend-mode: screen">
     <img
       src="img/dog-bed/plane.jpg"
       style="
@@ -174,7 +174,7 @@
     <div class="textblock"><span class="stroked small-14" style="--indent: calc(0 * 2em)">I burned through all my savings.</span><span class="stroked small-15" style="--indent: calc(1 * 2em)">I sold the furniture on craigslist </span><span class="stroked medium-5" style="--indent: calc(0 * 2em)">and made just enough to buy a plane ticket home</span></div>
   </pt-layer>
 
-  <pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+  <pt-frame triggered enter-at="0dvh" exit-at="0dvh">
     <pt-layer pinned y-from="20lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-from="brightness(0) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-to="brightness(0.4) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-range="entry-crossing" style="mix-blend-mode: plus-lighter">
       <img
         src="img/dog-bed/hand.jpg"
@@ -192,10 +192,10 @@
     <pt-layer min-height="100lvh" style="mix-blend-mode: exclusion">
       <video class="rk-video" src="img/dog-bed/candle.mp4" controls playsinline preload="metadata" style="--min-ratio: .8"></video>
     </pt-layer>
-  </pt-scene>
+  </pt-frame>
 
   <pt-layer overlap align-x="1" align-y="1" style="pointer-events: none; z-index: 1000"><a href="funnel.html" class="link">5. Machine</a></pt-layer>
-</pt-scene>
+</pt-frame>
     </main>
 
     <div class="scrollnag">Scroll<span class="arrow" style="--duration: 900ms"></span><span class="arrow" style="--duration: 800ms"></span><span class="arrow" style="--duration: 700ms"></span></div>

@@ -13,8 +13,8 @@ export function initFallback({ root = document, rootMargin } = {}) {
   if (!CSS.supports("width", "calc(1px * tan(atan2(1px, 1px)))")) cleanups.push(fullWidthFallback(root));
   if (!hasTriggeredCss) {
     const selector = hasTimelines
-      ? ".pt-scene--triggered, pt-scene[triggered]"
-      : ".pt-scene, pt-scene";
+      ? ".pt-frame--triggered, pt-frame[triggered]"
+      : ".pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered]";
     cleanups.push(inViewFallback(root, selector, rootMargin));
   }
 
@@ -53,7 +53,7 @@ function stackFallback(root) {
   const queries = new Map(); // width -> [query, containers]
   const px = new Map();
   const containers = root.querySelectorAll(
-    ".pt-frame, .pt-scene, .pt-row, .pt-grid, pt-frame, pt-scene, pt-row, pt-grid",
+    ".pt-frame, .pt-row, pt-frame, pt-row",
   );
   for (const container of containers) {
     const value = getComputedStyle(container).getPropertyValue("--pt-stack-below").trim();
@@ -69,7 +69,7 @@ function stackFallback(root) {
     const sync = () => {
       for (const el of members) {
         el.toggleAttribute("data-pt-stacked", query.matches);
-        if (el.matches(".pt-row, pt-row, .pt-grid, pt-grid")) {
+        if (el.matches(".pt-row, pt-row")) {
           el.toggleAttribute("data-pt-unstacked", !query.matches);
         }
       }

@@ -1,15 +1,15 @@
 <script>
-  import { Layer, Scene, Frame, Row, Anim, anim } from "../../src/svelte/index.js";
+  import { Layer, Frame, Row, Anim, anim } from "../../src/svelte/index.js";
 </script>
 
-<Scene fadeDistance="20dvh" minHeight="150lvh">
+<Frame fade fadeDistance="20dvh" minHeight="150lvh">
   <Layer pinned cols="body" alignX={0} alignY={0.4}>
     <h1 data-t="title" use:anim={{ parallax: 0.4 }}>portamento</h1>
   </Layer>
   <Layer overlap colStart={{ xs: 2, xl: 6 }} colEnd={12} alignX={1} alignY={0.7}>
     <Anim as="p" class="card" data-t="card" parallax={1.4}>Same scene, four ways.</Anim>
   </Layer>
-</Scene>
+</Frame>
 
 <Frame minHeight="80lvh">
   <Layer cols="1..8" alignX={0.2} alignY={0.6} minHeight="80lvh">
@@ -36,17 +36,17 @@
   </Anim>
 </Layer>
 
-<Scene triggered fadeDuration="1.2s" enterAt="25dvh" exitAt="25dvh" stackBelow={900} style="min-height: 120lvh">
+<Frame triggered fadeDuration="1.2s" enterAt="25dvh" exitAt="25dvh" stackBelow={900} style="min-height: 120lvh">
   <Layer pinned alignX={0.8} alignY={{ xs: 0.8, xl: 0.3 }}>
     <span class="tag" data-t="timed">triggered fade</span>
   </Layer>
   <Layer overlap cols="7..12" alignY={0.2}>
     <p class="card" data-t="ovl">Overlaps on desktop only.</p>
   </Layer>
-  <Layer sceneFade cols="1..6" alignX={0} style="min-height: 100lvh">
+  <Layer fade cols="1..6" alignX={0} style="min-height: 100lvh">
     <p class="card" data-t="flow">In flow.</p>
   </Layer>
-</Scene>
+</Frame>
 <Row rowGap="1.5rem">
   <Layer cols="7..12" alignY={0}>
     <div class="figure" data-t="fig"></div>

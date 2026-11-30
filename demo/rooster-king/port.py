@@ -50,8 +50,8 @@ VAR_RENAMES = [
 def rename_vars(text):
     for a, b in VAR_RENAMES:
         text = re.sub(a, b, text)
-    # the old named timeline was --section; portamento's is --pt-scene
-    text = re.sub(r"(--pt-[\w-]*timeline\s*:\s*)--section\b", r"\1--pt-scene", text)
+    # the old named timeline was --section; portamento's is --pt-frame pt-frame--fade
+    text = re.sub(r"(--pt-[\w-]*timeline\s*:\s*)--section\b", r"\1--pt-frame pt-frame--fade", text)
     return text
 
 def fix_urls(text):
@@ -62,7 +62,7 @@ def map_classes(tokens):
     out = []
     for t in tokens:
         if t == "anim": out.append("pt-anim")
-        elif t == "fade": out.append("pt-scene-fade")
+        elif t == "fade": out.append("pt-fade")
         else: out.append(t)
     return out
 
@@ -377,7 +377,7 @@ def convert(page, svelte):
                 attrs = parse_attrs(inner)
                 names = [k for k, _, _ in attrs]
                 timed = name == "SectionWrap" or "toggleVis" in names
-                el = "pt-scene" if timed else "pt-frame"
+                el = "pt-frame pt-frame--fade" if timed else "pt-frame"
                 extra = wrap_attrs(attrs, page, timed)
                 out.append(f"<{el}{' timed' if timed else ''}" + "".join(" " + e for e in extra) + ">")
                 stack.append(el)

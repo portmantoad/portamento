@@ -3,7 +3,7 @@
   import { ANIM_KEYS, animChannels, pick, toStyle } from "../props.js";
 
   export let as = "div";
-  export let sceneFade = false;
+  export let fade = false;
   let className = "";
   export { className as class };
   export let style = "";
@@ -16,7 +16,7 @@
 <svelte:element
   this={as}
   class="pt-anim {className}"
-  class:pt-scene-fade={sceneFade}
+  class:pt-fade={fade}
   data-pt-channels={channels}
   style="{vars} {style}"
   {...rest}

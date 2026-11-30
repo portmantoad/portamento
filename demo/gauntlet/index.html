@@ -106,7 +106,7 @@
     -->
 
     <!-- Fog, the poster, and the cats -->
-    <pt-scene triggered fade-duration="500ms">
+    <pt-frame triggered fade-duration="500ms">
       <pt-layer overlap col-start="0 @phone:3" col-end="13 @phone:11" align-y="0">
         <img class="fill" style="height: calc(100lvh + 13rem)" src="img/fog.jpg" width="1446" height="1920" alt="Fog at the end of a street" />
       </pt-layer>
@@ -141,7 +141,7 @@
       </pt-row>
 
       <!-- The house: fades in at a quarter of the way up the screen -->
-      <pt-scene triggered enter-at="25dvh" exit-at="25dvh">
+      <pt-frame triggered enter-at="25dvh" exit-at="25dvh">
         <pt-layer pinned fade-duration="1s" style="z-index: -100">
           <pt-anim y-to="-20lvh @phone:-40lvh"><img class="bg" style="height: 140lvh; object-position: 40% 50%" src="img/house.jpg" width="1920" height="1830" alt="The house" /></pt-anim>
         </pt-layer>
@@ -157,11 +157,11 @@
             <pt-anim parallax="1.06 @phone:1.15"><img class="fill" src="img/housepainting.jpg" width="1920" height="1184" alt="A painting of the house" /></pt-anim>
           </pt-layer>
         </pt-row>
-      </pt-scene>
-    </pt-scene>
+      </pt-frame>
+    </pt-frame>
 
     <!-- The basement, and Gauntlet -->
-    <pt-scene triggered fade-duration="500ms">
+    <pt-frame triggered fade-duration="500ms">
       <pt-layer pinned>
         <img class="bg" style="height: 100lvh; object-position: 55% 50%" src="img/wideroom.jpg" width="1920" height="1446" alt="The basement" />
       </pt-layer>
@@ -169,7 +169,7 @@
         <pt-anim class="gloomtext pt-anim--filter-hold pt-anim--opacity-hold pt-anim--enter-exit"><p>He and his father mostly live out of the basement, consuming from a bottomless well of coffee and maintaining a deep, unrelenting keto: A piece of dark chocolate with butter on it here, a sliver of a protein bar there, and one big meal a day consisting of a plate with 12 hot dogs on it or a deeply discounted pot roast.</p></pt-anim>
       </pt-layer>
 
-      <pt-scene triggered>
+      <pt-frame triggered>
         <pt-layer pinned fade-duration="1s" blend="hard-light">
           <pt-anim y-to="-10lvh"><img class="bg" style="height: 110lvh; object-position: 25% 50%" src="img/gauntlet.jpg" width="1920" height="1446" alt="The Gauntlet AI website" /></pt-anim>
         </pt-layer>
@@ -186,11 +186,11 @@
             <pt-anim class="gloomtext pt-anim--filter-hold pt-anim--opacity-hold pt-anim--enter-exit"><p>Begging Claude to painstakingly construct mediocre clones of existing projects step by step is a remarkably low dopamine way of building software. Like babysitting a turtle that's running a race and poking it with a stick every time it starts to veer off course. I dropped out after 24 hours.</p></pt-anim>
           </pt-layer>
         </pt-frame>
-      </pt-scene>
-    </pt-scene>
+      </pt-frame>
+    </pt-frame>
 
     <!-- The stuff, salvage, and the beard -->
-    <pt-scene triggered fade-duration="500ms" enter-at="0dvh" exit-at="0dvh">
+    <pt-frame triggered fade-duration="500ms" enter-at="0dvh" exit-at="0dvh">
       <pt-layer pinned col-end="13 @phone:11" style="z-index: -100">
         <img class="bg" style="height: 100lvh; max-width: 100%" src="img/livingroom.jpg" width="1920" height="1446" alt="The living room, full of stuff" />
       </pt-layer>
@@ -235,7 +235,7 @@
       </pt-layer>
 
       <!-- on phones the tweets and the beard stack under the text instead of behind it -->
-      <pt-scene triggered stack-below="700px">
+      <pt-frame triggered stack-below="700px">
         <pt-layer pinned fade-duration="1s" col-start="0 @phone:3">
           <pt-anim y-to="-10lvh"><img class="bg" style="height: 110lvh; image-rendering: pixelated; object-position: 65% 50%" src="img/henson.jpg" width="1920" height="1882" alt="A Henson safety razor" /></pt-anim>
         </pt-layer>
@@ -244,10 +244,10 @@
         </pt-layer>
 
         <pt-layer overlap col-start="0 @phone:1" col-end="11 @phone:6" align-y="0" blend="difference">
-          <pt-anim timeline="--pt-scene" parallax="1.04 @phone:1.1"><img class="fill" src="img/twitter.png" width="1184" height="670" alt="The tweets" /></pt-anim>
+          <pt-anim timeline="--pt-frame pt-frame--fade" parallax="1.04 @phone:1.1"><img class="fill" src="img/twitter.png" width="1184" height="670" alt="The tweets" /></pt-anim>
         </pt-layer>
         <pt-layer overlap col-start="4 @phone:0" col-end="13 @phone:6">
-          <pt-anim timeline="--pt-scene" parallax="1.16 @phone:1.4"><img class="fill" src="img/beard.jpg" width="1920" height="1920" alt="A half-shaved beard" /></pt-anim>
+          <pt-anim timeline="--pt-frame pt-frame--fade" parallax="1.16 @phone:1.4"><img class="fill" src="img/beard.jpg" width="1920" height="1920" alt="A half-shaved beard" /></pt-anim>
         </pt-layer>
         <!-- on phones the listing sits at the top and the review at the bottom, off its title and price -->
         <pt-frame min-height="80lvh @phone:80lvh">
@@ -258,11 +258,11 @@
             <pt-anim timeline="--pt-frame" parallax="1.12 @phone:1.3"><img class="fill" src="img/wirecutter.jpg" width="1446" height="1920" alt="A Wirecutter review of clippers" /></pt-anim>
           </pt-layer>
         </pt-frame>
-      </pt-scene>
-    </pt-scene>
+      </pt-frame>
+    </pt-frame>
 
     <!-- Limbo -->
-    <pt-scene triggered>
+    <pt-frame triggered>
       <pt-layer pinned fade-duration="2s">
         <pt-anim y-to="-10lvh"><img class="bg" style="height: 110lvh; object-position: 58% 50%" src="img/onthetable.jpg" width="1920" height="1293" alt="Things on the table" /></pt-anim>
       </pt-layer>
@@ -270,9 +270,9 @@
         <pt-anim class="gloomtext pt-anim--filter-hold pt-anim--opacity-hold pt-anim--enter-exit" style="width: auto"><p>Such is life in limbo.</p></pt-anim>
       </pt-layer>
       <pt-layer overlap align-x="1" align-y="1">
-        <pt-anim timeline="--pt-scene" parallax="1.2 @phone:1.5"><p class="endtext">END</p></pt-anim>
+        <pt-anim timeline="--pt-frame pt-frame--fade" parallax="1.2 @phone:1.5"><p class="endtext">END</p></pt-anim>
       </pt-layer>
-    </pt-scene>
+    </pt-frame>
 
     <script>
       // Each word in its own span, so the nth-child widths vary word by word.

@@ -1361,10 +1361,10 @@
     <div class="col-overlay" id="col-overlay" aria-hidden="true"></div>
 
     <!-- ================================================================ HERO -->
-    <pt-scene id="top" class="hero" clip min-height="130lvh">
+    <pt-frame id="top" class="hero" clip min-height="130lvh">
       <div class="hero__stage">
         <pt-layer pinned style="z-index:0">
-          <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-12lvh">
+          <pt-anim timeline="--pt-frame pt-frame--fade" range="exit-crossing" y-to="-12lvh">
             <img src="./img/hero/highway.jpg" width="1920" height="1200" style="width:100vw; height:112lvh; object-fit:cover; object-position: bottom left; display:block;" alt="Cyanotype pickup truck in tall grass" />
           </pt-anim>
         </pt-layer>
@@ -1373,41 +1373,41 @@
 
         <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips -->
         <h1 class="hero__ransom" aria-label="Portamento">
-          <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="12lvh" rotate-to="-3.5deg">
+          <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(10px)" y-to="12lvh" rotate-to="-3.5deg">
             <pt-filmstrip src="./img/hero/letter-0-p.jpg" frames="9" fps="9" shuffle="1"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(1px)" y-to="100lvh" rotate-to="4deg">
+          <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(1px)" y-to="100lvh" rotate-to="4deg">
             <pt-filmstrip src="./img/hero/letter-1-o1.jpg" frames="9" fps="8" shuffle="3"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="15lvh" rotate-to="-2.5deg">
+          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(10px)" y-to="15lvh" rotate-to="-2.5deg">
             <pt-filmstrip src="./img/hero/letter-2-r.jpg" frames="9" fps="10" shuffle="5"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="95lvh" rotate-to="3deg">
+          <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(10px)" y-to="95lvh" rotate-to="3deg">
             <pt-filmstrip src="./img/hero/letter-3-t1.jpg" frames="9" fps="9.5" shuffle="7"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="10lvh" rotate-to="-4.5deg">
+          <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(10px)" y-to="10lvh" rotate-to="-4.5deg">
             <pt-filmstrip src="./img/hero/letter-4-a.jpg" frames="9" fps="11" shuffle="11"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(1px)" y-to="87lvh" rotate-to="2.5deg">
+          <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(1px)" y-to="87lvh" rotate-to="2.5deg">
             <pt-filmstrip src="./img/hero/letter-5-m.jpg" frames="9" fps="8.5" shuffle="13"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="92lvh" rotate-to="-3deg">
+          <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(10px)" y-to="92lvh" rotate-to="-3deg">
             <pt-filmstrip src="./img/hero/letter-6-e.jpg" frames="9" fps="10.5" shuffle="17"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="14lvh" rotate-to="4.5deg">
+          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(10px)" y-to="14lvh" rotate-to="4.5deg">
             <pt-filmstrip src="./img/hero/letter-7-n.jpg" frames="9" fps="7" shuffle="19"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(3px)" y-to="74lvh" rotate-to="-2deg">
+          <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(3px)" y-to="74lvh" rotate-to="-2deg">
             <pt-filmstrip src="./img/hero/letter-8-t2.jpg" frames="9" fps="9" shuffle="23"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="105lvh" rotate-to="3.5deg">
+          <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-frame pt-frame--fade" range="exit-crossing" filter-to="blur(10px)" y-to="105lvh" rotate-to="3.5deg">
             <pt-filmstrip src="./img/hero/letter-9-o2.jpg" frames="9" fps="8" shuffle="29"></pt-filmstrip>
           </pt-anim>
         </h1>
 
         <!-- 3. Hand-scribbled PORTAMENTO outline + underline -->
         <div class="hero__layer" style="z-index: 3; left: 5.78%; top: 11.17%; width: 94.17%">
-          <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="50lvh" x-to="-1.2vw">
+          <pt-anim timeline="--pt-frame pt-frame--fade" range="exit-crossing" y-to="50lvh" x-to="-1.2vw">
             <img src="./img/hero/scribble.webp" width="1808" height="527" alt="" />
           </pt-anim>
         </div>
@@ -1424,17 +1424,17 @@
           </pt-text>      
 
           <div style="position:relative">
-            <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="25lvh" x-to="-0.8vw">
+            <pt-anim timeline="--pt-frame pt-frame--fade" range="exit-crossing" y-to="25lvh" x-to="-0.8vw">
               <img src="./img/hero/staff.webp" width="686" height="233" alt="" />
             </pt-anim>
             <div style="position:absolute; width: 30%; left:36%; top:12%;">
-              <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-31lvh" scale-to="1.05">
+              <pt-anim timeline="--pt-frame pt-frame--fade" range="exit-crossing" y-to="-31lvh" scale-to="1.05">
                 <img src="./img/hero/slide.webp" width="214" height="180" alt="" />
               </pt-anim>
             </div>
           </div>
         </pt-layer>
-        <pt-layer cols="6..11" align-x="0" align-y="0.5" rotate="-0.5deg" timeline="--pt-scene" range="exit-crossing" y-to="60lvh">
+        <pt-layer cols="6..11" align-x="0" align-y="0.5" rotate="-0.5deg" timeline="--pt-frame pt-frame--fade" range="exit-crossing" y-to="60lvh">
           <pt-surface class="hero__note" kind="paper:white" pad="lg" reveal="none">
             <p>
               <strong>Portamento is a layout + animation library for web narratives:</strong> a layout system that
@@ -1451,7 +1451,7 @@
         </pt-layer>
       </pt-row>
     </pt-frame>
-    </pt-scene>
+    </pt-frame>
 
     <!-- ===================================== ACT 1A: 12-COLUMN GRID & FLUID -->
     <pt-frame id="walkthrough" class="band pt-paper-cream">
@@ -1691,7 +1691,7 @@
         </pt-surface>
       </pt-layer>
 
-      <pt-grid stack-below="phone" row-gap="1.25rem" style="margin-top: 2.25rem">
+      <pt-row wrap stack-below="phone" row-gap="1.25rem" style="margin-top: 2.25rem">
         <pt-layer cols="1..4" rotate="-0.8deg">
           <div class="syntax-card">
             <p class="syntax-card__label">1 · Plain CSS variables</p>
@@ -1717,7 +1717,7 @@
   rotateTo="6deg" /&gt;</pre>
           </div>
         </pt-layer>
-      </pt-grid>
+      </pt-row>
 
       <div class="parallax-stage">
         <pt-layer cols="body" align-x="0" style="margin-bottom: 1.75rem" rotate="-0.6deg">
@@ -1769,7 +1769,7 @@
         </pt-row>
         <pt-layer cols="body" align-x="0" style="margin-top: 1.75rem" rotate="0.5deg">
           <p class="cut-block cut-block--sm">
-            <span class="cut-strip">For slower-than-scroll speeds (<code>&lt; 1×</code>), pair <code>parallax</code> or <code>drift</code> with a <code>pinned</code> layer inside a <code>&lt;pt-scene&gt;</code> — like the hero backdrop and the flower scene right below.</span>
+            <span class="cut-strip">For slower-than-scroll speeds (<code>&lt; 1×</code>), pair <code>parallax</code> or <code>drift</code> with a <code>pinned</code> layer inside a <code>&lt;pt-frame&gt;</code> — like the hero backdrop and the flower scene right below.</span>
           </p>
         </pt-layer>
       </div>
@@ -1777,7 +1777,7 @@
     </pt-frame>
 
     <!-- ===================================== ACT 1B: SCENES, PINNING, MOTION -->
-    <pt-scene class="band dark darkroom pt-paper-black" clip triggered fade-duration="0.9s" enter-at="25dvh" exit-at="25dvh">
+    <pt-frame class="band dark darkroom pt-paper-black" clip triggered fade-duration="0.9s" enter-at="25dvh" exit-at="25dvh">
       <pt-layer pinned style="z-index: 0">
         <pt-anim drift="1.15">
           <img
@@ -1796,7 +1796,7 @@
             <p class="kicker">scenes, pinning &amp; triggers</p>
             <h3><span>Pinned layers inherit the scene’s timeline</span></h3>
             <p class="cut-block">
-              <span class="cut-strip">This whole spread is a <code>&lt;pt-scene clip triggered enter-at="25dvh" exit-at="25dvh"&gt;</code>. The flower print behind us is pinned with <code>drift="1.15"</code>, gently floating across the scene’s lifespan, clipped cleanly to the band, and fading smoothly at the trigger lines. Hit <strong>markers</strong> in the top bar to see them live.</span>
+              <span class="cut-strip">This whole spread is a <code>&lt;pt-frame clip triggered enter-at="25dvh" exit-at="25dvh"&gt;</code>. The flower print behind us is pinned with <code>drift="1.15"</code>, gently floating across the scene’s lifespan, clipped cleanly to the band, and fading smoothly at the trigger lines. Hit <strong>markers</strong> in the top bar to see them live.</span>
             </p>
           </div>
         </pt-layer>
@@ -1840,7 +1840,7 @@
           </pt-anim>
         </pt-layer>
       </pt-frame>
-    </pt-scene>
+    </pt-frame>
 
     <!-- ===================================== ACT 1C: BONUS GOODIES — STROKES & SURFACES -->
     <pt-frame class="band pt-paper-kraft">
@@ -1922,7 +1922,7 @@
     </pt-frame>
 
     <!-- ===================================== ACT 1D: SCROLL-SCRUBBED FILMSTRIP -->
-    <pt-scene class="band dark cinema pt-paper-black" clip fade-distance="30dvh">
+    <pt-frame fade class="band dark cinema pt-paper-black" clip fade-distance="30dvh">
       <pt-layer pinned style="z-index: 0">
         <pt-filmstrip
           class="cinema__frame"
@@ -1943,7 +1943,7 @@
               <p class="kicker">bonus goodies · &lt;pt-filmstrip&gt;</p>
               <h3><span>Scroll plays the frames</span></h3>
               <p class="cut-block">
-                <span class="cut-strip">Behind this scene is a 24-frame risograph animation packed into a single 4×6 JPEG sprite grid, driven by <code>&lt;pt-filmstrip frames="24" columns="4" scrub&gt;</code>. Inside a pinned layer it automatically binds to <code>--pt-scene</code> and plays the entire time it’s visible.</span>
+                <span class="cut-strip">Behind this scene is a 24-frame risograph animation packed into a single 4×6 JPEG sprite grid, driven by <code>&lt;pt-filmstrip frames="24" columns="4" scrub&gt;</code>. Inside a pinned layer it automatically binds to <code>--pt-frame pt-frame--fade</code> and plays the entire time it’s visible.</span>
               </p>
             </div>
           </pt-layer>
@@ -1964,7 +1964,7 @@
           </pt-layer>
         </pt-row>
       </pt-frame>
-    </pt-scene>
+    </pt-frame>
 
     <!-- ===================================== ACT 2: REAL-WORLD DEMOS GALLERY -->
     <pt-frame id="demos" class="band band--cyan">
@@ -1981,7 +1981,7 @@
         </p>
       </pt-layer>
 
-      <pt-grid stack-below="phone" row-gap="2rem">
+      <pt-row wrap stack-below="phone" row-gap="2rem">
         <pt-layer cols="1..4" rotate="-0.9deg">
           <a class="demo-card" href="./demo/rooster-king/index.html">
             <img class="demo-card__img" src="./demo/homepage/img/roosterking.webp" alt="Rooster King" />
@@ -2032,7 +2032,7 @@
             <div class="demo-card__body">
               <span class="demo-card__tag">personal site</span>
               <h3 class="demo-card__title">Homepage</h3>
-              <p class="demo-card__desc">Blend modes and twenty scroll animations rebuilt onto <code>&lt;pt-grid&gt;</code>.</p>
+              <p class="demo-card__desc">Blend modes and twenty scroll animations rebuilt onto <code>&lt;pt-row wrap&gt;</code>.</p>
             </div>
           </a>
         </pt-layer>
@@ -2091,7 +2091,7 @@
             </div>
           </a>
         </pt-layer>
-      </pt-grid>
+      </pt-row>
 
       <pt-layer cols="1..12" align-x="0" style="margin-top: 2.5rem">
         <p class="mono-note" style="margin: 0">Playgrounds, comparisons &amp; stress tests:</p>

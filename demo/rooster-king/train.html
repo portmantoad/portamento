@@ -54,8 +54,8 @@
     </nav>
 
     <main>
-<pt-scene triggered enter-at="-50dvh" exit-at="-50dvh" class="intro">
-  <pt-scene triggered>
+<pt-frame triggered enter-at="-50dvh" exit-at="-50dvh" class="intro">
+  <pt-frame triggered>
     <pt-layer min-height="100lvh" style="position: relative">
       <img
         src="img/train/nightbus_contrasty.jpg"
@@ -65,14 +65,14 @@
 
     <pt-layer pinned style="mix-blend-mode: screen; background: rgb(9 24 64); --pt-fade-duration: 2s"></pt-layer>
 
-    <pt-layer pinned class="pt-scene-fade" style="z-index: 5; mix-blend-mode: lighten; --pt-fade-duration: 1s">
+    <pt-layer pinned class="pt-fade" style="z-index: 5; mix-blend-mode: lighten; --pt-fade-duration: 1s">
       <img
         src="img/train/paintey.webp"
         style="width:100vw; height:100lvh; object-fit:cover;"
       />
     </pt-layer>
 
-    <pt-layer pinned align-x=".9" align-y=".9" drift="1.1" filter-to="brightness(0.5)" filter-range="contain 0% cover 100%" class="pt-scene-fade" style="background: #000; mix-blend-mode: color-dodge; z-index: 6; max-width: unset; --pt-fade-duration: 1s">
+    <pt-layer pinned align-x=".9" align-y=".9" drift="1.1" filter-to="brightness(0.5)" filter-range="contain 0% cover 100%" class="pt-fade" style="background: #000; mix-blend-mode: color-dodge; z-index: 6; max-width: unset; --pt-fade-duration: 1s">
       <pre class="traintitle">
   ██     ██ ██   ██ ███████ ███    ██     ██     ███████ ██ ██████  ███████ ████████      ██████  █████  ███    ███ ███████ 
   ██     ██ ██   ██ ██      ████   ██     ██     ██      ██ ██   ██ ██         ██        ██      ██   ██ ████  ████ ██      
@@ -99,7 +99,7 @@
                    ██████  ██             ██    ██   ██ ███████      ██████ ██   ██ ██   ██ ███████                         
   </pre>
     </pt-layer>
-  </pt-scene>
+  </pt-frame>
 
   <pt-layer pinned filter-from="brightness(0.2) contrast(1.5)" filter-to="brightness(0.8) contrast(0.8)" range="contain" ease="ease-in" style="z-index: -10; --pt-fade-duration: 2s">
     <img
@@ -117,9 +117,9 @@
       <div class="textblock"><span class="stroked small-8" style="--indent: calc(1 * 2em)">I was 17 years old</span><span class="stroked small-14" style="--indent: calc(0 * 2em)">I had a basement suite, bus pass</span><span class="stroked medium-4" style="--indent: calc(0 * 2em)">and $150 left for everything else each month.</span><span class="stroked medium-9" style="--indent: calc(1 * 2em)">I got so lonely that I hung out in the library all day.</span><span class="stroked small-10" style="--indent: calc(1 * 2em)">I mostly ate potatoes.</span></div>
     </pt-layer>
   </pt-frame>
-</pt-scene>
+</pt-frame>
 
-<pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+<pt-frame triggered enter-at="0dvh" exit-at="0dvh">
   <img
     src="img/train/painttracks.webp"
     style="
@@ -136,9 +136,9 @@
   <pt-layer min-height="100lvh" parallax="1.2">
     <div class="textblock"><span class="stroked medium-3" style="--indent: calc(0 * 2em)">One day I stood by the side of the tracks</span><span class="stroked medium-5" style="--indent: calc(1 * 2em)">and thought of the skytrain barreling over me,</span><span class="stroked medium-9" style="--indent: calc(0 * 2em)">crushing my bones and spreading my gore along the rails</span><span class="stroked small-13" style="--indent: calc(1 * 2em)">like raspberry jam over toast.</span></div>
   </pt-layer>
-</pt-scene>
+</pt-frame>
 
-<pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+<pt-frame triggered enter-at="0dvh" exit-at="0dvh">
   <pt-layer pinned y-to="-50lvh" transform-ease="ease-out" filter-to="contrast(2) brightness(.7)" filter-range="exit" filter-ease="ease-in" style="z-index: -10">
     <img
       src="img/train/blurtrees.JPG"
@@ -155,7 +155,7 @@
     <div class="textblock"><span class="stroked small-10" style="--indent: calc(0 * 2em)">I tiptoed to the edge </span><span class="stroked small-15" style="--indent: calc(1 * 2em)">just to see how close I could get.</span></div>
   </pt-layer>
 
-  <pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+  <pt-frame triggered enter-at="0dvh" exit-at="0dvh">
     <pt-layer pinned col-end="8" style="mix-blend-mode: color-burn; z-index: -10; --pt-fade-duration: 2s">
       <style type="text/css">
         @keyframes glitch-x {
@@ -207,9 +207,9 @@
     <pt-layer align-x=".6" align-y=".8" min-height="100lvh">
       <div class="textblock"><span class="stroked small-7" style="--indent: calc(1 * 2em)">“It was a child”</span><span class="stroked medium-2" style="--indent: calc(0 * 2em)">an apologetic woman's voice informed us,</span><span class="stroked medium-15" style="--indent: calc(1 * 2em)">“she saw a bird land on the track and pushed the emergency stop button”</span><span class="stroked small-15" style="--indent: calc(1 * 2em)">“We’re sorry for the inconvenience”</span></div>
     </pt-layer>
-  </pt-scene>
-</pt-scene>
-<pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+  </pt-frame>
+</pt-frame>
+<pt-frame triggered enter-at="0dvh" exit-at="0dvh">
   <pt-layer pinned y-to="-100lvh" range="cover 0% cover 60%" style="z-index: -50">
     <img
       src="img/train/sunset.jpg"
@@ -221,7 +221,7 @@
     <img src="img/train/raven.webp" style="width:100vw" />
   </pt-layer>
 
-  <pt-layer pinned align-x="0" align-y=".8" x-from="-100%" x-to="150vw" y-from="50lvh" y-to="-150lvh" scale-to="1.75" range="cover 0% cover 75%" class="pt-scene-fade" style="/* --pt-ease: ease-in; */ --pt-fade-duration: 1s">
+  <pt-layer pinned align-x="0" align-y=".8" x-from="-100%" x-to="150vw" y-from="50lvh" y-to="-150lvh" scale-to="1.75" range="cover 0% cover 75%" class="pt-fade" style="/* --pt-ease: ease-in; */ --pt-fade-duration: 1s">
     <img src="img/train/ganbird.webp" />
   </pt-layer>
 
@@ -236,7 +236,7 @@
     <video class="rk-video" src="img/train/bananabread_compressed.mp4" controls playsinline preload="metadata" style="--min-ratio: 0.75"></video>
   </pt-layer>
   <pt-layer overlap align-x="1" align-y="1" style="pointer-events: none; z-index: 1000"><a href="cherry-coke.html" class="link">3. Cherry Coke</a></pt-layer>
-</pt-scene>
+</pt-frame>
     </main>
 
     <div class="scrollnag">Scroll<span class="arrow" style="--duration: 900ms"></span><span class="arrow" style="--duration: 800ms"></span><span class="arrow" style="--duration: 700ms"></span></div>

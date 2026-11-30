@@ -3,29 +3,27 @@
   import { ROW_KEYS, toStyle } from "../props.js";
 
   export let as = "div";
+  export let wrap = false;
+  export let fade = false;
   export let rowGap = undefined;
   export let stackBelow = undefined;
   export let fullWidthBelow = undefined;
   export let height = undefined;
   export let minHeight = undefined;
-  export let widthKeyframes = undefined;
-  export let widthKeyframesFrom = undefined;
-  export let widthKeyframesTo = undefined;
   export let blend = undefined;
-  export let sceneFade = false;
   let className = "";
   export { className as class };
   export let style = "";
 
-  $: options = { rowGap, stackBelow, fullWidthBelow, minHeight, height, blend, widthKeyframes, widthKeyframesFrom, widthKeyframesTo };
+  $: options = { rowGap, stackBelow, fullWidthBelow, minHeight, height, blend };
   $: vars = toStyle(options, ROW_KEYS);
 </script>
 
 <svelte:element
   this={as}
   class="pt-row {className}"
-  class:pt-scene-fade={sceneFade}
-  data-pt-width-keyframes={widthKeyframes ? "" : undefined}
+  class:pt-row--wrap={wrap}
+  class:pt-fade={fade}
   style="{vars} {style}"
   {...$$restProps}
 >

@@ -15,9 +15,6 @@
   export let translateY = undefined;
   export let rotate = undefined;
   export let scale = undefined;
-  export let widthKeyframes = undefined;
-  export let widthKeyframesFrom = undefined;
-  export let widthKeyframesTo = undefined;
   export let fadeDuration = undefined;
   export let minHeight = undefined;
   export let height = undefined;
@@ -26,15 +23,14 @@
   export let stretch = false;
   export let hang = false;
   export let overlap = false;
-  export let sceneFade = false;
+  export let fade = false;
   let className = "";
   export { className as class };
   export let style = "";
 
   $: options = {
     cols, colStart, colEnd, alignX, alignY, translateX, translateY, rotate, scale, hang,
-    fadeDuration, widthKeyframes, widthKeyframesFrom, widthKeyframesTo,
-    minHeight, height, blend,
+    fadeDuration, minHeight, height, blend,
   };
   $: [animOptions, rest] = pick($$restProps, LAYER_ANIM_KEYS);
   $: checkLayerConflicts({ ...options, ...animOptions });
@@ -65,12 +61,11 @@
   class:pt-layer--pinned={pinned}
   class:pt-layer--hang={hang === true}
   class:pt-layer--stretch={stretch}
-  class:pt-scene-fade={sceneFade}
+  class:pt-fade={fade}
   class:pt-anim={animated}
   data-pt-channels={channels}
   data-pt-static={staticTf}
   data-pt-mapped-cols={mappedCols ? "" : undefined}
-  data-pt-width-keyframes={widthKeyframes ? "" : undefined}
   data-pt-slow-parallax={slowMode ?? undefined}
   style="{vars} {style}"
   {...rest}

@@ -3,7 +3,7 @@
 // --pt-in-view. Off unless asked for: showMarkers(), or <html data-pt-markers>,
 // or ?pt-markers in the URL. Docs: README.md.
 
-const SCENES = ".pt-scene, pt-scene";
+const FRAMES = ".pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered]";
 const IN = "#19c37d";
 const OUT = "#ff3d9a";
 
@@ -49,7 +49,7 @@ export function showMarkers({ root = document } = {}) {
   const boxes = new Map();
 
   const frame = () => {
-    const scenes = [...root.querySelectorAll(SCENES)];
+    const scenes = [...root.querySelectorAll(FRAMES)];
     const vh = innerHeight;
 
     const pairs = new Map();
@@ -57,7 +57,7 @@ export function showMarkers({ root = document } = {}) {
       const cs = getComputedStyle(scene);
       const exitAt = toPx(cs.getPropertyValue("--_pt-exit-at"));
       const enterAt = toPx(cs.getPropertyValue("--_pt-enter-at"));
-      const triggered = scene.matches(".pt-scene--triggered, pt-scene[triggered]");
+      const triggered = scene.matches(".pt-frame--triggered, pt-frame[triggered]");
       const fade = triggered ? 0 : toPx(cs.getPropertyValue("--pt-fade-distance") || "40dvh");
       const key = `${Math.round(exitAt)}|${Math.round(enterAt)}|${Math.round(fade)}`;
       if (!pairs.has(key)) pairs.set(key, []);
@@ -109,9 +109,9 @@ export function showMarkers({ root = document } = {}) {
         left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
       });
       const inView = parseFloat(getComputedStyle(scene).getPropertyValue("--pt-in-view"));
-      const triggered = scene.matches(".pt-scene--triggered, pt-scene[triggered]");
+      const triggered = scene.matches(".pt-frame--triggered, pt-frame[triggered]");
       entry.badge.textContent =
-        `scene ${i + 1}${triggered ? " (triggered)" : ""} · in view ${Number.isFinite(inView) ? inView.toFixed(2) : "1"}`;
+        `frame ${i + 1}${triggered ? " (triggered)" : ""} · in view ${Number.isFinite(inView) ? inView.toFixed(2) : "1"}`;
       Object.assign(entry.badge.style, {
         left: `${Math.max(r.left, 0) + 4}px`,
         top: `${Math.min(Math.max(r.top, 0), r.bottom - 20) + 4}px`,

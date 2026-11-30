@@ -49,7 +49,7 @@
   <body>
     <!-- Recipe 1: a pinned hero. The picture stays put while the title and
          the text scroll over it, and fades out as the section leaves. -->
-    <pt-scene>
+    <pt-frame fade>
       <pt-layer pinned>
         <div class="hero-picture" role="img" aria-label="A sunset"></div>
       </pt-layer>
@@ -64,15 +64,15 @@
             over it, and fades out as the section leaves.</p>
         </pt-layer>
       </pt-frame>
-    </pt-scene>
+    </pt-frame>
 
     <!-- Recipe 2: a fade section. Everything marked fade fades in as the
          section reaches the middle of the screen and out as it leaves (a
          screen tall, so it stays a while); the picture also slides in on its
          own as it enters. -->
-    <pt-scene>
+    <pt-frame fade>
       <pt-row min-height="100lvh">
-        <pt-layer scene-fade col-start="1" col-end="6" align-x="0">
+        <pt-layer fade col-start="1" col-end="6" align-x="0">
           <div>
             <h2>A fade section</h2>
             <p>This text fades in as its section reaches the middle of the screen,
@@ -85,12 +85,12 @@
           </pt-anim>
         </pt-layer>
       </pt-row>
-    </pt-scene>
+    </pt-frame>
 
     <!-- Recipe 3: horizontal scroll. The section's height is the scroll
          distance; while it covers the screen, the strip slides left by its
          width less the screen's. -->
-    <pt-scene class="hscroll">
+    <pt-frame fade class="hscroll">
       <pt-layer pinned hang align-x="0">
         <pt-anim class="strip" range="contain" x-to="calc(100vw - 100%)">
           <div class="panel">1</div>
@@ -100,13 +100,13 @@
           <div class="panel">5</div>
         </pt-anim>
       </pt-layer>
-    </pt-scene>
+    </pt-frame>
 
-    <pt-scene>
+    <pt-frame fade>
       <pt-layer col-start="1" col-end="12" min-height="100lvh">
         <p class="card">That's the end. <span class="tag">demo/recipes</span></p>
       </pt-layer>
-    </pt-scene>
+    </pt-frame>
 
     <script src="../../dist/portamento.js"></script>
     <script>

@@ -34,30 +34,12 @@
 @property --pt-range { syntax: "*"; inherits: false; }
 @property --pt-ease { syntax: "*"; inherits: false; }
 @property --pt-timeline { syntax: "*"; inherits: false; }
-@property --pt-transform-range { syntax: "*"; inherits: false; }
-@property --pt-transform-ease { syntax: "*"; inherits: false; }
-@property --pt-transform-timeline { syntax: "*"; inherits: false; }
-@property --pt-filter-range { syntax: "*"; inherits: false; }
-@property --pt-filter-ease { syntax: "*"; inherits: false; }
-@property --pt-filter-timeline { syntax: "*"; inherits: false; }
-@property --pt-opacity-range { syntax: "*"; inherits: false; }
-@property --pt-opacity-ease { syntax: "*"; inherits: false; }
-@property --pt-opacity-timeline { syntax: "*"; inherits: false; }
-@property --pt-parallax-timeline { syntax: "*"; inherits: false; }
-@property --pt-parallax-range { syntax: "*"; inherits: false; }
 @property --pt-enter-range { syntax: "*"; inherits: false; }
 @property --pt-exit-range { syntax: "*"; inherits: false; }
 @property --pt-enter-ease { syntax: "*"; inherits: false; }
 @property --pt-exit-ease { syntax: "*"; inherits: false; }
 @property --pt-composition { syntax: "*"; inherits: false; }
-@property --pt-transform-composition { syntax: "*"; inherits: false; }
-@property --pt-filter-composition { syntax: "*"; inherits: false; }
-@property --pt-parallax-composition { syntax: "*"; inherits: false; }
-
 @property --pt-keyframes { syntax: "*"; inherits: false; }
-@property --pt-keyframes-range { syntax: "*"; inherits: false; }
-@property --pt-keyframes-timeline { syntax: "*"; inherits: false; }
-@property --pt-keyframes-composition { syntax: "*"; inherits: false; }
 
 pt-anim {
   display: block;
@@ -76,12 +58,10 @@ pt-anim {
           (1 - var(--_pt-sp)) * var(--pt-parallax, calc(1 - var(--_pt-p)))
       );
       --_pt-d: var(--pt-parallax-horizon, 1000lvh);
-      --_pt-te: var(--pt-transform-ease, var(--pt-ease, linear));
-      --_pt-fe: var(--pt-filter-ease, var(--pt-ease, linear));
-      --_pt-oe: var(--pt-opacity-ease, var(--pt-ease, linear));
-      --_pt-tr: var(--pt-transform-range, var(--pt-range, cover));
-      --_pt-fr: var(--pt-filter-range, var(--pt-range, cover));
-      --_pt-or: var(--pt-opacity-range, var(--pt-range, cover));
+      --_pt-e: var(--pt-ease, linear);
+      --_pt-r: var(--pt-range, cover);
+      --_pt-t: var(--pt-timeline, var(--_pt-tl));
+      --_pt-c: var(--pt-composition, replace);
       /* each channel runs only when used (below) */
       --_pt-tk: none;
       --_pt-fk: none;
@@ -91,6 +71,12 @@ pt-anim {
       --_pt-tk2: none;
       --_pt-fk2: none;
       --_pt-ok2: none;
+      --_pt-te: var(--_pt-e);
+      --_pt-fe: var(--_pt-e);
+      --_pt-oe: var(--_pt-e);
+      --_pt-tr: var(--_pt-r);
+      --_pt-fr: var(--_pt-r);
+      --_pt-or: var(--_pt-r);
       --_pt-thold: skew(var(--pt-skew-hold, calc((var(--pt-skew-from, 0deg) + var(--pt-skew-to, 0deg)) / 2)))
         translateX(var(--pt-x-hold, calc((var(--pt-x-from, 0px) + var(--pt-x-to, 0px)) / 2)))
         translateY(var(--pt-y-hold, calc((var(--pt-y-from, 0px) + var(--pt-y-to, 0px)) / 2)))
@@ -102,16 +88,16 @@ pt-anim {
       animation:
         linear both var(--_pt-pk),
         var(--_pt-te) both var(--_pt-tk),
-        var(--pt-exit-ease, var(--pt-transform-ease, var(--pt-ease, linear))) forwards var(--_pt-tk2),
+        var(--pt-exit-ease, var(--_pt-e)) forwards var(--_pt-tk2),
         var(--_pt-fe) both var(--_pt-fk),
-        var(--pt-exit-ease, var(--pt-filter-ease, var(--pt-ease, linear))) forwards var(--_pt-fk2),
+        var(--pt-exit-ease, var(--_pt-e)) forwards var(--_pt-fk2),
         var(--_pt-oe) both var(--_pt-ok),
-        var(--pt-exit-ease, var(--pt-opacity-ease, var(--pt-ease, linear))) forwards var(--_pt-ok2),
+        var(--pt-exit-ease, var(--_pt-e)) forwards var(--_pt-ok2),
         var(--pt-keyframes, none);
 
       animation-range:
         var(
-          --pt-parallax-range,
+          --pt-range,
           cover 0% cover
             calc(var(--_pt-pp) * var(--_pt-d) + (1 - var(--_pt-pp)) * 100%)
         ),
@@ -121,27 +107,27 @@ pt-anim {
         var(--pt-exit-range, exit),
         var(--_pt-or),
         var(--pt-exit-range, exit),
-        var(--pt-keyframes-range, var(--pt-range, cover));
+        var(--_pt-r);
 
       animation-timeline:
-        var(--pt-parallax-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-transform-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-transform-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-filter-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-filter-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-keyframes-timeline, var(--pt-timeline, var(--_pt-tl)));
+        var(--_pt-t),
+        var(--_pt-t),
+        var(--_pt-t),
+        var(--_pt-t),
+        var(--_pt-t),
+        var(--_pt-t),
+        var(--_pt-t),
+        var(--_pt-t);
 
       animation-composition:
-        var(--pt-parallax-composition, var(--pt-composition, replace)),
-        var(--pt-transform-composition, var(--pt-composition, replace)),
-        var(--pt-transform-composition, var(--pt-composition, replace)),
-        var(--pt-filter-composition, var(--pt-composition, replace)),
-        var(--pt-filter-composition, var(--pt-composition, replace)),
+        var(--_pt-c),
+        var(--_pt-c),
+        var(--_pt-c),
+        var(--_pt-c),
+        var(--_pt-c),
         add,
         add,
-        var(--pt-keyframes-composition, replace);
+        var(--_pt-c);
     }
 
     :is(.pt-anim, pt-anim):is(
@@ -151,8 +137,7 @@ pt-anim {
         [style*="--pt-y-"],
         [style*="--pt-scale-"],
         [style*="--pt-rotate-"],
-        [style*="--pt-skew-"],
-        [style*="--pt-transform-"]
+        [style*="--pt-skew-"]
       ) {
       --_pt-tk: pt-transform;
     }
@@ -224,7 +209,7 @@ pt-anim {
       --_pt-tk: pt-transform-enter;
       --_pt-tk2: pt-transform-exit;
       --_pt-tr: var(--pt-enter-range, entry);
-      --_pt-te: var(--pt-enter-ease, var(--pt-transform-ease, var(--pt-ease, linear)));
+      --_pt-te: var(--pt-enter-ease, var(--_pt-e));
     }
     :is(.pt-anim, pt-anim):is(
         .pt-anim--filter-hold,
@@ -241,7 +226,7 @@ pt-anim {
       --_pt-fk: pt-filter-enter;
       --_pt-fk2: pt-filter-exit;
       --_pt-fr: var(--pt-enter-range, entry);
-      --_pt-fe: var(--pt-enter-ease, var(--pt-filter-ease, var(--pt-ease, linear)));
+      --_pt-fe: var(--pt-enter-ease, var(--_pt-e));
     }
     :is(.pt-anim, pt-anim):is(
         .pt-anim--opacity-hold,
@@ -258,7 +243,7 @@ pt-anim {
       --_pt-ok: pt-opacity-enter;
       --_pt-ok2: pt-opacity-exit;
       --_pt-or: var(--pt-enter-range, entry);
-      --_pt-oe: var(--pt-enter-ease, var(--pt-opacity-ease, var(--pt-ease, linear)));
+      --_pt-oe: var(--pt-enter-ease, var(--_pt-e));
     }
 
     /* Slow or reversed in-flow parallax (s < 0 or 0 < s <= 0.5 without pinned):
@@ -447,7 +432,7 @@ pt-anim {
   }
 }
 
-/* portamento: layers, rows, grids, fluid stops, overlap, pinning, blend modes. Docs: README.md. */
+/* portamento: layers, rows, fluid stops, overlap, pinning, blend modes. Docs: README.md. */
 
 /* 12 body columns indexed 1..12; 0 = left gutter edge, 13 = right gutter edge. */
 @property --pt-col-start { syntax: "<number>"; inherits: false; initial-value: 0; }
@@ -508,15 +493,15 @@ pt-layer {
 }
 
 /* Full width at or below --pt-full-width-below: layers span 0..13 unless their
-   columns have fluid stops of their own. Rows/grids keep their own rules below. */
+   columns have fluid stops of their own. Rows keep their own rules below. */
 @supports (width: calc(1px * tan(atan2(1px, 1px)))) {
-  :is(.pt-layer, pt-layer):not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+  :is(.pt-layer, pt-layer):not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
     --_pt-fw: clamp(0, tan(atan2(var(--pt-full-width-below, 0px) + 0.02px - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
     --_pt-cs: calc(var(--pt-col-start, 0) * (1 - var(--_pt-fw)));
     --_pt-ce: calc(var(--pt-col-end, 13) * (1 - var(--_pt-fw)) + 13 * var(--_pt-fw));
   }
 }
-:is(.pt-layer, pt-layer)[data-pt-full-width]:not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+:is(.pt-layer, pt-layer)[data-pt-full-width]:not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
   --_pt-cs: 0;
   --_pt-ce: 13;
 }
@@ -623,7 +608,7 @@ pt-layer::after {
 /* Custom elements only take their attributes once elements.js defines them,
    so until then keep the outermost ones hidden, fade them in once defined,
    and show them anyway after 3s if the script never runs. */
-:is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim):not(:defined):not(:is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim) *) {
+:is(pt-frame, pt-row, pt-layer, pt-anim):not(:defined):not(:is(pt-frame, pt-row, pt-layer, pt-anim) *) {
   opacity: 0;
   animation: pt-upgrade 0s 3s forwards;
 }
@@ -631,11 +616,11 @@ pt-layer::after {
   to { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-pt-upgrading] :is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim):not(:is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim) *) {
+  [data-pt-upgrading] :is(pt-frame, pt-row, pt-layer, pt-anim):not(:is(pt-frame, pt-row, pt-layer, pt-anim) *) {
     transition: opacity var(--pt-upgrade-duration, 0.6s) ease-out;
   }
   @starting-style {
-    [data-pt-upgrading] :is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim):not(:is(pt-scene, pt-frame, pt-row, pt-grid, pt-layer, pt-anim) *) {
+    [data-pt-upgrading] :is(pt-frame, pt-row, pt-layer, pt-anim):not(:is(pt-frame, pt-row, pt-layer, pt-anim) *) {
       opacity: 0;
     }
   }
@@ -644,9 +629,7 @@ pt-layer::after {
 @property --pt-row-gap { syntax: "*"; inherits: false; }
 
 .pt-row,
-pt-row,
-.pt-grid,
-pt-grid {
+pt-row {
   --_pt-body: var(--pt-body-width, min(50rem, 100vw));
   --_pt-gap: var(--pt-col-gap, min(1rem, 3.5vw));
   --_pt-colw: calc((var(--_pt-body) - var(--_pt-gap) * 13) / 12);
@@ -659,11 +642,11 @@ pt-grid {
   overflow-x: clip;
   min-width: 0;
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid):is([stack-below], [style*="--pt-stack-below"]) {
+:is(.pt-row, pt-row):is([stack-below], [style*="--pt-stack-below"]) {
   /* 1 at or below --pt-stack-below */
   --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below) + 0.02px - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid) > * {
+:is(.pt-row, pt-row) > * {
   --_pt-cs: var(--pt-col-start, 0);
   --_pt-ce: var(--pt-col-end, 13);
   grid-column: calc(var(--_pt-cs) + 1) / calc(var(--_pt-ce) + 2);
@@ -671,77 +654,59 @@ pt-grid {
   min-width: 0;
 }
 @supports (width: round(1px, 1px)) {
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > * {
+  :is(.pt-row, pt-row) > * {
     grid-column: round(var(--_pt-cs) + 1) / round(var(--_pt-ce) + 2);
   }
 }
 /* a grid item needs none of a layer's column margins */
-:where(.pt-row, pt-row, .pt-grid, pt-grid) > :is(.pt-layer, pt-layer):not(:where(.pt-layer--pinned, [pinned])) {
+:where(.pt-row, pt-row) > :is(.pt-layer, pt-layer):not(:where(.pt-layer--pinned, [pinned])) {
   margin: 0;
 }
 @media (max-width: 900px) {
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > * {
+  :is(.pt-row, pt-row) > * {
     grid-row: auto;
   }
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+  :is(.pt-row, pt-row) > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
     --_pt-cs: min(var(--pt-col-start, 0), 1);
     --_pt-ce: max(var(--pt-col-end, 13), 12);
   }
 }
-/* a row or grid's own stack width overrides the media query either way */
+/* a row's own stack width overrides the media query either way */
 @container style(--_pt-stacked: 1) {
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > * {
+  :is(.pt-row, pt-row) > * {
     grid-row: auto;
   }
-  :is(.pt-row, pt-row, .pt-grid, pt-grid) > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+  :is(.pt-row, pt-row) > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
     --_pt-cs: min(var(--pt-col-start, 0), 1);
     --_pt-ce: max(var(--pt-col-end, 13), 12);
   }
 }
 @container style(--_pt-stacked: 0) {
-  :is(.pt-row, pt-row):is([stack-below], [style*="--pt-stack-below"]) > * {
+  :is(.pt-row, pt-row):is([stack-below], [style*="--pt-stack-below"]):not(.pt-row--wrap, [wrap]) > * {
     grid-row: 1;
   }
-  :is(.pt-row, pt-row, .pt-grid, pt-grid):is([stack-below], [style*="--pt-stack-below"]) > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+  :is(.pt-row, pt-row):is([stack-below], [style*="--pt-stack-below"]) > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
     --_pt-cs: var(--pt-col-start, 0);
     --_pt-ce: var(--pt-col-end, 13);
   }
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid)[data-pt-stacked] > * {
+:is(.pt-row, pt-row)[data-pt-stacked] > * {
   grid-row: auto;
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid)[data-pt-stacked] > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+:is(.pt-row, pt-row)[data-pt-stacked] > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
   --_pt-cs: min(var(--pt-col-start, 0), 1);
   --_pt-ce: max(var(--pt-col-end, 13), 12);
 }
-:is(.pt-row, pt-row)[data-pt-unstacked] > * {
+:is(.pt-row, pt-row)[data-pt-unstacked]:not(.pt-row--wrap, [wrap]) > * {
   grid-row: 1;
 }
-:is(.pt-row, pt-row, .pt-grid, pt-grid)[data-pt-unstacked] > :not(.pt-width-keyframes, [data-pt-mapped-cols], [style*="--pt-width-keyframes"], [style*="--_pt-mapped-cols"]) {
+:is(.pt-row, pt-row)[data-pt-unstacked] > :not([data-pt-mapped-cols], [style*="--_pt-mapped-cols"]) {
   --_pt-cs: var(--pt-col-start, 0);
   --_pt-ce: var(--pt-col-end, 13);
 }
-/* Grid: children wrap onto rows like plain grid items, spaced by --pt-row-gap */
-:is(.pt-grid, pt-grid) > * {
+/* Wrap: children flow onto multiple rows like grid items, spaced by --pt-row-gap */
+:is(.pt-row--wrap, pt-row[wrap]) > * {
   grid-row: auto;
-}
-
-@property --pt-width-keyframes { syntax: "*"; inherits: false; }
-@property --pt-width-keyframes-from { syntax: "<length>"; inherits: false; initial-value: 375px; }
-@property --pt-width-keyframes-to { syntax: "<length>"; inherits: false; initial-value: 1536px; }
-
-:is(.pt-width-keyframes, [data-pt-width-keyframes], [style*="--pt-width-keyframes"]) {
-  animation: var(--pt-width-keyframes, none) 1s linear both paused;
-  animation-timeline: auto;
-  /* the viewport width picks the point in the paused animation */
-  animation-delay: calc(
-    -1s *
-      clamp(
-        0,
-        tan(atan2(var(--_pt-vw, 100vw) - var(--pt-width-keyframes-from, 375px), var(--pt-width-keyframes-to, 1536px) - var(--pt-width-keyframes-from, 375px))),
-        1
-      )
-  );
 }
 
 .pt-layer--overlap,
@@ -753,18 +718,18 @@ pt-layer[overlap] {
 @property --pt-stack-below { syntax: "*"; inherits: false; }
 @property --_pt-stacked { syntax: "<number>"; inherits: false; initial-value: 0; }
 
-:is(.pt-frame, .pt-scene, pt-frame, pt-scene):is([stack-below], [style*="--pt-stack-below"]) {
+:is(.pt-frame, pt-frame):is([stack-below], [style*="--pt-stack-below"]) {
   /* 1 at or below --pt-stack-below (when set) */
   --_pt-stacked: clamp(0, tan(atan2(var(--pt-stack-below) + 0.02px - var(--_pt-vw, 100vw), 1px)) * 1e5, 1);
 }
 @container style(--_pt-stacked: 1) {
-  :is(.pt-frame, .pt-scene, pt-frame, pt-scene)
+  :is(.pt-frame, pt-frame)
     > :is(.pt-layer--overlap, pt-layer[overlap]) {
     position: relative;
     inset: auto;
   }
 }
-:is(.pt-frame, .pt-scene, pt-frame, pt-scene)[data-pt-stacked]
+:is(.pt-frame, pt-frame)[data-pt-stacked]
   > :is(.pt-layer--overlap, pt-layer[overlap]) {
   position: relative;
   inset: auto;
@@ -780,7 +745,7 @@ pt-layer[pinned] {
   pointer-events: none;
   opacity: var(--pt-in-view, 1);
   --_pt-pinned: 1;
-  --_pt-ctx-timeline: --pt-scene;
+  --_pt-ctx-timeline: --pt-frame;
 }
 
 /* Pinned layers with drift (symmetrical ±travel) honor align-y even when content
@@ -812,17 +777,17 @@ pt-layer[pinned] {
 .pt-blend-luminosity { mix-blend-mode: luminosity; }
 .pt-blend-plus-lighter { mix-blend-mode: plus-lighter; }
 
-/* portamento: scenes, frames and their in-view fades. Docs: README.md. */
+/* portamento: frames, clip, progress, and opt-in in-view fades. Docs: README.md. */
 
 @property --pt-in-view { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --_pt-enter { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --_pt-leave { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --_pt-on { syntax: "<number>"; inherits: true; initial-value: 0; }
-/* a nested scene uses its own defaults, not its parent's; fade duration inherits on purpose */
+/* a nested frame uses its own defaults, not its parent's; fade duration inherits on purpose */
 @property --pt-enter-at { syntax: "*"; inherits: false; }
 @property --pt-exit-at { syntax: "*"; inherits: false; }
 @property --pt-fade-distance { syntax: "*"; inherits: false; }
-/* progress: 0 to 1 while a scene or frame crosses the screen, and down the page */
+/* progress: 0 to 1 while a frame crosses the screen, and down the page */
 @property --pt-progress { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --pt-page-progress { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --_pt-prog { syntax: "*"; inherits: false; initial-value: none; }
@@ -834,34 +799,32 @@ pt-frame {
   view-timeline: --pt-frame block;
   overflow-x: clip;
   min-width: 0;
-}
-
-.pt-scene,
-pt-scene {
-  display: block;
-  position: relative;
-  view-timeline: --pt-scene block;
-  overflow-x: clip;
-  min-width: 0;
   /* entering is measured from the bottom of the screen, leaving from the top */
   --_pt-enter-at: var(--pt-enter-at, 50dvh);
   --_pt-exit-at: var(--pt-exit-at, 50dvh);
 }
 
-.pt-scene--clip,
-pt-scene[clip],
 .pt-frame--clip,
 pt-frame[clip] {
   clip-path: inset(0);
 }
 
-.pt-scene-fade,
-:is(pt-layer, pt-frame, pt-scene, pt-row, pt-grid, pt-anim)[scene-fade] {
+.pt-fade,
+:is(pt-layer, pt-row, pt-anim)[fade] {
   opacity: var(--pt-in-view, 1);
 }
 
 @supports (animation-timeline: view()) {
-  :is(.pt-scene, pt-scene):not(.pt-scene--triggered, [triggered]) {
+  /* opt in: an inherited value that changes every frame restyles everything inside */
+  :is(.pt-frame, pt-frame):is(.pt-progress, [progress]) {
+    --_pt-prog: pt-progress;
+    animation: linear pt-progress both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+
+  /* scroll-scrubbed in-view fade (opt in with `fade` on <pt-frame>) */
+  :is(.pt-frame--fade, pt-frame[fade]):not(.pt-frame--triggered, [triggered]) {
     --_pt-half-fade: calc(var(--pt-fade-distance, 40dvh) / 2);
     --pt-in-view: calc(var(--_pt-enter, 0) - var(--_pt-leave, 0));
 
@@ -878,8 +841,9 @@ pt-frame[clip] {
       cover;
   }
 
-  :is(.pt-scene--triggered, pt-scene[triggered]) {
-    /* off unless its own animation says on, never inherited from an outer scene */
+  /* triggered in-view fade (opt in with `triggered` on <pt-frame>) */
+  :is(.pt-frame--triggered, pt-frame[triggered]) {
+    /* off unless its own animation says on, never inherited from an outer frame */
     --_pt-on: 0;
     animation-name: pt-on, var(--_pt-prog, none);
     animation-timing-function: linear;
@@ -890,15 +854,6 @@ pt-frame[clip] {
       cover;
   }
 
-  /* opt in: an inherited value that changes every frame restyles everything inside */
-  :is(.pt-scene, pt-scene):is(.pt-progress, [progress]) {
-    --_pt-prog: pt-progress;
-  }
-  :is(.pt-frame, pt-frame):is(.pt-progress, [progress]) {
-    animation: linear pt-progress both;
-    animation-timeline: view();
-    animation-range: cover;
-  }
   .pt-page-progress {
     animation: linear pt-page-progress both;
     animation-timeline: scroll(root);
@@ -906,19 +861,19 @@ pt-frame[clip] {
 
   /* set by a style query, not an animation, so the transition fires */
   @container style(--_pt-on: 1) {
-    :is(.pt-scene--triggered, pt-scene[triggered]) > * {
+    :is(.pt-frame--triggered, pt-frame[triggered]) > * {
       --pt-in-view: 1;
     }
   }
   @container style(--_pt-on: 0) {
-    :is(.pt-scene--triggered, pt-scene[triggered]) > * {
+    :is(.pt-frame--triggered, pt-frame[triggered]) > * {
       --pt-in-view: 0;
     }
   }
 }
 
-:is(.pt-scene--triggered, pt-scene[triggered])
-  :is(.pt-layer--pinned, pt-layer[pinned], .pt-scene-fade, [scene-fade]) {
+:is(.pt-frame--triggered, pt-frame[triggered])
+  :is(.pt-layer--pinned, pt-layer[pinned], .pt-fade, :is(pt-layer, pt-row, pt-anim)[fade]) {
   transition: opacity var(--pt-fade-duration, 1s);
 }
 
@@ -947,20 +902,20 @@ pt-frame[clip] {
   }
 }
 
-:is(.pt-scene--triggered, pt-scene[triggered])[data-pt-in-view] {
+:is(.pt-frame--triggered, pt-frame[triggered])[data-pt-in-view] {
   animation-name: none, var(--_pt-prog, none);
 }
-:is(.pt-scene, pt-scene)[data-pt-in-view="false"],
-:is(.pt-scene, pt-scene)[data-pt-in-view="false"] > * {
+:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="false"],
+:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="false"] > * {
   --pt-in-view: 0;
 }
-:is(.pt-scene, pt-scene)[data-pt-in-view="true"],
-:is(.pt-scene, pt-scene)[data-pt-in-view="true"] > * {
+:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="true"],
+:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="true"] > * {
   --pt-in-view: 1;
 }
 
 @supports not (animation-timeline: view()) {
-  :is(.pt-layer--pinned, pt-layer[pinned], .pt-scene-fade, [scene-fade]) {
+  :is(.pt-layer--pinned, pt-layer[pinned], .pt-fade, :is(pt-layer, pt-row, pt-anim)[fade]) {
     transition: opacity var(--pt-fade-duration, 1s);
   }
 }

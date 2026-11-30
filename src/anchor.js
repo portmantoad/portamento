@@ -1,8 +1,8 @@
 // Keeps the reader's place when the window width changes. Docs: README.md.
 const CANDIDATES = [
   ".pt-layer:not(.pt-layer--pinned)", "pt-layer:not([pinned])",
-  ".pt-row", "pt-row", ".pt-grid", "pt-grid",
-  ".pt-frame", "pt-frame", ".pt-scene", "pt-scene",
+  ".pt-row", "pt-row",
+  ".pt-frame", "pt-frame",
 ].join(", ");
 
 export function keepPlaceOnResize({ root = document } = {}) {

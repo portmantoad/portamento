@@ -1,7 +1,6 @@
-// Custom elements: <pt-scene>, <pt-frame>, <pt-row>, <pt-grid>, <pt-layer>,
-// <pt-anim>, <pt-filmstrip>. Docs: README.md.
+// Custom elements: <pt-frame>, <pt-row>, <pt-layer>, <pt-anim>, <pt-filmstrip>. Docs: README.md.
 import {
-  ANIM_KEYS, FRAME_KEYS, GRID_KEYS, LAYER_ANIM_KEYS, LAYER_KEYS, ROW_KEYS, SCENE_KEYS,
+  ANIM_KEYS, FRAME_KEYS, LAYER_ANIM_KEYS, LAYER_KEYS, ROW_KEYS,
   animChannels, checkLayerConflicts, hasMappedCols, observeSlowLayer, slowParallaxMode, staticTransforms, toVars,
 } from "./props.js";
 import { FILMSTRIP_KEYS, filmstrip } from "./filmstrip.js";
@@ -71,7 +70,6 @@ function syncVars(el, keys) {
     if (el.style.getPropertyValue(name) !== vars[name]) el.style.setProperty(name, vars[name]);
     mine.add(name);
   }
-  setDataAttr(el, "data-pt-width-keyframes", options.widthKeyframes ? "" : null);
   return options;
 }
 
@@ -132,11 +130,6 @@ export function defineElements() {
   }
   const observing = (keys) => [...attrMap(keys).keys()];
 
-  class PtScene extends PtElement {
-    static keys = SCENE_KEYS;
-    static observedAttributes = observing(SCENE_KEYS);
-  }
-
   class PtFrame extends PtElement {
     static keys = FRAME_KEYS;
     static observedAttributes = observing(FRAME_KEYS);
@@ -145,11 +138,6 @@ export function defineElements() {
   class PtRow extends PtElement {
     static keys = ROW_KEYS;
     static observedAttributes = observing(ROW_KEYS);
-  }
-
-  class PtGrid extends PtElement {
-    static keys = GRID_KEYS;
-    static observedAttributes = observing(GRID_KEYS);
   }
 
   const LAYER_ANIM_SET = new Set(LAYER_ANIM_KEYS);
@@ -253,10 +241,8 @@ export function defineElements() {
 
   for (const [name, ctor] of [
     ["pt-filmstrip", PtFilmstrip],
-    ["pt-scene", PtScene],
     ["pt-frame", PtFrame],
     ["pt-row", PtRow],
-    ["pt-grid", PtGrid],
     ["pt-layer", PtLayer],
     ["pt-anim", PtAnim],
   ]) {

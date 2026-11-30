@@ -11,7 +11,7 @@
        * Drew Schorno's homepage, from before portamento: one hand-written
        * 14-column grid per section and twenty scroll animations. Here each
        * section is a <pt-frame> (its timeline, --pt-frame, is the original's
-       * --section) holding one <pt-grid> as the grid, each grid item is a
+       * --section) holding one <pt-row wrap> as the grid, each grid item is a
        * <pt-layer> with its columns, and each animation is attributes on the
        * layer, or on a <pt-anim> for a piece inside one. The phone layout
        * (750px and below) is width maps on the columns; the media query keeps
@@ -244,7 +244,7 @@
   </head>
   <body>
     <pt-frame class="section">
-      <pt-grid stack-below="0px" row-gap="0px" class="grid section--intro">
+      <pt-row wrap stack-below="0px" row-gap="0px" class="grid section--intro">
         <pt-layer class="intro__logo" col-start="1" col-end="12 @phone:6">
           <div class="intro__logo__box">
             <pt-anim class="intro__logo__1" y-to="100%" timeline="--pt-frame" range="exit-crossing"><img src="img/intro__logo.svg" alt="Drew Schorno" /></pt-anim>
@@ -272,11 +272,11 @@
 
         <pt-layer class="intro__kitchen" col-start="0" col-end="8 @phone:6" y-from="1rem" y-to="-8rem" timeline="--pt-frame" range="exit-crossing"><img src="img/intro__kitchen.jpg" alt="" /></pt-layer>
         <pt-layer col-start="9 @phone:10" col-end="13"><img src="img/intro__lady.jpg" alt="" /></pt-layer>
-      </pt-grid>
+      </pt-row>
     </pt-frame>
 
     <pt-frame class="section">
-      <pt-grid stack-below="0px" row-gap="0px" class="grid section--essays">
+      <pt-row wrap stack-below="0px" row-gap="0px" class="grid section--essays">
         <pt-anim class="essays__gunman" y-from="-7rem" y-to="7rem" timeline="--pt-frame"><img src="img/essays__gunman.png" alt="" /></pt-anim>
         <pt-layer class="essays__angelbear" col-start="0 @phone:1" col-end="4" x-from="-3rem" x-to="6rem"><img src="img/essays__angelbear.gif" alt="" /></pt-layer>
         <pt-layer class="essays__staggering" col-start="5 @phone:6" col-end="13 @phone:12"><img class="essays__staggering__img" src="img/essays__staggering.jpg" alt="" /></pt-layer>
@@ -306,11 +306,11 @@
             <p><a href="https://arcove.substack.com/p/the-form-of-formats">the form of formats:</a> how to play a game that doesn't exist</p>
           </div>
         </pt-layer>
-      </pt-grid>
+      </pt-row>
     </pt-frame>
 
     <pt-frame class="section">
-      <pt-grid stack-below="0px" row-gap="0px" class="grid section--songs">
+      <pt-row wrap stack-below="0px" row-gap="0px" class="grid section--songs">
         <div class="songs__flowers"><img class="songs__flowers__img" src="img/songs__flowers.jpg" alt="" /></div>
         <pt-layer class="songs__store" col-start="5 @phone:10" col-end="13" y-from="5rem" y-to="-5rem"><img class="songs__store__img" src="img/songs__store.jpg" alt="" /></pt-layer>
 
@@ -332,11 +332,11 @@
             <pt-anim class="songs__roadloop__text" rotate-from="-20deg" rotate-to="20deg"><p>hey im going to the store, do you want anything?</p></pt-anim>
           </div>
         </pt-layer>
-      </pt-grid>
+      </pt-row>
     </pt-frame>
 
     <pt-frame class="section">
-      <pt-grid stack-below="0px" row-gap="0px" class="grid section--digital">
+      <pt-row wrap stack-below="0px" row-gap="0px" class="grid section--digital">
         <div class="digital__glitch">
           <pt-anim class="digital__glitch__img" y-from="-50%" y-to="50%" timeline="--pt-frame"><img src="img/digital__glitch.jpg" alt="" /></pt-anim>
         </div>
@@ -346,18 +346,18 @@
 
         <pt-layer class="digital__cowboy" col-start="1" col-end="7 @phone:4" y-from="5rem" y-to="-5rem"><img src="img/digital__cowboy.gif" alt="" /></pt-layer>
         <pt-layer class="digital__text" col-start="1 @phone:3" col-end="8 @phone:5"><p>when the end of the world comes, you know where i'll be</p></pt-layer>
-      </pt-grid>
+      </pt-row>
     </pt-frame>
 
     <pt-frame class="section">
-      <pt-grid stack-below="0px" row-gap="0px" class="grid section--gas">
+      <pt-row wrap stack-below="0px" row-gap="0px" class="grid section--gas">
         <pt-layer class="gas__station" col-start="2 @phone:4" col-end="13 @phone:12" x-from="-2rem" x-to="0px" ease="ease" range="contain 0% cover 100%" keyframes="gas__fade ease both"><img class="gas__station__img" src="img/gas__station.jpg" alt="" /></pt-layer>
         <pt-layer class="gas__text" col-start="1" col-end="10 @phone:6"><img src="img/gas__text-trim.png" alt="" /></pt-layer>
-      </pt-grid>
+      </pt-row>
     </pt-frame>
 
     <pt-frame class="section">
-      <pt-grid stack-below="0px" row-gap="0px" class="grid section--ai">
+      <pt-row wrap stack-below="0px" row-gap="0px" class="grid section--ai">
         <img class="ai__trash" src="img/ai__trash.jpg" alt="" />
         <pt-layer class="ai__title" col-start="1 @phone:6" col-end="12" y-from="2rem" y-to="-2rem">
           <div><span class="handwriting ai__title__text">i can’t wait for <span class="monospace ai__title__text__ai">ai</span> art to end design forever</span></div>
@@ -367,11 +367,11 @@
         <pt-layer class="ai__3" col-start="3 @phone:2" col-end="10 @phone:5" y-from="6rem" y-to="-6rem"><img src="img/ai__3.jpeg" alt="" /></pt-layer>
 
         <pt-layer class="ai__gay" col-start="6 @phone:10" col-end="12"><p>also i'm sorry that i'm gay</p></pt-layer>
-      </pt-grid>
+      </pt-row>
     </pt-frame>
 
     <pt-frame class="section">
-      <pt-grid stack-below="0px" row-gap="0px" class="grid section--pitbull">
+      <pt-row wrap stack-below="0px" row-gap="0px" class="grid section--pitbull">
         <pt-layer class="pitbull__text" col-start="1 @phone:5" col-end="7 @phone:9">
           <p>hey did you know that i made an album cover for pitbull? cause i did, yeah. he’s a big celebrity if you didn’t know that. it’s not that big of a deal but some people think it’s kindof cool. yeah ha ha that was crazy...</p>
         </pt-layer>
@@ -382,7 +382,7 @@
             <pt-anim opacity-from="0" opacity-to="1" timeline="--pt-frame" range="entry-crossing 50% entry-crossing 100%"><img src="img/pitbull.jpg" alt="An album cover for Pitbull" /></pt-anim>
           </div>
         </pt-layer>
-      </pt-grid>
+      </pt-row>
     </pt-frame>
 
     <script src="../../dist/portamento.js"></script>

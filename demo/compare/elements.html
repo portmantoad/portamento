@@ -16,14 +16,14 @@
       <a href="./react.html">react</a>
     </nav>
 
-    <pt-scene fade-distance="20dvh" style="min-height: 150lvh">
+    <pt-frame fade fade-distance="20dvh" style="min-height: 150lvh">
       <pt-layer pinned cols="body" align-x="0" align-y="0.4">
         <h1 class="pt-anim" data-t="title" style="--pt-parallax: 0.4">portamento</h1>
       </pt-layer>
       <pt-layer overlap col-start="xs:2 xl:6" col-end="12" align-x="1" align-y="0.7">
         <p class="card pt-anim" data-t="card" style="--pt-parallax: 1.4">Same scene, four ways.</p>
       </pt-layer>
-    </pt-scene>
+    </pt-frame>
 
     <pt-frame min-height="80lvh">
       <pt-layer cols="1..8" align-x="0.2" align-y="0.6" min-height="80lvh">
@@ -44,17 +44,17 @@
       </pt-anim>
     </pt-layer>
 
-    <pt-scene triggered fade-duration="1.2s" enter-at="25dvh" exit-at="25dvh" stack-below="900px" style="min-height: 120lvh">
+    <pt-frame triggered fade-duration="1.2s" enter-at="25dvh" exit-at="25dvh" stack-below="900px" style="min-height: 120lvh">
       <pt-layer pinned align-x="0.8" align-y="xs:.8 xl:.3">
         <span class="tag" data-t="timed">triggered fade</span>
       </pt-layer>
       <pt-layer overlap cols="7..12" align-y="0.2">
         <p class="card" data-t="ovl">Overlaps on desktop only.</p>
       </pt-layer>
-      <pt-layer scene-fade cols="1..6" align-x="0" style="min-height: 100lvh">
+      <pt-layer fade cols="1..6" align-x="0" style="min-height: 100lvh">
         <p class="card" data-t="flow">In flow.</p>
       </pt-layer>
-    </pt-scene>
+    </pt-frame>
     <pt-row row-gap="1.5rem">
       <pt-layer cols="7..12" align-y="0">
         <div class="figure" data-t="fig"></div>
