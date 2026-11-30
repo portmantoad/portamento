@@ -342,38 +342,129 @@
         color: var(--yellow);
       }
 
-      /* 12-column architectural diagram */
+      /* Interactive resizable 12-column architectural diagram */
       .grid-diagram {
         width: 100%;
         background: var(--paper);
         border: 2px solid var(--ink);
         box-shadow: 6px 6px 0 var(--ink);
-        padding: 1.25rem 1.25rem 1.4rem;
+        padding: 1.15rem 1.25rem 1.35rem;
       }
       .grid-diagram__head {
         display: flex;
         justify-content: space-between;
-        align-items: baseline;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.6rem;
         margin-bottom: 0.85rem;
         font-family: var(--mono);
         font-size: 0.72rem;
         color: var(--ink-soft);
       }
-      .grid-diagram__tracks {
+      .grid-diagram__controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      .grid-diagram__readout {
+        display: inline-block;
+        background: var(--ink);
+        color: var(--yellow);
+        padding: 0.22rem 0.55rem;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+      }
+      .grid-diagram__readout.is-phone {
+        background: var(--accent);
+        color: #fff;
+      }
+      .grid-diagram__preset {
+        appearance: none;
+        border: 1.5px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.68rem;
+        padding: 0.2rem 0.45rem;
+        cursor: pointer;
+        transition: background 0.12s, color 0.12s;
+      }
+      .grid-diagram__preset:hover,
+      .grid-diagram__preset.is-active {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .grid-diagram__arena {
+        position: relative;
+        width: 100%;
+        padding: 0.65rem 0 0.25rem;
+        background: repeating-linear-gradient(
+          -45deg,
+          rgb(47 91 110 / 0.05) 0 6px,
+          transparent 6px 12px
+        );
+        border: 1px dashed rgb(17 17 16 / 0.22);
+      }
+      .grid-diagram__viewport {
+        position: relative;
+        width: var(--sim-pct, 100%);
+        min-width: 240px;
+        margin: 0 auto;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        padding: 0.55rem 0.35rem 0.65rem;
+        box-shadow: 0 6px 18px rgb(17 17 16 / 0.1);
+      }
+      .grid-diagram__handle {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 68px;
+        background: var(--ink);
+        border: 2px solid var(--ink);
+        cursor: ew-resize;
+        touch-action: none;
         display: grid;
-        grid-template-columns: 1.5fr repeat(12, 1fr) 1.5fr;
-        gap: 4px;
+        place-items: center;
+        z-index: 5;
+        transition: background 0.12s, transform 0.12s;
+      }
+      .grid-diagram__handle::before {
+        content: "";
+        width: 4px;
+        height: 24px;
+        border-inline: 1.5px solid var(--paper);
+      }
+      .grid-diagram__handle--left {
+        left: -11px;
+      }
+      .grid-diagram__handle--right {
+        right: -11px;
+      }
+      .grid-diagram__handle:hover,
+      .grid-diagram__handle:focus-visible,
+      .grid-diagram__viewport.is-dragging .grid-diagram__handle {
+        background: var(--accent);
+        outline: none;
+      }
+      .grid-diagram__tracks,
+      .grid-diagram__spans {
+        display: grid;
+        grid-template-columns: var(--g-gutter, 1.9fr) repeat(12, minmax(0, 1fr)) var(--g-gutter, 1.9fr);
+        column-gap: 3px;
       }
       .grid-diagram__cell {
         font-family: var(--mono);
-        font-size: 0.68rem;
+        font-size: 0.65rem;
         text-align: center;
-        padding: 0.45rem 0.15rem;
+        padding: 0.4rem 0.1rem;
         background: rgb(47 91 110 / 0.08);
         border: 1px solid rgb(17 17 16 / 0.24);
         color: var(--ink);
+        overflow: hidden;
+        white-space: nowrap;
       }
       .grid-diagram__cell--gutter {
         background: rgb(216 27 118 / 0.09);
@@ -382,31 +473,79 @@
         color: var(--accent);
         font-weight: 500;
       }
+      .grid-diagram__viewport.is-no-gutter .grid-diagram__cell--gutter {
+        opacity: 0;
+        padding: 0;
+        border-width: 0;
+      }
       .grid-diagram__spans {
-        display: grid;
-        grid-template-columns: 1.5fr repeat(12, 1fr) 1.5fr;
-        gap: 6px 4px;
-        margin-top: 0.65rem;
+        row-gap: 6px;
+        margin-top: 0.55rem;
       }
       .grid-diagram__bar {
         font-family: var(--mono);
-        font-size: 0.7rem;
-        line-height: 1.2;
-        padding: 0.42rem 0.6rem;
+        font-size: 0.68rem;
+        line-height: 1.25;
+        padding: 0.38rem 0.5rem;
         background: var(--ink);
         color: var(--paper);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        min-width: 0;
       }
       .grid-diagram__bar--accent {
         background: var(--accent);
+        color: #fff;
+      }
+      .grid-diagram__bar--cyan {
+        background: var(--cyan);
+        color: #fff;
+      }
+      .grid-diagram__bar--coral {
+        background: #cf6d4d;
         color: #fff;
       }
       .grid-diagram__bar--soft {
         background: var(--cyan-soft);
         color: var(--ink);
         border: 1.5px solid var(--ink);
+      }
+      .grid-diagram__bar--yellow {
+        background: var(--yellow);
+        color: var(--ink);
+        border: 1.5px solid var(--ink);
+      }
+      .grid-diagram__coord-row {
+        position: relative;
+        height: 2rem;
+        margin-top: 0.45rem;
+        border-top: 1px dashed rgb(17 17 16 / 0.24);
+        display: flex;
+        align-items: center;
+      }
+      .grid-diagram__coord-pill {
+        position: absolute;
+        left: 72%;
+        transform: translateX(-50%);
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        padding: 0.24rem 0.55rem;
+        background: var(--yellow);
+        color: var(--ink);
+        border: 1.5px solid var(--ink);
+        box-shadow: 2px 2px 0 var(--ink);
+        white-space: nowrap;
+      }
+      .grid-diagram__hint {
+        margin: 0.65rem 0 0;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        color: var(--ink-soft);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
       }
 
       /* Scroll-scrubbed Desktop → Laptop → Phone column preview (sticky runway, 100% compositor) */
@@ -1232,35 +1371,80 @@
         </pt-layer>
       </pt-row>
 
-      <!-- Architectural 12-column grid diagram -->
+      <!-- Interactive resizable 12-column architectural diagram -->
       <pt-layer cols="body" style="margin-top: 2.75rem">
-        <div class="grid-diagram">
+        <div class="grid-diagram" id="grid-diagram">
           <div class="grid-diagram__head">
-            <span><strong>0</strong> = left gutter · <strong>1..12</strong> = body columns (<code>--pt-body-width</code>) · <strong>13</strong> = right gutter</span>
-            <span>shorthands: <code>body</code> (1..12) · <code>full</code> (0..13) · <code>left</code> / <code>right</code></span>
+            <span><strong>0</strong> = left gutter · <strong>1..12</strong> = body (<code>--pt-body-width</code>) · <strong>13</strong> = right gutter</span>
+            <div class="grid-diagram__controls">
+              <span class="grid-diagram__readout" id="gd-readout">1440px · desktop</span>
+              <button class="grid-diagram__preset is-active" type="button" data-sim-w="1440">1440</button>
+              <button class="grid-diagram__preset" type="button" data-sim-w="1088">1088</button>
+              <button class="grid-diagram__preset" type="button" data-sim-w="720">720</button>
+              <button class="grid-diagram__preset" type="button" data-sim-w="390">390</button>
+            </div>
           </div>
-          <div class="grid-diagram__tracks" aria-hidden="true">
-            <div class="grid-diagram__cell grid-diagram__cell--gutter">0 · left</div>
-            <div class="grid-diagram__cell">1</div>
-            <div class="grid-diagram__cell">2</div>
-            <div class="grid-diagram__cell">3</div>
-            <div class="grid-diagram__cell">4</div>
-            <div class="grid-diagram__cell">5</div>
-            <div class="grid-diagram__cell">6</div>
-            <div class="grid-diagram__cell">7</div>
-            <div class="grid-diagram__cell">8</div>
-            <div class="grid-diagram__cell">9</div>
-            <div class="grid-diagram__cell">10</div>
-            <div class="grid-diagram__cell">11</div>
-            <div class="grid-diagram__cell">12</div>
-            <div class="grid-diagram__cell grid-diagram__cell--gutter">13 · right</div>
+
+          <div class="grid-diagram__arena" id="gd-arena">
+            <div class="grid-diagram__viewport" id="gd-viewport">
+              <button class="grid-diagram__handle grid-diagram__handle--left" type="button" data-side="left" aria-label="Drag left edge to resize simulated viewport"></button>
+              <button class="grid-diagram__handle grid-diagram__handle--right" type="button" data-side="right" aria-label="Drag right edge to resize simulated viewport"></button>
+
+              <div class="grid-diagram__tracks" aria-hidden="true">
+                <div class="grid-diagram__cell grid-diagram__cell--gutter">0 · left</div>
+                <div class="grid-diagram__cell">1</div>
+                <div class="grid-diagram__cell">2</div>
+                <div class="grid-diagram__cell">3</div>
+                <div class="grid-diagram__cell">4</div>
+                <div class="grid-diagram__cell">5</div>
+                <div class="grid-diagram__cell">6</div>
+                <div class="grid-diagram__cell">7</div>
+                <div class="grid-diagram__cell">8</div>
+                <div class="grid-diagram__cell">9</div>
+                <div class="grid-diagram__cell">10</div>
+                <div class="grid-diagram__cell">11</div>
+                <div class="grid-diagram__cell">12</div>
+                <div class="grid-diagram__cell grid-diagram__cell--gutter">13 · right</div>
+              </div>
+
+              <div class="grid-diagram__spans" id="gd-spans">
+                <!-- 1. body (1..12) -->
+                <div class="grid-diagram__bar grid-diagram__bar--cyan" style="grid-column: 2 / 14">cols="body" (1..12, centered beyond --pt-body-width)</div>
+
+                <!-- 2. full (0..13) -->
+                <div class="grid-diagram__bar grid-diagram__bar--soft" style="grid-column: 1 / 15">cols="full" (0..13, edge to edge)</div>
+
+                <!-- 3. left & right edge bleeds -->
+                <div class="grid-diagram__bar grid-diagram__bar--accent" style="grid-column: 1 / 10">cols="left..8" (bleeds into left gutter)</div>
+                <div class="grid-diagram__bar" style="grid-column: 6 / 15">cols="5..right" (bleeds into right gutter)</div>
+
+                <!-- 4. stack-below="phone": 1..6 + 7..12 → stacks to 1..12 -->
+                <div class="grid-diagram__bar" id="gd-stack-a" style="grid-column: 2 / 8">cols="1..6" (stack-below="phone")</div>
+                <div class="grid-diagram__bar" id="gd-stack-b" style="grid-column: 8 / 14">cols="7..12" (stack-below="phone")</div>
+
+                <!-- 5. Breakpoint override: centered 3..10 on desktop, 1..12 on phone -->
+                <div class="grid-diagram__bar grid-diagram__bar--coral" id="gd-bp" style="grid-column: 4 / 12">cols="3..10 @phone:1..12"</div>
+
+                <!-- 6. Fluid column snap: xs:1..12 → xl:3..10 -->
+                <div class="grid-diagram__bar grid-diagram__bar--accent" id="gd-fluid" style="grid-column: 4 / 12">col-start="xs:1 xl:3" col-end="xs:12 xl:10" · now 3..10</div>
+
+                <!-- 7. Desktop 3-up → Phone 2+1 -->
+                <div class="grid-diagram__bar grid-diagram__bar--cyan" id="gd-tri-a" style="grid-column: 2 / 6">1..4 @phone:1..6</div>
+                <div class="grid-diagram__bar grid-diagram__bar--cyan" id="gd-tri-b" style="grid-column: 6 / 10">5..8 @phone:7..12</div>
+                <div class="grid-diagram__bar grid-diagram__bar--cyan" id="gd-tri-c" style="grid-column: 10 / 14">9..12 @phone:1..12</div>
+              </div>
+
+              <!-- 8. Free coordinate positioning (ignores columns) -->
+              <div class="grid-diagram__coord-row">
+                <div class="grid-diagram__coord-pill">x="0.72" align-x="0.5" (free coord)</div>
+              </div>
+            </div>
           </div>
-          <div class="grid-diagram__spans">
-            <div class="grid-diagram__bar" style="grid-column: 2 / 8">cols="1..6"</div>
-            <div class="grid-diagram__bar" style="grid-column: 8 / 14">cols="7..12"</div>
-            <div class="grid-diagram__bar grid-diagram__bar--accent" style="grid-column: 1 / 10">cols="left..8" (bleeds to left edge)</div>
-            <div class="grid-diagram__bar grid-diagram__bar--soft" style="grid-column: 1 / 15">cols="full" (0..13, edge to edge)</div>
-          </div>
+
+          <p class="grid-diagram__hint">
+            <span>← drag either side handle to test desktop, laptop &amp; phone layouts →</span>
+            <span>gutters collapse at <code>1088px</code> · <code>@phone</code> triggers at <code>720px</code></span>
+          </p>
         </div>
       </pt-layer>
 
@@ -1908,6 +2092,107 @@
 
       initFallback();
       keepPlaceOnResize();
+
+      // Interactive resizable 12-column grid diagram
+      {
+        const arena = document.getElementById("gd-arena");
+        const vp = document.getElementById("gd-viewport");
+        const readout = document.getElementById("gd-readout");
+        const stackA = document.getElementById("gd-stack-a");
+        const stackB = document.getElementById("gd-stack-b");
+        const bpBar = document.getElementById("gd-bp");
+        const fluidBar = document.getElementById("gd-fluid");
+        const triA = document.getElementById("gd-tri-a");
+        const triB = document.getElementById("gd-tri-b");
+        const triC = document.getElementById("gd-tri-c");
+        const presets = [...document.querySelectorAll(".grid-diagram__preset")];
+        const handles = [...document.querySelectorAll(".grid-diagram__handle")];
+
+        const MIN_W = 340;
+        const MAX_W = 1440;
+        const BODY_MAX = 1088;
+        const PHONE_BP = 720;
+        let simW = 1440;
+
+        function render(w) {
+          simW = Math.round(Math.max(MIN_W, Math.min(MAX_W, w)));
+          vp.style.setProperty("--sim-pct", `${((simW / MAX_W) * 100).toFixed(2)}%`);
+
+          if (simW > BODY_MAX) {
+            const gutterFr = ((simW - BODY_MAX) / 2) / (BODY_MAX / 12);
+            vp.style.setProperty("--g-gutter", `${gutterFr.toFixed(3)}fr`);
+            vp.classList.remove("is-no-gutter");
+          } else {
+            vp.style.setProperty("--g-gutter", "0px");
+            vp.classList.add("is-no-gutter");
+          }
+
+          const isPhone = simW < PHONE_BP;
+          const label =
+            simW >= 1200 ? "desktop" : simW >= BODY_MAX ? "laptop" : simW >= PHONE_BP ? "tablet" : "@phone";
+          readout.textContent = `${simW}px · ${label}`;
+          readout.classList.toggle("is-phone", isPhone);
+
+          // stack-below="phone"
+          stackA.style.gridColumn = isPhone ? "2 / 14" : "2 / 8";
+          stackB.style.gridColumn = isPhone ? "2 / 14" : "8 / 14";
+
+          // Breakpoint override: 3..10 @phone:1..12
+          bpBar.style.gridColumn = isPhone ? "2 / 14" : "4 / 12";
+
+          // Fluid column snap: xs(360):1..12 → xl(1440):3..10
+          const t = Math.max(0, Math.min(1, (simW - 360) / (1440 - 360)));
+          const cStart = Math.round(1 + 2 * t);
+          const cEnd = Math.round(12 - 2 * t);
+          fluidBar.style.gridColumn = `${cStart + 1} / ${cEnd + 2}`;
+          fluidBar.textContent = `col-start="xs:1 xl:3" col-end="xs:12 xl:10" · now ${cStart}..${cEnd}`;
+
+          // Desktop 3-up → Phone 2+1
+          triA.style.gridColumn = isPhone ? "2 / 8" : "2 / 6";
+          triB.style.gridColumn = isPhone ? "8 / 14" : "6 / 10";
+          triC.style.gridColumn = isPhone ? "2 / 14" : "10 / 14";
+
+          for (const btn of presets) {
+            btn.classList.toggle("is-active", Number(btn.dataset.simW) === simW);
+          }
+        }
+
+        for (const btn of presets) {
+          btn.addEventListener("click", () => render(Number(btn.dataset.simW)));
+        }
+
+        for (const handle of handles) {
+          const dir = handle.dataset.side === "right" ? 1 : -1;
+          handle.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            handle.setPointerCapture(e.pointerId);
+            vp.classList.add("is-dragging");
+            const startX = e.clientX;
+            const startW = simW;
+            const arenaW = arena.clientWidth || 1;
+            const onMove = (ev) => {
+              const dx = ev.clientX - startX;
+              const deltaSim = (2 * dx * dir * MAX_W) / arenaW;
+              render(startW + deltaSim);
+            };
+            const onUp = () => {
+              vp.classList.remove("is-dragging");
+              handle.removeEventListener("pointermove", onMove);
+              handle.removeEventListener("pointerup", onUp);
+              handle.removeEventListener("pointercancel", onUp);
+            };
+            handle.addEventListener("pointermove", onMove);
+            handle.addEventListener("pointerup", onUp);
+            handle.addEventListener("pointercancel", onUp);
+          });
+          handle.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft") { e.preventDefault(); render(simW - 40 * dir); }
+            if (e.key === "ArrowRight") { e.preventDefault(); render(simW + 40 * dir); }
+          });
+        }
+
+        render(1440);
+      }
 
       // 125 seeded-random bold risograph shapes in Section 02, all mix-blend-mode: multiply
       // and driven purely by Portamento CSS custom properties on animation-timeline: view().
