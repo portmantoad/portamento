@@ -1029,19 +1029,15 @@
         pointer-events: none;
         z-index: 0;
       }
-      .swarm-shape {
+      .swarm-scrap {
         position: absolute;
         display: block;
         width: var(--w);
-        height: var(--h);
-        background: var(--c);
-        border-radius: var(--r);
-        mix-blend-mode: multiply;
+        height: auto;
         opacity: var(--o);
-      }
-      .swarm-shape--ring {
-        background: none;
-        border: var(--b) solid var(--c);
+        pointer-events: none;
+        user-select: none;
+        filter: drop-shadow(0 3px 6px rgb(17 17 16 / 0.22));
       }
       .syntax-card {
         position: relative;
@@ -1374,7 +1370,7 @@
           </pt-anim>
         </pt-layer>
 
-        <img src="./img/hero/subtitle.webp" />
+        <img src="./img/hero/subtitle.webp" width="1920" height="1200" />
 
         <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips -->
         <h1 class="hero__ransom" aria-label="Portamento">
@@ -1423,38 +1419,146 @@
     <!-- Intro note right below the cover -->
     <div class="hero__intro">
       <pt-row stack-below="phone" row-gap="2rem">
-        <pt-layer cols="2..5" align-x="0" align-y="0.5">
-          <pt-text class="poem" size="xl" strokes="pen" color="#b83a16" reveal="none" style="text-wrap: balance; color:#fff;">
+
+        <pt-layer cols="2..6" align-x="0" align-y="0.5" rotate="-0.5deg" timeline="--pt-frame" range="exit-crossing" y-to="-20lvh">
+          <pt-surface class="hero__note" kind="paper:white" pad="lg" reveal="none">
+            <p style="font-family: var(--type);">
+              <strong style="font-family: var(--hand); font-size: 1.3em;">A css-first animation + layout library for web narratives:</strong> easy scroll-based animations that move elements as you slide down
+              the page without nausea-inducing scrolljacking, and a layout system that
+              fluidly slides from widescreen to laptop to phone without relying on breakpoints.
+            </p>
+          </pt-surface>
+        </pt-layer>
+
+        <pt-layer cols="8..12" align-x="0" align-y="0.5">
+          <pt-text size="xl" strokes="pen" color="#b83a16" reveal="none" style="text-wrap: balance; color:#fff;">
             In music, a <span style="color:#000">portamento</span> is a smooth slide from one note to the next.
           </pt-text>      
 
           <div style="position:relative">
-            <pt-anim timeline="--pt-frame" range="exit-crossing" y-to="25lvh" x-to="-0.8vw">
               <img src="./img/hero/staff.webp" width="686" height="233" alt="" />
-            </pt-anim>
-            <div style="position:absolute; width: 30%; left:36%; top:12%;">
-              <pt-anim timeline="--pt-frame" range="exit-crossing" y-to="-31lvh" scale-to="1.05">
-                <img src="./img/hero/slide.webp" width="214" height="180" alt="" />
-              </pt-anim>
-            </div>
+              <img src="./img/hero/slide.webp" width="214" height="180" alt="" style="position:absolute; width: 30%; left:36%; top:12%;" />
           </div>
         </pt-layer>
-        <pt-layer cols="6..11" align-x="0" align-y="0.5" rotate="-0.5deg" timeline="--pt-frame" range="exit-crossing" y-to="60lvh">
-          <pt-surface class="hero__note" kind="paper:white" pad="lg" reveal="none">
-            <p>
-              <strong>A animation + layout library for web narratives:</strong> easy scroll-based animations that move elements as you slide down
-              the page without nausea-inducing scrolljacking, and a layout system that
-              fluidly slides from widescreen to laptop to phone without relying on breakpoints.
-            </p>
-            <p class="mono-note">
-              These core functions are CSS-based and can (theoretically) be used with just CSS
-              classes. But for the sane we also include a suite of React, Svelte, and web components to make things read a
-              little easier, along with a few other handy tools.
-            </p>
-          </pt-surface>
-        </pt-layer>
+
       </pt-row>
     </div>
+    </pt-frame>
+
+       <!-- ===================================== ACT 1B: ANIMATIONS & PARALLAX -->
+    <pt-frame class="band pt-paper-cream anim-band" clip>
+      <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
+      <div class="anim-band__fg">
+      <pt-layer cols="1..9" align-x="0" rotate="-0.6deg">
+        <pt-surface class="surface-card" kind="paper:white" pad="xl" reveal="none">
+          <p class="kicker">animations &amp; parallax</p>
+          <h2 class="shout shout--md">
+            Smooth, responsive <span class="shout__accent">parallax</span><br />
+            that doesn’t feel <span class="shout__blue">mushy</span>
+          </h2>
+          <p class="lede" style="max-width: 60ch">
+            In Portamento, animations are set using basic CSS variables. You can set the
+            parallax speed, have images fade in and out, apply filter effects like
+            <code>blur</code> or <code>hue-rotate</code>, or transforms like <code>scale</code>
+            and <code>rotate</code>. It’s a modular system — just set the corresponding
+            <code>*-from</code> and/or <code>*-to</code> variable and it handles the rest. If
+            you want it to animate both in and out separately, set the optional
+            <code>*-hold</code> variable. You can set the easings and timings of the
+            animations, and even stack them with your own custom animations.
+          </p>
+          <p style="margin: 1rem 0 0; max-width: 60ch; font-size: 1rem; line-height: 1.6; color: var(--ink-soft)">
+            Other libraries insert a layer of JavaScript between your inputs and what shows up
+            on screen to smooth it out — a practice called scrolljacking. It gives websites a
+            queasy, seasick feeling. Portamento uses native CSS <code>scroll-timeline</code> /
+            <code>view()</code> animations that are GPU-accelerated and fast enough to work
+            without that smoothing, so the website remains snappy and responsive.
+          </p>
+        </pt-surface>
+      </pt-layer>
+
+      <pt-row wrap stack-below="phone" row-gap="1.25rem" style="margin-top: 2.25rem">
+        <pt-layer cols="1..4" rotate="-0.8deg">
+          <div class="syntax-card">
+            <p class="syntax-card__label">1 · Plain CSS variables</p>
+            <pre>&lt;div class="pt-anim"
+  style="--pt-parallax: 1.3;
+         --pt-rotate-from: -6deg;
+         --pt-rotate-to: 6deg"&gt;</pre>
+          </div>
+        </pt-layer>
+        <pt-layer cols="5..8" rotate="0.5deg">
+          <div class="syntax-card">
+            <p class="syntax-card__label">2 · HTML custom elements</p>
+            <pre>&lt;pt-anim parallax="1.3"
+  rotate-from="-6deg"
+  rotate-to="6deg"&gt;</pre>
+          </div>
+        </pt-layer>
+        <pt-layer cols="9..12" rotate="-0.5deg">
+          <div class="syntax-card">
+            <p class="syntax-card__label">3 · React / Svelte</p>
+            <pre>&lt;Anim parallax={1.3}
+  rotateFrom="-6deg"
+  rotateTo="6deg" /&gt;</pre>
+          </div>
+        </pt-layer>
+      </pt-row>
+
+      <div class="parallax-stage">
+        <pt-layer cols="body" align-x="0" style="margin-bottom: 1.75rem" rotate="-0.6deg">
+          <p class="cut-block cut-block--sm">
+            <span class="cut-strip"><strong>Scroll past these four cards</strong> — each is driven purely by its CSS variable on <code>view()</code>:</span>
+          </p>
+        </pt-layer>
+
+        <pt-row stack-below="phone" row-gap="2rem">
+          <pt-layer cols="1..3" align-y="0.5" rotate="-1.4deg">
+            <pt-anim parallax="0.9">
+              <div class="speed-card">
+                <p class="speed-card__rate">0.9×</p>
+                <span class="speed-card__var">--pt-parallax: 0.9</span>
+                <p>Lags slightly behind normal scroll, giving subtle background depth.</p>
+              </div>
+            </pt-anim>
+          </pt-layer>
+
+          <pt-layer cols="4..6" align-y="0.5" rotate="0.8deg">
+            <pt-anim parallax="1">
+              <div class="speed-card">
+                <p class="speed-card__rate">1.0×</p>
+                <span class="speed-card__var">--pt-parallax: 1</span>
+                <p>Baseline scroll speed — moves locked to the page flow.</p>
+              </div>
+            </pt-anim>
+          </pt-layer>
+
+          <pt-layer cols="7..9" align-y="0.5" rotate="-0.9deg">
+            <pt-anim parallax="1.1">
+              <div class="speed-card speed-card--accent">
+                <p class="speed-card__rate">1.1×</p>
+                <span class="speed-card__var">--pt-parallax: 1.1</span>
+                <p>Pulls gently ahead of the baseline as you scroll past.</p>
+              </div>
+            </pt-anim>
+          </pt-layer>
+
+          <pt-layer cols="10..12" align-y="0.5">
+            <pt-anim rotate-from="-10deg" rotate-to="10deg" scale-from="0.9" scale-to="1.06">
+              <div class="speed-card">
+                <p class="speed-card__rate">±10°</p>
+                <span class="speed-card__var">--pt-rotate / --pt-scale</span>
+                <p>Transform channels compose independently on the compositor.</p>
+              </div>
+            </pt-anim>
+          </pt-layer>
+        </pt-row>
+        <pt-layer cols="body" align-x="0" style="margin-top: 1.75rem" rotate="0.5deg">
+          <p class="cut-block cut-block--sm">
+            <span class="cut-strip">For slower-than-scroll speeds (<code>&lt; 1×</code>), pair <code>parallax</code> or <code>drift</code> with a <code>pinned</code> layer inside a <code>&lt;pt-frame&gt;</code> — like the hero backdrop and the flower scene right below.</span>
+          </p>
+        </pt-layer>
+      </div>
+      </div>
     </pt-frame>
 
     <!-- ===================================== ACT 1A: 12-COLUMN GRID & FLUID -->
@@ -1574,276 +1678,6 @@
         </div>
       </pt-layer>
 
-      <!-- Scroll-scrubbed Desktop → Laptop → Phone column preview (scrolls in, pins to center, morphs, scrolls out) -->
-      <pt-layer cols="body" style="margin-top: 2rem">
-        <div class="fluid-sim__runway">
-          <div class="fluid-sim__sticky">
-            <div class="fluid-sim">
-              <div class="fluid-sim__head">
-                <span><strong>Responsive column preview</strong> — scroll to morph screen size</span>
-                <div class="fluid-sim__pills" aria-hidden="true">
-                  <span class="fluid-sim__pill fluid-sim__pill--desktop">Desktop · 1440px</span>
-                  <span class="fluid-sim__pill fluid-sim__pill--laptop">Laptop · 1024px</span>
-                  <span class="fluid-sim__pill fluid-sim__pill--phone">Phone · 390px</span>
-                </div>
-              </div>
-
-              <div class="fluid-sim__wrap">
-                <div class="fluid-sim__bezel">
-                  <div class="fluid-sim__screen">
-                    <div class="fluid-sim__gutter fluid-sim__gutter--left" aria-hidden="true">0 · left</div>
-                    <div class="fluid-sim__gutter fluid-sim__gutter--right" aria-hidden="true">13 · right</div>
-
-                    <div class="fluid-sim__body">
-                      <div class="fluid-sim__cols" aria-hidden="true">
-                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                      </div>
-                      <div class="fluid-sim__track fluid-sim__track--bleed">
-                        <div class="fluid-sim__bar fluid-sim__bar--bleed"></div>
-                      </div>
-                      <div class="fluid-sim__track">
-                        <div class="fluid-sim__bar fluid-sim__bar--snap"></div>
-                      </div>
-                      <div class="fluid-sim__track">
-                        <div class="fluid-sim__bar fluid-sim__bar--step"></div>
-                      </div>
-                      <div class="fluid-sim__track">
-                        <div class="fluid-sim__bar fluid-sim__bar--smooth"></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="fluid-sim__notch" aria-hidden="true"></div>
-                  <div class="fluid-sim__home" aria-hidden="true"></div>
-                </div>
-
-                <div class="fluid-sim__stand-desktop" aria-hidden="true">
-                  <div class="fluid-sim__stand-neck"></div>
-                  <div class="fluid-sim__stand-foot"></div>
-                </div>
-                <div class="fluid-sim__stand-laptop" aria-hidden="true"></div>
-              </div>
-
-              <div class="fluid-sim__legend">
-                <span><i class="fluid-sim__swatch" style="background: var(--accent)"></i>bleed to edge: <code>cols="left..8"</code> (spans gutter 0 → col 8)</span>
-                <span><i class="fluid-sim__swatch" style="background: var(--ink)"></i>column snap: <code>col-start="xs:1 xl:3" col-end="xs:12 xl:10"</code> (snaps via <code>round()</code>)</span>
-                <span><i class="fluid-sim__swatch" style="background: var(--cyan)"></i>breakpoint step: <code>cols="1..12 @phone:7..12"</code> (jumps at <code>@phone</code>)</span>
-                <span><i class="fluid-sim__swatch" style="background: #cf6d4d"></i>smooth fluid value: <code>x-from</code> / <code>min-height</code> (continuous interpolation)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </pt-layer>
-
-      <pt-layer col-start="xs:1 xl:3" col-end="xs:12 xl:10" style="margin-top: 2rem">
-        <div class="specimen-bar">
-          <strong>Live fluid-stop layer:</strong>
-          <code>col-start="xs:1 xl:3" col-end="xs:12 xl:10"</code> — resize your actual
-          browser window and watch this bar slide smoothly via pure CSS
-          <code>calc(tan(atan2(...)))</code>.
-        </div>
-      </pt-layer>
-
-      <!-- Hang example: oversized artwork bleeding off the left edge, readable caption inside body -->
-      <pt-layer hang cols="left..9" align-x="1" style="margin-top: 2.75rem">
-        <pt-anim x-from="-6vw" x-to="2vw" range="cover">
-          <img
-            class="hang-photo"
-            src="./img/hang-crystal.jpg"
-            width="1600"
-            height="950"
-            alt="Retro low-poly crystal pattern bleeding off the left viewport edge"
-          />
-        </pt-anim>
-      </pt-layer>
-      <pt-layer cols="1..9" align-x="1" style="margin-top: 0.75rem">
-        <p class="mono-note" style="margin: 0; max-width: 58ch; text-align: right">
-          <code>&lt;pt-layer hang cols="left..9" align-x="1"&gt;</code> — great for oversized
-          photos or artwork: the image keeps its wide intrinsic size, anchors its right edge to
-          column 9, and bleeds cleanly off the left viewport edge without horizontal scrollbars.
-        </p>
-      </pt-layer>
-    </pt-frame>
-
-    <!-- ===================================== ACT 1B: ANIMATIONS & PARALLAX -->
-    <pt-frame class="band pt-paper-cream anim-band" clip>
-      <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
-      <div class="anim-band__fg">
-      <pt-layer cols="1..9" align-x="0" rotate="-0.6deg">
-        <pt-surface class="surface-card" kind="paper:white" pad="xl" reveal="none">
-          <p class="kicker">animations &amp; parallax</p>
-          <h2 class="shout shout--md">
-            Smooth, responsive <span class="shout__accent">parallax</span><br />
-            that doesn’t feel <span class="shout__blue">mushy</span>
-          </h2>
-          <p class="lede" style="max-width: 60ch">
-            In Portamento, animations are set using basic CSS variables. You can set the
-            parallax speed, have images fade in and out, apply filter effects like
-            <code>blur</code> or <code>hue-rotate</code>, or transforms like <code>scale</code>
-            and <code>rotate</code>. It’s a modular system — just set the corresponding
-            <code>*-from</code> and/or <code>*-to</code> variable and it handles the rest. If
-            you want it to animate both in and out separately, set the optional
-            <code>*-hold</code> variable. You can set the easings and timings of the
-            animations, and even stack them with your own custom animations.
-          </p>
-          <p style="margin: 1rem 0 0; max-width: 60ch; font-size: 1rem; line-height: 1.6; color: var(--ink-soft)">
-            Other libraries insert a layer of JavaScript between your inputs and what shows up
-            on screen to smooth it out — a practice called scrolljacking. It gives websites a
-            queasy, seasick feeling. Portamento uses native CSS <code>scroll-timeline</code> /
-            <code>view()</code> animations that are GPU-accelerated and fast enough to work
-            without that smoothing, so the website remains snappy and responsive.
-          </p>
-        </pt-surface>
-      </pt-layer>
-
-      <pt-row wrap stack-below="phone" row-gap="1.25rem" style="margin-top: 2.25rem">
-        <pt-layer cols="1..4" rotate="-0.8deg">
-          <div class="syntax-card">
-            <p class="syntax-card__label">1 · Plain CSS variables</p>
-            <pre>&lt;div class="pt-anim"
-  style="--pt-parallax: 1.3;
-         --pt-rotate-from: -6deg;
-         --pt-rotate-to: 6deg"&gt;</pre>
-          </div>
-        </pt-layer>
-        <pt-layer cols="5..8" rotate="0.5deg">
-          <div class="syntax-card">
-            <p class="syntax-card__label">2 · HTML custom elements</p>
-            <pre>&lt;pt-anim parallax="1.3"
-  rotate-from="-6deg"
-  rotate-to="6deg"&gt;</pre>
-          </div>
-        </pt-layer>
-        <pt-layer cols="9..12" rotate="-0.5deg">
-          <div class="syntax-card">
-            <p class="syntax-card__label">3 · React / Svelte</p>
-            <pre>&lt;Anim parallax={1.3}
-  rotateFrom="-6deg"
-  rotateTo="6deg" /&gt;</pre>
-          </div>
-        </pt-layer>
-      </pt-row>
-
-      <div class="parallax-stage">
-        <pt-layer cols="body" align-x="0" style="margin-bottom: 1.75rem" rotate="-0.6deg">
-          <p class="cut-block cut-block--sm">
-            <span class="cut-strip"><strong>Scroll past these four cards</strong> — each is driven purely by its CSS variable on <code>view()</code>:</span>
-          </p>
-        </pt-layer>
-
-        <pt-row stack-below="phone" row-gap="2rem">
-          <pt-layer cols="1..3" align-y="0.5" rotate="-1.4deg">
-            <pt-anim parallax="0.9">
-              <div class="speed-card">
-                <p class="speed-card__rate">0.9×</p>
-                <span class="speed-card__var">--pt-parallax: 0.9</span>
-                <p>Lags slightly behind normal scroll, giving subtle background depth.</p>
-              </div>
-            </pt-anim>
-          </pt-layer>
-
-          <pt-layer cols="4..6" align-y="0.5" rotate="0.8deg">
-            <pt-anim parallax="1">
-              <div class="speed-card">
-                <p class="speed-card__rate">1.0×</p>
-                <span class="speed-card__var">--pt-parallax: 1</span>
-                <p>Baseline scroll speed — moves locked to the page flow.</p>
-              </div>
-            </pt-anim>
-          </pt-layer>
-
-          <pt-layer cols="7..9" align-y="0.5" rotate="-0.9deg">
-            <pt-anim parallax="1.1">
-              <div class="speed-card speed-card--accent">
-                <p class="speed-card__rate">1.1×</p>
-                <span class="speed-card__var">--pt-parallax: 1.1</span>
-                <p>Pulls gently ahead of the baseline as you scroll past.</p>
-              </div>
-            </pt-anim>
-          </pt-layer>
-
-          <pt-layer cols="10..12" align-y="0.5">
-            <pt-anim rotate-from="-10deg" rotate-to="10deg" scale-from="0.9" scale-to="1.06">
-              <div class="speed-card">
-                <p class="speed-card__rate">±10°</p>
-                <span class="speed-card__var">--pt-rotate / --pt-scale</span>
-                <p>Transform channels compose independently on the compositor.</p>
-              </div>
-            </pt-anim>
-          </pt-layer>
-        </pt-row>
-        <pt-layer cols="body" align-x="0" style="margin-top: 1.75rem" rotate="0.5deg">
-          <p class="cut-block cut-block--sm">
-            <span class="cut-strip">For slower-than-scroll speeds (<code>&lt; 1×</code>), pair <code>parallax</code> or <code>drift</code> with a <code>pinned</code> layer inside a <code>&lt;pt-frame&gt;</code> — like the hero backdrop and the flower scene right below.</span>
-          </p>
-        </pt-layer>
-      </div>
-      </div>
-    </pt-frame>
-
-    <!-- ===================================== ACT 1B: SCENES, PINNING, MOTION -->
-    <pt-frame class="band dark darkroom pt-paper-black" clip triggered fade-duration="0.9s" enter-at="25dvh" exit-at="25dvh">
-      <pt-layer pinned style="z-index: 0">
-        <pt-anim drift="1.15">
-          <img
-            class="darkroom__bg"
-            src="./img/bloom-bg.jpg"
-            width="1920"
-            height="1080"
-            alt="Cyan and crimson risograph flowers"
-          />
-        </pt-anim>
-      </pt-layer>
-
-      <pt-frame style="position: relative; z-index: 1">
-        <pt-layer cols="1..6" align-x="0" min-height="80lvh" align-y="0.45" rotate="-1.1deg">
-          <div class="darkroom__card">
-            <p class="kicker">scenes, pinning &amp; triggers</p>
-            <h3><span>Pinned layers inherit the scene’s timeline</span></h3>
-            <p class="cut-block">
-              <span class="cut-strip">This whole spread is a <code>&lt;pt-frame clip triggered enter-at="25dvh" exit-at="25dvh"&gt;</code>. The flower print behind us is pinned with <code>drift="1.15"</code>, gently floating across the scene’s lifespan, clipped cleanly to the band, and fading smoothly at the trigger lines. Hit <strong>markers</strong> in the top bar to see them live.</span>
-            </p>
-          </div>
-        </pt-layer>
-
-        <pt-layer cols="6..12" align-x="1" min-height="80lvh" align-y="0.5" rotate="0.9deg">
-          <pt-anim
-            class="darkroom__card"
-            x-from="16vw"
-            x-hold="0px"
-            x-to="-16vw"
-            opacity-from="0"
-            opacity-hold="1"
-            opacity-to="0"
-            enter-range="entry 0% cover 40%"
-            exit-range="cover 65% exit 100%"
-            enter-ease="ease-out"
-            exit-ease="ease-in"
-          >
-            <p class="kicker">enter · hold · exit</p>
-            <h3><span>Three-stage scroll keyframes</span></h3>
-            <p class="cut-block">
-              <span class="cut-strip">Adding <code>x-hold</code> and <code>opacity-hold</code> turns any channel into an enter → hold → exit sequence with independent <code>enter-range</code>, <code>exit-range</code>, and easings — still 100% compositor/CSS driven.</span>
-            </p>
-          </pt-anim>
-        </pt-layer>
-
-        <pt-layer cols="1..6" align-x="0" min-height="70lvh" align-y="0.4" rotate="-0.7deg">
-          <pt-anim
-            class="darkroom__card"
-            filter-from="blur(12px)"
-            filter-to="blur(0px)"
-            opacity-from="0.15"
-            opacity-to="1"
-            range="entry 0% cover 45%"
-          >
-            <p class="kicker">multiplicative opacity &amp; filters</p>
-            <h3><span>Channels compose without fighting</span></h3>
-            <p class="cut-block">
-              <span class="cut-strip">Transform, parallax, filter, and opacity run as independent channels activated via <code>data-pt-channels</code>. Opacity animates <code>filter: opacity()</code> so it multiplies cleanly with your element’s own opacity.</span>
-            </p>
-          </pt-anim>
-        </pt-layer>
-      </pt-frame>
     </pt-frame>
 
     <!-- ===================================== ACT 1C: BONUS GOODIES — STROKES & SURFACES -->
@@ -2308,11 +2142,11 @@
         render(1440);
       }
 
-      // 125 seeded-random bold risograph shapes in Section 02, all mix-blend-mode: multiply
-      // and driven purely by Portamento CSS custom properties on animation-timeline: view().
+      // 64 seeded-random ragged torn-edge photo scraps in Section 02,
+      // driven purely by Portamento CSS custom properties on animation-timeline: view().
       {
         const swarm = document.getElementById("swarm-bg");
-        const inks = ["#d81b76", "#2f5b6e", "#d6cd6e", "#6db26a", "#cf6d4d", "#1c1a18"];
+        const SCRAP_COUNT = 24;
         const eases = ["linear", "ease-in-out", "ease-out"];
         let seed = 4219;
         const rand = () => {
@@ -2320,76 +2154,69 @@
           return seed / 4294967296;
         };
         const frag = document.createDocumentFragment();
-        for (let i = 0; i < 125; i++) {
-          const el = document.createElement("span");
-          const kind = rand();
-          const size = Math.round(28 + rand() * 88);
-          const isPill = kind > 0.65;
-          const isSquare = kind > 0.35 && kind <= 0.65;
-          const isRing = kind > 0.18 && kind <= 0.35;
-          const isCircle = kind <= 0.18 || isRing;
-          const w = isPill ? Math.round(size * (1.8 + rand() * 1.6)) : size;
-          const h = isPill ? Math.max(6, Math.round(size * 0.34)) : isSquare ? Math.round(size * (0.65 + rand() * 0.5)) : size;
-          const color = inks[Math.floor(rand() * inks.length)];
-          const opacity = (0.18 + rand() * 0.24).toFixed(2);
+        for (let i = 0; i < 64; i++) {
+          const el = document.createElement("img");
+          const idx = String(i % SCRAP_COUNT).padStart(2, "0");
+          el.src = `./img/scraps/scrap-${idx}.webp`;
+          el.alt = "";
+          el.loading = "lazy";
+          el.decoding = "async";
 
+          const w = Math.round(115 + rand() * 145);
+          const opacity = (0.55 + rand() * 0.35).toFixed(2);
           const channels = ["transform", "parallax"];
           const vars = [
-            `left:${(rand() * 100).toFixed(2)}%`,
-            `top:${(rand() * 100).toFixed(2)}%`,
+            `left:${(rand() * 94 - 4).toFixed(2)}%`,
+            `top:${(rand() * 96).toFixed(2)}%`,
             `--w:${w}px`,
-            `--h:${h}px`,
-            `--r:${isCircle ? "50%" : isPill ? "999px" : "3px"}`,
-            `--c:${color}`,
             `--o:${opacity}`,
-            `--b:${Math.max(2, Math.round(size / 8))}px`,
-            `--pt-parallax:${(0.86 + rand() * 0.56).toFixed(2)}`,
+            `--pt-parallax:${(0.84 + rand() * 0.56).toFixed(2)}`,
             `--pt-ease:${eases[Math.floor(rand() * eases.length)]}`,
           ];
 
-          // Horizontal drift + scale + selective rotation (never on circles) + occasional skew
-          const xFrom = Math.round((rand() - 0.5) * 32);
-          const xTo = Math.round((rand() - 0.5) * 32);
-          const sFrom = (0.35 + rand() * 1.15).toFixed(2);
-          const sTo = (0.35 + rand() * 1.25).toFixed(2);
+          // Horizontal drift + scale + selective tumble/tilt + occasional skew
+          const xFrom = Math.round((rand() - 0.5) * 28);
+          const xTo = Math.round((rand() - 0.5) * 28);
+          const sFrom = (0.65 + rand() * 0.55).toFixed(2);
+          const sTo = (0.7 + rand() * 0.6).toFixed(2);
           vars.push(
             `--pt-x-from:${xFrom}vw`, `--pt-x-to:${xTo}vw`,
             `--pt-scale-from:${sFrom}`, `--pt-scale-to:${sTo}`,
           );
-          if (!isCircle) {
-            const spinRoll = rand();
-            const rFrom = Math.round((rand() - 0.5) * 180);
-            if (spinRoll < 0.35) {
-              // Fast multi-turn spinners
-              const spinDir = rand() < 0.5 ? -1 : 1;
-              const rTo = Math.round(rFrom + spinDir * (360 + rand() * 900));
-              vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
-            } else if (spinRoll < 0.7) {
-              // Gentle tilt
-              const rTo = Math.round(rFrom + (rand() - 0.5) * 140);
-              vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
-            } else {
-              // Static angle (no rotation animation)
-              vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rFrom}deg`);
-            }
+
+          const spinRoll = rand();
+          const rFrom = Math.round((rand() - 0.5) * 60);
+          if (spinRoll < 0.22) {
+            // Tumbling photo scrap
+            const spinDir = rand() < 0.5 ? -1 : 1;
+            const rTo = Math.round(rFrom + spinDir * (180 + rand() * 360));
+            vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
+          } else if (spinRoll < 0.75) {
+            // Gentle collage tilt
+            const rTo = Math.round(rFrom + (rand() - 0.5) * 70);
+            vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
+          } else {
+            // Fixed angle
+            vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rFrom}deg`);
           }
-          if (rand() < 0.28) {
-            const sk = Math.round((rand() - 0.5) * 28);
+
+          if (rand() < 0.18) {
+            const sk = Math.round((rand() - 0.5) * 16);
             vars.push(`--pt-skew-from:${sk}deg`, `--pt-skew-to:${-sk}deg`);
           }
 
-          // ~35% animate filter (blur focus pulls or hue shifts)
-          if (rand() < 0.35) {
+          // ~30% animate filter (blur focus pulls or subtle hue shifts)
+          if (rand() < 0.3) {
             channels.push("filter");
-            if (rand() < 0.72) {
-              const blur = (3 + rand() * 6).toFixed(1);
+            if (rand() < 0.78) {
+              const blur = (3 + rand() * 5).toFixed(1);
               const inFocus = rand() < 0.5;
               vars.push(
                 `--pt-filter-from:blur(${inFocus ? blur : 0}px)`,
                 `--pt-filter-to:blur(${inFocus ? 0 : blur}px)`,
               );
             } else {
-              const hue = Math.round(25 + rand() * 55);
+              const hue = Math.round(20 + rand() * 45);
               vars.push(
                 `--pt-filter-from:hue-rotate(${-hue}deg)`,
                 `--pt-filter-to:hue-rotate(${hue}deg)`,
@@ -2397,17 +2224,17 @@
             }
           }
 
-          // ~30% animate multiplicative opacity
-          if (rand() < 0.3) {
+          // ~28% animate multiplicative opacity
+          if (rand() < 0.28) {
             channels.push("opacity");
             const fadeIn = rand() < 0.5;
             vars.push(
-              `--pt-opacity-from:${fadeIn ? 0.15 : 1}`,
-              `--pt-opacity-to:${fadeIn ? 1 : 0.15}`,
+              `--pt-opacity-from:${fadeIn ? 0.2 : 1}`,
+              `--pt-opacity-to:${fadeIn ? 1 : 0.2}`,
             );
           }
 
-          el.className = isRing ? "swarm-shape swarm-shape--ring pt-anim" : "swarm-shape pt-anim";
+          el.className = "swarm-scrap pt-anim";
           el.setAttribute("data-pt-channels", channels.join(" "));
           el.style.cssText = vars.join(";");
           frag.append(el);
