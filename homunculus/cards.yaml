@@ -1,0 +1,52 @@
+app: Portamento 0.2.0, a CSS-first declarative scrollytelling library
+context: You are organizing the components, props, and helper functions of Portamento 0.2.0 (layout grid, scroll-driven animations, scenes/triggers, tactile text strokes & paper surfaces, filmstrips, and JS helpers) so authors can find and understand them intuitively.
+sets:
+  - id: api-020
+    title: Portamento 0.2.0 elements, renamed props, and functions
+    note: Post-0.2.0 rename check (Scene, sceneFade, cols, From/Hold/To, clip, pt-text/pt-surface split, filmstrip scrub/columns, initFallback)
+    cards:
+      - { id: pt-scene, label: "<pt-scene> (scene with fade & trigger lifecycle)" }
+      - { id: pt-frame, label: "<pt-frame> (layout & parallax frame, no fade)" }
+      - { id: pt-row, label: "<pt-row> (single-row 12-column grid)" }
+      - { id: pt-grid, label: "<pt-grid> (wrapping multi-row 12-column grid)" }
+      - { id: pt-layer, label: "<pt-layer> (content layer placed on columns)" }
+      - { id: cols, label: "cols (column span shorthand: 1..6, body, full, left..8)" }
+      - { id: hang, label: "hang (let oversized content bleed past column edge)" }
+      - { id: overlap, label: "overlap (stack layer over siblings without taking height)" }
+      - { id: pinned, label: "pinned (pin layer to viewport while scene is in view)" }
+      - { id: clip, label: "clip (clip pinned & overlapping layers to scene/frame bounds)" }
+      - { id: stack-below, label: "stackBelow (width where rows or overlap layers stack)" }
+      - { id: full-width-below, label: "fullWidthBelow (width where layers expand to full bleed)" }
+      - { id: pt-anim, label: "<pt-anim> (scroll-driven animation wrapper)" }
+      - { id: from-to, label: "xFrom / xTo (start & end values across scroll range)" }
+      - { id: hold, label: "xHold / opacityHold (middle hold value for enter-hold-exit)" }
+      - { id: enter-exit-range, label: "enterRange / exitRange (separate scroll ranges for enter & exit)" }
+      - { id: parallax, label: "parallax (scroll speed multiplier: 1 normal, >1 fast, <1 slow)" }
+      - { id: drift, label: "drift (bounded gentle vertical drift for pinned layers)" }
+      - { id: scene-fade, label: "sceneFade (fade element in/out with its enclosing scene)" }
+      - { id: triggered, label: "triggered (switch scene visibility at trigger lines with timed fade)" }
+      - { id: enter-exit-at, label: "enterAt / exitAt (viewport trigger lines for scene enter/exit)" }
+      - { id: fade-distance, label: "fadeDistance (scroll distance of a scrubbed scene fade)" }
+      - { id: fade-duration, label: "fadeDuration (timed duration of a triggered scene fade)" }
+      - { id: progress, label: "progress (expose --pt-progress 0..1 inside scene or frame)" }
+      - { id: pt-text, label: "<pt-text strokes> (per-line hand-drawn strokes & type scale)" }
+      - { id: pt-surface, label: "<pt-surface> (torn/cut paper or layered tape block surface)" }
+      - { id: ink, label: "ink (printed letterpress ink filter on text)" }
+      - { id: pt-filmstrip, label: "<pt-filmstrip> (vertical strip or 2D columns sprite animation)" }
+      - { id: scrub, label: "scrub (drive filmstrip frames with scroll instead of clock)" }
+      - { id: shuffle, label: "shuffle (non-repeating frame order for filmstrips)" }
+      - { id: init-fallback, label: "initFallback() (JS fallbacks for older browsers)" }
+      - { id: keep-place, label: "keepPlaceOnResize() (keep scroll position on window resize)" }
+      - { id: define-widths, label: "defineWidths() (register named responsive widths like phone: 700)" }
+      - { id: show-markers, label: "showMarkers() (visual debug overlay for trigger lines)" }
+    current:
+      - group: Layout & grid
+        cards: [pt-frame, pt-row, pt-grid, pt-layer, cols, hang, overlap, clip, stack-below, full-width-below, define-widths]
+      - group: Scenes & pinning
+        cards: [pt-scene, pinned, drift, scene-fade, triggered, enter-exit-at, fade-distance, fade-duration]
+      - group: Scroll animations
+        cards: [pt-anim, from-to, hold, enter-exit-range, parallax, progress]
+      - group: Tactile text, surfaces & filmstrips
+        cards: [pt-text, pt-surface, ink, pt-filmstrip, scrub, shuffle]
+      - group: Runtime helpers
+        cards: [init-fallback, keep-place, show-markers]

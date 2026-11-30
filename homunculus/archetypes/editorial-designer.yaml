@@ -1,0 +1,15 @@
+id: editorial-designer
+report:
+  name: Editorial zine designer
+  bio: Designs interactive essays, memoirs, and zines with HTML/CSS and minimal JS.
+  basis: written from Portamento README and demo sites
+context: Builds visual long-form essays and scrapbooks in HTML and CSS. Comfortable with grids, blend modes, and typography, but wants scroll motion and responsive layouts without writing JavaScript.
+domainKnowledge: 1
+knowledge:
+  familiar: [grid, columns, margin, gutter, bleed, parallax, fade, opacity, blur, rotate, scale, paper, tape, marker, watercolor, filmstrip, sticky, pinned]
+  unfamiliar: [animation-timeline, view-timeline, scroll-timeline, custom properties, Eulerian, IntersectionObserver, tan(atan2), container style queries]
+  habits:
+    - text: Groups tools by what they visually do on the page rather than by implementation file.
+timePressure: 1
+goals: []
+source: manual

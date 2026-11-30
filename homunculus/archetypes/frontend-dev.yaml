@@ -1,0 +1,15 @@
+id: frontend-dev
+report:
+  name: Frontend developer
+  bio: Builds marketing and storytelling pages in React or Svelte.
+  basis: written from Portamento README and framework wrappers
+context: Integrates Portamento into a React or Svelte app to build responsive scrollytelling sections. Scans prop tables and API docs to understand which component owns which prop.
+domainKnowledge: 2
+knowledge:
+  familiar: [React, Svelte, CSS variables, grid, responsive, breakpoints, parallax, scroll-driven animations, keyframes, easing, fallback, resize, debug markers]
+  unfamiliar: [patina, Eulerian circuit, nine-slice strokes]
+  habits:
+    - text: Expects props to live on the component whose lifecycle or layout they control.
+timePressure: 2
+goals: []
+source: manual

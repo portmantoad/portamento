@@ -1,0 +1,15 @@
+id: coding-agent
+report:
+  name: Coding agent
+  bio: An AI agent reading Portamento docs to author a page from a brief.
+  basis: written for agent-usability assessment of Portamento 0.2.0 API
+context: Reads the Portamento API reference and generates HTML custom elements or React/Svelte components. Relies heavily on unambiguous naming and clear separation between layout, scroll animation, and visual effects.
+domainKnowledge: 2
+knowledge:
+  familiar: [custom elements, CSS custom properties, layout grid, scroll timelines, parallax, keyframes, sprite sheets, fallbacks, TypeScript props]
+  unfamiliar: []
+  habits:
+    - text: Looks for consistent naming patterns and flags overlapping or ambiguous prop names.
+timePressure: 1
+goals: []
+source: manual

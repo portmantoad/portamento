@@ -1,0 +1,2324 @@
+[
+  {
+    "set": "api-020",
+    "archetype": "coding-agent",
+    "seed": 0,
+    "kind": "open",
+    "key": "e87e63818e91aed8",
+    "groups": [
+      {
+        "name": "Layout elements",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "pt-frame"
+        ]
+      },
+      {
+        "name": "Layout props & responsive widths",
+        "cards": [
+          "cols",
+          "overlap",
+          "hang",
+          "clip",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & triggers",
+        "cards": [
+          "pt-scene",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "scene-fade",
+          "fade-distance",
+          "pinned",
+          "progress"
+        ]
+      },
+      {
+        "name": "Scroll-driven animation",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range",
+          "parallax",
+          "drift"
+        ]
+      },
+      {
+        "name": "Visual effects: text & surfaces",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "Filmstrips (sprite animation)",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "JS helpers",
+        "cards": [
+          "define-widths",
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "pt-frame",
+      "pt-scene",
+      "pt-anim",
+      "pt-text",
+      "pt-surface",
+      "pt-filmstrip"
+    ],
+    "missing": [
+      "easing / timing-function prop for pt-anim",
+      "reduced-motion opt-out prop",
+      "filmstrip frame count / fps prop",
+      "rowGap / column gap prop for grid"
+    ],
+    "unplaced": [],
+    "thought": "I sorted the way I'd lay out an API reference I'm writing typed components from. First the layout elements and their props, then scenes and triggers, then scroll animation props, then the paper and text effects and filmstrips, and last the JS helpers. That keeps layout, animation and visual effects apart."
+  },
+  {
+    "set": "api-020",
+    "archetype": "coding-agent",
+    "seed": 0,
+    "kind": "closed",
+    "key": "08faba49cb32b0ea",
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "overlap",
+          "pt-row",
+          "stack-below",
+          "cols",
+          "full-width-below",
+          "hang",
+          "pt-layer",
+          "pt-grid"
+        ]
+      },
+      {
+        "name": "Scenes & pinning",
+        "cards": [
+          "scene-fade",
+          "enter-exit-at",
+          "triggered",
+          "pinned",
+          "clip",
+          "drift",
+          "fade-distance",
+          "fade-duration",
+          "pt-scene"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "pt-anim",
+          "hold",
+          "pt-frame",
+          "enter-exit-range",
+          "progress",
+          "from-to",
+          "parallax"
+        ]
+      },
+      {
+        "name": "Tactile text, surfaces & filmstrips",
+        "cards": [
+          "pt-text",
+          "scrub",
+          "pt-filmstrip",
+          "shuffle",
+          "pt-surface",
+          "ink"
+        ]
+      },
+      {
+        "name": "Runtime helpers",
+        "cards": [
+          "define-widths",
+          "keep-place",
+          "init-fallback",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [],
+    "unplaced": [],
+    "thought": "I sorted each card by what it does: column and layer placement went to layout, scene lifecycle, triggers and pinning to scenes, scroll-scrubbed values and parallax to animations, visual effects and sprites to tactile, and the JS functions to runtime helpers."
+  },
+  {
+    "set": "api-020",
+    "archetype": "editorial-designer",
+    "seed": 0,
+    "kind": "open",
+    "key": "82214856a657e182",
+    "groups": [
+      {
+        "name": "Grid & columns",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap"
+        ]
+      },
+      {
+        "name": "Responsive breakpoints",
+        "cards": [
+          "define-widths",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & frames",
+        "cards": [
+          "pt-scene",
+          "pt-frame",
+          "pinned",
+          "clip",
+          "drift"
+        ]
+      },
+      {
+        "name": "Scene triggers & fades",
+        "cards": [
+          "triggered",
+          "enter-exit-at",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade"
+        ]
+      },
+      {
+        "name": "Scroll animation",
+        "cards": [
+          "pt-anim",
+          "parallax",
+          "from-to",
+          "hold",
+          "enter-exit-range",
+          "progress"
+        ]
+      },
+      {
+        "name": "Paper, tape & marker",
+        "cards": [
+          "pt-surface",
+          "pt-text",
+          "ink"
+        ]
+      },
+      {
+        "name": "Filmstrips",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "Setup & debugging",
+        "cards": [
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-layer",
+      "cols",
+      "pt-scene",
+      "pinned",
+      "parallax",
+      "pt-anim",
+      "pt-surface",
+      "pt-filmstrip"
+    ],
+    "unneeded": [
+      "keep-place"
+    ],
+    "missing": [
+      "rotate / scale from-to values",
+      "blur from-to values",
+      "blend mode on a layer",
+      "gutter and margin size"
+    ],
+    "unplaced": [],
+    "thought": "I grouped things the way I'd build a page: first the grid and columns, then putting layers on it, then scenes and when they show up, then scroll motion like parallax and fades, then the paper and marker look, filmstrips, and last the small JS setup helpers I'd paste in once."
+  },
+  {
+    "set": "api-020",
+    "archetype": "editorial-designer",
+    "seed": 0,
+    "kind": "closed",
+    "key": "eecb10be5c8375e5",
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "pt-frame",
+          "pt-layer",
+          "hang",
+          "pt-row",
+          "cols",
+          "stack-below",
+          "pt-grid",
+          "full-width-below",
+          "overlap"
+        ]
+      },
+      {
+        "name": "Scenes & pinning",
+        "cards": [
+          "fade-duration",
+          "scene-fade",
+          "fade-distance",
+          "triggered",
+          "enter-exit-at",
+          "pt-scene",
+          "drift",
+          "clip",
+          "pinned"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "hold",
+          "pt-anim",
+          "parallax",
+          "enter-exit-range",
+          "progress",
+          "from-to"
+        ]
+      },
+      {
+        "name": "Tactile text, surfaces & filmstrips",
+        "cards": [
+          "shuffle",
+          "ink",
+          "pt-filmstrip",
+          "pt-text",
+          "pt-surface",
+          "scrub"
+        ]
+      },
+      {
+        "name": "Runtime helpers",
+        "cards": [
+          "keep-place",
+          "init-fallback",
+          "define-widths",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [],
+    "unplaced": [],
+    "thought": "I sorted by what I'd be trying to do. Grid and column things went under layout. Anything about scenes, pinning or trigger lines went under scenes. Parallax and from/to values went under scroll animations. Paper, strokes and filmstrips went in the tactile section, and the function calls went under runtime helpers."
+  },
+  {
+    "set": "api-020",
+    "archetype": "frontend-dev",
+    "seed": 0,
+    "kind": "open",
+    "key": "89e15455ae8e736e",
+    "groups": [
+      {
+        "name": "Layout grid",
+        "cards": [
+          "pt-row",
+          "pt-grid",
+          "pt-layer",
+          "pt-frame",
+          "cols",
+          "hang",
+          "overlap",
+          "pinned",
+          "clip",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & triggers",
+        "cards": [
+          "pt-scene",
+          "triggered",
+          "enter-exit-at",
+          "fade-distance",
+          "fade-duration",
+          "scene-fade",
+          "progress"
+        ]
+      },
+      {
+        "name": "Scroll-driven animation",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range",
+          "parallax",
+          "drift"
+        ]
+      },
+      {
+        "name": "Tactile text & paper",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "Filmstrips",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "JS helpers",
+        "cards": [
+          "define-widths",
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-row",
+      "pt-grid",
+      "pt-layer",
+      "pt-scene",
+      "pt-anim",
+      "cols",
+      "pinned",
+      "parallax",
+      "define-widths"
+    ],
+    "missing": [
+      "easing prop for pt-anim",
+      "yFrom / yTo or scale/rotate animation props",
+      "reduced-motion opt-out prop",
+      "filmstrip fps / frame count prop",
+      "hideMarkers() or destroy/cleanup helper"
+    ],
+    "unplaced": [],
+    "thought": "I sorted the way I read API docs: first the layout components and the props they own, then scenes and how they trigger, then the animation props, then the tactile and filmstrip components, and last the JS helpers I call in onMount or useEffect."
+  },
+  {
+    "set": "api-020",
+    "archetype": "frontend-dev",
+    "seed": 0,
+    "kind": "closed",
+    "key": "a2e61e5109e43c8c",
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "full-width-below",
+          "pt-row",
+          "cols",
+          "hang",
+          "pt-layer",
+          "pt-frame",
+          "overlap",
+          "stack-below",
+          "pt-grid"
+        ]
+      },
+      {
+        "name": "Scenes & pinning",
+        "cards": [
+          "drift",
+          "pt-scene",
+          "pinned",
+          "scene-fade",
+          "fade-distance",
+          "fade-duration",
+          "clip",
+          "triggered",
+          "enter-exit-at"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "from-to",
+          "enter-exit-range",
+          "hold",
+          "progress",
+          "pt-anim",
+          "parallax"
+        ]
+      },
+      {
+        "name": "Tactile text, surfaces & filmstrips",
+        "cards": [
+          "ink",
+          "pt-text",
+          "pt-filmstrip",
+          "pt-surface",
+          "shuffle",
+          "scrub"
+        ]
+      },
+      {
+        "name": "Runtime helpers",
+        "cards": [
+          "keep-place",
+          "show-markers",
+          "define-widths",
+          "init-fallback"
+        ]
+      }
+    ],
+    "inView": [],
+    "unplaced": [],
+    "thought": "I went through it like a prop table, filing each prop under the component I'd expect to own it. Grid and column props went to layout, scene, pin and trigger props to scenes, and the from/to/hold values to animations. The filmstrip and text props went to tactile, and the imperative functions went to helpers."
+  },
+  {
+    "set": "api-020",
+    "archetype": "coding-agent",
+    "seed": 1,
+    "kind": "open",
+    "key": "34635c4269587e13",
+    "groups": [
+      {
+        "name": "Layout grid elements",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "pt-frame"
+        ]
+      },
+      {
+        "name": "Layout placement props",
+        "cards": [
+          "cols",
+          "overlap",
+          "hang",
+          "full-width-below",
+          "define-widths",
+          "stack-below"
+        ]
+      },
+      {
+        "name": "Scenes & triggers",
+        "cards": [
+          "pt-scene",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "progress"
+        ]
+      },
+      {
+        "name": "Pinning & clipping",
+        "cards": [
+          "pinned",
+          "clip",
+          "drift"
+        ]
+      },
+      {
+        "name": "Scroll-driven animation",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range",
+          "parallax"
+        ]
+      },
+      {
+        "name": "Tactile visual effects",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "Filmstrips (sprite sheets)",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "JS helpers",
+        "cards": [
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "pt-scene",
+      "pt-anim",
+      "cols",
+      "enter-exit-at",
+      "from-to"
+    ],
+    "missing": [
+      "filmstrip frame rate / fps prop",
+      "easing / timing function prop for pt-anim",
+      "prefers-reduced-motion opt-out prop",
+      "yFrom / yTo, scale, and rotate animation values",
+      "filmstrip frame count / columns prop",
+      "hideMarkers() or teardown/destroy() helper"
+    ],
+    "unplaced": [],
+    "thought": "I sorted these the way I'd split an API reference before writing component wrappers: the layout elements and their placement props first, then scenes and triggers, then scroll animation and parallax, then the visual effects, filmstrips, and finally the JS helpers. I kept the props for each element next to it so the TypeScript props interfaces map one-to-one."
+  },
+  {
+    "set": "api-020",
+    "archetype": "coding-agent",
+    "seed": 1,
+    "kind": "closed",
+    "key": "a830d35c960b7902",
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "pt-layer",
+          "pt-row",
+          "pt-frame",
+          "cols",
+          "pt-grid",
+          "full-width-below",
+          "stack-below",
+          "overlap",
+          "hang"
+        ]
+      },
+      {
+        "name": "Scenes & pinning",
+        "cards": [
+          "enter-exit-at",
+          "pinned",
+          "drift",
+          "fade-duration",
+          "clip",
+          "pt-scene",
+          "fade-distance",
+          "triggered",
+          "scene-fade"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "pt-anim",
+          "hold",
+          "parallax",
+          "progress",
+          "from-to",
+          "enter-exit-range"
+        ]
+      },
+      {
+        "name": "Tactile text, surfaces & filmstrips",
+        "cards": [
+          "pt-filmstrip",
+          "ink",
+          "shuffle",
+          "pt-text",
+          "pt-surface",
+          "scrub"
+        ]
+      },
+      {
+        "name": "Runtime helpers",
+        "cards": [
+          "init-fallback",
+          "show-markers",
+          "keep-place",
+          "define-widths"
+        ]
+      }
+    ],
+    "inView": [],
+    "unplaced": [],
+    "thought": "I sorted by what each prop or function does. Grid and column placement went to layout, scene lifecycle and triggers went to scenes, from/to and parallax values went to scroll animations, visual material effects went to tactile, and imperative JS functions went to runtime helpers."
+  },
+  {
+    "set": "api-020",
+    "archetype": "editorial-designer",
+    "seed": 1,
+    "kind": "open",
+    "key": "f248efb53e0b035d",
+    "groups": [
+      {
+        "name": "Grid & columns",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap",
+          "pt-frame"
+        ]
+      },
+      {
+        "name": "Responsive widths",
+        "cards": [
+          "define-widths",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & triggers",
+        "cards": [
+          "pt-scene",
+          "enter-exit-at",
+          "enter-exit-range",
+          "triggered",
+          "scene-fade",
+          "fade-duration",
+          "fade-distance",
+          "progress"
+        ]
+      },
+      {
+        "name": "Pinning & parallax",
+        "cards": [
+          "pinned",
+          "drift",
+          "parallax",
+          "clip"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold"
+        ]
+      },
+      {
+        "name": "Paper, ink & strokes",
+        "cards": [
+          "pt-surface",
+          "pt-text",
+          "ink"
+        ]
+      },
+      {
+        "name": "Filmstrips",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "JS helpers & debugging",
+        "cards": [
+          "show-markers",
+          "keep-place",
+          "init-fallback"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "cols",
+      "pt-scene",
+      "pt-anim",
+      "pinned",
+      "parallax",
+      "pt-surface",
+      "pt-text",
+      "pt-filmstrip"
+    ],
+    "unneeded": [
+      "init-fallback",
+      "keep-place"
+    ],
+    "missing": [
+      "rotate / scale from-to values",
+      "blur from-to values",
+      "watercolor or wash surface",
+      "blend mode option on layers",
+      "gutter and margin size settings"
+    ],
+    "unplaced": [],
+    "thought": "I sorted it the way I'd build a page: grid and columns first, then scenes and when they show up, then pinning and parallax, then scroll animations, then the paper and marker textures and filmstrips, and last the JS helpers I'd hope never to touch."
+  },
+  {
+    "set": "api-020",
+    "archetype": "editorial-designer",
+    "seed": 1,
+    "kind": "closed",
+    "key": "dadcad79e0387e79",
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "pt-row",
+          "overlap",
+          "stack-below",
+          "pt-frame",
+          "cols",
+          "full-width-below",
+          "pt-grid",
+          "pt-layer",
+          "hang"
+        ]
+      },
+      {
+        "name": "Scenes & pinning",
+        "cards": [
+          "scene-fade",
+          "fade-duration",
+          "drift",
+          "triggered",
+          "enter-exit-at",
+          "clip",
+          "pinned",
+          "pt-scene",
+          "fade-distance"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "from-to",
+          "enter-exit-range",
+          "parallax",
+          "hold",
+          "pt-anim",
+          "progress"
+        ]
+      },
+      {
+        "name": "Tactile text, surfaces & filmstrips",
+        "cards": [
+          "scrub",
+          "ink",
+          "shuffle",
+          "pt-filmstrip",
+          "pt-text",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "Runtime helpers",
+        "cards": [
+          "keep-place",
+          "define-widths",
+          "init-fallback",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [],
+    "unplaced": [],
+    "thought": "I sorted by what I'd be doing at the time: placing things on columns, pinning scenes and setting their triggers, animating things as you scroll, paper/tape/strokes/filmstrip effects, and the JS bits I'd only reach for if I had to."
+  },
+  {
+    "set": "api-020",
+    "archetype": "frontend-dev",
+    "seed": 1,
+    "kind": "open",
+    "key": "b0d61cba7e0cc5d7",
+    "groups": [
+      {
+        "name": "Layout grid & placement",
+        "cards": [
+          "pt-row",
+          "pt-grid",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap",
+          "pinned",
+          "clip",
+          "drift"
+        ]
+      },
+      {
+        "name": "Responsive breakpoints",
+        "cards": [
+          "define-widths",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & triggers",
+        "cards": [
+          "pt-scene",
+          "pt-frame",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "progress",
+          "parallax"
+        ]
+      },
+      {
+        "name": "Scroll-driven animation",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range"
+        ]
+      },
+      {
+        "name": "Tactile text & paper",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "Filmstrips",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "JS helpers & debugging",
+        "cards": [
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-row",
+      "pt-grid",
+      "pt-layer",
+      "pt-scene",
+      "pt-frame",
+      "pt-anim",
+      "pt-filmstrip",
+      "pt-text",
+      "pt-surface",
+      "cols",
+      "enter-exit-at"
+    ],
+    "missing": [
+      "easing / timing function prop for pt-anim",
+      "filmstrip frame rate / fps prop",
+      "scale or rotate from/to values",
+      "reduced-motion opt-out prop"
+    ],
+    "unplaced": [],
+    "thought": "I sorted these like an API reference: first the layout components and their placement props, then scenes and when they trigger, then scroll animation, then the tactile and filmstrip parts, and the JS helpers last. Inside each group I put the component first and the props it owns after it."
+  },
+  {
+    "set": "api-020",
+    "archetype": "frontend-dev",
+    "seed": 1,
+    "kind": "closed",
+    "key": "c37fba62ad9b81c6",
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "pt-row",
+          "cols",
+          "full-width-below",
+          "hang",
+          "pt-grid",
+          "stack-below",
+          "pt-layer",
+          "pt-frame",
+          "overlap"
+        ]
+      },
+      {
+        "name": "Scenes & pinning",
+        "cards": [
+          "drift",
+          "pt-scene",
+          "fade-duration",
+          "fade-distance",
+          "enter-exit-at",
+          "triggered",
+          "pinned",
+          "scene-fade",
+          "clip"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "from-to",
+          "enter-exit-range",
+          "progress",
+          "pt-anim",
+          "hold",
+          "parallax"
+        ]
+      },
+      {
+        "name": "Tactile text, surfaces & filmstrips",
+        "cards": [
+          "pt-text",
+          "pt-surface",
+          "scrub",
+          "shuffle",
+          "pt-filmstrip",
+          "ink"
+        ]
+      },
+      {
+        "name": "Runtime helpers",
+        "cards": [
+          "init-fallback",
+          "show-markers",
+          "keep-place",
+          "define-widths"
+        ]
+      }
+    ],
+    "inView": [],
+    "unplaced": [],
+    "thought": "I went through the cards like I'd read a prop table and put each one under the component that seemed to own it. Grid and column props went to layout, scene lifecycle and pinning went to scenes, scroll-range values went to animations, and the JS functions went to runtime helpers."
+  },
+  {
+    "set": "api-020",
+    "archetype": "coding-agent",
+    "seed": 2,
+    "kind": "open",
+    "key": "9cab42f26934b1ea",
+    "groups": [
+      {
+        "name": "Layout grid elements",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "pt-frame",
+          "cols",
+          "overlap",
+          "hang",
+          "clip"
+        ]
+      },
+      {
+        "name": "Responsive widths",
+        "cards": [
+          "define-widths",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & triggers",
+        "cards": [
+          "pt-scene",
+          "triggered",
+          "enter-exit-at",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "progress"
+        ]
+      },
+      {
+        "name": "Scroll-driven animation & motion",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range",
+          "parallax",
+          "pinned",
+          "drift"
+        ]
+      },
+      {
+        "name": "Filmstrips (sprite sheets)",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "Tactile visual effects",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "JS helpers",
+        "cards": [
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "pt-frame",
+      "pt-scene",
+      "pt-anim",
+      "pt-filmstrip",
+      "pt-text",
+      "pt-surface"
+    ],
+    "missing": [
+      "yFrom / yTo and scale/rotate animation props",
+      "easing / keyframe timing prop",
+      "frame count / fps prop for filmstrip",
+      "reduced-motion fallback option"
+    ],
+    "unplaced": [],
+    "thought": "I sorted the way I'd want an API reference laid out for generating components: layout elements and their props first, then responsive breakpoints, then scenes and triggers, then scroll animation props, then filmstrips and the tactile visual effects, and JS helpers last. Each group keeps the element first and its props after it."
+  },
+  {
+    "set": "api-020",
+    "archetype": "coding-agent",
+    "seed": 2,
+    "kind": "closed",
+    "key": "5c87fe1e93fd9af9",
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "pt-layer",
+          "full-width-below",
+          "hang",
+          "pt-row",
+          "cols",
+          "stack-below",
+          "pt-grid",
+          "overlap"
+        ]
+      },
+      {
+        "name": "Scenes & pinning",
+        "cards": [
+          "scene-fade",
+          "pinned",
+          "fade-duration",
+          "pt-scene",
+          "pt-frame",
+          "enter-exit-at",
+          "triggered",
+          "fade-distance",
+          "drift",
+          "clip"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "hold",
+          "parallax",
+          "from-to",
+          "progress",
+          "enter-exit-range",
+          "pt-anim"
+        ]
+      },
+      {
+        "name": "Tactile text, surfaces & filmstrips",
+        "cards": [
+          "ink",
+          "pt-text",
+          "shuffle",
+          "scrub",
+          "pt-surface",
+          "pt-filmstrip"
+        ]
+      },
+      {
+        "name": "Runtime helpers",
+        "cards": [
+          "keep-place",
+          "define-widths",
+          "init-fallback",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [],
+    "unplaced": [],
+    "thought": "I sorted by what each item does: grid, column and width props went to layout, scene lifecycle, triggers and pinning to scenes, from/to and parallax values to scroll animations, text, paper and sprite effects to the tactile section, and imperative functions to runtime helpers."
+  },
+  {
+    "set": "api-020",
+    "archetype": "editorial-designer",
+    "seed": 2,
+    "kind": "open",
+    "key": "7bc2cafd0fc21619",
+    "groups": [
+      {
+        "name": "Grid & columns",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap"
+        ]
+      },
+      {
+        "name": "Phone & small screens",
+        "cards": [
+          "define-widths",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & when they appear",
+        "cards": [
+          "pt-scene",
+          "pt-frame",
+          "enter-exit-at",
+          "triggered",
+          "scene-fade",
+          "fade-distance",
+          "fade-duration",
+          "clip",
+          "progress"
+        ]
+      },
+      {
+        "name": "Pinning & parallax",
+        "cards": [
+          "pinned",
+          "parallax",
+          "drift"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range"
+        ]
+      },
+      {
+        "name": "Paper, ink & hand-drawn text",
+        "cards": [
+          "pt-surface",
+          "pt-text",
+          "ink"
+        ]
+      },
+      {
+        "name": "Filmstrips",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "JS helpers & debugging",
+        "cards": [
+          "show-markers",
+          "keep-place",
+          "init-fallback"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-layer",
+      "cols",
+      "pt-scene",
+      "pinned",
+      "parallax",
+      "pt-anim",
+      "pt-surface",
+      "pt-text",
+      "pt-filmstrip"
+    ],
+    "unneeded": [
+      "init-fallback"
+    ],
+    "missing": [
+      "rotate/scale/blur animation values",
+      "watercolor or marker surface texture",
+      "blend mode on a layer",
+      "gutter/margin setting for the grid",
+      "filmstrip frame rate/loop setting"
+    ],
+    "unplaced": [],
+    "thought": "I sorted these the way I'd build a page: first the grid and where things sit on it, then scenes and when they show up, then the scroll motion, then the paper-and-ink look, and the JavaScript helpers last since I hope I can mostly ignore them."
+  },
+  {
+    "set": "api-020",
+    "archetype": "editorial-designer",
+    "seed": 2,
+    "kind": "closed",
+    "key": "f8a27696bc9db200",
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "pt-frame",
+          "overlap",
+          "pt-layer",
+          "pt-row",
+          "full-width-below",
+          "pt-grid",
+          "stack-below",
+          "cols",
+          "hang"
+        ]
+      },
+      {
+        "name": "Scenes & pinning",
+        "cards": [
+          "fade-duration",
+          "drift",
+          "triggered",
+          "clip",
+          "pinned",
+          "scene-fade",
+          "enter-exit-at",
+          "pt-scene",
+          "fade-distance"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "from-to",
+          "hold",
+          "parallax",
+          "pt-anim",
+          "enter-exit-range",
+          "progress"
+        ]
+      },
+      {
+        "name": "Tactile text, surfaces & filmstrips",
+        "cards": [
+          "pt-surface",
+          "pt-filmstrip",
+          "scrub",
+          "shuffle",
+          "pt-text",
+          "ink"
+        ]
+      },
+      {
+        "name": "Runtime helpers",
+        "cards": [
+          "init-fallback",
+          "keep-place",
+          "define-widths",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [],
+    "unplaced": [],
+    "thought": "I grouped the cards by what I'd be trying to do. Columns and bleed go under layout. Pinning, fades and trigger lines go under scenes. Values that move as you scroll, like parallax, go under scroll animations. Paper, strokes and filmstrips go under tactile. Anything I'd call as a function goes under helpers."
+  },
+  {
+    "set": "api-020",
+    "archetype": "frontend-dev",
+    "seed": 2,
+    "kind": "open",
+    "key": "7587953714065244",
+    "groups": [
+      {
+        "name": "Layout grid",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap",
+          "clip",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & triggers",
+        "cards": [
+          "pt-scene",
+          "triggered",
+          "enter-exit-at",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "progress"
+        ]
+      },
+      {
+        "name": "Frames, pinning & parallax",
+        "cards": [
+          "pt-frame",
+          "pinned",
+          "drift",
+          "parallax"
+        ]
+      },
+      {
+        "name": "Scroll-driven animation",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range"
+        ]
+      },
+      {
+        "name": "Filmstrips",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "Tactile text & paper",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "JS helpers",
+        "cards": [
+          "define-widths",
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "pt-scene",
+      "pt-frame",
+      "pt-anim",
+      "pt-filmstrip",
+      "pt-text",
+      "pt-surface",
+      "cols"
+    ],
+    "unneeded": [
+      "shuffle"
+    ],
+    "missing": [
+      "easing / timing-function prop for pt-anim",
+      "opacityFrom / opacityTo, scale and rotate from/to props",
+      "reduced-motion opt-out prop",
+      "filmstrip frame count / fps prop",
+      "an event or callback for scene enter and exit"
+    ],
+    "unplaced": [],
+    "thought": "I sorted these the way the API docs would be laid out: the layout components and their props first, then the scenes with their trigger and fade props, then frames and layers, then scroll animation, then filmstrips and the tactile paper and text pieces, and the JS helpers last. Mostly I asked which component owns each prop."
+  },
+  {
+    "set": "api-020",
+    "archetype": "frontend-dev",
+    "seed": 2,
+    "kind": "closed",
+    "key": "bd89e90931515442",
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "pt-frame",
+          "pt-layer",
+          "pt-grid",
+          "hang",
+          "full-width-below",
+          "overlap",
+          "pt-row",
+          "cols",
+          "stack-below"
+        ]
+      },
+      {
+        "name": "Scenes & pinning",
+        "cards": [
+          "scene-fade",
+          "triggered",
+          "enter-exit-at",
+          "fade-distance",
+          "pt-scene",
+          "clip",
+          "fade-duration",
+          "pinned",
+          "drift"
+        ]
+      },
+      {
+        "name": "Scroll animations",
+        "cards": [
+          "parallax",
+          "enter-exit-range",
+          "pt-anim",
+          "from-to",
+          "hold",
+          "progress"
+        ]
+      },
+      {
+        "name": "Tactile text, surfaces & filmstrips",
+        "cards": [
+          "pt-text",
+          "scrub",
+          "shuffle",
+          "pt-filmstrip",
+          "ink",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "Runtime helpers",
+        "cards": [
+          "show-markers",
+          "init-fallback",
+          "define-widths",
+          "keep-place"
+        ]
+      }
+    ],
+    "inView": [],
+    "unplaced": [],
+    "thought": "I sorted each prop by the component I'd expect to own it in the API docs. Grid and column props went under layout, scene and trigger props under scenes, keyframe-style values under animations, the paper, ink and filmstrip features under tactile, and the JS functions under helpers."
+  },
+  {
+    "set": "api-020",
+    "archetype": "coding-agent",
+    "seed": 0,
+    "kind": "open",
+    "key": "c6c94e7b831d7862",
+    "cap": 3,
+    "groups": [
+      {
+        "name": "Layout & grid",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "overlap",
+          "hang",
+          "clip",
+          "full-width-below",
+          "stack-below",
+          "define-widths"
+        ]
+      },
+      {
+        "name": "Scenes & scroll animation",
+        "cards": [
+          "pt-scene",
+          "pt-frame",
+          "pt-anim",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "pinned",
+          "drift",
+          "parallax",
+          "progress",
+          "from-to",
+          "hold",
+          "enter-exit-range",
+          "show-markers",
+          "keep-place",
+          "init-fallback"
+        ]
+      },
+      {
+        "name": "Visual effects (text, paper, filmstrips)",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface",
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "cols",
+      "pt-scene",
+      "pt-frame",
+      "pt-anim",
+      "pt-text",
+      "pt-surface",
+      "pt-filmstrip"
+    ],
+    "missing": [
+      "easing prop for animations and fades",
+      "other animated properties like yFrom/scaleFrom/rotateFrom",
+      "filmstrip frame rate (fps) prop"
+    ],
+    "unplaced": [],
+    "thought": "I split the reference the way I'd want to generate components from it. Layout covers grid, columns, breakpoints and clipping. Scroll covers scenes, triggers, animation values and their debug/fallback JS helpers. Visual effects covers text, paper and filmstrip rendering."
+  },
+  {
+    "set": "api-020",
+    "archetype": "editorial-designer",
+    "seed": 0,
+    "kind": "open",
+    "key": "07e437a816353a50",
+    "cap": 4,
+    "groups": [
+      {
+        "name": "Grid, columns & responsive layout",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "overlap",
+          "hang",
+          "clip",
+          "full-width-below",
+          "stack-below",
+          "define-widths",
+          "keep-place",
+          "init-fallback"
+        ]
+      },
+      {
+        "name": "Scenes, pinning & triggers",
+        "cards": [
+          "pt-scene",
+          "pt-frame",
+          "pinned",
+          "drift",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "progress",
+          "show-markers"
+        ]
+      },
+      {
+        "name": "Scroll motion",
+        "cards": [
+          "pt-anim",
+          "parallax",
+          "from-to",
+          "hold",
+          "enter-exit-range"
+        ]
+      },
+      {
+        "name": "Paper, ink & filmstrips",
+        "cards": [
+          "pt-surface",
+          "pt-text",
+          "ink",
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-layer",
+      "cols",
+      "pt-scene",
+      "pinned",
+      "pt-anim",
+      "parallax",
+      "pt-surface"
+    ],
+    "missing": [
+      "rotate / scale / blur from-to values",
+      "reduced-motion switch to turn motion off",
+      "watercolor or marker highlight texture",
+      "gutter and margin width control"
+    ],
+    "unplaced": [],
+    "thought": "I sorted it like I build a page: first the grid and columns, then the scenes that pin and fade as you scroll, then the actual motion values, and last the fun paper, ink and filmstrip touches. The JS helpers went next to whatever they support, so the width and resize ones sit with layout and the markers sit with triggers."
+  },
+  {
+    "set": "api-020",
+    "archetype": "frontend-dev",
+    "seed": 0,
+    "kind": "open",
+    "key": "2508817bb418a71e",
+    "cap": 5,
+    "groups": [
+      {
+        "name": "Layout grid (grid, row, layer)",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap",
+          "clip",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & frames (triggers, fades, pinning, parallax)",
+        "cards": [
+          "pt-scene",
+          "pt-frame",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "pinned",
+          "drift",
+          "parallax",
+          "progress"
+        ]
+      },
+      {
+        "name": "Scroll-driven animation (pt-anim)",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range"
+        ]
+      },
+      {
+        "name": "Tactile text, paper & filmstrips",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface",
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "JS helpers & debugging",
+        "cards": [
+          "define-widths",
+          "keep-place",
+          "init-fallback",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "pt-scene",
+      "pt-frame",
+      "pt-anim",
+      "pt-filmstrip",
+      "pt-text",
+      "pt-surface",
+      "show-markers"
+    ],
+    "missing": [
+      "easing prop for pt-anim keyframes",
+      "prefers-reduced-motion opt-out prop",
+      "scale/rotate from-to values",
+      "refresh or destroy helper for SPA route changes"
+    ],
+    "unplaced": [],
+    "thought": "I sorted these the way I read API docs: by which component owns each prop, with the layout grid first, then scenes, animations, the tactile/filmstrip pieces, and the JS helpers you call once at setup last. Within each group the element comes first, then its props."
+  },
+  {
+    "set": "api-020",
+    "archetype": "coding-agent",
+    "seed": 1,
+    "kind": "open",
+    "key": "4bd6550edb112a5f",
+    "cap": 6,
+    "groups": [
+      {
+        "name": "Layout grid & columns",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap",
+          "define-widths",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes, frames & triggers",
+        "cards": [
+          "pt-scene",
+          "pt-frame",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "enter-exit-range",
+          "progress",
+          "pinned",
+          "drift",
+          "clip"
+        ]
+      },
+      {
+        "name": "Scroll-driven animation",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "parallax"
+        ]
+      },
+      {
+        "name": "Filmstrips (sprite sheets)",
+        "cards": [
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "Tactile visual effects",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "JS helpers & fallbacks",
+        "cards": [
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "pt-scene",
+      "pt-frame",
+      "pt-anim",
+      "pt-filmstrip",
+      "cols"
+    ],
+    "missing": [
+      "yFrom/yTo, scale and rotate from/to/hold props",
+      "easing/timing function for scroll animations",
+      "filmstrip frame rate and loop control",
+      "texture/roughness options for surfaces"
+    ],
+    "unplaced": [],
+    "thought": "I sorted these the way I'd split them into component modules: layout grid primitives and their responsive props, scene/trigger lifecycle, scroll-driven animation values, filmstrip sprites, tactile visual effects, and the imperative JS helpers. I kept layout, scroll animation and visual effects strictly apart so the generated component props don't overlap."
+  },
+  {
+    "set": "api-020",
+    "archetype": "editorial-designer",
+    "seed": 1,
+    "kind": "open",
+    "key": "3b43ca6cb66fb84e",
+    "cap": 3,
+    "groups": [
+      {
+        "name": "Grid & layout",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap",
+          "clip",
+          "full-width-below",
+          "stack-below",
+          "define-widths"
+        ]
+      },
+      {
+        "name": "Scenes & scroll motion",
+        "cards": [
+          "pt-scene",
+          "enter-exit-at",
+          "enter-exit-range",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "pinned",
+          "drift",
+          "pt-frame",
+          "parallax",
+          "pt-anim",
+          "from-to",
+          "hold",
+          "progress",
+          "show-markers"
+        ]
+      },
+      {
+        "name": "Paper, ink, filmstrips & fixes",
+        "cards": [
+          "pt-surface",
+          "pt-text",
+          "ink",
+          "pt-filmstrip",
+          "scrub",
+          "shuffle",
+          "init-fallback",
+          "keep-place"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "cols",
+      "pt-scene",
+      "pinned",
+      "parallax",
+      "pt-anim",
+      "pt-surface",
+      "pt-text",
+      "pt-filmstrip"
+    ],
+    "unneeded": [
+      "init-fallback"
+    ],
+    "missing": [
+      "rotate / scale / blur from-to values",
+      "watercolor or marker stroke style choice",
+      "vertical (y) from/to values"
+    ],
+    "unplaced": [],
+    "thought": "I sorted it the way I build a page: lay out the grid and columns first, then add the scroll motion with scenes, pinning, parallax and fades, then finish with the paper, ink and filmstrip touches. I left the browser-fix helpers until last."
+  },
+  {
+    "set": "api-020",
+    "archetype": "frontend-dev",
+    "seed": 1,
+    "kind": "open",
+    "key": "483b4c6dc0669ef6",
+    "cap": 4,
+    "groups": [
+      {
+        "name": "Layout: grid, rows, frames & layers",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-frame",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap",
+          "stack-below",
+          "full-width-below",
+          "define-widths",
+          "parallax",
+          "pinned",
+          "drift",
+          "clip"
+        ]
+      },
+      {
+        "name": "Scenes & triggers",
+        "cards": [
+          "pt-scene",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "progress"
+        ]
+      },
+      {
+        "name": "Scroll animations & visual effects",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range",
+          "pt-filmstrip",
+          "scrub",
+          "shuffle",
+          "pt-text",
+          "ink",
+          "pt-surface"
+        ]
+      },
+      {
+        "name": "JS helpers & debugging",
+        "cards": [
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "pt-frame",
+      "pt-scene",
+      "pt-anim",
+      "cols",
+      "enter-exit-at",
+      "from-to",
+      "show-markers"
+    ],
+    "missing": [
+      "easing prop for pt-anim",
+      "destroy/cleanup helper for SPA unmount"
+    ],
+    "unplaced": [],
+    "thought": "I sorted these the way I'd read the API docs: first the components that own layout, then scenes and their trigger props, then the animation and visual-effect components with their props, and last the JS helpers I call once at setup. In each group the component comes first and its props follow."
+  },
+  {
+    "set": "api-020",
+    "archetype": "coding-agent",
+    "seed": 2,
+    "kind": "open",
+    "key": "fade92bb5cbc2254",
+    "cap": 5,
+    "groups": [
+      {
+        "name": "Layout grid",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "pt-frame",
+          "cols",
+          "pinned",
+          "overlap",
+          "hang",
+          "clip",
+          "stack-below",
+          "full-width-below"
+        ]
+      },
+      {
+        "name": "Scenes & triggers",
+        "cards": [
+          "pt-scene",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade"
+        ]
+      },
+      {
+        "name": "Scroll-driven animation",
+        "cards": [
+          "pt-anim",
+          "enter-exit-range",
+          "from-to",
+          "hold",
+          "progress",
+          "parallax",
+          "drift"
+        ]
+      },
+      {
+        "name": "Visual effects (text, paper, filmstrips)",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface",
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "JS helpers",
+        "cards": [
+          "init-fallback",
+          "define-widths",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "pt-frame",
+      "pt-scene",
+      "pt-anim",
+      "pt-text",
+      "pt-surface",
+      "pt-filmstrip"
+    ],
+    "missing": [
+      "easing / timing function prop for <pt-anim>",
+      "other animated properties like yFrom/yTo, scaleFrom/scaleTo",
+      "prefers-reduced-motion switch",
+      "filmstrip frame count / fps prop"
+    ],
+    "unplaced": [],
+    "thought": "I sorted by the layers I'd map to separate component modules: layout grid first, then scenes and their triggers, then scroll-driven animation props, then visual effects like text, paper and sprites, and last the imperative JS helpers. I put parallax and drift under animation because they move with scroll, even though <pt-frame> hosts them."
+  },
+  {
+    "set": "api-020",
+    "archetype": "editorial-designer",
+    "seed": 2,
+    "kind": "open",
+    "key": "ed69e7c1f352fd5d",
+    "cap": 6,
+    "groups": [
+      {
+        "name": "Grid & columns",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "cols",
+          "hang",
+          "overlap",
+          "clip"
+        ]
+      },
+      {
+        "name": "Phone & small screens",
+        "cards": [
+          "define-widths",
+          "stack-below",
+          "full-width-below",
+          "keep-place"
+        ]
+      },
+      {
+        "name": "Scenes & when they fade in",
+        "cards": [
+          "pt-scene",
+          "pt-frame",
+          "enter-exit-at",
+          "triggered",
+          "scene-fade",
+          "fade-duration",
+          "fade-distance",
+          "progress"
+        ]
+      },
+      {
+        "name": "Scroll motion",
+        "cards": [
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range",
+          "parallax",
+          "pinned",
+          "drift"
+        ]
+      },
+      {
+        "name": "Paper, ink & filmstrips",
+        "cards": [
+          "pt-surface",
+          "pt-text",
+          "ink",
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "JS helpers & debugging",
+        "cards": [
+          "show-markers",
+          "init-fallback"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "cols",
+      "pt-scene",
+      "pt-anim",
+      "pinned",
+      "parallax",
+      "pt-surface",
+      "pt-filmstrip"
+    ],
+    "unneeded": [
+      "init-fallback"
+    ],
+    "missing": [
+      "blur, rotate and scale animation values",
+      "blend mode setting for layers",
+      "gutter and margin size settings",
+      "sticky offset from top",
+      "watercolor or marker stroke styles"
+    ],
+    "unplaced": [],
+    "thought": "I grouped things the way I'd build a page. First the grid and columns, then scenes and when they fade in, then the motion I'd add on scroll, then the paper and ink look, and the JS helpers last because I'd rather not touch them."
+  },
+  {
+    "set": "api-020",
+    "archetype": "frontend-dev",
+    "seed": 2,
+    "kind": "open",
+    "key": "ca8b15aab50a7145",
+    "cap": 3,
+    "groups": [
+      {
+        "name": "Layout grid & layers",
+        "cards": [
+          "pt-grid",
+          "pt-row",
+          "pt-layer",
+          "pt-frame",
+          "cols",
+          "hang",
+          "overlap",
+          "pinned",
+          "drift",
+          "parallax",
+          "clip",
+          "define-widths",
+          "full-width-below",
+          "stack-below"
+        ]
+      },
+      {
+        "name": "Scenes, triggers & scroll animation",
+        "cards": [
+          "pt-scene",
+          "enter-exit-at",
+          "triggered",
+          "fade-duration",
+          "fade-distance",
+          "scene-fade",
+          "progress",
+          "pt-anim",
+          "from-to",
+          "hold",
+          "enter-exit-range",
+          "pt-filmstrip",
+          "scrub",
+          "shuffle"
+        ]
+      },
+      {
+        "name": "Paper/ink styling & JS helpers",
+        "cards": [
+          "pt-text",
+          "ink",
+          "pt-surface",
+          "init-fallback",
+          "keep-place",
+          "show-markers"
+        ]
+      }
+    ],
+    "inView": [
+      "pt-grid",
+      "pt-row",
+      "pt-layer",
+      "pt-scene",
+      "pt-anim",
+      "cols",
+      "enter-exit-at",
+      "define-widths"
+    ],
+    "unneeded": [
+      "shuffle"
+    ],
+    "missing": [
+      "yFrom / yTo for vertical movement",
+      "scale / rotate from-to values",
+      "easing option for anim",
+      "hideMarkers() or a teardown/destroy for unmount"
+    ],
+    "unplaced": [],
+    "thought": "I sorted these the way I'd scan the API docs while wiring it into a React or Svelte page. First the layout elements and the props that place things on the grid, then scenes, triggers and scroll-driven animation, then the paper and ink styling plus the small JS helpers I call once at setup or while debugging."
+  }
+]

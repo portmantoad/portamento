@@ -1,0 +1,1267 @@
+{
+  "readings": [
+    {
+      "set": "api-020",
+      "title": "Portamento 0.2.0 elements, renamed props, and functions",
+      "sorts": 18,
+      "closedSorts": 9,
+      "agreement": {
+        "observed": 0.9147355912061794,
+        "chance": 0.7611942959001786
+      },
+      "groups": [
+        {
+          "names": [
+            "grid & columns",
+            "layout grid",
+            "layout grid & placement"
+          ],
+          "cards": [
+            "pt-grid",
+            "pt-row",
+            "pt-layer",
+            "cols",
+            "hang",
+            "overlap"
+          ],
+          "agreement": 0.8666666666666668,
+          "at": 0.08249158249158249
+        },
+        {
+          "names": [
+            "layout grid elements",
+            "layout elements",
+            "scenes & frames"
+          ],
+          "cards": [
+            "pt-frame"
+          ],
+          "agreement": 1,
+          "at": 0.2255892255892256
+        },
+        {
+          "names": [
+            "responsive breakpoints",
+            "layout grid",
+            "responsive widths"
+          ],
+          "cards": [
+            "stack-below",
+            "full-width-below",
+            "define-widths"
+          ],
+          "agreement": 0.7777777777777777,
+          "at": 0.32323232323232315
+        },
+        {
+          "names": [
+            "scenes & triggers",
+            "scene triggers & fades",
+            "scenes & when they appear"
+          ],
+          "cards": [
+            "pt-scene",
+            "enter-exit-at",
+            "triggered",
+            "fade-duration",
+            "fade-distance",
+            "scene-fade",
+            "progress"
+          ],
+          "agreement": 0.9417989417989419,
+          "at": 0.42039442039442043
+        },
+        {
+          "names": [
+            "pinning & parallax",
+            "scenes & frames",
+            "layout grid"
+          ],
+          "cards": [
+            "clip",
+            "pinned",
+            "drift"
+          ],
+          "agreement": 0.5925925925925926,
+          "at": 0.4511784511784511
+        },
+        {
+          "names": [
+            "scroll-driven animation",
+            "scroll animations",
+            "scroll animation"
+          ],
+          "cards": [
+            "pt-anim",
+            "from-to",
+            "parallax",
+            "enter-exit-range",
+            "hold"
+          ],
+          "agreement": 0.788888888888889,
+          "at": 0.6329966329966331
+        },
+        {
+          "names": [
+            "tactile text & paper",
+            "tactile visual effects",
+            "visual effects: text & surfaces"
+          ],
+          "cards": [
+            "pt-text",
+            "ink",
+            "pt-surface"
+          ],
+          "agreement": 1,
+          "at": 0.7979797979797981
+        },
+        {
+          "names": [
+            "filmstrips",
+            "filmstrips (sprite sheets)",
+            "filmstrips (sprite animation)"
+          ],
+          "cards": [
+            "pt-filmstrip",
+            "scrub",
+            "shuffle"
+          ],
+          "agreement": 1,
+          "at": 0.8484848484848485
+        },
+        {
+          "names": [
+            "js helpers",
+            "js helpers & debugging",
+            "setup & debugging"
+          ],
+          "cards": [
+            "init-fallback",
+            "keep-place",
+            "show-markers"
+          ],
+          "agreement": 1,
+          "at": 0.9696969696969697
+        }
+      ],
+      "broad": [
+        {
+          "names": [
+            "layout & grid",
+            "grid, columns & responsive layout",
+            "layout grid (grid, row, layer)"
+          ],
+          "cards": [
+            "pt-grid",
+            "pt-row",
+            "pt-layer",
+            "cols",
+            "hang",
+            "overlap",
+            "stack-below",
+            "full-width-below",
+            "clip",
+            "define-widths"
+          ],
+          "agreement": 0.8814814814814814,
+          "at": 0.1808080808080808
+        },
+        {
+          "names": [
+            "scenes & triggers",
+            "scenes & scroll animation",
+            "scenes, pinning & triggers"
+          ],
+          "cards": [
+            "pt-frame",
+            "pt-scene",
+            "enter-exit-at",
+            "triggered",
+            "fade-duration",
+            "pinned",
+            "fade-distance",
+            "scene-fade",
+            "progress",
+            "drift",
+            "parallax"
+          ],
+          "agreement": 0.7252525252525254,
+          "at": 0.43740434649525556
+        },
+        {
+          "names": [
+            "scroll motion",
+            "scroll-driven animation",
+            "scenes & scroll animation"
+          ],
+          "cards": [
+            "pt-anim",
+            "from-to",
+            "enter-exit-range",
+            "hold"
+          ],
+          "agreement": 0.9444444444444443,
+          "at": 0.6329966329966331
+        },
+        {
+          "names": [
+            "visual effects (text, paper, filmstrips)",
+            "paper, ink & filmstrips",
+            "tactile text, paper & filmstrips"
+          ],
+          "cards": [
+            "pt-text",
+            "ink",
+            "pt-surface",
+            "pt-filmstrip",
+            "scrub",
+            "shuffle"
+          ],
+          "agreement": 0.8666666666666668,
+          "at": 0.8232323232323234
+        },
+        {
+          "names": [
+            "js helpers & debugging",
+            "scenes & scroll animation",
+            "grid, columns & responsive layout"
+          ],
+          "cards": [
+            "init-fallback",
+            "keep-place",
+            "show-markers"
+          ],
+          "agreement": 0.7777777777777777,
+          "at": 0.9696969696969697
+        }
+      ],
+      "cards": [
+        {
+          "id": "pt-scene",
+          "label": "<pt-scene> (scene with fade & trigger lifecycle)",
+          "current": "Scenes & pinning",
+          "hidden": false,
+          "fit": 0.888888888888889,
+          "inView": 1,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scenes & pinning",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.30639730639730633,
+          "currentAt": 0.2727272727272727
+        },
+        {
+          "id": "pt-frame",
+          "label": "<pt-frame> (layout & parallax frame, no fade)",
+          "current": "Layout & grid",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0.4444444444444444,
+          "unneeded": 0,
+          "closed": {
+            "top": "Layout & grid",
+            "share": 0.7777777777777778,
+            "home": 0.7777777777777778
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.2255892255892256,
+          "currentAt": 0
+        },
+        {
+          "id": "pt-row",
+          "label": "<pt-row> (single-row 12-column grid)",
+          "current": "Layout & grid",
+          "hidden": false,
+          "fit": 0.8666666666666666,
+          "inView": 0.7777777777777778,
+          "unneeded": 0,
+          "closed": {
+            "top": "Layout & grid",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.02356902356902357,
+          "currentAt": 0.030303030303030304
+        },
+        {
+          "id": "pt-grid",
+          "label": "<pt-grid> (wrapping multi-row 12-column grid)",
+          "current": "Layout & grid",
+          "hidden": false,
+          "fit": 0.8666666666666666,
+          "inView": 1,
+          "unneeded": 0,
+          "closed": {
+            "top": "Layout & grid",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.006734006734006735,
+          "currentAt": 0.06060606060606061
+        },
+        {
+          "id": "pt-layer",
+          "label": "<pt-layer> (content layer placed on columns)",
+          "current": "Layout & grid",
+          "hidden": false,
+          "fit": 0.8666666666666666,
+          "inView": 1,
+          "unneeded": 0,
+          "closed": {
+            "top": "Layout & grid",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.0606060606060606,
+          "currentAt": 0.09090909090909091
+        },
+        {
+          "id": "cols",
+          "label": "cols (column span shorthand: 1..6, body, full, left..8)",
+          "current": "Layout & grid",
+          "hidden": false,
+          "fit": 0.8666666666666668,
+          "inView": 0.7777777777777778,
+          "unneeded": 0,
+          "closed": {
+            "top": "Layout & grid",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.1043771043771044,
+          "currentAt": 0.12121212121212122
+        },
+        {
+          "id": "hang",
+          "label": "hang (let oversized content bleed past column edge)",
+          "current": "Layout & grid",
+          "hidden": false,
+          "fit": 0.8666666666666668,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Layout & grid",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.1447811447811448,
+          "currentAt": 0.15151515151515152
+        },
+        {
+          "id": "overlap",
+          "label": "overlap (stack layer over siblings without taking height)",
+          "current": "Layout & grid",
+          "hidden": false,
+          "fit": 0.8666666666666668,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Layout & grid",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.1548821548821549,
+          "currentAt": 0.18181818181818182
+        },
+        {
+          "id": "pinned",
+          "label": "pinned (pin layer to viewport while scene is in view)",
+          "current": "Scenes & pinning",
+          "hidden": false,
+          "fit": 0.6666666666666667,
+          "inView": 0.4444444444444444,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scenes & pinning",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.4478114478114478,
+          "currentAt": 0.30303030303030304
+        },
+        {
+          "id": "clip",
+          "label": "clip (clip pinned & overlapping layers to scene/frame bounds)",
+          "current": "Scenes & pinning",
+          "hidden": false,
+          "fit": 0.5,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scenes & pinning",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.34343434343434337,
+          "currentAt": 0.3333333333333333
+        },
+        {
+          "id": "stack-below",
+          "label": "stackBelow (width where rows or overlap layers stack)",
+          "current": "Layout & grid",
+          "hidden": false,
+          "fit": 0.8333333333333333,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Layout & grid",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.24915824915824913,
+          "currentAt": 0.21212121212121213
+        },
+        {
+          "id": "full-width-below",
+          "label": "fullWidthBelow (width where layers expand to full bleed)",
+          "current": "Layout & grid",
+          "hidden": false,
+          "fit": 0.8333333333333333,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Layout & grid",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.2693602693602693,
+          "currentAt": 0.24242424242424243
+        },
+        {
+          "id": "pt-anim",
+          "label": "<pt-anim> (scroll-driven animation wrapper)",
+          "current": "Scroll animations",
+          "hidden": false,
+          "fit": 0.8611111111111112,
+          "inView": 1,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scroll animations",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.595959595959596,
+          "currentAt": 0.5454545454545454
+        },
+        {
+          "id": "from-to",
+          "label": "xFrom / xTo (start & end values across scroll range)",
+          "current": "Scroll animations",
+          "hidden": false,
+          "fit": 0.8611111111111112,
+          "inView": 0.1111111111111111,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scroll animations",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.6296296296296297,
+          "currentAt": 0.5757575757575758
+        },
+        {
+          "id": "hold",
+          "label": "xHold / opacityHold (middle hold value for enter-hold-exit)",
+          "current": "Scroll animations",
+          "hidden": false,
+          "fit": 0.8611111111111112,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scroll animations",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.65993265993266,
+          "currentAt": 0.6060606060606061
+        },
+        {
+          "id": "enter-exit-range",
+          "label": "enterRange / exitRange (separate scroll ranges for enter & exit)",
+          "current": "Scroll animations",
+          "hidden": false,
+          "fit": 0.8055555555555555,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scroll animations",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.6464646464646466,
+          "currentAt": 0.6363636363636364
+        },
+        {
+          "id": "parallax",
+          "label": "parallax (scroll speed multiplier: 1 normal, >1 fast, <1 slow)",
+          "current": "Scroll animations",
+          "hidden": false,
+          "fit": 0.5555555555555556,
+          "inView": 0.4444444444444444,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scroll animations",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.6329966329966331,
+          "currentAt": 0.6666666666666666
+        },
+        {
+          "id": "drift",
+          "label": "drift (bounded gentle vertical drift for pinned layers)",
+          "current": "Scroll animations",
+          "hidden": false,
+          "fit": 0.6111111111111112,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scenes & pinning",
+            "share": 1,
+            "home": 0
+          },
+          "misgrouped": true,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.5622895622895623,
+          "currentAt": 0.696969696969697
+        },
+        {
+          "id": "scene-fade",
+          "label": "sceneFade (fade element in/out with its enclosing scene)",
+          "current": "Scenes & pinning",
+          "hidden": false,
+          "fit": 0.9629629629629629,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scenes & pinning",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.46464646464646464,
+          "currentAt": 0.36363636363636365
+        },
+        {
+          "id": "triggered",
+          "label": "triggered (switch scene visibility at trigger lines with timed fade)",
+          "current": "Scenes & pinning",
+          "hidden": false,
+          "fit": 0.9629629629629629,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scenes & pinning",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.37710437710437716,
+          "currentAt": 0.3939393939393939
+        },
+        {
+          "id": "enter-exit-at",
+          "label": "enterAt / exitAt (viewport trigger lines for scene enter/exit)",
+          "current": "Scenes & pinning",
+          "hidden": false,
+          "fit": 0.9629629629629629,
+          "inView": 0.2222222222222222,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scenes & pinning",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.3703703703703704,
+          "currentAt": 0.42424242424242425
+        },
+        {
+          "id": "fade-distance",
+          "label": "fadeDistance (scroll distance of a scrubbed scene fade)",
+          "current": "Scenes & pinning",
+          "hidden": false,
+          "fit": 0.9629629629629629,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scenes & pinning",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.45454545454545453,
+          "currentAt": 0.45454545454545453
+        },
+        {
+          "id": "fade-duration",
+          "label": "fadeDuration (timed duration of a triggered scene fade)",
+          "current": "Scenes & pinning",
+          "hidden": false,
+          "fit": 0.9629629629629629,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scenes & pinning",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.43434343434343436,
+          "currentAt": 0.48484848484848486
+        },
+        {
+          "id": "progress",
+          "label": "progress (expose --pt-progress 0..1 inside scene or frame)",
+          "current": "Scenes & pinning",
+          "hidden": false,
+          "fit": 0.888888888888889,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Scroll animations",
+            "share": 1,
+            "home": 0
+          },
+          "misgrouped": true,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.5353535353535352,
+          "currentAt": 0.5151515151515151
+        },
+        {
+          "id": "pt-text",
+          "label": "<pt-text strokes> (per-line hand-drawn strokes & type scale)",
+          "current": "Tactile text, surfaces & filmstrips",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0.6666666666666666,
+          "unneeded": 0,
+          "closed": {
+            "top": "Tactile text, surfaces & filmstrips",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.7777777777777779,
+          "currentAt": 0.7272727272727273
+        },
+        {
+          "id": "pt-surface",
+          "label": "<pt-surface> (torn/cut paper or layered tape block surface)",
+          "current": "Tactile text, surfaces & filmstrips",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0.7777777777777778,
+          "unneeded": 0,
+          "closed": {
+            "top": "Tactile text, surfaces & filmstrips",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.8080808080808082,
+          "currentAt": 0.7575757575757576
+        },
+        {
+          "id": "ink",
+          "label": "ink (printed letterpress ink filter on text)",
+          "current": "Tactile text, surfaces & filmstrips",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Tactile text, surfaces & filmstrips",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.8080808080808082,
+          "currentAt": 0.7878787878787878
+        },
+        {
+          "id": "pt-filmstrip",
+          "label": "<pt-filmstrip> (vertical strip or 2D columns sprite animation)",
+          "current": "Tactile text, surfaces & filmstrips",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0.7777777777777778,
+          "unneeded": 0,
+          "closed": {
+            "top": "Tactile text, surfaces & filmstrips",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.8181818181818182,
+          "currentAt": 0.8181818181818182
+        },
+        {
+          "id": "scrub",
+          "label": "scrub (drive filmstrip frames with scroll instead of clock)",
+          "current": "Tactile text, surfaces & filmstrips",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Tactile text, surfaces & filmstrips",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.8484848484848485,
+          "currentAt": 0.8484848484848485
+        },
+        {
+          "id": "shuffle",
+          "label": "shuffle (non-repeating frame order for filmstrips)",
+          "current": "Tactile text, surfaces & filmstrips",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0,
+          "unneeded": 0.1111111111111111,
+          "closed": {
+            "top": "Tactile text, surfaces & filmstrips",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.8787878787878788,
+          "currentAt": 0.8787878787878788
+        },
+        {
+          "id": "init-fallback",
+          "label": "initFallback() (JS fallbacks for older browsers)",
+          "current": "Runtime helpers",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0,
+          "unneeded": 0.2222222222222222,
+          "closed": {
+            "top": "Runtime helpers",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.9528619528619529,
+          "currentAt": 0.9090909090909091
+        },
+        {
+          "id": "keep-place",
+          "label": "keepPlaceOnResize() (keep scroll position on window resize)",
+          "current": "Runtime helpers",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0,
+          "unneeded": 0.2222222222222222,
+          "closed": {
+            "top": "Runtime helpers",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.9696969696969696,
+          "currentAt": 0.9393939393939394
+        },
+        {
+          "id": "define-widths",
+          "label": "defineWidths() (register named responsive widths like phone: 700)",
+          "current": "Runtime helpers",
+          "hidden": false,
+          "fit": 0.6666666666666666,
+          "inView": 0.1111111111111111,
+          "unneeded": 0,
+          "closed": {
+            "top": "Runtime helpers",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.45117845117845107,
+          "currentAt": 0.9696969696969697
+        },
+        {
+          "id": "show-markers",
+          "label": "showMarkers() (visual debug overlay for trigger lines)",
+          "current": "Runtime helpers",
+          "hidden": false,
+          "fit": 1,
+          "inView": 0,
+          "unneeded": 0,
+          "closed": {
+            "top": "Runtime helpers",
+            "share": 1,
+            "home": 1
+          },
+          "misgrouped": false,
+          "buried": false,
+          "ambiguous": false,
+          "at": 0.9865319865319866,
+          "currentAt": 1
+        }
+      ],
+      "matchesCurrent": 0.9019607843137255,
+      "missing": [
+        {
+          "words": "easing / timing-function prop for pt-anim",
+          "archetype": "coding-agent",
+          "seed": 0
+        },
+        {
+          "words": "reduced-motion opt-out prop",
+          "archetype": "coding-agent",
+          "seed": 0
+        },
+        {
+          "words": "filmstrip frame count / fps prop",
+          "archetype": "coding-agent",
+          "seed": 0
+        },
+        {
+          "words": "rowGap / column gap prop for grid",
+          "archetype": "coding-agent",
+          "seed": 0
+        },
+        {
+          "words": "rotate / scale from-to values",
+          "archetype": "editorial-designer",
+          "seed": 0
+        },
+        {
+          "words": "blur from-to values",
+          "archetype": "editorial-designer",
+          "seed": 0
+        },
+        {
+          "words": "blend mode on a layer",
+          "archetype": "editorial-designer",
+          "seed": 0
+        },
+        {
+          "words": "gutter and margin size",
+          "archetype": "editorial-designer",
+          "seed": 0
+        },
+        {
+          "words": "easing prop for pt-anim",
+          "archetype": "frontend-dev",
+          "seed": 0
+        },
+        {
+          "words": "yFrom / yTo or scale/rotate animation props",
+          "archetype": "frontend-dev",
+          "seed": 0
+        },
+        {
+          "words": "reduced-motion opt-out prop",
+          "archetype": "frontend-dev",
+          "seed": 0
+        },
+        {
+          "words": "filmstrip fps / frame count prop",
+          "archetype": "frontend-dev",
+          "seed": 0
+        },
+        {
+          "words": "hideMarkers() or destroy/cleanup helper",
+          "archetype": "frontend-dev",
+          "seed": 0
+        },
+        {
+          "words": "filmstrip frame rate / fps prop",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "easing / timing function prop for pt-anim",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "prefers-reduced-motion opt-out prop",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "yFrom / yTo, scale, and rotate animation values",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "filmstrip frame count / columns prop",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "hideMarkers() or teardown/destroy() helper",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "rotate / scale from-to values",
+          "archetype": "editorial-designer",
+          "seed": 1
+        },
+        {
+          "words": "blur from-to values",
+          "archetype": "editorial-designer",
+          "seed": 1
+        },
+        {
+          "words": "watercolor or wash surface",
+          "archetype": "editorial-designer",
+          "seed": 1
+        },
+        {
+          "words": "blend mode option on layers",
+          "archetype": "editorial-designer",
+          "seed": 1
+        },
+        {
+          "words": "gutter and margin size settings",
+          "archetype": "editorial-designer",
+          "seed": 1
+        },
+        {
+          "words": "easing / timing function prop for pt-anim",
+          "archetype": "frontend-dev",
+          "seed": 1
+        },
+        {
+          "words": "filmstrip frame rate / fps prop",
+          "archetype": "frontend-dev",
+          "seed": 1
+        },
+        {
+          "words": "scale or rotate from/to values",
+          "archetype": "frontend-dev",
+          "seed": 1
+        },
+        {
+          "words": "reduced-motion opt-out prop",
+          "archetype": "frontend-dev",
+          "seed": 1
+        },
+        {
+          "words": "yFrom / yTo and scale/rotate animation props",
+          "archetype": "coding-agent",
+          "seed": 2
+        },
+        {
+          "words": "easing / keyframe timing prop",
+          "archetype": "coding-agent",
+          "seed": 2
+        },
+        {
+          "words": "frame count / fps prop for filmstrip",
+          "archetype": "coding-agent",
+          "seed": 2
+        },
+        {
+          "words": "reduced-motion fallback option",
+          "archetype": "coding-agent",
+          "seed": 2
+        },
+        {
+          "words": "rotate/scale/blur animation values",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "watercolor or marker surface texture",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "blend mode on a layer",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "gutter/margin setting for the grid",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "filmstrip frame rate/loop setting",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "easing / timing-function prop for pt-anim",
+          "archetype": "frontend-dev",
+          "seed": 2
+        },
+        {
+          "words": "opacityFrom / opacityTo, scale and rotate from/to props",
+          "archetype": "frontend-dev",
+          "seed": 2
+        },
+        {
+          "words": "reduced-motion opt-out prop",
+          "archetype": "frontend-dev",
+          "seed": 2
+        },
+        {
+          "words": "filmstrip frame count / fps prop",
+          "archetype": "frontend-dev",
+          "seed": 2
+        },
+        {
+          "words": "an event or callback for scene enter and exit",
+          "archetype": "frontend-dev",
+          "seed": 2
+        },
+        {
+          "words": "easing prop for animations and fades",
+          "archetype": "coding-agent",
+          "seed": 0
+        },
+        {
+          "words": "other animated properties like yFrom/scaleFrom/rotateFrom",
+          "archetype": "coding-agent",
+          "seed": 0
+        },
+        {
+          "words": "filmstrip frame rate (fps) prop",
+          "archetype": "coding-agent",
+          "seed": 0
+        },
+        {
+          "words": "rotate / scale / blur from-to values",
+          "archetype": "editorial-designer",
+          "seed": 0
+        },
+        {
+          "words": "reduced-motion switch to turn motion off",
+          "archetype": "editorial-designer",
+          "seed": 0
+        },
+        {
+          "words": "watercolor or marker highlight texture",
+          "archetype": "editorial-designer",
+          "seed": 0
+        },
+        {
+          "words": "gutter and margin width control",
+          "archetype": "editorial-designer",
+          "seed": 0
+        },
+        {
+          "words": "easing prop for pt-anim keyframes",
+          "archetype": "frontend-dev",
+          "seed": 0
+        },
+        {
+          "words": "prefers-reduced-motion opt-out prop",
+          "archetype": "frontend-dev",
+          "seed": 0
+        },
+        {
+          "words": "scale/rotate from-to values",
+          "archetype": "frontend-dev",
+          "seed": 0
+        },
+        {
+          "words": "refresh or destroy helper for SPA route changes",
+          "archetype": "frontend-dev",
+          "seed": 0
+        },
+        {
+          "words": "yFrom/yTo, scale and rotate from/to/hold props",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "easing/timing function for scroll animations",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "filmstrip frame rate and loop control",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "texture/roughness options for surfaces",
+          "archetype": "coding-agent",
+          "seed": 1
+        },
+        {
+          "words": "rotate / scale / blur from-to values",
+          "archetype": "editorial-designer",
+          "seed": 1
+        },
+        {
+          "words": "watercolor or marker stroke style choice",
+          "archetype": "editorial-designer",
+          "seed": 1
+        },
+        {
+          "words": "vertical (y) from/to values",
+          "archetype": "editorial-designer",
+          "seed": 1
+        },
+        {
+          "words": "easing prop for pt-anim",
+          "archetype": "frontend-dev",
+          "seed": 1
+        },
+        {
+          "words": "destroy/cleanup helper for SPA unmount",
+          "archetype": "frontend-dev",
+          "seed": 1
+        },
+        {
+          "words": "easing / timing function prop for <pt-anim>",
+          "archetype": "coding-agent",
+          "seed": 2
+        },
+        {
+          "words": "other animated properties like yFrom/yTo, scaleFrom/scaleTo",
+          "archetype": "coding-agent",
+          "seed": 2
+        },
+        {
+          "words": "prefers-reduced-motion switch",
+          "archetype": "coding-agent",
+          "seed": 2
+        },
+        {
+          "words": "filmstrip frame count / fps prop",
+          "archetype": "coding-agent",
+          "seed": 2
+        },
+        {
+          "words": "blur, rotate and scale animation values",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "blend mode setting for layers",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "gutter and margin size settings",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "sticky offset from top",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "watercolor or marker stroke styles",
+          "archetype": "editorial-designer",
+          "seed": 2
+        },
+        {
+          "words": "yFrom / yTo for vertical movement",
+          "archetype": "frontend-dev",
+          "seed": 2
+        },
+        {
+          "words": "scale / rotate from-to values",
+          "archetype": "frontend-dev",
+          "seed": 2
+        },
+        {
+          "words": "easing option for anim",
+          "archetype": "frontend-dev",
+          "seed": 2
+        },
+        {
+          "words": "hideMarkers() or a teardown/destroy for unmount",
+          "archetype": "frontend-dev",
+          "seed": 2
+        }
+      ]
+    }
+  ],
+  "across": []
+}
