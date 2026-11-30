@@ -68,12 +68,12 @@
         <label>seed <input type="number" id="seed" value="1" min="1" style="width:4em" /></label>
       </div>
       <p id="code"></p>
-      <pt-text id="play" box="paper">
+      <pt-surface id="play" kind="paper">
         <p>In BC in the winter, the short dim days bleed into long nights, and streets end abruptly in undrawn fog
         banks. There is apparently an epidemic of missing cats whose signs are themselves missing the information
         you'd need to be able to help in any way.</p>
         <p>A while back someone found a basement that had somehow escaped burial.</p>
-      </pt-text>
+      </pt-surface>
 
       <h2>Paper</h2>
       <p class="note">
@@ -81,16 +81,16 @@
         paper's paler core showing along the tear. <code>edge="cut"</code> cuts it with scissors instead.
       </p>
       <div class="grid">
-        <figure><pt-text box="paper" reveal="none"><p>White copy paper, torn.</p></pt-text><figcaption>box="paper"</figcaption></figure>
-        <figure><pt-text box="paper" paper="cream" reveal="none"><p>Cream, a little warmer.</p></pt-text><figcaption>paper="cream"</figcaption></figure>
-        <figure><pt-text box="paper" paper="newsprint" reveal="none"><p>Newsprint, grey and soft.</p></pt-text><figcaption>paper="newsprint"</figcaption></figure>
-        <figure><pt-text box="paper" paper="kraft" reveal="none"><p>Kraft, brown and speckled.</p></pt-text><figcaption>paper="kraft"</figcaption></figure>
-        <figure><pt-text box="paper" paper="washi" reveal="none"><p>Washi, cloudy, long fibres.</p></pt-text><figcaption>paper="washi"</figcaption></figure>
-        <figure><pt-text box="paper" paper="watercolor" reveal="none"><p>Watercolour paper, toothy.</p></pt-text><figcaption>paper="watercolor"</figcaption></figure>
-        <figure><pt-text box="paper" paper="recycled" reveal="none"><p>Recycled, flecked.</p></pt-text><figcaption>paper="recycled"</figcaption></figure>
-        <figure><pt-text box="paper" paper="black" reveal="none" style="color:#eee"><p>Black construction paper.</p></pt-text><figcaption>paper="black"</figcaption></figure>
-        <figure><pt-text box="paper" edge="cut" reveal="none"><p>Cut with scissors: straight, a snip at a time.</p></pt-text><figcaption>edge="cut"</figcaption></figure>
-        <figure><pt-text box="paper" color="#e8b4b8" reveal="none"><p>Any colour, keeping the paper's texture.</p></pt-text><figcaption>color="#e8b4b8"</figcaption></figure>
+        <figure><pt-surface kind="paper" reveal="none"><p>White copy paper, torn.</p></pt-surface><figcaption>box="paper"</figcaption></figure>
+        <figure><pt-surface kind="paper:cream" reveal="none"><p>Cream, a little warmer.</p></pt-surface><figcaption>paper="cream"</figcaption></figure>
+        <figure><pt-surface kind="paper:newsprint" reveal="none"><p>Newsprint, grey and soft.</p></pt-surface><figcaption>paper="newsprint"</figcaption></figure>
+        <figure><pt-surface kind="paper:kraft" reveal="none"><p>Kraft, brown and speckled.</p></pt-surface><figcaption>paper="kraft"</figcaption></figure>
+        <figure><pt-surface kind="paper:washi" reveal="none"><p>Washi, cloudy, long fibres.</p></pt-surface><figcaption>paper="washi"</figcaption></figure>
+        <figure><pt-surface kind="paper:watercolor" reveal="none"><p>Watercolour paper, toothy.</p></pt-surface><figcaption>paper="watercolor"</figcaption></figure>
+        <figure><pt-surface kind="paper:recycled" reveal="none"><p>Recycled, flecked.</p></pt-surface><figcaption>paper="recycled"</figcaption></figure>
+        <figure><pt-surface kind="paper:black" reveal="none" style="color:#eee"><p>Black construction paper.</p></pt-surface><figcaption>paper="black"</figcaption></figure>
+        <figure><pt-surface kind="paper" edge="cut" reveal="none"><p>Cut with scissors: straight, a snip at a time.</p></pt-surface><figcaption>edge="cut"</figcaption></figure>
+        <figure><pt-surface kind="paper" color="#e8b4b8" reveal="none"><p>Any colour, keeping the paper's texture.</p></pt-surface><figcaption>color="#e8b4b8"</figcaption></figure>
       </div>
 
       <h2>Masking tape</h2>
@@ -99,16 +99,16 @@
         toothed ends; a little light through it.
       </p>
       <div class="grid">
-        <figure><pt-text box="tape" reveal="none"><p>Strips of masking tape, laid down the passage one under another.</p></pt-text><figcaption>box="tape"</figcaption></figure>
-        <figure><pt-text box="tape" color="#9ec5d6" reveal="none"><p>Tape in any colour: painter's blue.</p></pt-text><figcaption>color="#9ec5d6"</figcaption></figure>
-        <figure><pt-text box="tape" pad="xl" reveal="none"><p>More padding, more tape.</p></pt-text><figcaption>pad="xl"</figcaption></figure>
+        <figure><pt-surface kind="tape" reveal="none"><p>Strips of masking tape, laid down the passage one under another.</p></pt-surface><figcaption>box="tape"</figcaption></figure>
+        <figure><pt-surface kind="tape" color="#9ec5d6" reveal="none"><p>Tape in any colour: painter's blue.</p></pt-surface><figcaption>color="#9ec5d6"</figcaption></figure>
+        <figure><pt-surface kind="tape" pad="xl" reveal="none"><p>More padding, more tape.</p></pt-surface><figcaption>pad="xl"</figcaption></figure>
       </div>
 
       <h2>As they come into view</h2>
       <p class="note">The reveal runs as each box scrolls in: <code>wipe</code> or <code>fade</code>.</p>
       <div class="grid">
-        <figure><pt-text box="paper" reveal="wipe"><p>Wiped on, left to right, the text with it.</p></pt-text><figcaption>reveal="wipe"</figcaption></figure>
-        <figure><pt-text box="tape" reveal="fade"><p>Faded in.</p></pt-text><figcaption>reveal="fade"</figcaption></figure>
+        <figure><pt-surface kind="paper" reveal="wipe"><p>Wiped on, left to right, the text with it.</p></pt-surface><figcaption>reveal="wipe"</figcaption></figure>
+        <figure><pt-surface kind="tape" reveal="fade"><p>Faded in.</p></pt-surface><figcaption>reveal="fade"</figcaption></figure>
         
       </div>
 
@@ -132,15 +132,15 @@
       const ids = ["box", "paper", "edge", "tint", "color", "pad", "size", "reveal", "seed"];
       const c = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
 
-      // the controls set the playground's attributes; <pt-text> does the rest
+      // the controls set the playground's attributes; <pt-surface> does the rest
       function apply() {
         const box = c.box.value;
         const isPaper = box === "paper";
         const shown = { paper: isPaper };
         for (const label of document.querySelectorAll("[data-for]")) label.style.display = shown[label.dataset.for] ? "" : "none";
+        const kind = isPaper ? (c.paper.value === "white" ? "paper" : `paper:${c.paper.value}`) : box;
         const attrs = {
-          box,
-          paper: isPaper ? c.paper.value : null,
+          kind,
           edge: isPaper && c.edge.value !== "torn" ? c.edge.value : null,
           // tape and paper keep their own colour unless you say
           color: c.tint.checked ? c.color.value : null,
@@ -154,7 +154,7 @@
         }
         play.style.color = isPaper && c.paper.value === "black" && !c.tint.checked ? "#eee" : "";
         document.getElementById("code").textContent =
-          "<pt-text " + Object.entries(attrs).filter(([, v]) => v != null).map(([k, v]) => `${k}="${v}"`).join(" ") + ">…</pt-text>";
+          "<pt-surface " + Object.entries(attrs).filter(([, v]) => v != null).map(([k, v]) => `${k}="${v}"`).join(" ") + ">…</pt-surface>";
       }
       for (const control of Object.values(c)) control.oninput = apply;
       apply();

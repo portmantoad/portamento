@@ -1,6 +1,6 @@
 """Writes index.html's project collages from the table below: python3 build.py
 
-Each collage is a <pt-group> as tall as a multiple of the grid's body width,
+Each collage is a <pt-frame> as tall as a multiple of the grid's body width,
 holding one overlap layer per image. A layer's columns place the image on the
 12-column grid (2 to 13 is the body), and translate-y sets its top as a share
 of the collage's height (align-y 0 puts the image at the layer's top). Phone
@@ -84,7 +84,7 @@ def collage(name):
         else f"phone:calc(var(--pt-body-width) * {ph}) phone:calc(var(--pt-body-width) * {dh})"
     )
     cls = "collage only-phone" if phone_only else "collage"
-    out = [f'<pt-group class="{cls}" id="{name}" min-height="{height}">']
+    out = [f'<pt-frame class="{cls}" id="{name}" min-height="{height}">']
     for src, classes, d, p, drifts, alt in items:
         d = d or p
         attrs = [
@@ -98,7 +98,7 @@ def collage(name):
             attrs.append(PARALLAX)
         img_cls = f' class="{classes}"' if classes else ""
         out.append(f'  <pt-layer {" ".join(attrs)}><img{img_cls} src="img/{src}" alt="{alt}" loading="lazy"></pt-layer>')
-    out.append("</pt-group>")
+    out.append("</pt-frame>")
     return "\n".join(out)
 
 

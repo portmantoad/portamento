@@ -350,9 +350,9 @@ footer{
 </style>
 </head>
 <body>
-<pt-group class="intro" min-height="100lvh">
-  <pt-layer overlap class="background" y-start="-150px" y-end="150px"></pt-layer>
-  <pt-layer col-start="phone:2 phone:4" col-end="phone:13 phone:11" min-height="100lvh" align-x="0">
+<pt-frame class="intro" min-height="100lvh">
+  <pt-layer overlap class="background" y-from="-150px" y-to="150px"></pt-layer>
+  <pt-layer col-start="1 @phone:3" col-end="12 @phone:10" min-height="100lvh" align-x="0">
     <div>
     <img src="img/logo.svg" alt="Drew Schorno">
     <p class="ft-3 deck" style="max-width: 15em;">Designer, Writer, Front-End Coder, &amp; New Media Storyteller
@@ -367,17 +367,17 @@ footer{
     </div>
   </pt-layer>
   <button id="scrollbutton" class="pt-anim" type="button" aria-label="Scroll down"
-    style="--pt-timeline: scroll(); --pt-range: 0px 4rem; --pt-y-end: 100%; --pt-opacity-end: 0"></button>
-</pt-group>
+    style="--pt-timeline: scroll(); --pt-range: 0px 4rem; --pt-y-to: 100%; --pt-opacity-to: 0"></button>
+</pt-frame>
 
 <!-- collage:ganaz -->
-<pt-group class="collage" id="ganaz" min-height="phone:calc(var(--pt-body-width) * 1.1) phone:calc(var(--pt-body-width) * 0.75)">
-  <pt-layer overlap col-start="4" col-end="13" align-x="0" align-y="0" translate-y="phone:0.0% phone:11.1%"><img src="img/ganaz_cover.jpg" alt="A farm worker using her phone" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="2" col-end="phone:10 phone:9" align-x="0" align-y="0" translate-y="phone:36.4% phone:22.3%"><img class="website" src="img/ganaz_1.jpg" alt="Ganaz's admin interface" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:10 phone:5" col-end="phone:13 phone:7" align-x="0" align-y="0" translate-y="phone:45.5% phone:48.1%" y-start="75px" y-end="-75px"><img class="website" src="img/ganaz_2.png" alt="Ganaz's mobile interface" loading="lazy"></pt-layer>
-</pt-group>
+<pt-frame class="collage" id="ganaz" min-height="calc(var(--pt-body-width) * 1.1) @phone:calc(var(--pt-body-width) * 0.75)">
+  <pt-layer overlap col-start="3" col-end="12" align-x="0" align-y="0" translate-y="0.0% @phone:11.1%"><img src="img/ganaz_cover.jpg" alt="A farm worker using her phone" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1" col-end="9 @phone:8" align-x="0" align-y="0" translate-y="36.4% @phone:22.3%"><img class="website" src="img/ganaz_1.jpg" alt="Ganaz's admin interface" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="9 @phone:4" col-end="12 @phone:6" align-x="0" align-y="0" translate-y="45.5% @phone:48.1%" y-from="75px" y-to="-75px"><img class="website" src="img/ganaz_2.png" alt="Ganaz's mobile interface" loading="lazy"></pt-layer>
+</pt-frame>
 <!-- /collage:ganaz -->
-<pt-layer class="text" col-start="phone:2 phone:4" col-end="phone:13 phone:11" align-x="0">
+<pt-layer class="text" col-start="1 @phone:3" col-end="12 @phone:10" align-x="0">
   <div>
   <h2>Ganaz</h2>
 
@@ -402,18 +402,18 @@ footer{
 <hr>
 
 <!-- collage:pinepoint -->
-<pt-group class="collage" id="pinepoint" min-height="phone:calc(var(--pt-body-width) * 2.62) phone:calc(var(--pt-body-width) * 1.24)">
-  <pt-layer overlap col-start="2" col-end="phone:11 phone:7" align-x="0" align-y="0" translate-y="0.0%"><img src="img/pinepoint-1.jpeg" alt="A watercolour of Pine Point's last sign" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:6 phone:7" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:17.2% phone:4.0%"><img class="website" src="img/pinepoint-2.jpeg" alt="The project's title screen" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:2 phone:3" col-end="phone:9 phone:7" align-x="0" align-y="0" translate-y="phone:29.8% phone:24.2%"><img class="website" src="img/pinepoint-3.jpeg" alt="A page about the town's planning" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:7 phone:8" col-end="13" align-x="0" align-y="0" translate-y="phone:40.1% phone:26.6%" y-start="75px" y-end="-75px"><img class="website" src="img/pinepoint-4.jpeg" alt="A collage of yearbook photos" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="2" col-end="phone:8 phone:6" align-x="0" align-y="0" translate-y="phone:49.6% phone:45.2%"><img class="website" src="img/pinepoint-5.jpeg" alt="A page of memories over a photo of an empty room" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:7 phone:6" col-end="phone:13 phone:10" align-x="0" align-y="0" translate-y="phone:59.2% phone:49.2%"><img class="website" src="img/pinepoint-6.jpeg" alt="A freight train beside a burning sky" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:2 phone:10" col-end="phone:9 phone:13" align-x="0" align-y="0" translate-y="phone:68.7% phone:51.6%"><img class="website" src="img/pinepoint-7.jpeg" alt="A grid of home-video stills" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:2 phone:3" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:81.3% phone:67.7%"><img src="img/pinepoint-10.jpg" alt="The project's festival laurels" loading="lazy"></pt-layer>
-</pt-group>
+<pt-frame class="collage" id="pinepoint" min-height="calc(var(--pt-body-width) * 2.62) @phone:calc(var(--pt-body-width) * 1.24)">
+  <pt-layer overlap col-start="1" col-end="10 @phone:6" align-x="0" align-y="0" translate-y="0.0%"><img src="img/pinepoint-1.jpeg" alt="A watercolour of Pine Point's last sign" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="5 @phone:6" col-end="12 @phone:11" align-x="0" align-y="0" translate-y="17.2% @phone:4.0%"><img class="website" src="img/pinepoint-2.jpeg" alt="The project's title screen" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1 @phone:2" col-end="8 @phone:6" align-x="0" align-y="0" translate-y="29.8% @phone:24.2%"><img class="website" src="img/pinepoint-3.jpeg" alt="A page about the town's planning" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="6 @phone:7" col-end="12" align-x="0" align-y="0" translate-y="40.1% @phone:26.6%" y-from="75px" y-to="-75px"><img class="website" src="img/pinepoint-4.jpeg" alt="A collage of yearbook photos" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1" col-end="7 @phone:5" align-x="0" align-y="0" translate-y="49.6% @phone:45.2%"><img class="website" src="img/pinepoint-5.jpeg" alt="A page of memories over a photo of an empty room" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="6 @phone:5" col-end="12 @phone:9" align-x="0" align-y="0" translate-y="59.2% @phone:49.2%"><img class="website" src="img/pinepoint-6.jpeg" alt="A freight train beside a burning sky" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1 @phone:9" col-end="8 @phone:12" align-x="0" align-y="0" translate-y="68.7% @phone:51.6%"><img class="website" src="img/pinepoint-7.jpeg" alt="A grid of home-video stills" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1 @phone:2" col-end="12 @phone:11" align-x="0" align-y="0" translate-y="81.3% @phone:67.7%"><img src="img/pinepoint-10.jpg" alt="The project's festival laurels" loading="lazy"></pt-layer>
+</pt-frame>
 <!-- /collage:pinepoint -->
-<pt-layer class="text" col-start="phone:2 phone:4" col-end="phone:13 phone:11" align-x="0">
+<pt-layer class="text" col-start="1 @phone:3" col-end="12 @phone:10" align-x="0">
   <div>
   <h2>Welcome to Pine Point</h2>
 
@@ -433,13 +433,13 @@ footer{
 <hr>
 
 <!-- collage:expertise -->
-<pt-group class="collage" id="expertise" min-height="phone:calc(var(--pt-body-width) * 1.16) phone:calc(var(--pt-body-width) * 0.75)">
-  <pt-layer overlap col-start="phone:10 phone:2" col-end="phone:13 phone:6" align-x="0" align-y="0" translate-y="phone:58.6% phone:11.1%"><img src="img/expertise_logo.svg" alt="Expertise" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:5 phone:7" col-end="12" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/expertise_1.jpg" alt="An Expertise review page" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:3 phone:8" col-end="phone:10 phone:13" align-x="0" align-y="0" translate-y="phone:39.7% phone:37.1%" y-start="75px" y-end="-75px"><img class="website" src="img/expertise_2.jpg" alt="Another Expertise review page" loading="lazy"></pt-layer>
-</pt-group>
+<pt-frame class="collage" id="expertise" min-height="calc(var(--pt-body-width) * 1.16) @phone:calc(var(--pt-body-width) * 0.75)">
+  <pt-layer overlap col-start="9 @phone:1" col-end="12 @phone:5" align-x="0" align-y="0" translate-y="58.6% @phone:11.1%"><img src="img/expertise_logo.svg" alt="Expertise" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="4 @phone:6" col-end="11" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/expertise_1.jpg" alt="An Expertise review page" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="2 @phone:7" col-end="9 @phone:12" align-x="0" align-y="0" translate-y="39.7% @phone:37.1%" y-from="75px" y-to="-75px"><img class="website" src="img/expertise_2.jpg" alt="Another Expertise review page" loading="lazy"></pt-layer>
+</pt-frame>
 <!-- /collage:expertise -->
-<pt-layer class="text" col-start="phone:2 phone:4" col-end="phone:13 phone:11" align-x="0">
+<pt-layer class="text" col-start="1 @phone:3" col-end="12 @phone:10" align-x="0">
   <div>
   <h2>Expertise</h2>
 
@@ -457,13 +457,13 @@ footer{
 <hr>
 
 <!-- collage:pitbull -->
-<pt-group class="collage" id="pitbull" min-height="phone:calc(var(--pt-body-width) * 1.05) phone:calc(var(--pt-body-width) * 0.785)">
-  <pt-layer overlap col-start="phone:6 phone:5" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:22.9% phone:21.3%"><img src="img/pitbulls_lips.jpg" alt="" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:2 phone:3" col-end="7" align-x="0" align-y="0" translate-y="0.0%" y-start="75px" y-end="-75px"><img src="img/pitbull_1.png" alt="Pitbull's Facebook post of the album cover" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:2 phone:8" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:84.8% phone:7.1%"><img src="img/pitbull_2.png" alt="A comment on the post" loading="lazy"></pt-layer>
-</pt-group>
+<pt-frame class="collage" id="pitbull" min-height="calc(var(--pt-body-width) * 1.05) @phone:calc(var(--pt-body-width) * 0.785)">
+  <pt-layer overlap col-start="5 @phone:4" col-end="12 @phone:11" align-x="0" align-y="0" translate-y="22.9% @phone:21.3%"><img src="img/pitbulls_lips.jpg" alt="" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1 @phone:2" col-end="6" align-x="0" align-y="0" translate-y="0.0%" y-from="75px" y-to="-75px"><img src="img/pitbull_1.png" alt="Pitbull's Facebook post of the album cover" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1 @phone:7" col-end="12 @phone:11" align-x="0" align-y="0" translate-y="84.8% @phone:7.1%"><img src="img/pitbull_2.png" alt="A comment on the post" loading="lazy"></pt-layer>
+</pt-frame>
 <!-- /collage:pitbull -->
-<pt-layer class="text" col-start="phone:2 phone:4" col-end="phone:13 phone:11" align-x="0">
+<pt-layer class="text" col-start="1 @phone:3" col-end="12 @phone:10" align-x="0">
   <div>
   <h2>Pitbull: Original Hits</h2>
 
@@ -479,17 +479,17 @@ footer{
 
 <hr>
 
-<pt-layer class="embed only-desktop" col-start="2" col-end="13">
+<pt-layer class="embed only-desktop" col-start="1" col-end="12">
   <iframe class="website" title="Wall Cloud" src="https://youngunknowns.com/wallcloud/" frameborder="0" allowfullscreen></iframe>
 </pt-layer>
 <!-- collage:wallcloud -->
-<pt-group class="collage only-phone" id="wallcloud" min-height="calc(var(--pt-body-width) * 1.04)">
-  <pt-layer overlap col-start="2" col-end="10" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/wallcloud_1.gif" alt="Wall Cloud's title spread" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="5" col-end="13" align-x="0" align-y="0" translate-y="28.8%"><img class="website" src="img/wallcloud_2.jpg" alt="A spread of a storefront at night" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="3" col-end="9" align-x="0" align-y="0" translate-y="61.5%"><img class="website" src="img/wallcloud_3.gif" alt="A spread through a rainy window" loading="lazy"></pt-layer>
-</pt-group>
+<pt-frame class="collage only-phone" id="wallcloud" min-height="calc(var(--pt-body-width) * 1.04)">
+  <pt-layer overlap col-start="1" col-end="9" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/wallcloud_1.gif" alt="Wall Cloud's title spread" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="4" col-end="12" align-x="0" align-y="0" translate-y="28.8%"><img class="website" src="img/wallcloud_2.jpg" alt="A spread of a storefront at night" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="2" col-end="8" align-x="0" align-y="0" translate-y="61.5%"><img class="website" src="img/wallcloud_3.gif" alt="A spread through a rainy window" loading="lazy"></pt-layer>
+</pt-frame>
 <!-- /collage:wallcloud -->
-<pt-layer class="text" col-start="phone:2 phone:4" col-end="phone:13 phone:11" align-x="0">
+<pt-layer class="text" col-start="1 @phone:3" col-end="12 @phone:10" align-x="0">
   <div>
   <h2>Wall Cloud</h2>
 
@@ -506,14 +506,14 @@ footer{
 <hr>
 
 <!-- collage:echo -->
-<pt-group class="collage" id="echo" min-height="phone:calc(var(--pt-body-width) * 1.42) phone:calc(var(--pt-body-width) * 0.88)">
-  <pt-layer overlap col-start="2" col-end="phone:13 phone:9" align-x="0" align-y="0" translate-y="0.0%"><img src="img/echo-2.png" alt="Echo extends your senses and allows you to reveal images and audio hidden on an alternate plane" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:5 phone:8" col-end="13" align-x="0" align-y="0" translate-y="phone:26.8% phone:30.7%" y-start="75px" y-end="-75px"><img src="img/echo-1.jpg" alt="Light through blinds on a wall" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="2" col-end="phone:11 phone:10" align-x="0" align-y="0" translate-y="phone:49.3% phone:47.7%"><img src="img/echo-3.jpg" alt="The gallery during the show" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:6 phone:8" col-end="phone:13 phone:12" align-x="0" align-y="0" translate-y="phone:66.9% phone:65.9%"><img src="img/echo-4.jpg" alt="Presenting at Tribeca Hacks" loading="lazy"></pt-layer>
-</pt-group>
+<pt-frame class="collage" id="echo" min-height="calc(var(--pt-body-width) * 1.42) @phone:calc(var(--pt-body-width) * 0.88)">
+  <pt-layer overlap col-start="1" col-end="12 @phone:8" align-x="0" align-y="0" translate-y="0.0%"><img src="img/echo-2.png" alt="Echo extends your senses and allows you to reveal images and audio hidden on an alternate plane" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="4 @phone:7" col-end="12" align-x="0" align-y="0" translate-y="26.8% @phone:30.7%" y-from="75px" y-to="-75px"><img src="img/echo-1.jpg" alt="Light through blinds on a wall" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1" col-end="10 @phone:9" align-x="0" align-y="0" translate-y="49.3% @phone:47.7%"><img src="img/echo-3.jpg" alt="The gallery during the show" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="5 @phone:7" col-end="12 @phone:11" align-x="0" align-y="0" translate-y="66.9% @phone:65.9%"><img src="img/echo-4.jpg" alt="Presenting at Tribeca Hacks" loading="lazy"></pt-layer>
+</pt-frame>
 <!-- /collage:echo -->
-<pt-layer class="text" col-start="phone:2 phone:4" col-end="phone:13 phone:11" align-x="0">
+<pt-layer class="text" col-start="1 @phone:3" col-end="12 @phone:10" align-x="0">
   <div>
   <h2>e c h o</h2>
 
@@ -528,14 +528,14 @@ footer{
 <hr>
 
 <!-- collage:orchard -->
-<pt-group class="collage" id="orchard" min-height="phone:calc(var(--pt-body-width) * 1.04) phone:calc(var(--pt-body-width) * 0.632)">
-  <pt-layer overlap col-start="2" col-end="phone:11 phone:9" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/orchard_1.jpg" alt="The Orchard's homepage" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:9 phone:10" col-end="13" align-x="0" align-y="0" translate-y="phone:11.5% phone:8.9%"><img class="website" src="img/orchard_2.jpg" alt="An Orchard sign-in page" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:4 phone:7" col-end="13" align-x="0" align-y="0" translate-y="phone:40.4% phone:44.0%" y-start="75px" y-end="-75px"><img class="website" src="img/orchard_3.jpg" alt="An Orchard profiles page" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="2" col-end="phone:7 phone:6" align-x="0" align-y="0" translate-y="phone:82.7% phone:70.3%"><img src="img/orchard_style1.png" alt="Part of The Orchard's style guide" loading="lazy"></pt-layer>
-</pt-group>
+<pt-frame class="collage" id="orchard" min-height="calc(var(--pt-body-width) * 1.04) @phone:calc(var(--pt-body-width) * 0.632)">
+  <pt-layer overlap col-start="1" col-end="10 @phone:8" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/orchard_1.jpg" alt="The Orchard's homepage" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="8 @phone:9" col-end="12" align-x="0" align-y="0" translate-y="11.5% @phone:8.9%"><img class="website" src="img/orchard_2.jpg" alt="An Orchard sign-in page" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="3 @phone:6" col-end="12" align-x="0" align-y="0" translate-y="40.4% @phone:44.0%" y-from="75px" y-to="-75px"><img class="website" src="img/orchard_3.jpg" alt="An Orchard profiles page" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1" col-end="6 @phone:5" align-x="0" align-y="0" translate-y="82.7% @phone:70.3%"><img src="img/orchard_style1.png" alt="Part of The Orchard's style guide" loading="lazy"></pt-layer>
+</pt-frame>
 <!-- /collage:orchard -->
-<pt-layer class="text" col-start="phone:2 phone:4" col-end="phone:13 phone:11" align-x="0">
+<pt-layer class="text" col-start="1 @phone:3" col-end="12 @phone:10" align-x="0">
   <div>
   <h2>The Orchard</h2>
   <p class="ft-2 deck">The Orchard is a major distributor of music, film, and TV content, and I acted as the primary point person coordinating the design team and prioritizing needs across the corporate marketing team, an externally facing design studio that produced marketing materials for high profile bands and film/TV releases, a large legacy suite of products, an internal app store, and several sub-brands.</p>
@@ -550,13 +550,13 @@ footer{
 <hr>
 
 <!-- collage:localore -->
-<pt-group class="collage" id="localore" min-height="phone:calc(var(--pt-body-width) * 1.22) phone:calc(var(--pt-body-width) * 0.86)">
-  <pt-layer overlap col-start="2" col-end="phone:12 phone:10" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/localore_1.gif" alt="Localore's map of projects" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:4 phone:6" col-end="13" align-x="0" align-y="0" translate-y="phone:32.8% phone:30.2%" y-start="75px" y-end="-75px"><img class="website" src="img/localore_2.gif" alt="The map, with a region highlighted" loading="lazy"></pt-layer>
-  <pt-layer overlap col-start="phone:2 phone:3" col-end="phone:10 phone:9" align-x="0" align-y="0" translate-y="phone:65.6% phone:60.5%"><img class="website" src="img/localore_3.gif" alt="A project's page on the map" loading="lazy"></pt-layer>
-</pt-group>
+<pt-frame class="collage" id="localore" min-height="calc(var(--pt-body-width) * 1.22) @phone:calc(var(--pt-body-width) * 0.86)">
+  <pt-layer overlap col-start="1" col-end="11 @phone:9" align-x="0" align-y="0" translate-y="0.0%"><img class="website" src="img/localore_1.gif" alt="Localore's map of projects" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="3 @phone:5" col-end="12" align-x="0" align-y="0" translate-y="32.8% @phone:30.2%" y-from="75px" y-to="-75px"><img class="website" src="img/localore_2.gif" alt="The map, with a region highlighted" loading="lazy"></pt-layer>
+  <pt-layer overlap col-start="1 @phone:2" col-end="9 @phone:8" align-x="0" align-y="0" translate-y="65.6% @phone:60.5%"><img class="website" src="img/localore_3.gif" alt="A project's page on the map" loading="lazy"></pt-layer>
+</pt-frame>
 <!-- /collage:localore -->
-<pt-layer class="text" col-start="phone:2 phone:4" col-end="phone:13 phone:11" align-x="0">
+<pt-layer class="text" col-start="1 @phone:3" col-end="12 @phone:10" align-x="0">
   <div>
   <h2>Localore</h2>
   <p class="ft-2 deck">Air Mediaworks is a funding source for local public TV and Radio Stations to make interactive stories. I created a site to showcase the year's funded projects and lead in the potential visitors.</p>
@@ -569,7 +569,7 @@ footer{
 
 <hr>
 
-<pt-layer col-start="phone:2 phone:4" col-end="phone:13 phone:11">
+<pt-layer col-start="1 @phone:3" col-end="12 @phone:10">
   <a href="https://www.dropbox.com/scl/fi/6m0pnr5d1twz5upbovjn6/Drew-Schorno-Design-Samples.paper?rlkey=9w4ilhcnuchy4uoqzm2ms4wpo&st=te2grai2&dl=0" class="paperLink ft-2 deck">
   Want to see more visual and interface design samples? Click here!
 </a>
@@ -578,7 +578,7 @@ footer{
 <hr>
 
 <footer>
-  <pt-layer class="text" col-start="phone:2 phone:4" col-end="phone:13 phone:11" align-x="0">
+  <pt-layer class="text" col-start="1 @phone:3" col-end="12 @phone:10" align-x="0">
     <div>
     <img src="img/about2.jpg" style="margin-bottom: 1rem">
     <h2>About me</h2>
@@ -614,7 +614,7 @@ footer{
 
 <script src="../../dist/portamento.js"></script>
 <script>
-  portamento.initScrollFallback();
+  portamento.initFallback();
   // one screen down, as the old scrollTo.js did, with the browser's own smooth scrolling
   document.getElementById("scrollbutton").addEventListener("click", function () {
     window.scrollTo({ top: window.innerHeight, behavior: "smooth" });

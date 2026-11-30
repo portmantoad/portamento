@@ -49,50 +49,50 @@
   <body>
     <!-- Recipe 1: a pinned hero. The picture stays put while the title and
          the text scroll over it, and fades out as the section leaves. -->
-    <pt-section>
+    <pt-scene>
       <pt-layer pinned>
         <div class="hero-picture" role="img" aria-label="A sunset"></div>
       </pt-layer>
       <!-- in a group, which is positioned, so it paints over the pinned
            (fixed) picture: unpositioned layers would paint under it -->
-      <pt-group>
-        <pt-layer col-start="2" col-end="phone:13 phone:9" min-height="100lvh" align-x="0" align-y="0.8">
+      <pt-frame>
+        <pt-layer col-start="1" col-end="12 @phone:8" min-height="100lvh" align-x="0" align-y="0.8">
           <h1>A pinned hero</h1>
         </pt-layer>
-        <pt-layer col-start="phone:2 phone:7" col-end="13" min-height="100lvh" align-x="1">
+        <pt-layer col-start="1 @phone:6" col-end="12" min-height="100lvh" align-x="1">
           <p class="card">The picture is pinned: it stays on the screen while this text scrolls
             over it, and fades out as the section leaves.</p>
         </pt-layer>
-      </pt-group>
-    </pt-section>
+      </pt-frame>
+    </pt-scene>
 
     <!-- Recipe 2: a fade section. Everything marked fade fades in as the
          section reaches the middle of the screen and out as it leaves (a
          screen tall, so it stays a while); the picture also slides in on its
          own as it enters. -->
-    <pt-section>
+    <pt-scene>
       <pt-row min-height="100lvh">
-        <pt-layer fade col-start="2" col-end="7" align-x="0">
+        <pt-layer scene-fade col-start="1" col-end="6" align-x="0">
           <div>
             <h2>A fade section</h2>
             <p>This text fades in as its section reaches the middle of the screen,
               and out as it leaves.</p>
           </div>
         </pt-layer>
-        <pt-layer col-start="8" col-end="13">
-          <pt-anim opacity-start="0" y-start="3rem" range="entry 20% entry 100%" ease="ease-out">
+        <pt-layer col-start="7" col-end="12">
+          <pt-anim opacity-from="0" y-from="3rem" range="entry 20% entry 100%" ease="ease-out">
             <img src="../gather/img/dinner.jpg" width="1210" height="1215" alt="Friends at a dinner table" style="width: 100%; height: auto" />
           </pt-anim>
         </pt-layer>
       </pt-row>
-    </pt-section>
+    </pt-scene>
 
     <!-- Recipe 3: horizontal scroll. The section's height is the scroll
          distance; while it covers the screen, the strip slides left by its
          width less the screen's. -->
-    <pt-section class="hscroll">
-      <pt-layer pinned bleed align-x="0">
-        <pt-anim class="strip" range="contain" x-end="calc(100vw - 100%)">
+    <pt-scene class="hscroll">
+      <pt-layer pinned hang align-x="0">
+        <pt-anim class="strip" range="contain" x-to="calc(100vw - 100%)">
           <div class="panel">1</div>
           <div class="panel">2</div>
           <div class="panel">3</div>
@@ -100,17 +100,17 @@
           <div class="panel">5</div>
         </pt-anim>
       </pt-layer>
-    </pt-section>
+    </pt-scene>
 
-    <pt-section>
-      <pt-layer col-start="2" col-end="13" min-height="100lvh">
+    <pt-scene>
+      <pt-layer col-start="1" col-end="12" min-height="100lvh">
         <p class="card">That's the end. <span class="tag">demo/recipes</span></p>
       </pt-layer>
-    </pt-section>
+    </pt-scene>
 
     <script src="../../dist/portamento.js"></script>
     <script>
-      portamento.initScrollFallback();
+      portamento.initFallback();
     </script>
   </body>
 </html>

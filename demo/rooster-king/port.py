@@ -38,8 +38,8 @@ VAR_RENAMES = [
     (r"--filter-(start|end|range|ease|timeline|composition)\b", r"--pt-filter-\1"),
     (r"--parallax-speed\b", r"--pt-parallax"),
     (r"--parallax-(timeline|range)\b", r"--pt-parallax-\1"),
-    (r"--bonus-animation-(range|timeline|composition)\b", r"--pt-extra-\1"),
-    (r"--bonus-animation\b", r"--pt-extra"),
+    (r"--bonus-animation-(range|timeline|composition)\b", r"--pt-keyframes-\1"),
+    (r"--bonus-animation\b", r"--pt-keyframes"),
     (r"(?<![\w-])--range\b", r"--pt-range"),
     (r"(?<![\w-])--ease\b", r"--pt-ease"),
     (r"(?<![\w-])--timeline\b", r"--pt-timeline"),
@@ -50,8 +50,8 @@ VAR_RENAMES = [
 def rename_vars(text):
     for a, b in VAR_RENAMES:
         text = re.sub(a, b, text)
-    # the old named timeline was --section; portamento's is --pt-group
-    text = re.sub(r"(--pt-[\w-]*timeline\s*:\s*)--section\b", r"\1--pt-group", text)
+    # the old named timeline was --section; portamento's is --pt-scene
+    text = re.sub(r"(--pt-[\w-]*timeline\s*:\s*)--section\b", r"\1--pt-scene", text)
     return text
 
 def fix_urls(text):
@@ -62,7 +62,7 @@ def map_classes(tokens):
     out = []
     for t in tokens:
         if t == "anim": out.append("pt-anim")
-        elif t == "fade": out.append("pt-fade")
+        elif t == "fade": out.append("pt-scene-fade")
         else: out.append(t)
     return out
 
@@ -293,7 +293,7 @@ def anim_fixups(props, pinned, page, what):
         props.append(["--pt-composition", "add"])
     if pinned and "--pt-parallax" in d:
         # the old fixed-layer parallax moved relative to the section, not at an exact speed
-        props = [["--pt-section-parallax" if k == "--pt-parallax" else k, v] for k, v in props]
+        props = [["--pt-drift" if k == "--pt-parallax" else k, v] for k, v in props]
     return props
 
 def element_tag(tag, page, pinned_depth):
@@ -377,7 +377,7 @@ def convert(page, svelte):
                 attrs = parse_attrs(inner)
                 names = [k for k, _, _ in attrs]
                 timed = name == "SectionWrap" or "toggleVis" in names
-                el = "pt-section" if timed else "pt-group"
+                el = "pt-scene" if timed else "pt-frame"
                 extra = wrap_attrs(attrs, page, timed)
                 out.append(f"<{el}{' timed' if timed else ''}" + "".join(" " + e for e in extra) + ">")
                 stack.append(el)
@@ -409,7 +409,7 @@ NAV = [(p, t) for p, _, t in PAGES if p != "index"]
 def page_html(slug, title, body, css):
     nav = "\n".join(f'        <li><a{" class=\"active\"" if p == slug else ""} href="{p}.html">{t}</a></li>' for p, t in NAV)
     return f"""<!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px"{' class="pt-page-progress"' if slug == 'factory' else ''}>
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900px"{' class="pt-page-progress"' if slug == 'factory' else ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

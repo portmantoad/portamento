@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900px">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,8 +28,8 @@
     </nav>
 
     <main>
-<pt-section timed>
-  <pt-layer pinned class="pt-fade" style="--pt-fade-duration: 1s">
+<pt-scene triggered>
+  <pt-layer pinned class="pt-scene-fade" style="--pt-fade-duration: 1s">
     <img
       src="img/dog-bed/morning.webp"
       style="
@@ -51,7 +51,7 @@
     />
   </pt-layer>
 
-  <pt-layer overlap col-start="mobile:8 mobile:11" col-end="mobile:14 mobile:13" style="rotate: 9deg">
+  <pt-layer overlap col-start="7 @mobile:10" col-end="13 @mobile:12" style="rotate: 9deg">
     <img
       src="img/dog-bed/swatch.jpg"
       style="
@@ -59,8 +59,8 @@
         "
     />
   </pt-layer>
-  <pt-group>
-    <pt-layer overlap col-start="2" col-end="7">
+  <pt-frame>
+    <pt-layer overlap col-start="1" col-end="6">
       <img
         src="img/dog-bed/collage-2.webp"
         style="
@@ -72,10 +72,10 @@
     <pt-layer min-height="100lvh">
       <div class="textblock"><span class="stroked medium-2" style="--indent: calc(0 * 2em)">When I was growing up I envied a friend </span><span class="stroked medium-1" style="--indent: calc(0 * 2em)">who had a room full of Ikea furniture</span><span class="stroked small-13" style="--indent: calc(1 * 2em)">purpose-built, shiny and new. </span><span class="stroked medium-7" style="--indent: calc(0 * 2em)">Walls painted the particular color of his choosing</span></div>
     </pt-layer>
-  </pt-group>
+  </pt-frame>
 
-  <pt-group>
-    <pt-layer overlap align-x="1" parallax="1.25" class="pt-fade" style="margin-top: -50lvh">
+  <pt-frame>
+    <pt-layer overlap align-x="1" parallax="1.25" class="pt-scene-fade" style="margin-top: -50lvh">
       <img
         src="img/dog-bed/collage-4.webp"
         style="
@@ -84,7 +84,7 @@
         "
       />
     </pt-layer>
-    <pt-layer overlap col-start="2" col-end="13">
+    <pt-layer overlap col-start="1" col-end="12">
       <img
         src="img/dog-bed/collage-3.webp"
         style="
@@ -95,10 +95,10 @@
     <pt-layer min-height="50lvh">
       <div class="textblock"><span class="stroked medium-8" style="--indent: calc(0 * 2em)">My boyfriend's mother offered to buy us a bedroom set</span><span class="spacer small-1" style="--indent: calc(0 * 2em)"></span><span class="stroked small-12" style="--indent: calc(1 * 2em)">She was shocked to discover </span><span class="stroked medium-4" style="--indent: calc(2 * 2em)">we had gone with as cheap an option as Ikea</span></div>
     </pt-layer>
-  </pt-group>
-</pt-section>
-<pt-section timed trigger-inset="0px" style="margin-bottom: 20lvh;">
-  <pt-layer pinned col-end="13" y-end="-10lvh" style="z-index: -100">
+  </pt-frame>
+</pt-scene>
+<pt-scene triggered enter-at="0px" exit-at="0px" style="margin-bottom: 20lvh;">
+  <pt-layer pinned col-end="12" y-to="-10lvh" style="z-index: -100">
     <img
       src="img/dog-bed/noir.jpg"
       style="
@@ -108,11 +108,11 @@
         "
     />
   </pt-layer>
-  <pt-group>
-    <pt-layer overlap col-end="7" parallax="1.25" style="rotate: 2deg">
+  <pt-frame>
+    <pt-layer overlap col-end="6" parallax="1.25" style="rotate: 2deg">
       <img src="img/dog-bed/painting_crop.jpg" style="width:100vw" />
     </pt-layer>
-    <pt-layer overlap col-start="5" col-end="9" align-y=".8" parallax="1.5">
+    <pt-layer overlap col-start="4" col-end="8" align-y=".8" parallax="1.5">
       <img
         src="img/dog-bed/book.gif"
         style="width:100vw; image-rendering:pixelated;"
@@ -121,22 +121,22 @@
     <pt-layer align-x=".7" min-height="50lvh">
       <div class="textblock"><span class="stroked medium-1" style="--indent: calc(0 * 2em)">He took me along to Princeton parties</span><span class="stroked medium-1" style="--indent: calc(1 * 2em)">I insulted a girl when I didn't know </span><span class="stroked small-11" style="--indent: calc(1 * 2em)">what a Rhodes scholar was</span></div>
     </pt-layer>
-  </pt-group>
+  </pt-frame>
 
   <pt-layer align-x=".9" min-height="40lvh">
     <div class="textblock"><span class="stroked medium-4" style="--indent: calc(0 * 2em)">After we broke up, he left me the furniture</span></div>
   </pt-layer>
 
-  <pt-group>
+  <pt-frame>
     <pt-layer align-x=".3" min-height="40lvh">
       <div class="textblock"><span class="stroked medium-1" style="--indent: calc(0 * 2em)">My job moved me from a “nice cubicle”,</span><span class="stroked medium-1" style="--indent: calc(1 * 2em)">to a cubicle with a pillar through it,</span><span class="stroked small-9" style="--indent: calc(2 * 2em)">to a shared cubicle,</span><span class="stroked small-12" style="--indent: calc(2 * 2em)">    to a desk in a hallway.</span><span class="spacer small-1" style="--indent: calc(0 * 2em)"></span><span class="stroked small-7" style="--indent: calc(0 * 2em)">I took the hint</span></div>
     </pt-layer>
-    <pt-layer overlap col-start="5" parallax="1.25" style="z-index: 10">
+    <pt-layer overlap col-start="4" parallax="1.25" style="z-index: 10">
       <img src="img/dog-bed/pitbull2.webp" style="width:100vw" />
     </pt-layer>
-  </pt-group>
-</pt-section>
-<pt-section timed style="padding:10lvh 0">
+  </pt-frame>
+</pt-scene>
+<pt-scene triggered style="padding:10lvh 0">
   <pt-layer overlap>
     <img
       src="img/dog-bed/meatmarket_processed.jpg"
@@ -148,7 +148,7 @@
             "
     />
   </pt-layer>
-  <pt-layer overlap col-start="2" col-end="mobile:10 mobile:7" parallax="1.25">
+  <pt-layer overlap col-start="1" col-end="9 @mobile:6" parallax="1.25">
     <img src="img/dog-bed/doggy.jpg" style="width:100vw" />
   </pt-layer>
   <pt-layer align-x=".5" min-height="50lvh">
@@ -158,9 +158,9 @@
   <pt-layer align-x=".8" min-height="50lvh">
     <div class="textblock"><span class="stroked medium-5" style="--indent: calc(0 * 2em)">When I didn't let him in the bathroom with me,</span><span class="stroked medium-4" style="--indent: calc(1 * 2em)">he shivered in fear and pissed on the floor.</span><span class="stroked medium-4" style="--indent: calc(0 * 2em)">He wedged himself between my thighs to sleep.</span><span class="spacer small-1" style="--indent: calc(0 * 2em)"></span><span class="stroked medium-3" style="--indent: calc(0 * 2em)">The next day I lied to the animal shelter </span><span class="stroked small-13" style="--indent: calc(1 * 2em)">and told them I was allergic.</span></div>
   </pt-layer>
-</pt-section>
-<pt-section timed>
-  <pt-layer pinned y-end="-10lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-end="brightness(.3) contrast(1.5)" filter-range="entry-crossing" class="pt-fade" style="--pt-fade-duration: 1s; mix-blend-mode: screen">
+</pt-scene>
+<pt-scene triggered>
+  <pt-layer pinned y-to="-10lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-to="brightness(.3) contrast(1.5)" filter-range="entry-crossing" class="pt-scene-fade" style="--pt-fade-duration: 1s; mix-blend-mode: screen">
     <img
       src="img/dog-bed/plane.jpg"
       style="
@@ -174,8 +174,8 @@
     <div class="textblock"><span class="stroked small-14" style="--indent: calc(0 * 2em)">I burned through all my savings.</span><span class="stroked small-15" style="--indent: calc(1 * 2em)">I sold the furniture on craigslist </span><span class="stroked medium-5" style="--indent: calc(0 * 2em)">and made just enough to buy a plane ticket home</span></div>
   </pt-layer>
 
-  <pt-section timed trigger-inset="0dvh">
-    <pt-layer pinned y-start="20lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-start="brightness(0) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-end="brightness(0.4) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-range="entry-crossing" style="mix-blend-mode: plus-lighter">
+  <pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+    <pt-layer pinned y-from="20lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-from="brightness(0) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-to="brightness(0.4) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-range="entry-crossing" style="mix-blend-mode: plus-lighter">
       <img
         src="img/dog-bed/hand.jpg"
         style="
@@ -192,10 +192,10 @@
     <pt-layer min-height="100lvh" style="mix-blend-mode: exclusion">
       <video class="rk-video" src="img/dog-bed/candle.mp4" controls playsinline preload="metadata" style="--min-ratio: .8"></video>
     </pt-layer>
-  </pt-section>
+  </pt-scene>
 
   <pt-layer overlap align-x="1" align-y="1" style="pointer-events: none; z-index: 1000"><a href="funnel.html" class="link">5. Machine</a></pt-layer>
-</pt-section>
+</pt-scene>
     </main>
 
     <div class="scrollnag">Scroll<span class="arrow" style="--duration: 900ms"></span><span class="arrow" style="--duration: 800ms"></span><span class="arrow" style="--duration: 700ms"></span></div>

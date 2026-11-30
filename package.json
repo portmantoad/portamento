@@ -1,6 +1,6 @@
 {
   "name": "portamento",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Declarative scroll-driven animation and fluid layout for scrollytelling. The effects run in CSS: no scroll listeners. Svelte, React and custom elements.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": "Andrew Schorno",
@@ -10,7 +10,7 @@
     ".": "./src/index.css",
     "./anim.css": "./src/anim.css",
     "./layout.css": "./src/layout.css",
-    "./section.css": "./src/section.css",
+    "./scene.css": "./src/scene.css",
     "./filmstrip.css": "./src/filmstrip.css",
     "./typography.css": "./src/typography.css",
     "./paper.css": "./src/paper.css",
@@ -45,9 +45,18 @@
       "svelte": "./src/svelte/index.js",
       "default": "./src/svelte/index.js"
     },
+    "./svelte/text": {
+      "types": "./src/svelte/text.d.ts",
+      "svelte": "./src/svelte/text.js",
+      "default": "./src/svelte/text.js"
+    },
     "./react": {
       "types": "./src/react/index.d.ts",
       "default": "./src/react/index.js"
+    },
+    "./react/text": {
+      "types": "./src/react/text.d.ts",
+      "default": "./src/react/text.js"
     },
     "./package.json": "./package.json"
   },

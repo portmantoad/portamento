@@ -10,8 +10,8 @@
       /*
        * Drew Schorno's homepage, from before portamento: one hand-written
        * 14-column grid per section and twenty scroll animations. Here each
-       * section is a <pt-group> (its timeline, --pt-group, is the original's
-       * --section) holding one <pt-row flow> as the grid, each grid item is a
+       * section is a <pt-frame> (its timeline, --pt-frame, is the original's
+       * --section) holding one <pt-grid> as the grid, each grid item is a
        * <pt-layer> with its columns, and each animation is attributes on the
        * layer, or on a <pt-anim> for a piece inside one. The phone layout
        * (750px and below) is width maps on the columns; the media query keeps
@@ -243,56 +243,56 @@
     </style>
   </head>
   <body>
-    <pt-group class="section">
-      <pt-row flow stack-below="0px" row-gap="0px" class="grid section--intro">
-        <pt-layer class="intro__logo" col-start="2" col-end="phone:13 phone:7">
+    <pt-frame class="section">
+      <pt-grid stack-below="0px" row-gap="0px" class="grid section--intro">
+        <pt-layer class="intro__logo" col-start="1" col-end="12 @phone:6">
           <div class="intro__logo__box">
-            <pt-anim class="intro__logo__1" y-end="100%" timeline="--pt-group" range="exit-crossing"><img src="img/intro__logo.svg" alt="Drew Schorno" /></pt-anim>
-            <pt-anim class="intro__logo__2" y-end="225%" scale-end="1.1" timeline="--pt-group" range="exit-crossing"><img src="img/intro__logo.svg" alt="" /></pt-anim>
-            <pt-anim class="intro__logo__3" y-end="350%" scale-end="1.2" timeline="--pt-group" range="exit-crossing"><img src="img/intro__logo.svg" alt="" /></pt-anim>
+            <pt-anim class="intro__logo__1" y-to="100%" timeline="--pt-frame" range="exit-crossing"><img src="img/intro__logo.svg" alt="Drew Schorno" /></pt-anim>
+            <pt-anim class="intro__logo__2" y-to="225%" scale-to="1.1" timeline="--pt-frame" range="exit-crossing"><img src="img/intro__logo.svg" alt="" /></pt-anim>
+            <pt-anim class="intro__logo__3" y-to="350%" scale-to="1.2" timeline="--pt-frame" range="exit-crossing"><img src="img/intro__logo.svg" alt="" /></pt-anim>
             <img class="intro__logo__scratch" src="img/intro__logoscratch-trim.png" alt="" />
           </div>
         </pt-layer>
 
-        <pt-layer class="intro__man" col-start="phone:6 phone:9" col-end="13">
+        <pt-layer class="intro__man" col-start="5 @phone:8" col-end="12">
           <div class="intro__man__box">
             <img class="intro__man__scratch" src="img/intro__manoutline-trim.png" alt="" />
-            <pt-anim class="intro__man__vid" y-end="250%" rotate-end="180deg" timeline="--pt-group" range="exit-crossing"><img src="img/intro__man.webp" alt="" /></pt-anim>
+            <pt-anim class="intro__man__vid" y-to="250%" rotate-to="180deg" timeline="--pt-frame" range="exit-crossing"><img src="img/intro__man.webp" alt="" /></pt-anim>
           </div>
         </pt-layer>
 
-        <pt-layer class="intro__kissingpeople" col-start="1" col-end="phone:13 phone:10">
+        <pt-layer class="intro__kissingpeople" col-start="0" col-end="12 @phone:9">
           <div class="intro__kissingpeople__box"><img class="intro__kissingpeople__img" src="img/intro__kissingpeople.jpg" alt="" /></div>
         </pt-layer>
 
-        <pt-layer col-start="phone:3 phone:7" col-end="14" y-start="3rem" y-end="-3rem" timeline="--pt-group" range="exit-crossing">
+        <pt-layer col-start="2 @phone:6" col-end="13" y-from="3rem" y-to="-3rem" timeline="--pt-frame" range="exit-crossing">
           <q class="intro__review handwriting">it really does look off‑puttingly bad to most people, best to delete your website/portfolio</q>
         </pt-layer>
-        <pt-layer class="intro__tweet" col-start="2" col-end="phone:13 phone:7"><img class="intro__tweet__img" src="img/intro__tweet.png" alt="" /></pt-layer>
+        <pt-layer class="intro__tweet" col-start="1" col-end="12 @phone:6"><img class="intro__tweet__img" src="img/intro__tweet.png" alt="" /></pt-layer>
 
-        <pt-layer class="intro__kitchen" col-start="1" col-end="phone:9 phone:7" y-start="1rem" y-end="-8rem" timeline="--pt-group" range="exit-crossing"><img src="img/intro__kitchen.jpg" alt="" /></pt-layer>
-        <pt-layer col-start="phone:10 phone:11" col-end="14"><img src="img/intro__lady.jpg" alt="" /></pt-layer>
-      </pt-row>
-    </pt-group>
+        <pt-layer class="intro__kitchen" col-start="0" col-end="8 @phone:6" y-from="1rem" y-to="-8rem" timeline="--pt-frame" range="exit-crossing"><img src="img/intro__kitchen.jpg" alt="" /></pt-layer>
+        <pt-layer col-start="9 @phone:10" col-end="13"><img src="img/intro__lady.jpg" alt="" /></pt-layer>
+      </pt-grid>
+    </pt-frame>
 
-    <pt-group class="section">
-      <pt-row flow stack-below="0px" row-gap="0px" class="grid section--essays">
-        <pt-anim class="essays__gunman" y-start="-7rem" y-end="7rem" timeline="--pt-group"><img src="img/essays__gunman.png" alt="" /></pt-anim>
-        <pt-layer class="essays__angelbear" col-start="phone:1 phone:2" col-end="5" x-start="-3rem" x-end="6rem"><img src="img/essays__angelbear.gif" alt="" /></pt-layer>
-        <pt-layer class="essays__staggering" col-start="phone:6 phone:7" col-end="phone:14 phone:13"><img class="essays__staggering__img" src="img/essays__staggering.jpg" alt="" /></pt-layer>
-        <pt-layer class="essays__piss" col-start="2" col-end="10" y-start="7rem" y-end="-7rem"><img class="essays__piss__img" src="img/essays__piss.jpg" alt="" /></pt-layer>
-        <pt-layer col-start="1" col-end="phone:12 phone:8" y-start="-6rem" y-end="3rem"><img src="img/essays__treerain.webp" alt="" /></pt-layer>
+    <pt-frame class="section">
+      <pt-grid stack-below="0px" row-gap="0px" class="grid section--essays">
+        <pt-anim class="essays__gunman" y-from="-7rem" y-to="7rem" timeline="--pt-frame"><img src="img/essays__gunman.png" alt="" /></pt-anim>
+        <pt-layer class="essays__angelbear" col-start="0 @phone:1" col-end="4" x-from="-3rem" x-to="6rem"><img src="img/essays__angelbear.gif" alt="" /></pt-layer>
+        <pt-layer class="essays__staggering" col-start="5 @phone:6" col-end="13 @phone:12"><img class="essays__staggering__img" src="img/essays__staggering.jpg" alt="" /></pt-layer>
+        <pt-layer class="essays__piss" col-start="1" col-end="9" y-from="7rem" y-to="-7rem"><img class="essays__piss__img" src="img/essays__piss.jpg" alt="" /></pt-layer>
+        <pt-layer col-start="0" col-end="11 @phone:7" y-from="-6rem" y-to="3rem"><img src="img/essays__treerain.webp" alt="" /></pt-layer>
 
-        <pt-layer class="essays__star" col-start="11" col-end="13" y-start="-5rem" y-end="5rem" rotate-start="-1000deg" rotate-end="20deg" ease="ease"><img src="img/essays__star.jpg" alt="" /></pt-layer>
+        <pt-layer class="essays__star" col-start="10" col-end="12" y-from="-5rem" y-to="5rem" rotate-from="-1000deg" rotate-to="20deg" ease="ease"><img src="img/essays__star.jpg" alt="" /></pt-layer>
 
-        <pt-layer col-start="phone:2 phone:3" col-end="phone:13 phone:10">
+        <pt-layer col-start="1 @phone:2" col-end="12 @phone:9">
           <a href="https://roosterking.drewschorno.com" class="essays__roosterking">
             <img class="essays__roosterking__img" src="img/roosterking.webp" alt="" />
             <p class="essays__roosterking__link">Click here to see my award winning multimedia memoir masterpiece "Rooster King"</p>
           </a>
         </pt-layer>
 
-        <pt-layer class="essays__list" col-start="2" col-end="phone:13 phone:7">
+        <pt-layer class="essays__list" col-start="1" col-end="12 @phone:6">
           <div class="essays__list__box">
             <h3 class="essays__list__title">My Essays</h3>
             <p>/////////////////////////////</p>
@@ -306,19 +306,19 @@
             <p><a href="https://arcove.substack.com/p/the-form-of-formats">the form of formats:</a> how to play a game that doesn't exist</p>
           </div>
         </pt-layer>
-      </pt-row>
-    </pt-group>
+      </pt-grid>
+    </pt-frame>
 
-    <pt-group class="section">
-      <pt-row flow stack-below="0px" row-gap="0px" class="grid section--songs">
+    <pt-frame class="section">
+      <pt-grid stack-below="0px" row-gap="0px" class="grid section--songs">
         <div class="songs__flowers"><img class="songs__flowers__img" src="img/songs__flowers.jpg" alt="" /></div>
-        <pt-layer class="songs__store" col-start="phone:6 phone:11" col-end="14" y-start="5rem" y-end="-5rem"><img class="songs__store__img" src="img/songs__store.jpg" alt="" /></pt-layer>
+        <pt-layer class="songs__store" col-start="5 @phone:10" col-end="13" y-from="5rem" y-to="-5rem"><img class="songs__store__img" src="img/songs__store.jpg" alt="" /></pt-layer>
 
-        <pt-layer class="songs__title" col-start="2" col-end="phone:14 phone:11">
+        <pt-layer class="songs__title" col-start="1" col-end="13 @phone:10">
           <h2>lofi beats for lying on the floor &amp; eating string cheese</h2>
         </pt-layer>
 
-        <pt-layer class="songs__tracks" col-start="2" col-end="phone:13 phone:7">
+        <pt-layer class="songs__tracks" col-start="1" col-end="12 @phone:6">
           <div class="songs__tracks__box">
             <iframe title="SoundCloud track" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/1187693716&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"></iframe>
             <iframe title="SoundCloud track" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/947681068&color=%23ff5500&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"></iframe>
@@ -326,68 +326,68 @@
           </div>
         </pt-layer>
 
-        <pt-layer class="songs__roadloop" col-start="phone:2 phone:8" col-end="13">
+        <pt-layer class="songs__roadloop" col-start="1 @phone:7" col-end="12">
           <div class="songs__roadloop__box">
             <img class="songs__roadloop__img" src="img/songs__roadloop.gif" alt="" />
-            <pt-anim class="songs__roadloop__text" rotate-start="-20deg" rotate-end="20deg"><p>hey im going to the store, do you want anything?</p></pt-anim>
+            <pt-anim class="songs__roadloop__text" rotate-from="-20deg" rotate-to="20deg"><p>hey im going to the store, do you want anything?</p></pt-anim>
           </div>
         </pt-layer>
-      </pt-row>
-    </pt-group>
+      </pt-grid>
+    </pt-frame>
 
-    <pt-group class="section">
-      <pt-row flow stack-below="0px" row-gap="0px" class="grid section--digital">
+    <pt-frame class="section">
+      <pt-grid stack-below="0px" row-gap="0px" class="grid section--digital">
         <div class="digital__glitch">
-          <pt-anim class="digital__glitch__img" y-start="-50%" y-end="50%" timeline="--pt-group"><img src="img/digital__glitch.jpg" alt="" /></pt-anim>
+          <pt-anim class="digital__glitch__img" y-from="-50%" y-to="50%" timeline="--pt-frame"><img src="img/digital__glitch.jpg" alt="" /></pt-anim>
         </div>
-        <pt-layer class="digital__touch" col-start="phone:3 phone:6" col-end="14" y-start="-2rem" y-end="7rem" timeline="--pt-group"><img class="digital__touch__img" src="img/digital__touch.jpg" alt="" /></pt-layer>
+        <pt-layer class="digital__touch" col-start="2 @phone:5" col-end="13" y-from="-2rem" y-to="7rem" timeline="--pt-frame"><img class="digital__touch__img" src="img/digital__touch.jpg" alt="" /></pt-layer>
 
-        <pt-layer class="digital__smoke" col-start="1" col-end="phone:11 phone:10"><img class="digital__smoke__img" src="img/digital__smoke.gif" alt="" /></pt-layer>
+        <pt-layer class="digital__smoke" col-start="0" col-end="10 @phone:9"><img class="digital__smoke__img" src="img/digital__smoke.gif" alt="" /></pt-layer>
 
-        <pt-layer class="digital__cowboy" col-start="2" col-end="phone:8 phone:5" y-start="5rem" y-end="-5rem"><img src="img/digital__cowboy.gif" alt="" /></pt-layer>
-        <pt-layer class="digital__text" col-start="phone:2 phone:4" col-end="phone:9 phone:6"><p>when the end of the world comes, you know where i'll be</p></pt-layer>
-      </pt-row>
-    </pt-group>
+        <pt-layer class="digital__cowboy" col-start="1" col-end="7 @phone:4" y-from="5rem" y-to="-5rem"><img src="img/digital__cowboy.gif" alt="" /></pt-layer>
+        <pt-layer class="digital__text" col-start="1 @phone:3" col-end="8 @phone:5"><p>when the end of the world comes, you know where i'll be</p></pt-layer>
+      </pt-grid>
+    </pt-frame>
 
-    <pt-group class="section">
-      <pt-row flow stack-below="0px" row-gap="0px" class="grid section--gas">
-        <pt-layer class="gas__station" col-start="phone:3 phone:5" col-end="phone:14 phone:13" x-start="-2rem" x-end="0px" ease="ease" range="contain 0% cover 100%" extra="gas__fade ease both"><img class="gas__station__img" src="img/gas__station.jpg" alt="" /></pt-layer>
-        <pt-layer class="gas__text" col-start="2" col-end="phone:11 phone:7"><img src="img/gas__text-trim.png" alt="" /></pt-layer>
-      </pt-row>
-    </pt-group>
+    <pt-frame class="section">
+      <pt-grid stack-below="0px" row-gap="0px" class="grid section--gas">
+        <pt-layer class="gas__station" col-start="2 @phone:4" col-end="13 @phone:12" x-from="-2rem" x-to="0px" ease="ease" range="contain 0% cover 100%" keyframes="gas__fade ease both"><img class="gas__station__img" src="img/gas__station.jpg" alt="" /></pt-layer>
+        <pt-layer class="gas__text" col-start="1" col-end="10 @phone:6"><img src="img/gas__text-trim.png" alt="" /></pt-layer>
+      </pt-grid>
+    </pt-frame>
 
-    <pt-group class="section">
-      <pt-row flow stack-below="0px" row-gap="0px" class="grid section--ai">
+    <pt-frame class="section">
+      <pt-grid stack-below="0px" row-gap="0px" class="grid section--ai">
         <img class="ai__trash" src="img/ai__trash.jpg" alt="" />
-        <pt-layer class="ai__title" col-start="phone:2 phone:7" col-end="13" y-start="2rem" y-end="-2rem">
+        <pt-layer class="ai__title" col-start="1 @phone:6" col-end="12" y-from="2rem" y-to="-2rem">
           <div><span class="handwriting ai__title__text">i can’t wait for <span class="monospace ai__title__text__ai">ai</span> art to end design forever</span></div>
         </pt-layer>
-        <pt-layer class="ai__1" col-start="2" col-end="phone:8 phone:4" y-start="3rem" y-end="-3rem"><img src="img/ai__1.jpeg" alt="" /></pt-layer>
-        <pt-layer class="ai__2" col-start="phone:6 phone:4" col-end="phone:13 phone:7" y-start="9rem" y-end="-9rem"><img src="img/ai__2.jpeg" alt="" /></pt-layer>
-        <pt-layer class="ai__3" col-start="phone:4 phone:3" col-end="phone:11 phone:6" y-start="6rem" y-end="-6rem"><img src="img/ai__3.jpeg" alt="" /></pt-layer>
+        <pt-layer class="ai__1" col-start="1" col-end="7 @phone:3" y-from="3rem" y-to="-3rem"><img src="img/ai__1.jpeg" alt="" /></pt-layer>
+        <pt-layer class="ai__2" col-start="5 @phone:3" col-end="12 @phone:6" y-from="9rem" y-to="-9rem"><img src="img/ai__2.jpeg" alt="" /></pt-layer>
+        <pt-layer class="ai__3" col-start="3 @phone:2" col-end="10 @phone:5" y-from="6rem" y-to="-6rem"><img src="img/ai__3.jpeg" alt="" /></pt-layer>
 
-        <pt-layer class="ai__gay" col-start="phone:7 phone:11" col-end="13"><p>also i'm sorry that i'm gay</p></pt-layer>
-      </pt-row>
-    </pt-group>
+        <pt-layer class="ai__gay" col-start="6 @phone:10" col-end="12"><p>also i'm sorry that i'm gay</p></pt-layer>
+      </pt-grid>
+    </pt-frame>
 
-    <pt-group class="section">
-      <pt-row flow stack-below="0px" row-gap="0px" class="grid section--pitbull">
-        <pt-layer class="pitbull__text" col-start="phone:2 phone:6" col-end="phone:8 phone:10">
+    <pt-frame class="section">
+      <pt-grid stack-below="0px" row-gap="0px" class="grid section--pitbull">
+        <pt-layer class="pitbull__text" col-start="1 @phone:5" col-end="7 @phone:9">
           <p>hey did you know that i made an album cover for pitbull? cause i did, yeah. he’s a big celebrity if you didn’t know that. it’s not that big of a deal but some people think it’s kindof cool. yeah ha ha that was crazy...</p>
         </pt-layer>
 
-        <pt-layer class="pitbull__wrap" col-start="phone:9 phone:11" col-end="14" y-start="-100%" scale-start="0.7" rotate-start="-360deg" ease="ease" timeline="--pt-group" range="entry-crossing 50% entry-crossing 100%">
+        <pt-layer class="pitbull__wrap" col-start="8 @phone:10" col-end="13" y-from="-100%" scale-from="0.7" rotate-from="-360deg" ease="ease" timeline="--pt-frame" range="entry-crossing 50% entry-crossing 100%">
           <div class="pitbull__box">
             <div class="pitbull__lady"></div>
-            <pt-anim opacity-start="0" opacity-end="1" timeline="--pt-group" range="entry-crossing 50% entry-crossing 100%"><img src="img/pitbull.jpg" alt="An album cover for Pitbull" /></pt-anim>
+            <pt-anim opacity-from="0" opacity-to="1" timeline="--pt-frame" range="entry-crossing 50% entry-crossing 100%"><img src="img/pitbull.jpg" alt="An album cover for Pitbull" /></pt-anim>
           </div>
         </pt-layer>
-      </pt-row>
-    </pt-group>
+      </pt-grid>
+    </pt-frame>
 
     <script src="../../dist/portamento.js"></script>
     <script>
-      portamento.initScrollFallback();
+      portamento.initFallback();
     </script>
   </body>
 </html>

@@ -1,9 +1,11 @@
 /** What a filmstrip takes: on <pt-filmstrip> as attributes (kebab-case), or as options. */
 export interface FilmstripOptions {
-  /** The image: the frames stacked top to bottom, each as tall as the image ÷ `frames`. */
+  /** The image: frames stacked top to bottom, or in a 2D sprite grid when `columns` > 1. */
   src?: string;
   /** How many frames the image holds (1). */
   frames?: number | string;
+  /** Columns in a 2D sprite grid (1 = vertical strip). Rows = ceil(frames / columns). */
+  columns?: number | string;
   /** Frames a second (10). */
   fps?: number | string;
   /** One frame's width ÷ height; worked out from the image if not given. */
@@ -20,13 +22,12 @@ export interface FilmstripOptions {
   loops?: number | string;
   /** With scrub, the part of the timeline it plays over (cover). */
   scrubRange?: string;
-  /** With scrub, the timeline (its own pass through the screen; `--pt-group` in a pinned layer). */
+  /** With scrub, the timeline (defaults to `--pt-scene` inside a pinned layer, else its own pass). */
   scrubTimeline?: string;
   /**
    * The frames in a random order with nothing repeating: every transition
-   * between two frames happens once a loop (5 frames: a loop of 20), so no
-   * frame follows itself and no pair, or longer run, comes round twice. On,
-   * or a seed for a different order.
+   * between two frames happens once a loop (5 frames: a loop of 20). On, or a
+   * seed for a different order.
    */
   shuffle?: boolean | number | string;
   /** The frame shown with reduced motion (0, the first). */

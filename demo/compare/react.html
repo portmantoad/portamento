@@ -16,51 +16,49 @@
     </nav>
     <div id="app"></div>
     <script type="module">
-      // No JSX here so the demo needs no React plugin; in an app you'd write
-      // <Layer pinned colStart={2} …> as usual.
       import { createElement as h } from "react";
       import { createRoot } from "react-dom/client";
-      import { Layer, Section, Group, Row, Anim } from "../../src/react/index.js";
+      import { Layer, Scene, Frame, Row, Anim } from "../../src/react/index.js";
 
-      const Scene = () => [
-        h(Section, { key: "s", fadeDistance: "20dvh", minHeight: "150lvh" },
-          h(Layer, { pinned: true, colStart: 2, colEnd: 13, alignX: 0, alignY: 0.4 },
+      const Page = () => [
+        h(Scene, { key: "s", fadeDistance: "20dvh", minHeight: "150lvh" },
+          h(Layer, { pinned: true, cols: "body", alignX: 0, alignY: 0.4 },
             h(Anim, { as: "h1", "data-t": "title", parallax: 0.4 }, "portamento")),
-          h(Layer, { overlap: true, colStart: { xs: 3, xl: 7 }, colEnd: 13, alignX: 1, alignY: 0.7 },
+          h(Layer, { overlap: true, colStart: { xs: 2, xl: 6 }, colEnd: 12, alignX: 1, alignY: 0.7 },
             h(Anim, { as: "p", className: "card", "data-t": "card", parallax: 1.4 },
               "Same scene, four ways."))),
-        h(Group, { key: "g", minHeight: "80lvh" },
-          h(Layer, { colStart: 2, colEnd: 9, alignX: 0.2, alignY: 0.6, minHeight: "80lvh" },
-            h(Anim, { as: "p", className: "card", "data-t": "slide", xStart: "-30vw", opacityStart: 0, range: "entry" },
+        h(Frame, { key: "g", minHeight: "80lvh" },
+          h(Layer, { cols: "1..8", alignX: 0.2, alignY: 0.6, minHeight: "80lvh" },
+            h(Anim, { as: "p", className: "card", "data-t": "slide", xFrom: "-30vw", opacityFrom: 0, range: "entry" },
               "Slides and fades in.")),
-          h(Layer, { overlap: true, colStart: 4, colEnd: 11, alignX: 0.8, alignY: 0.2, blend: "difference" },
+          h(Layer, { overlap: true, cols: "3..10", alignX: 0.8, alignY: 0.2, blend: "difference" },
             h("span", { className: "tag", "data-t": "tag" }, "x .8 / y .2"))),
-        h(Layer, { key: "io", colStart: 2, colEnd: 13, minHeight: "60lvh" },
-          h(Anim, { as: "p", className: "card", "data-t": "inout", xStart: "-20vw", xHold: "0px", xEnd: "20vw", opacityStart: 0, opacityHold: 1, opacityEnd: 0 },
+        h(Layer, { key: "io", cols: "body", minHeight: "60lvh" },
+          h(Anim, { as: "p", className: "card", "data-t": "inout", xFrom: "-20vw", xHold: "0px", xTo: "20vw", opacityFrom: 0, opacityHold: 1, opacityTo: 0 },
             "In, hold, out."),
-          h(Anim, { as: "p", className: "card", "data-t": "inout2", xStart: "-20vw", xHold: "0px", xEnd: "20vw", opacityStart: 0, opacityHold: 0.8, opacityEnd: 0.2, inRange: "cover 0% cover 20%", outRange: "cover 30% cover 50%" },
+          h(Anim, { as: "p", className: "card", "data-t": "inout2", xFrom: "-20vw", xHold: "0px", xTo: "20vw", opacityFrom: 0, opacityHold: 0.8, opacityTo: 0.2, enterRange: "cover 0% cover 20%", exitRange: "cover 30% cover 50%" },
             "Custom in and out.")),
-        h(Section, { key: "t", timed: true, fadeDuration: "1.2s", triggerInset: "25dvh", stackBelow: "900.02px", style: { minHeight: "120lvh" } },
+        h(Scene, { key: "t", triggered: true, fadeDuration: "1.2s", enterAt: "25dvh", exitAt: "25dvh", stackBelow: 900, style: { minHeight: "120lvh" } },
           h(Layer, { pinned: true, alignX: 0.8, alignY: { xs: 0.8, xl: 0.3 } },
-            h("span", { className: "tag", "data-t": "timed" }, "timed fade")),
-          h(Layer, { overlap: true, colStart: 8, colEnd: 13, alignY: 0.2 },
+            h("span", { className: "tag", "data-t": "timed" }, "triggered fade")),
+          h(Layer, { overlap: true, cols: "7..12", alignY: 0.2 },
             h("p", { className: "card", "data-t": "ovl" }, "Overlaps on desktop only.")),
-          h(Layer, { fade: true, colStart: 2, colEnd: 7, alignX: 0, style: { minHeight: "100lvh" } },
+          h(Layer, { sceneFade: true, cols: "1..6", alignX: 0, style: { minHeight: "100lvh" } },
             h("p", { className: "card", "data-t": "flow" }, "In flow."))),
         h(Row, { key: "r", rowGap: "1.5rem" },
-          h(Layer, { colStart: 8, colEnd: 13, alignY: 0 },
+          h(Layer, { cols: "7..12", alignY: 0 },
             h("div", { className: "figure", "data-t": "fig" })),
-          h(Layer, { colStart: 2, colEnd: 7, alignX: 0 },
+          h(Layer, { cols: "1..6", alignX: 0 },
             h("p", { className: "card", "data-t": "beside" }, "Beside the image on desktop, below it on mobile."))),
-        h(Group, { key: "c", stackBelow: "1100px" },
-          h(Layer, { overlap: true, colStart: 7, colEnd: 13, alignY: 0 },
+        h(Frame, { key: "c", stackBelow: 1100 },
+          h(Layer, { overlap: true, cols: "6..12", alignY: 0 },
             h("div", { className: "figure", "data-t": "cimg" })),
           h(Layer, { alignX: 0.25, minHeight: "60lvh" },
             h("p", { className: "card", "data-t": "ctxt" }, "Overlaps the image on wide screens, stacks below 1100px."))),
         h("div", { key: "d", style: { height: "100lvh" } }),
       ];
 
-      createRoot(document.getElementById("app")).render(h(Scene));
+      createRoot(document.getElementById("app")).render(h(Page));
     </script>
   </body>
 </html>

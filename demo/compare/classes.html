@@ -6,9 +6,9 @@
     <title>portamento: classes</title>
     <link rel="stylesheet" href="./scene.css" />
     <style>
-      /* What the width maps in the other three pages generate, written out:
+      /* What the fluid stops in the other three pages generate, written out:
          0% is 375px (xs) and 100% is 1280px (xl), set by --pt-width-keyframes-to. */
-      @keyframes card-cols { 0% { --pt-col-start: 3; } 100% { --pt-col-start: 7; } }
+      @keyframes card-cols { 0% { --pt-col-start: 2; } 100% { --pt-col-start: 6; } }
       @keyframes timed-align { 0% { --pt-align-y: 0.8; } 100% { --pt-align-y: 0.3; } }
     </style>
   </head>
@@ -21,69 +21,65 @@
       <a href="./react.html">react</a>
     </nav>
 
-    <section class="pt-section" style="--pt-fade-distance: 20dvh; min-height: 150lvh">
-      <div class="pt-layer pt-layer--pinned" style="--pt-col-start: 2; --pt-col-end: 13; --pt-align-x: 0; --pt-align-y: 0.4">
+    <section class="pt-scene" style="--pt-fade-distance: 20dvh; min-height: 150lvh">
+      <div class="pt-layer pt-layer--pinned" style="--pt-col-start: 1; --pt-col-end: 12; --pt-align-x: 0; --pt-align-y: 0.4">
         <div class="pt-layer__inner">
           <h1 class="pt-anim" data-t="title" style="--pt-parallax: 0.4">portamento</h1>
         </div>
       </div>
-      <div class="pt-layer pt-layer--overlap" style="--pt-col-end: 13; --pt-align-x: 1; --pt-align-y: 0.7; --pt-width-keyframes: card-cols; --pt-width-keyframes-to: 1280px">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-end: 12; --pt-align-x: 1; --pt-align-y: 0.7; --pt-width-keyframes: card-cols; --pt-width-keyframes-to: 1280px">
         <div class="pt-layer__inner">
           <p class="card pt-anim" data-t="card" style="--pt-parallax: 1.4">Same scene, four ways.</p>
         </div>
       </div>
     </section>
 
-    <div class="pt-group" style="min-height: 80lvh">
-      <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 9; --pt-align-x: 0.2; --pt-align-y: 0.6; min-height: 80lvh">
+    <div class="pt-frame" style="min-height: 80lvh">
+      <div class="pt-layer" style="--pt-col-start: 1; --pt-col-end: 8; --pt-align-x: 0.2; --pt-align-y: 0.6; min-height: 80lvh">
         <div class="pt-layer__inner">
-          <p class="card pt-anim" data-t="slide" style="--pt-x-start: -30vw; --pt-opacity-start: 0; --pt-range: entry">
+          <p class="card pt-anim" data-t="slide" style="--pt-x-from: -30vw; --pt-opacity-from: 0; --pt-range: entry">
             Slides and fades in.
           </p>
         </div>
       </div>
-      <div class="pt-layer pt-layer--overlap pt-blend-difference" style="--pt-col-start: 4; --pt-col-end: 11; --pt-align-x: 0.8; --pt-align-y: 0.2">
+      <div class="pt-layer pt-layer--overlap pt-blend-difference" style="--pt-col-start: 3; --pt-col-end: 10; --pt-align-x: 0.8; --pt-align-y: 0.2">
         <div class="pt-layer__inner">
           <span class="tag" data-t="tag">x .8 / y .2</span>
         </div>
       </div>
     </div>
-    <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 13; min-height: 60lvh">
+    <div class="pt-layer" style="--pt-col-start: 1; --pt-col-end: 12; min-height: 60lvh">
       <div class="pt-layer__inner">
-        <p class="card pt-anim" data-t="inout" style="--pt-x-start: -20vw; --pt-x-hold: 0px; --pt-x-end: 20vw; --pt-opacity-start: 0; --pt-opacity-hold: 1; --pt-opacity-end: 0">
+        <p class="card pt-anim" data-t="inout" style="--pt-x-from: -20vw; --pt-x-hold: 0px; --pt-x-to: 20vw; --pt-opacity-from: 0; --pt-opacity-hold: 1; --pt-opacity-to: 0">
           In, hold, out.
         </p>
-        <p class="card pt-anim" data-t="inout2" style="--pt-x-start: -20vw; --pt-x-hold: 0px; --pt-x-end: 20vw; --pt-opacity-start: 0; --pt-opacity-hold: 0.8; --pt-opacity-end: 0.2; --pt-in-range: cover 0% cover 20%; --pt-out-range: cover 30% cover 50%">
+        <p class="card pt-anim" data-t="inout2" style="--pt-x-from: -20vw; --pt-x-hold: 0px; --pt-x-to: 20vw; --pt-opacity-from: 0; --pt-opacity-hold: 0.8; --pt-opacity-to: 0.2; --pt-enter-range: cover 0% cover 20%; --pt-exit-range: cover 30% cover 50%">
           Custom in and out.
         </p>
       </div>
     </div>
 
-    <section class="pt-section pt-section--timed" style="--pt-fade-duration: 1.2s; --pt-trigger-inset: 25dvh; --pt-stack-below: 900.02px; min-height: 120lvh">
+    <section class="pt-scene pt-scene--triggered" style="--pt-fade-duration: 1.2s; --pt-enter-at: 25dvh; --pt-exit-at: 25dvh; --pt-stack-below: 900px; min-height: 120lvh">
       <div class="pt-layer pt-layer--pinned" style="--pt-align-x: 0.8; --pt-width-keyframes: timed-align; --pt-width-keyframes-to: 1280px">
-        <div class="pt-layer__inner"><span class="tag" data-t="timed">timed fade</span></div>
+        <div class="pt-layer__inner"><span class="tag" data-t="timed">triggered fade</span></div>
       </div>
-      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 8; --pt-col-end: 13; --pt-align-y: 0.2">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 7; --pt-col-end: 12; --pt-align-y: 0.2">
         <div class="pt-layer__inner"><p class="card" data-t="ovl">Overlaps on desktop only.</p></div>
       </div>
-      <div class="pt-layer pt-fade" style="--pt-col-start: 2; --pt-col-end: 7; --pt-align-x: 0; min-height: 100lvh">
+      <div class="pt-layer pt-scene-fade" style="--pt-col-start: 1; --pt-col-end: 6; --pt-align-x: 0; min-height: 100lvh">
         <div class="pt-layer__inner"><p class="card" data-t="flow">In flow.</p></div>
       </div>
     </section>
-    <!-- Image first in the source, so it stacks above the text on mobile;
-         on desktop the columns put it on the right. -->
     <div class="pt-row" style="--pt-row-gap: 1.5rem">
-      <div class="pt-layer" style="--pt-col-start: 8; --pt-col-end: 13; --pt-align-y: 0">
+      <div class="pt-layer" style="--pt-col-start: 7; --pt-col-end: 12; --pt-align-y: 0">
         <div class="pt-layer__inner"><div class="figure" data-t="fig"></div></div>
       </div>
-      <div class="pt-layer" style="--pt-col-start: 2; --pt-col-end: 7; --pt-align-x: 0">
+      <div class="pt-layer" style="--pt-col-start: 1; --pt-col-end: 6; --pt-align-x: 0">
         <div class="pt-layer__inner"><p class="card" data-t="beside">Beside the image on desktop, below it on mobile.</p></div>
       </div>
     </div>
-    <!-- Rooster King-style collage: the image overlaps the text, until the
-         viewport is narrower than 1100px, then it stacks above it. -->
-    <div class="pt-group" style="--pt-stack-below: 1100px">
-      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 7; --pt-col-end: 13; --pt-align-y: 0">
+    <div class="pt-frame" style="--pt-stack-below: 1100px">
+      <div class="pt-layer pt-layer--overlap" style="--pt-col-start: 6; --pt-col-end: 12; --pt-align-y: 0">
         <div class="pt-layer__inner"><div class="figure" data-t="cimg"></div></div>
       </div>
       <div class="pt-layer" style="--pt-align-x: 0.25; min-height: 60lvh">

@@ -44,7 +44,7 @@
         bar.className = "pt-anim";
         bar.style.cssText = `position: fixed; top: 40vh; left: 0; width: 8vw; height: 12vh;
           background: #fff; z-index: 5; --pt-timeline: scroll(root); --pt-range: normal;
-          --pt-x-start: 0px; --pt-x-end: 80vw; --pt-composition: ${mode}`;
+          --pt-x-from: 0px; --pt-x-to: 80vw; --pt-composition: ${mode}`;
         document.body.append(bar);
         root.style.minHeight = "600lvh";
       }
@@ -54,12 +54,12 @@
         el.style.cssText = [
           `--pt-composition: ${mode}`,
           `--pt-parallax: ${(1.2 + (i % 5) * 0.1).toFixed(1)}`,
-          "--pt-rotate-start: -8deg",
-          "--pt-rotate-end: 8deg",
-          "--pt-opacity-start: 0.3",
+          "--pt-rotate-from: -8deg",
+          "--pt-rotate-to: 8deg",
+          "--pt-opacity-from: 0.3",
           own ? "translate: 0.5rem 0.5rem" : "",
-          wm ? toStyle({ xStart: "xs:-1rem xl:-4rem" }, ANIM_KEYS) : "",
-          mid ? "--pt-x-start: -3rem; --pt-x-hold: 0px; --pt-x-end: 3rem; --pt-opacity-hold: 1; --pt-opacity-end: 0.3" : "",
+          wm ? toStyle({ xFrom: "xs:-1rem xl:-4rem" }, ANIM_KEYS) : "",
+          mid ? "--pt-x-from: -3rem; --pt-x-hold: 0px; --pt-x-to: 3rem; --pt-opacity-hold: 1; --pt-opacity-to: 0.3" : "",
         ].filter(Boolean).join("; ");
         root.append(el);
       }

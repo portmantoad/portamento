@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900px">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,11 +28,11 @@
     </nav>
 
     <main>
-<pt-section timed class="intro">
-  <pt-layer pinned class="pt-fade" style="z-index: -10; background: black; --pt-fade-duration: 1s">
+<pt-scene triggered class="intro">
+  <pt-layer pinned class="pt-scene-fade" style="z-index: -10; background: black; --pt-fade-duration: 1s">
     <div
       class="intro__panorama pt-anim"
-      style="width: 100vw; background: #fff; overflow: hidden; height: 90lvh; position: relative; --pt-timeline: --pt-group; --pt-filter-end: brightness(0.25) sepia(1) hue-rotate(180deg) saturate(4.5); --pt-filter-range: cover 65%; --pt-filter-ease: ease-out; --pt-extra: ease-out intro__panorama both; --pt-extra-range: contain 0% contain 30%"
+      style="width: 100vw; background: #fff; overflow: hidden; height: 90lvh; position: relative; --pt-timeline: --pt-scene; --pt-filter-to: brightness(0.25) sepia(1) hue-rotate(180deg) saturate(4.5); --pt-filter-range: cover 65%; --pt-filter-ease: ease-out; --pt-keyframes: ease-out intro__panorama both; --pt-keyframes-range: contain 0% contain 30%"
     >
       <style type="text/css">
         @keyframes intro__panorama {
@@ -47,12 +47,12 @@
       <img
         class="intro__sky pt-anim"
         src="img/lighthouse/sky_dithering.png"
-        style="position: absolute; image-rendering: pixelated; bottom: 0; height: 90lvh; right: 0; --pt-timeline: --pt-group; --pt-x-end: 4lvh"
+        style="position: absolute; image-rendering: pixelated; bottom: 0; height: 90lvh; right: 0; --pt-timeline: --pt-scene; --pt-x-to: 4lvh"
       />
       <img
         class="intro__lighthouse pt-anim"
         src="img/lighthouse/lighthouse_bw.png"
-        style="position: absolute; height: calc(50lvh + 20vw); width: auto; max-width: calc(100vw + 5lvh); left: 0; bottom: 0; object-fit: cover; object-position: 5% 50%; mix-blend-mode: multiply; --pt-timeline: --pt-group; --pt-x-end: -5lvh; --pt-y-end: 2lvh; --pt-scale-end: 1.05"
+        style="position: absolute; height: calc(50lvh + 20vw); width: auto; max-width: calc(100vw + 5lvh); left: 0; bottom: 0; object-fit: cover; object-position: 5% 50%; mix-blend-mode: multiply; --pt-timeline: --pt-scene; --pt-x-to: -5lvh; --pt-y-to: 2lvh; --pt-scale-to: 1.05"
       />
     </div>
   </pt-layer>
@@ -70,9 +70,9 @@
 
   </pt-layer>
 
-  <pt-group>
+  <pt-frame>
     <img
-      class="intro__glitch pt-anim pt-anim--transform pt-fade"
+      class="intro__glitch pt-anim pt-anim--transform pt-scene-fade"
       src="img/lighthouse/wavesglitch.jpg"
     />
     <style type="text/css">
@@ -92,19 +92,19 @@
           position: fixed;
           top: 70lvh;
           height: 130lvh;
-          --pt-timeline: --pt-group;
-          --pt-y-end: -100lvh;
+          --pt-timeline: --pt-scene;
+          --pt-y-to: -100lvh;
         }
       }
     </style>
     <pt-layer min-height="50lvh">
       <div class="textblock"><span class="stroked medium-7" style="--indent: calc(0 * 2em)">He told the seller he needed to “try it on for size”</span><span class="stroked medium-13" style="--indent: calc(1 * 2em)">He borrowed a boat and brought six middle school boys out to camp</span></div>
     </pt-layer>
-    <pt-section timed trigger-inset="30dvh">
-      <pt-layer col-start="2" col-end="7" min-height="50lvh">
+    <pt-scene triggered enter-at="30dvh" exit-at="30dvh">
+      <pt-layer col-start="1" col-end="6" min-height="50lvh">
         <div class="textblock whalevid__text"><span class="stroked medium-6" style="--indent: calc(0 * 2em)">A killer whale named Luna kept swimming up to us</span><span class="stroked small-9" style="--indent: calc(1 * 2em)">driving away the fish</span><span class="stroked small-11" style="--indent: calc(0 * 2em)">he must have been lonely.</span></div>
       </pt-layer>
-      <pt-layer overlap col-start="5" col-end="13" parallax="1.5" class="pt-fade">
+      <pt-layer overlap col-start="4" col-end="12" parallax="1.5" class="pt-scene-fade">
         <video
           class="autoplay whalevid__video"
           style="width: 100vw; max-width: 100%;"
@@ -115,60 +115,60 @@
           playsinline
         ></video>
       </pt-layer>
-    </pt-section>
+    </pt-scene>
 
     <pt-layer align-x=".7">
       <div class="textblock"><span class="stroked medium-9" style="--indent: calc(0 * 2em)">I resisted pressing my hand against his thick slick skin</span><span class="stroked small-12" style="--indent: calc(1 * 2em)">as a boat full of sightseers</span><span class="stroked medium-4" style="--indent: calc(-1 * 2em)">snapped pictures of us on disposable cameras</span></div>
     </pt-layer>
 
-    <pt-layer align-x=".9" skew-start="-5deg" skew-end="5deg" rotate-end="10deg" style="mix-blend-mode: color-burn">
+    <pt-layer align-x=".9" skew-from="-5deg" skew-to="5deg" rotate-to="10deg" style="mix-blend-mode: color-burn">
       <img src="img/lighthouse/fujifilm.webp" />
     </pt-layer>
-  </pt-group>
-</pt-section>
+  </pt-frame>
+</pt-scene>
 
-<pt-section timed class="pixelwaves" style="background: url('img/lighthouse/pixelsort_waves.png'); background-size: cover;">
+<pt-scene triggered class="pixelwaves" style="background: url('img/lighthouse/pixelsort_waves.png'); background-size: cover;">
   <img
     class="pixelwaves__orca pt-anim"
     src="img/lighthouse/orcawhale.webp"
-    style="position: absolute; top: 0; left: 50%; image-rendering: pixelated; display: block; width: max(50lvh, 40vw); transform: translateY(calc(-50%)) translateX(calc(-50%)); --pt-x-start: -30%; --pt-x-end: 30%; --pt-parallax: 1.05; --pt-scale-end: 1.25; --pt-composition: add"
+    style="position: absolute; top: 0; left: 50%; image-rendering: pixelated; display: block; width: max(50lvh, 40vw); transform: translateY(calc(-50%)) translateX(calc(-50%)); --pt-x-from: -30%; --pt-x-to: 30%; --pt-parallax: 1.05; --pt-scale-to: 1.25; --pt-composition: add"
   />
-  <pt-group>
+  <pt-frame>
     <pt-layer align-x=".2" min-height="80lvh">
       <div class="textblock pixelwaves__text"><span class="stroked medium-10" style="--indent: calc(0 * 2em)">Only me and one other boy wanted to fish again the next day</span><span class="stroked medium-6" style="--indent: calc(0 * 2em)">The others planned to collect sticks and explore.</span><span class="stroked small-15" style="--indent: calc(1 * 2em)">We left our friends in their tents </span><span class="stroked small-15" style="--indent: calc(1 * 2em)">and set out towards the lighthouse.</span></div>
     </pt-layer>
-    <pt-layer overlap col-start="6">
+    <pt-layer overlap col-start="5">
       <img
         class="pixelwaves__rpgisland pt-anim"
         src="img/lighthouse/rpg_island_trans.png"
-        style="image-rendering: pixelated; display: block; transform: translateY(calc(40lvh - 18%)); width: 100vw; --pt-parallax: 1.1; --pt-skew-start: -2deg; --pt-skew-end: 2deg; --pt-composition: add"
+        style="image-rendering: pixelated; display: block; transform: translateY(calc(40lvh - 18%)); width: 100vw; --pt-parallax: 1.1; --pt-skew-from: -2deg; --pt-skew-to: 2deg; --pt-composition: add"
       />
     </pt-layer>
-  </pt-group>
-</pt-section>
+  </pt-frame>
+</pt-scene>
 
-<pt-section timed trigger-inset="50dvh 10dvh" class="darkroom">
-  <pt-layer pinned timeline="--pt-group" y-end="-10lvh" scale-end="1.1" rotate-end="4deg" filter-start="brightness(0)" filter-end="brightness(1.5)" filter-ease="cubic-bezier(0.100, -0.005, 0.015, 0.985)" class="darkroom__bg pt-fade" style="height: 110lvh; z-index: -100; background-position: bottom left; background-image: url('img/lighthouse/darktexture.jpg'); background-size: 100% auto; --pt-fade-duration: 3s"></pt-layer>
+<pt-scene triggered exit-at="50dvh" enter-at="10dvh" class="darkroom">
+  <pt-layer pinned timeline="--pt-scene" y-to="-10lvh" scale-to="1.1" rotate-to="4deg" filter-from="brightness(0)" filter-to="brightness(1.5)" filter-ease="cubic-bezier(0.100, -0.005, 0.015, 0.985)" class="darkroom__bg pt-scene-fade" style="height: 110lvh; z-index: -100; background-position: bottom left; background-image: url('img/lighthouse/darktexture.jpg'); background-size: 100% auto; --pt-fade-duration: 3s"></pt-layer>
 
   <pt-layer align-x=".3" min-height="80lvh">
     <div class="textblock"><span class="stroked medium-4" style="--indent: calc(0 * 2em)">Our chaperone slept alone on the floor below</span><span class="stroked medium-2" style="--indent: calc(0 * 2em)">as we laid in sleeping bags side by side</span><span class="stroked small-15" style="--indent: calc(1 * 2em)">whispering, staring into each other</span><span class="spacer small-1" style="--indent: calc(0 * 2em)"></span><span class="stroked small-9" style="--indent: calc(0 * 2em)">I wanted to kiss him.</span></div>
   </pt-layer>
 
-  <pt-section timed class="boys">
-    <pt-layer overlap col-end="8">
+  <pt-scene triggered class="boys">
+    <pt-layer overlap col-end="7">
       <img
         class="boys__image pt-anim"
         src="img/lighthouse/boys.jpg"
-        style="mix-blend-mode: plus-lighter; --pt-scale-end: 1.1; --pt-transform-ease: ease-out; --pt-parallax: 1.5"
+        style="mix-blend-mode: plus-lighter; --pt-scale-to: 1.1; --pt-transform-ease: ease-out; --pt-parallax: 1.5"
       />
     </pt-layer>
     <pt-layer align-x=".8" min-height="80lvh">
       <div class="textblock boys__text"><span class="stroked small-14" style="--indent: calc(0 * 2em)">When I got up to use the bathroom</span><span class="stroked medium-4" style="--indent: calc(0 * 2em)">I thought I saw a look flash across his face.</span><span class="stroked small-13" style="--indent: calc(1 * 2em)">When I returned he was asleep.</span></div>
     </pt-layer>
-  </pt-section>
+  </pt-scene>
 
-  <pt-section timed trigger-inset="30dvh 10dvh" class="moonwhale">
-    <pt-layer pinned section-parallax="1.05" filter-start="brightness(0)" filter-range="entry" filter-ease="ease-in" class="moonwhale__highway pt-fade" style="mix-blend-mode: screen; --pt-fade-duration: 1000ms">
+  <pt-scene triggered exit-at="30dvh" enter-at="10dvh" class="moonwhale">
+    <pt-layer pinned drift="1.05" filter-from="brightness(0)" filter-range="entry" filter-ease="ease-in" class="moonwhale__highway pt-scene-fade" style="mix-blend-mode: screen; --pt-fade-duration: 1000ms">
       <img
         src="img/lighthouse/highway.gif"
         style="
@@ -182,11 +182,11 @@
     <pt-layer align-x=".5" min-height="100lvh">
       <div class="textblock moonwhale__text"><span class="stroked small-13" style="--indent: calc(0 * 2em)">It wasn't until the ride home</span><span class="stroked medium-5" style="--indent: calc(1 * 2em)">that I heard the family dog had been run over.</span></div>
     </pt-layer>
-  </pt-section>
-</pt-section>
+  </pt-scene>
+</pt-scene>
 
-<pt-section timed trigger-inset="0dvh" class="endvid">
-  <pt-layer pinned class="endvid__bg pt-fade" style="z-index: -500">
+<pt-scene triggered enter-at="0dvh" exit-at="0dvh" class="endvid">
+  <pt-layer pinned class="endvid__bg pt-scene-fade" style="z-index: -500">
     <video
       class="autoplay"
       src="img/lighthouse/sunset-small.mp4"
@@ -203,8 +203,8 @@
     ></video>
   </pt-layer>
 
-  <pt-section timed class="moonwhale">
-    <pt-layer pinned col-start="3" section-parallax="1.2" filter-start="brightness(0.5)" filter-end="brightness(0)" filter-range="exit" filter-ease="ease-in" class="pt-fade" style="mix-blend-mode: plus-lighter; --pt-fade-duration: 1s">
+  <pt-scene triggered class="moonwhale">
+    <pt-layer pinned col-start="2" drift="1.2" filter-from="brightness(0.5)" filter-to="brightness(0)" filter-range="exit" filter-ease="ease-in" class="pt-scene-fade" style="mix-blend-mode: plus-lighter; --pt-fade-duration: 1s">
       <img
         class="pt-anim"
         src="img/lighthouse/moonwhale.jpg"
@@ -215,14 +215,14 @@
     <pt-layer align-x=".2" min-height="100lvh">
       <div class="textblock moonwhale__text"><span class="stroked medium-7" style="--indent: calc(0 * 2em)">When I was in college I learned that Luna died too,</span><span class="stroked medium-2" style="--indent: calc(1 * 2em)">caught in the motor of some other boat.</span></div>
     </pt-layer>
-  </pt-section>
+  </pt-scene>
 
   <pt-layer min-height="100lvh" style="mix-blend-mode: plus-lighter; pointer-events: all">
     <video class="rk-video" src="img/lighthouse/something_lyrics.mp4" controls playsinline preload="metadata" style="--min-ratio: 0.75"></video>
   </pt-layer>
 
   <pt-layer overlap align-x="1" align-y="1" style="pointer-events: none; z-index: 1000"><a href="train.html" class="link">2. Train</a></pt-layer>
-</pt-section>
+</pt-scene>
     </main>
 
     <div class="scrollnag">Scroll<span class="arrow" style="--duration: 900ms"></span><span class="arrow" style="--duration: 800ms"></span><span class="arrow" style="--duration: 700ms"></span></div>

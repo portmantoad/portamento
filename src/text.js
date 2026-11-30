@@ -1,56 +1,66 @@
-// <pt-text>: text() as a custom element. Importing this defines it. Docs:
-// README.md (Brush strokes behind text).
-import { TEXT_KEYS, text } from "./text-core.js";
+// <pt-text> and <pt-surface>: text() and surface() as custom elements.
+// Importing this defines both. Docs: README.md.
+import { SURFACE_KEYS, TEXT_KEYS, surface, text } from "./text-core.js";
+import { BUILT_IN_PACKS, setPackBase } from "./packs.js";
+import { inkFilter } from "./ink.js";
 
-export { TEXT_KEYS, text } from "./text-core.js";
+export { SURFACE_KEYS, TEXT_KEYS, surface, text } from "./text-core.js";
 export { BUILT_IN_PACKS, setPackBase } from "./packs.js";
 export { inkFilter } from "./ink.js";
 
-// ----------------------------------------------------------- the element --
-
 const toAttr = (key) => key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
-/** Defines <pt-text>. Runs on import. */
-export function defineText() {
-  if (typeof customElements === "undefined" || customElements.get("pt-text")) return;
-  const style = document.createElement("style");
-  style.textContent = ":where(pt-text) { display: block; }";
-  document.head.prepend(style);
-  class PtText extends HTMLElement {
-    static observedAttributes = TEXT_KEYS.map(toAttr);
-    #text = null;
+function makeElementClass(keys, mountFn) {
+  return class extends HTMLElement {
+    static observedAttributes = keys.map(toAttr);
+    #handle = null;
     #queued = false;
     options() {
       const o = {};
-      for (const key of TEXT_KEYS) {
+      for (const key of keys) {
         const value = this.getAttribute(toAttr(key));
         if (value != null) o[key] = value;
       }
       return o;
     }
     connectedCallback() {
-      // wait for the page to finish parsing, so the text inside is all there
       const start = () => {
-        if (!this.isConnected || this.#text) return;
-        this.#text = text(this, this.options());
+        if (!this.isConnected || this.#handle) return;
+        this.#handle = mountFn(this, this.options());
       };
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
       else start();
     }
     attributeChangedCallback() {
-      if (!this.#text || this.#queued) return;
-      this.#queued = true; // several attributes changed at once update once
+      if (!this.#handle || this.#queued) return;
+      this.#queued = true;
       queueMicrotask(() => {
         this.#queued = false;
-        this.#text?.update(this.options());
+        this.#handle?.update(this.options());
       });
     }
     disconnectedCallback() {
-      this.#text?.destroy();
-      this.#text = null;
+      this.#handle?.destroy();
+      this.#handle = null;
     }
+  };
+}
+
+/** Defines <pt-text> and <pt-surface>. Runs on import. */
+export function defineText() {
+  if (typeof customElements === "undefined") return;
+  if (!document.getElementById("pt-text-base")) {
+    const style = document.createElement("style");
+    style.id = "pt-text-base";
+    style.textContent = ":where(pt-text, pt-surface) { display: block; }";
+    document.head.prepend(style);
   }
-  customElements.define("pt-text", PtText);
+  if (!customElements.get("pt-text")) customElements.define("pt-text", makeElementClass(TEXT_KEYS, text));
+  if (!customElements.get("pt-surface")) customElements.define("pt-surface", makeElementClass(SURFACE_KEYS, surface));
+}
+
+if (typeof globalThis !== "undefined" && globalThis.portamento) {
+  Object.assign(globalThis.portamento, { text, surface, inkFilter, setPackBase, BUILT_IN_PACKS });
 }
 
 defineText();

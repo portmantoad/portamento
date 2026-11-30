@@ -12,8 +12,7 @@
   export let widthKeyframesFrom = undefined;
   export let widthKeyframesTo = undefined;
   export let blend = undefined;
-  export let fade = false;
-  export let flow = false;
+  export let sceneFade = false;
   let className = "";
   export { className as class };
   export let style = "";
@@ -25,8 +24,8 @@
 <svelte:element
   this={as}
   class="pt-row {className}"
-  class:pt-fade={fade}
-  class:pt-row--flow={flow}
+  class:pt-scene-fade={sceneFade}
+  data-pt-width-keyframes={widthKeyframes ? "" : undefined}
   style="{vars} {style}"
   {...$$restProps}
 >

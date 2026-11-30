@@ -1,7 +1,6 @@
-// text(): text on the type scale, with strokes behind its lines. <pt-text>
-// (text.js), the Svelte action and component and the React component all use
-// it. No side effects, so bundles that don't use it leave it out. Docs:
-// README.md (Strokes behind text) and docs/plans/text.md.
+// text() and surface(): type scale, line strokes, block surfaces, and printed
+// ink. <pt-text>, <pt-surface>, and the React/Svelte wrappers all use these.
+// No side effects, so bundles that don't use them leave them out. Docs: README.md.
 import { emProbe, imageStrokes, packStrokes, strokeText } from "./strokes.js";
 import { paperBoxes, paperStrokes, tapeBoxes, tapeStrokes } from "./surfaces.js";
 import { BUILT_IN_PACKS, packURL } from "./packs.js";
@@ -13,75 +12,107 @@ const SIZES = {
   "3xl": [2.5, 3], "4xl": [3.25, 3.75], "5xl": [4.25, 4.5], "6xl": [5.5, 5.5], "7xl": [7, 7], "8xl": [9, 9],
 };
 
-// The spacing scale's values, likewise, for a box's padding.
+// The spacing scale's values, likewise, for a surface's padding.
 const SPACES = {
   xs: 0.5, sm: 0.75, base: 1, lg: 1.25, xl: 1.5, "2xl": 2, "3xl": 2.5, "4xl": 3.25, "5xl": 4, "6xl": 5.5,
   "7xl": 7, "8xl": 8.5, "9xl": 11, "10xl": 14,
 };
 
-// The options that change which strokes a set holds (the rest change how
-// they're laid on the text).
-const LOOK_KEYS = ["images", "paper", "edge", "color", "seed"];
-const SET_KEYS = ["lines", "box", ...LOOK_KEYS];
-const LAY_KEYS = ["reveal", "stagger", "grid", "padX", "padY", "clipText", "avoid", "ink"];
+const LINE_LOOK_KEYS = ["strokes", "images", "edge", "color", "seed"];
+const LINE_LAY_KEYS = ["reveal", "stagger", "grid", "overhangX", "overhangY", "clipText", "avoid", "ink"];
+/** Every option `text()` and `<pt-text>` take (attributes are kebab-case). */
+export const TEXT_KEYS = ["size", "leading", ...LINE_LOOK_KEYS, ...LINE_LAY_KEYS];
 
-/** Every option `text()` and `<pt-text>` take, as options (attributes are kebab-case). */
-export const TEXT_KEYS = ["size", "leading", "pad", ...SET_KEYS, ...LAY_KEYS];
+const SURFACE_LOOK_KEYS = ["kind", "images", "edge", "color", "seed"];
+const SURFACE_LAY_KEYS = ["reveal", "grid", "clipText", "ink"];
+/** Every option `surface()` and `<pt-surface>` take (attributes are kebab-case). */
+export const SURFACE_KEYS = ["size", "leading", "pad", ...SURFACE_LOOK_KEYS, ...SURFACE_LAY_KEYS];
 
 // ----------------------------------------------------------- stroke sets --
 
-// One set of strokes per source and look, for the whole page: painted once,
-// and every element using it knows what the one before it used.
-const sets = new Map();
-const users = new Map(); // set key → Set of { element, strokes() }
+// One set per source and look for the page; ref-counted so unused sets free
+// their blob URLs once all elements using them are destroyed.
+const sets = new Map(); // key → Promise<strokes>
+const users = new Map(); // key → Set of { element, strokes(), ready() }
+const pendingDispose = new Map(); // key → timeout id
 
-// The set for `lines` or `box`: what it is, by its source and look.
-function setOf(kind, o) {
-  const key = JSON.stringify([kind, o[kind], ...LOOK_KEYS.map((k) => o[k] ?? null)]);
-  if (!sets.has(key)) sets.set(key, makeSet(kind, o));
+function setOf(mode, o) {
+  const lookKeys = mode === "surface" ? SURFACE_LOOK_KEYS : LINE_LOOK_KEYS;
+  const key = JSON.stringify([mode, ...lookKeys.map((k) => o[k] ?? null)]);
+  if (pendingDispose.has(key)) {
+    clearTimeout(pendingDispose.get(key));
+    pendingDispose.delete(key);
+  }
+  if (!sets.has(key)) sets.set(key, makeSet(mode, o));
   return { key, strokes: sets.get(key) };
 }
 
-async function makeSet(kind, o) {
-  const value = o[kind];
-  // no source named: the hand-drawn marker for lines; for a box, torn paper,
-  // painted to fit
-  const source = value === true || value === "" ? (o.images ? "images" : kind === "box" ? "paper" : "marker") : value;
-  if (source === "images" || (!source && o.images)) {
-    const list = Array.isArray(o.images) ? o.images : String(o.images ?? "").split(/\s+/).filter(Boolean);
-    if (!list.length) throw new Error(`portamento: ${kind}="images" needs images="…" (image URLs)`);
-    const strokes = await imageStrokes(list);
-    // as boxes, their tops and bottoms keep their shape too
-    return kind === "box" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
+function releaseSet(key, user) {
+  const group = users.get(key);
+  if (!group) return;
+  group.delete(user);
+  if (group.size === 0) {
+    users.delete(key);
+    // Defer revocation briefly so rapid re-renders/updates reuse the same set.
+    const timer = setTimeout(() => {
+      pendingDispose.delete(key);
+      if (users.get(key)?.size) return;
+      const promise = sets.get(key);
+      sets.delete(key);
+      promise?.then((list) => list?.revoke?.()).catch(() => {});
+    }, 2000);
+    pendingDispose.set(key, timer);
   }
-  // a pack: strokes made ahead of time, as a sprite and a manifest; the
-  // built-in ones by name (marker, watercolor, pen: hand-drawn)
-  const pack = BUILT_IN_PACKS.includes(source) ? packURL(source)
-    : typeof source === "string" && source.startsWith("pack:") ? source.slice(5) : null;
-  if (pack && kind === "box") {
-    // a pack's strokes are lines' strokes: stretched over a box, they blur and
-    // seam. A box is painted to fit instead
-    console.warn(`portamento: box="${source}" can't be a box (a pack is strokes for lines); using box="paper"`);
-    return makeSet(kind, { ...o, box: "paper" });
-  }
-  if (pack) return packStrokes(pack, { color: o.color });
-  // masking tape (cream unless a colour's given) and paper, painted to fit
-  if (source === "tape" || source === "paper") {
-    const look = { seed: o.seed == null ? 1 : +o.seed, ...(o.color ? { color: o.color } : {}) };
-    if (source === "tape") return kind === "box" ? tapeBoxes(look) : tapeStrokes(look);
-    // which paper: a blank sheet rendered with patina (white unless said);
-    // torn, or cut with scissors
-    if (o.paper) look.paper = o.paper;
-    if (o.edge) look.edge = o.edge;
-    return kind === "box" ? paperBoxes(look) : paperStrokes(look);
-  }
-  const kinds = kind === "box" ? "tape, paper, images" : `${BUILT_IN_PACKS.join(", ")}, pack:…, tape, paper, images`;
-  throw new Error(`portamento: no ${kind} "${source}" (${kinds})`);
 }
 
-// Each element's own box, different from others the same size.
-const variants = new Map(); // set key → how many elements have had one
-const variantOf = new WeakMap(); // element → its number
+function parsePaperSource(source) {
+  if (source === "paper") return "white";
+  if (typeof source === "string" && source.startsWith("paper:")) return source.slice(6) || "white";
+  return null;
+}
+
+async function makeSet(mode, o) {
+  const raw = mode === "surface" ? o.kind : o.strokes;
+  const source =
+    raw === true || raw === "" || (mode === "surface" && raw == null)
+      ? (o.images ? "images" : mode === "surface" ? "paper" : "marker")
+      : raw;
+
+  if (source === "images" || (!source && o.images)) {
+    const list = Array.isArray(o.images) ? o.images : String(o.images ?? "").split(/\s+/).filter(Boolean);
+    if (!list.length) throw new Error(`portamento: ${mode === "surface" ? 'kind="images"' : 'strokes="images"'} needs images="…" (image URLs)`);
+    const strokes = await imageStrokes(list);
+    return mode === "surface" ? strokes.map((s) => ({ ...s, top: s.left, bottom: s.right })) : strokes;
+  }
+
+  const pack = BUILT_IN_PACKS.includes(source) ? packURL(source)
+    : typeof source === "string" && source.startsWith("pack:") ? source.slice(5) : null;
+  if (pack && mode === "surface") {
+    console.warn(`portamento: kind="${source}" can't be a surface (a pack is strokes for lines); using kind="paper"`);
+    return makeSet(mode, { ...o, kind: "paper" });
+  }
+  if (pack) return packStrokes(pack, { color: o.color });
+
+  const look = { seed: o.seed == null ? 1 : +o.seed, ...(o.color ? { color: o.color } : {}) };
+  if (source === "tape") {
+    return mode === "surface" ? tapeBoxes(look) : tapeStrokes(look);
+  }
+  const paper = parsePaperSource(source);
+  if (paper) {
+    look.paper = paper;
+    if (o.edge) look.edge = o.edge;
+    return mode === "surface" ? paperBoxes(look) : paperStrokes(look);
+  }
+
+  const allowed = mode === "surface"
+    ? "paper, paper:<stock>, tape, images"
+    : `${BUILT_IN_PACKS.join(", ")}, pack:…, tape, paper, paper:<stock>, images`;
+  throw new Error(`portamento: unknown ${mode === "surface" ? "surface kind" : "strokes"} "${source}" (${allowed})`);
+}
+
+// Each element's own surface variant, different from others the same size.
+const variants = new Map();
+const variantOf = new WeakMap();
 function variant(key, element) {
   if (!variantOf.has(element)) {
     const n = variants.get(key) ?? 0;
@@ -91,14 +122,10 @@ function variant(key, element) {
   return variantOf.get(element);
 }
 
-// The strokes the element before this one (in the page, sharing the set)
-// ended on, once it has them (but not waiting more than a second: it may be
-// hidden, and never lay out).
 async function strokesBefore(key, element) {
   let prior = null;
   for (const user of users.get(key) ?? []) {
     if (user.element === element) continue;
-    // before this element in the page, and the latest such
     if (user.element.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) {
       if (!prior || prior.element.compareDocumentPosition(user.element) & Node.DOCUMENT_POSITION_FOLLOWING) prior = user;
     }
@@ -108,26 +135,17 @@ async function strokesBefore(key, element) {
   return prior.strokes();
 }
 
-// ------------------------------------------------------------- the text --
+// ------------------------------------------------------------- shared impl --
 
 const isOn = (v) => v != null && v !== false && v !== "false";
-// printed ink's strength: on (1), a number, or off (0)
 const inkOf = (v) => (!isOn(v) || v === "none" ? 0 : v === true || v === "" || v === "true" ? 1 : Math.max(0, parseFloat(v) || 0));
 const num = (v) => (v == null || v === "" ? undefined : +v);
 
-/**
- * Puts an element on the type scale (`size`, with `leading` grid lines added
- * to its line-height), with strokes behind its lines (`lines`) or a box
- * behind the whole of it (`box`, padded by `pad` from the spacing scale):
- * each a pack (lines), tape, paper, or "images" with `images`. Lines add
- * two grid lines of leading unless `leading` says otherwise. Returns
- * `update(options)` and `destroy()`.
- */
-export function text(element, options = {}) {
+function mountTypographyOrSurface(element, mode, options = {}) {
   let o = {};
   let pending = 0;
-  const surfaces = []; // { stop, key, user } for the lines and the box
-  const set = new Set(); // the inline properties this has set
+  let active = null; // { stop, key, user }
+  const set = new Set();
 
   const put = (name, value) => {
     element.style.setProperty(name, value);
@@ -137,36 +155,36 @@ export function text(element, options = {}) {
     for (const name of set) element.style.removeProperty(name);
     set.clear();
   };
-  // lines or a box, not both: a box wins
-  const wants = (kind) =>
-    kind === "box" ? isOn(o.box) : !isOn(o.box) && (isOn(o.lines) || (o.lines == null && o.box == null && !!o.images));
-  // printed ink, for the text at its size now (a fluid rem changes it)
+
+  const wantsEffect = () =>
+    mode === "surface"
+      ? o.kind !== false && o.kind !== "false" && o.kind !== "none"
+      : isOn(o.strokes) || (o.strokes == null && !!o.images);
+
   const ink = () => inkFilter(parseFloat(getComputedStyle(element).fontSize), inkOf(o.ink));
   let warned = false;
 
   const style = () => {
-    const leading = o.leading == null || o.leading === "" ? (wants("lines") ? 2 : 0) : parseFloat(o.leading);
+    const leading = o.leading == null || o.leading === "" ? (mode === "text" && wantsEffect() ? 2 : 0) : parseFloat(o.leading);
     const grid = "var(--pt-grid, 0.25rem)";
     clear();
     if (o.size) {
       const [fs, lh] = SIZES[o.size] ?? [];
       if (!fs) throw new Error(`portamento: no size "${o.size}" (${Object.keys(SIZES).join(", ")})`);
-      put("font-size", `var(--font-size--${o.size}, ${fs}rem)`);
-      put("line-height", `calc(var(--font-lh--${o.size}, ${lh}rem) + ${leading} * ${grid})`);
+      put("font-size", `var(--pt-text-${o.size}, ${fs}rem)`);
+      put("line-height", `calc(var(--pt-leading-${o.size}, ${lh}rem) + ${leading} * ${grid})`);
     } else if (leading) {
-      // no size: the line-height it would have, plus the leading
       const cs = getComputedStyle(element);
       const base = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
       put("line-height", `calc(${base}px + ${leading} * ${grid})`);
     }
-    // a box's padding, from the spacing scale (1rem unless said)
-    const pad = o.pad ?? (wants("box") ? "base" : null);
-    if (pad != null && pad !== "none") {
-      put("padding", SPACES[pad] != null ? `var(--spacing--${pad}, ${SPACES[pad]}rem)` : `${parseFloat(pad)}em`);
+    if (mode === "surface") {
+      const pad = o.pad ?? (wantsEffect() ? "base" : null);
+      if (pad != null && pad !== "none") {
+        put("padding", SPACES[pad] != null ? `var(--pt-space-${pad}, ${SPACES[pad]}rem)` : `${parseFloat(pad)}em`);
+      }
     }
-    // printed ink: on the element, with nothing behind its text; with lines or
-    // a box, on the lines' copies of the text instead, not on the strokes
-    if (inkOf(o.ink) && !wants("lines") && !wants("box")) {
+    if (inkOf(o.ink) && !wantsEffect()) {
       const cs = getComputedStyle(element);
       if (!warned && (cs.backgroundImage !== "none" || !/^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor))) {
         warned = true;
@@ -177,73 +195,62 @@ export function text(element, options = {}) {
   };
 
   const unstroke = () => {
-    for (const { stop, key, user } of surfaces.splice(0)) {
-      stop();
-      users.get(key)?.delete(user);
-    }
+    if (!active) return;
+    const { stop, key, user } = active;
+    active = null;
+    stop();
+    releaseSet(key, user);
   };
 
   const restroke = async () => {
     const mine = ++pending;
     unstroke();
-    const kinds = ["lines", "box"].filter(wants);
-    if (!kinds.length) return;
-    if (isOn(o.lines) && isOn(o.box)) console.warn("portamento: <pt-text> takes lines or a box, not both; using the box", element);
-    const found = kinds.map((kind) => [kind, setOf(kind, o)]);
-    const lists = await Promise.all(found.map(([, set]) => set.strokes));
+    if (!wantsEffect()) return;
+    const found = setOf(mode, o);
+    const list = await found.strokes;
     if (mine !== pending) return;
-    let reveal = o.reveal === "none" || o.reveal === "false" ? false : o.reveal ?? "wipe";
-    if (reveal === "draw") {
-      // it replayed a stroke painted in the page; strokes made ahead of time
-      // have no record of how they were made
-      console.warn('portamento: reveal="draw" is gone (it drew strokes painted in the page); using "wipe"');
-      reveal = "wipe";
-    }
+    const reveal = o.reveal === "none" || o.reveal === "false" ? false : o.reveal ?? "wipe";
     const lay = { reveal, grid: o.grid ?? undefined, ink: inkOf(o.ink) ? ink : undefined };
-    found.forEach(([kind, set], i) => {
-      let current = null;
-      const user = {
-        element,
-        strokes: () => (current ? current.strokes() : []),
-        ready: () => (current ? current.ready : Promise.resolve()),
-      };
-      if (!users.has(set.key)) users.set(set.key, new Set());
-      users.get(set.key).add(user);
-      current = kind === "lines"
-        ? strokeText(element, {
-            ...lay,
-            strokes: lists[i],
-            stagger: num(o.stagger) ?? 0,
-            padX: o.padX == null || o.padX === "auto" ? "auto" : +o.padX,
-            padY: o.padY == null || o.padY === "touch" ? "touch" : +o.padY,
-            clipText: o.clipText == null ? true : isOn(o.clipText),
-            avoid: num(o.avoid),
-            before: () => strokesBefore(set.key, element),
-          })
-        : strokeText(element, {
-            ...lay,
-            strokes: lists[i],
-            box: true,
-            variant: variant(set.key, element),
-            clipText: o.clipText == null ? true : isOn(o.clipText),
-          });
-      surfaces.push({ stop: current, key: set.key, user });
-    });
+    let current = null;
+    const user = {
+      element,
+      strokes: () => (current ? current.strokes() : []),
+      ready: () => (current ? current.ready : Promise.resolve()),
+    };
+    if (!users.has(found.key)) users.set(found.key, new Set());
+    users.get(found.key).add(user);
+    current = mode === "text"
+      ? strokeText(element, {
+          ...lay,
+          strokes: list,
+          stagger: num(o.stagger) ?? 0,
+          overhangX: o.overhangX == null || o.overhangX === "auto" ? "auto" : +o.overhangX,
+          overhangY: o.overhangY == null || o.overhangY === "touch" ? "touch" : +o.overhangY,
+          clipText: o.clipText == null ? true : isOn(o.clipText),
+          avoid: num(o.avoid),
+          before: () => strokesBefore(found.key, element),
+        })
+      : strokeText(element, {
+          ...lay,
+          strokes: list,
+          box: true,
+          variant: variant(found.key, element),
+          clipText: o.clipText == null ? true : isOn(o.clipText),
+        });
+    active = { stop: current, key: found.key, user };
   };
 
+  const watchKeys = mode === "surface" ? [...SURFACE_LOOK_KEYS, ...SURFACE_LAY_KEYS] : [...LINE_LOOK_KEYS, ...LINE_LAY_KEYS];
+  let initialized = false;
   const update = (next = {}) => {
     const before = o;
     o = { ...next };
     style();
-    // only what changes the strokes, or how they're laid, strokes it again
-    const changed = [...SET_KEYS, ...LAY_KEYS].some((k) => String(before[k]) !== String(o[k]));
+    const changed = !initialized || watchKeys.some((k) => String(before[k]) !== String(o[k]));
+    initialized = true;
     if (changed) restroke().catch((error) => console.error(error));
   };
 
-  // without a size, the leading is added to a line-height worked out in px:
-  // again when the element or its font changes size, as a fluid rem or a
-  // font sized by the window will (its box may not: capped, and its
-  // line-height fixed in px)
   const resized = new ResizeObserver(() => {
     if ((!o.size && set.has("line-height")) || set.has("filter")) style();
   });
@@ -251,15 +258,13 @@ export function text(element, options = {}) {
   const em = emProbe(element);
   resized.observe(em);
 
-  // the text inside changed (a framework re-rendering it, say): stroke it
-  // again, the strokes' own layer and probe aside
   const ours = (node) => node.nodeType === 1 && (node.classList.contains("pt-stroke-layer") || node.classList.contains("pt-stroke-probe"));
   let frame = 0;
   const edited = new MutationObserver((records) => {
     const real = records.some((r) =>
       !(r.target.closest?.(".pt-stroke-layer") || r.target.parentElement?.closest(".pt-stroke-layer")) &&
       (r.type === "characterData" || [...r.addedNodes, ...r.removedNodes].some((n) => !ours(n))));
-    if (!real || !surfaces.length) return;
+    if (!real || !active) return;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => restroke().catch((error) => console.error(error)));
   });
@@ -278,4 +283,23 @@ export function text(element, options = {}) {
       clear();
     },
   };
+}
+
+/**
+ * Puts an element on the type scale (`size`, with `leading` grid lines added),
+ * with optional per-line strokes (`strokes`: a pack, `"tape"`, `"paper"`,
+ * `"paper:<stock>"`, `"pack:…"`, or `"images"`) and printed `ink`.
+ */
+export function text(element, options = {}) {
+  return mountTypographyOrSurface(element, "text", options);
+}
+
+/**
+ * Places a torn/cut paper, masking tape, or image surface behind a block of
+ * content (`kind`: `"paper"`, `"paper:<stock>"`, `"tape"`, or `"images"`),
+ * with spacing-scale padding (`pad`), optional type scale (`size`, `leading`),
+ * and printed `ink`.
+ */
+export function surface(element, options = {}) {
+  return mountTypographyOrSurface(element, "surface", options);
 }

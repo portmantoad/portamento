@@ -39,7 +39,7 @@
       /* sliding: off to the side it'll come in from (a hair past the edge, so
          its filmstrips count as off the screen and pause), hidden once there,
          so a jump past it doesn't sweep it across the screen */
-      pt-section.chapter pt-layer.pic[pinned], pt-section.chapter pt-layer.over[pinned] {
+      pt-scene.chapter pt-layer.pic[pinned], pt-scene.chapter pt-layer.over[pinned] {
         --wc-off: calc((1 - var(--wc-chapter)) * var(--wc-side) * (100% + 2px));
         translate: var(--wc-off) 0;
         transition:
@@ -47,16 +47,16 @@
           translate 1.2s cubic-bezier(0.6, 0, 0.3, 1),
           visibility 1.2s;
       }
-      pt-section.chapter--slide pt-layer.pic[pinned], pt-section.chapter--fadeout pt-layer.pic[pinned] { opacity: 1; }
+      pt-scene.chapter--slide pt-layer.pic[pinned], pt-scene.chapter--fadeout pt-layer.pic[pinned] { opacity: 1; }
       @container style(--wc-chapter: 0) { pt-layer.pic, pt-layer.over { visibility: hidden; } }
       /* the coloured buildings slide in, but fade out */
-      pt-section.chapter--fadeout pt-layer.pic[pinned] {
+      pt-scene.chapter--fadeout pt-layer.pic[pinned] {
         --wc-off: calc((1 - var(--wc-chapter)) * max(var(--wc-side), 0) * (100% + 2px));
         opacity: calc(1 - (1 - var(--wc-chapter)) * max(-1 * var(--wc-side), 0));
         --pt-fade-duration: 2s;
       }
       /* the end fades in, as it did */
-      pt-section.chapter--fade pt-layer.pic[pinned] { translate: none; --pt-fade-duration: 2s; }
+      pt-scene.chapter--fade pt-layer.pic[pinned] { translate: none; --pt-fade-duration: 2s; }
 
       /* the words, over every picture, scrolling */
       .words { position: relative; z-index: 1; pointer-events: none; }
@@ -107,7 +107,7 @@
     <script src="../../dist/portamento.js"></script>
     <script type="module" src="../../src/text.js"></script>
     <script>
-      portamento.initScrollFallback();
+      portamento.initFallback();
 
       // the pages, where they start (measured again when the page's laid out again)
       const pages = [...document.querySelectorAll("[data-page]")];

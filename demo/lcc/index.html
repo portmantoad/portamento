@@ -10,14 +10,14 @@
     <style>
       /* page basics, from the original site */
       :root {
-        --font-size--base: 1rem; --font-lh--base: 1.5rem;
-        --font-size--xl: 1.5rem; --font-lh--xl: 2.25rem;
-        --font-size--2xl: 2rem; --font-lh--2xl: 2.5rem;
-        --font-size--3xl: 2.5rem; --font-lh--3xl: 3rem;
-        --font-size--4xl: 3.25rem; --font-lh--4xl: 3.75rem;
-        --font-size--5xl: 4.25rem; --font-lh--5xl: 4.5rem;
-        --font-size--6xl: 5.5rem; --font-lh--6xl: 5.5rem;
-        --spacing--xl: 1.5rem; --spacing--2xl: 2rem; --spacing--4xl: 3.25rem;
+        --pt-text-base: 1rem; --pt-leading-base: 1.5rem;
+        --pt-text-xl: 1.5rem; --pt-leading-xl: 2.25rem;
+        --pt-text-2xl: 2rem; --pt-leading-2xl: 2.5rem;
+        --pt-text-3xl: 2.5rem; --pt-leading-3xl: 3rem;
+        --pt-text-4xl: 3.25rem; --pt-leading-4xl: 3.75rem;
+        --pt-text-5xl: 4.25rem; --pt-leading-5xl: 4.5rem;
+        --pt-text-6xl: 5.5rem; --pt-leading-6xl: 5.5rem;
+        --pt-space-xl: 1.5rem; --pt-space-2xl: 2rem; --pt-space-4xl: 3.25rem;
         --font--handwriting: "Neucha", cursive;
         --font--script: "Mr Dafoe", cursive;
         --font--sans: system-ui, -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif;
@@ -47,8 +47,8 @@
       .logo img { margin-top: 19%; }
       .tagline {
         font-family: var(--font--handwriting);
-        font-size: min(var(--font-size--4xl), 10vw);
-        line-height: min(var(--font-lh--4xl), 130%);
+        font-size: min(var(--pt-text-4xl), 10vw);
+        line-height: min(var(--pt-leading-4xl), 130%);
         max-width: 5em;
         text-align: center;
         text-wrap: balance;
@@ -59,8 +59,8 @@
       .fast {
         text-align: center;
         color: #fff;
-        font-size: min(var(--font-size--6xl), 11vw);
-        line-height: min(var(--font-lh--6xl), 130%);
+        font-size: min(var(--pt-text-6xl), 11vw);
+        line-height: min(var(--pt-leading-6xl), 130%);
         font-family: var(--font--script);
         text-shadow: 0.03em 0.03em #da1bb5;
         rotate: -10deg;
@@ -68,8 +68,8 @@
       }
 
       .checks {
-        font-size: var(--font-size--3xl);
-        line-height: var(--font-lh--3xl);
+        font-size: var(--pt-text-3xl);
+        line-height: var(--pt-leading-3xl);
         color: #fff;
         font-family: var(--font--mono);
         rotate: -2deg;
@@ -96,16 +96,16 @@
 
       .overview {
         background: #fff;
-        padding: var(--spacing--4xl) var(--spacing--4xl) calc(var(--spacing--4xl) - 1.5rem);
+        padding: var(--pt-space-4xl) var(--pt-space-4xl) calc(var(--pt-space-4xl) - 1.5rem);
         color: #000;
-        font-size: var(--font-size--base);
-        line-height: var(--font-lh--base);
+        font-size: var(--pt-text-base);
+        line-height: var(--pt-leading-base);
         font-family: var(--font--serif);
         position: relative;
       }
       .overview * { position: relative; }
       .overview p { opacity: 0.85; }
-      .overview__lead { font-size: var(--font-size--2xl); line-height: var(--font-lh--4xl); font-family: var(--font--mono); }
+      .overview__lead { font-size: var(--pt-text-2xl); line-height: var(--pt-leading-4xl); font-family: var(--font--mono); }
       .overview img { mix-blend-mode: multiply; max-height: 16rem; width: auto; float: right; padding: 0 0 1rem 2rem; aspect-ratio: 506 / 459; }
 
       /* a navy band, with waves top and bottom */
@@ -122,15 +122,15 @@
       .waves::before { bottom: 100%; }
       .waves::after { top: 100%; transform: scaleY(-1); }
       .boat { width: 100vw; mix-blend-mode: screen; opacity: 0.1; }
-      .waves h2 { font-size: var(--font-size--4xl); line-height: var(--font-lh--4xl); text-align: center; color: #fff; }
+      .waves h2 { font-size: var(--pt-text-4xl); line-height: var(--pt-leading-4xl); text-align: center; color: #fff; }
       .team {
         display: flex;
         margin: 10lvh auto;
         justify-content: space-evenly;
-        width: calc(100vw - var(--spacing--2xl) * 2);
+        width: calc(100vw - var(--pt-space-2xl) * 2);
         max-width: 100%;
         flex-wrap: wrap;
-        gap: var(--spacing--2xl);
+        gap: var(--pt-space-2xl);
       }
       .team > div { width: 25rem; max-width: 90vw; position: relative; }
       /* a glowing blob behind each portrait, warming in as it scrolls up */
@@ -155,19 +155,19 @@
       }
       .team > div:first-of-type::before { left: 5%; top: -10%; }
       .team > div:last-of-type::before { aspect-ratio: 7 / 6; right: 10%; top: 5%; width: 100%; }
-      .team img { position: relative; mix-blend-mode: multiply; width: 100%; margin-bottom: var(--spacing--xl); }
+      .team img { position: relative; mix-blend-mode: multiply; width: 100%; margin-bottom: var(--pt-space-xl); }
       .team h3 {
         text-align: center;
-        font-size: var(--font-size--5xl);
-        line-height: var(--font-lh--5xl);
+        font-size: var(--pt-text-5xl);
+        line-height: var(--pt-leading-5xl);
         font-family: var(--font--script);
         color: oklch(99% 0.15 210);
         text-shadow: 0.05em 0.05em #000;
       }
-      .team p { color: #fff; font-size: var(--font-size--xl); line-height: var(--font-lh--xl); text-wrap: balance; text-align: center; }
+      .team p { color: #fff; font-size: var(--pt-text-xl); line-height: var(--pt-leading-xl); text-wrap: balance; text-align: center; }
       .exptag {
-        font-size: var(--font-size--xl);
-        line-height: var(--font-lh--xl);
+        font-size: var(--pt-text-xl);
+        line-height: var(--pt-leading-xl);
         font-family: var(--font--mono);
         text-align: center;
         width: 29em;
@@ -180,8 +180,8 @@
 
       .calltagline {
         margin-top: 25lvh;
-        font-size: min(var(--font-size--6xl), 16vw);
-        line-height: min(var(--font-lh--6xl), 110%);
+        font-size: min(var(--pt-text-6xl), 16vw);
+        line-height: min(var(--pt-leading-6xl), 110%);
         text-align: center;
         color: #000;
         rotate: -10deg;
@@ -191,8 +191,8 @@
       .calltagline a { color: #12e8b5; text-shadow: 0.03em 0.03em #000; }
       .phone img { width: 100vw; max-height: 70lvh; object-fit: contain; object-position: bottom; }
       .functions {
-        font-size: min(var(--font-size--xl), 4.5vw);
-        line-height: min(var(--font-lh--xl), 150%);
+        font-size: min(var(--pt-text-xl), 4.5vw);
+        line-height: min(var(--pt-leading-xl), 150%);
         margin: 0 0 4rem;
         padding: 0;
         color: #fff;
@@ -204,7 +204,7 @@
       .functions li:not(:last-of-type)::after { content: " • "; }
       .contact-link {
         background: #12e8b5;
-        font-size: min(var(--font-size--2xl), 8vw);
+        font-size: min(var(--pt-text-2xl), 8vw);
         padding: 1.5rem 2rem;
         border-radius: 0.25rem;
         font-family: var(--font--mono);
@@ -263,39 +263,39 @@
     </style>
   </head>
   <body>
-    <pt-section timed class="intro">
+    <pt-scene triggered class="intro">
       <!-- the sunset, twice (one blurring more), drifting right and down across the whole page -->
-      <pt-layer pinned height="max(75lvh, 38rem)" col-start="phone:1 phone:3" col-end="phone:14 phone:8" class="sunset" style="z-index: 0">
-        <pt-anim range="exit-crossing 0% entry-crossing 100%" x-end="15vw" y-end="5lvh" filter-end="blur(2vw)">
+      <pt-layer pinned height="max(75lvh, 38rem)" col-start="0 @phone:2" col-end="13 @phone:7" class="sunset" style="z-index: 0">
+        <pt-anim range="exit-crossing 0% entry-crossing 100%" x-to="15vw" y-to="5lvh" filter-to="blur(2vw)">
           <img src="img/sunset.png" width="1904" height="1472" alt="" />
         </pt-anim>
       </pt-layer>
-      <pt-layer pinned height="max(75lvh, 38rem)" col-start="phone:1 phone:3" col-end="phone:14 phone:8" class="sunset" style="z-index: 0">
-        <pt-anim range="exit-crossing 0% entry-crossing 100%" x-end="15vw" y-end="5lvh" filter-end="blur(3px)">
+      <pt-layer pinned height="max(75lvh, 38rem)" col-start="0 @phone:2" col-end="13 @phone:7" class="sunset" style="z-index: 0">
+        <pt-anim range="exit-crossing 0% entry-crossing 100%" x-to="15vw" y-to="5lvh" filter-to="blur(3px)">
           <img src="img/sunset.png" width="1904" height="1472" alt="" />
         </pt-anim>
       </pt-layer>
 
-      <pt-section timed>
-        <pt-layer pinned height="max(75lvh, 38rem)" fade-duration="1s" col-start="phone:1 phone:3" col-end="phone:14 phone:8" class="logo" style="z-index: 10000">
+      <pt-scene triggered>
+        <pt-layer pinned height="max(75lvh, 38rem)" fade-duration="1s" col-start="0 @phone:2" col-end="13 @phone:7" class="logo" style="z-index: 10000">
           <img src="img/logo.png" width="2709" height="1889" alt="The Lifestyle Computer Company" />
         </pt-layer>
-        <pt-layer col-start="phone:2 phone:9" col-end="phone:13 phone:12" align-y="phone:.88 phone:.6" min-height="phone:100lvh phone:max(75lvh, 38rem)">
+        <pt-layer col-start="1 @phone:8" col-end="12 @phone:11" align-y=".88 @phone:.6" min-height="100lvh @phone:max(75lvh, 38rem)">
           <div class="tagline">“We touch computers so you don’t have to”</div>
         </pt-layer>
-      </pt-section>
+      </pt-scene>
 
-      <pt-group>
-        <pt-layer col-start="phone:1 phone:4" col-end="14" rotate="-2deg">
-          <pt-anim class="car" scale-end="1.2"><img src="img/car.webp" width="2200" height="2053" alt="A convertible" /></pt-anim>
+      <pt-frame>
+        <pt-layer col-start="0 @phone:3" col-end="13" rotate="-2deg">
+          <pt-anim class="car" scale-to="1.2"><img src="img/car.webp" width="2200" height="2053" alt="A convertible" /></pt-anim>
         </pt-layer>
-        <pt-layer overlap col-end="13" align-x=".1" align-y=".2" min-height="100lvh">
+        <pt-layer overlap col-end="12" align-x=".1" align-y=".2" min-height="100lvh">
           <div class="fast">When you need us we’ll be there... Fast!</div>
         </pt-layer>
-      </pt-group>
+      </pt-frame>
 
-      <pt-group style="margin-bottom: 50lvh">
-        <pt-layer overlap col-start="2" col-end="phone:13 phone:5" align-y="phone:0 phone:.5" min-height="50lvh">
+      <pt-frame style="margin-bottom: 50lvh">
+        <pt-layer overlap col-start="1" col-end="12 @phone:4" align-y="0 @phone:.5" min-height="50lvh">
           <ul class="checks">
             <li>hardware</li>
             <li>software</li>
@@ -303,7 +303,7 @@
             <li class="script">anywhere</li>
           </ul>
         </pt-layer>
-        <pt-layer col-start="phone:2 phone:6" col-end="13" min-height="100lvh">
+        <pt-layer col-start="1 @phone:5" col-end="12" min-height="100lvh">
           <div class="overview">
             <p class="overview__lead">Here at the <span class="script">Lifestyle</span><span style="top: -0.2em; right: -0.2em">™</span> Computer Company, we understand that time is valuable.</p>
             <img src="img/palmtree2.jpeg" width="506" height="459" alt="" />
@@ -312,10 +312,10 @@
             <p style="font-style: italic">Or maybe they just want to hit the beach!</p>
           </div>
         </pt-layer>
-      </pt-group>
+      </pt-frame>
 
-      <pt-group class="waves">
-        <pt-layer overlap col-start="phone:1 phone:4" align-y="1">
+      <pt-frame class="waves">
+        <pt-layer overlap col-start="0 @phone:3" align-y="1">
           <img class="boat" src="img/boat.jpg" width="2000" height="1480" alt="" />
         </pt-layer>
         <pt-layer><h2>Our Team</h2></pt-layer>
@@ -333,21 +333,21 @@
             </div>
           </div>
         </pt-layer>
-        <pt-layer col-start="2" col-end="13" rotate="-2deg" style="z-index: 10">
+        <pt-layer col-start="1" col-end="12" rotate="-2deg" style="z-index: 10">
           <pt-anim parallax="1.05">
             <div class="exptag">...and a team of 15 freelance technologists with <span class="script" style="color: oklch(75% 0.25 30)">over 100 years</span> of combined experience!</div>
           </pt-anim>
         </pt-layer>
-      </pt-group>
+      </pt-frame>
 
-      <pt-section timed>
+      <pt-scene triggered>
         <pt-layer align-x=".2" align-y=".2">
           <p class="calltagline">We do it all... <span class="blur-in">give us <a href="mailto:inquiries@lcc.solutions">a call!</a></span></p>
         </pt-layer>
-        <pt-layer pinned fade-duration="1s" col-start="7" align-x=".9" align-y="1" class="phone" blend="color-burn" style="z-index: 0">
-          <pt-anim range="entry-crossing" y-start="5%"><img src="img/phone.jpg" width="1020" height="966" alt="" /></pt-anim>
+        <pt-layer pinned fade-duration="1s" col-start="6" align-x=".9" align-y="1" class="phone" blend="color-burn" style="z-index: 0">
+          <pt-anim range="entry-crossing" y-from="5%"><img src="img/phone.jpg" width="1020" height="966" alt="" /></pt-anim>
         </pt-layer>
-        <pt-layer col-start="phone:2 phone:3" col-end="phone:13 phone:9" align-x="0" min-height="75lvh">
+        <pt-layer col-start="1 @phone:2" col-end="12 @phone:8" align-x="0" min-height="75lvh">
           <ul class="functions">
             <li>Consulting</li>
             <li>Full-Stack Development</li>
@@ -365,8 +365,8 @@
           </ul>
           <a href="mailto:inquiries@lcc.solutions" class="contact-link">Contact us</a>
         </pt-layer>
-      </pt-section>
-    </pt-section>
+      </pt-scene>
+    </pt-scene>
 
     <div class="noizz" style="--fps: 8; --width: 40rem; opacity: 0.4"></div>
     <div class="noizz" style="--fps: 12; --width: 30rem; opacity: 0.3"></div>
@@ -374,7 +374,7 @@
     <script src="../../dist/portamento.js"></script>
     <script>
       for (const year of document.querySelectorAll(".year")) year.textContent = new Date().getFullYear();
-      portamento.initScrollFallback();
+      portamento.initFallback();
       portamento.keepPlaceOnResize();
     </script>
   </body>

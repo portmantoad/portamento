@@ -5,7 +5,7 @@ Ladies Cabaret, 2020), ported from its Gatsby/React source to portamento.
 A hand port, kept as a script because the page is ~40 sections of the same
 few pieces. How the original's parts map:
 
-- ScrollSections (a perspective-3D scroll box) → a stack of <pt-section>s,
+- ScrollSections (a perspective-3D scroll box) → a stack of <pt-scene>s,
   each at least min(120vw, 115vh) tall, as the original sized them.
 - <Parallax speed> → an overlapping <pt-layer> with a <pt-anim parallax>.
   The original's speeds were depths in a perspective of 8px: its layers
@@ -161,7 +161,7 @@ def section(*layers, min_height=None, max_height=None, timed=False, cls=""):
     t = " timed trigger-inset=\"30dvh\" fade-duration=\"1.6s\"" if timed else ""
     t += ' stack-below="700px"' if collage else ""
     c = f' class="sect {cls}"'.replace(" \"", "\"")
-    return f'<pt-section{c}{t}{attrs(style=style) if style else ""}>\n  ' + "\n  ".join(layers) + "\n</pt-section>"
+    return f'<pt-scene{c}{t}{attrs(style=style) if style else ""}>\n  ' + "\n  ".join(layers) + "\n</pt-scene>"
 
 
 SCREEN = "calc(100vh - 40px)"

@@ -1,17 +1,15 @@
-// Filmstrips: a short animation from one image, its frames stacked top to
-// bottom (filmstrip.css plays them). This sets an element up for one: the
-// image, its frame shape (worked out from the image if not given), and
-// pausing it while it's off the screen. <pt-filmstrip>, the Svelte action and
-// component and the React component all use it. Docs: README.md (Filmstrips).
+// Filmstrips: a short animation from one image — either a vertical strip or a
+// 2D sprite grid (`columns`), played like film or scrubbed by scroll
+// (filmstrip.css plays them). <pt-filmstrip>, Svelte, and React all use this.
 import { toVars } from "./props.js";
 
 /** The options a filmstrip takes (attributes are kebab-case). */
 export const FILMSTRIP_KEYS = [
-  "src", "frames", "fps", "ratio", "fit", "focusX", "focusY", "scrub", "loops", "still", "scrubRange", "scrubTimeline",
-  "shuffle",
+  "src", "frames", "columns", "fps", "ratio", "fit", "focusX", "focusY",
+  "scrub", "loops", "still", "scrubRange", "scrubTimeline", "shuffle",
 ];
-// the ones that are custom properties (src, fit and scrub are handled here)
-const VAR_KEYS = ["frames", "fps", "ratio", "focusX", "focusY", "loops", "still", "scrubRange", "scrubTimeline"];
+// the ones that map directly to custom properties
+const VAR_KEYS = ["frames", "columns", "fps", "ratio", "focusX", "focusY", "loops", "still", "scrubRange", "scrubTimeline"];
 
 // one observer for every filmstrip: paused while off the screen
 let seen = null;
@@ -38,7 +36,6 @@ const sizeOf = (url) => {
 
 const isOn = (v) => v != null && v !== false && v !== "false";
 
-// mulberry32: the same seed, the same order
 function random(seed) {
   let a = seed >>> 0;
   return () => {
@@ -49,19 +46,50 @@ function random(seed) {
   };
 }
 
-// A shuffled run: every transition between two different frames exactly
-// once (an Eulerian circuit of the complete directed graph on the frames,
-// found by Hierholzer's algorithm with the edges in a seeded random order).
-// So no frame follows itself, every frame follows every other once, no pair,
-// and so no longer run, comes round twice in a loop; and the loop closes on
-// itself. N frames make a run of N × (N − 1). Made once per count and seed.
 let sheet = null;
-const shuffles = new Map();
-function shuffled(frames, seed) {
-  const key = `${frames}-${seed}`;
-  if (!shuffles.has(key)) {
+const ensureSheet = () => {
+  if (!sheet) {
+    const style = document.createElement("style");
+    style.id = "pt-filmstrip-keyframes";
+    document.head.append(style);
+    sheet = style.sheet;
+  }
+  return sheet;
+};
+
+function framePos(f, cols, rows) {
+  const x = cols > 1 ? ((f % cols) / (cols - 1)) * 100 : 0;
+  const y = rows > 1 ? (Math.floor(f / cols) / (rows - 1)) * 100 : 0;
+  return [x, y];
+}
+
+function posCss(f, cols, rows) {
+  const [x, y] = framePos(f, cols, rows);
+  return cols > 1 ? `background-position: ${x}% ${y}%` : `background-position-y: ${y}%`;
+}
+
+// Cached keyframe rule for a sequence of frame indices (used for shuffle and
+// for 2D grids whose last row is partially filled).
+const sequences = new Map();
+function sequenceRule(name, order, cols, rows) {
+  if (!sequences.has(name)) {
+    const pct = (i) => ((i / order.length) * 100).toFixed(4);
+    const steps =
+      order.map((f, i) => `${pct(i)}% { ${posCss(f, cols, rows)}; }`).join(" ") +
+      ` 100% { ${posCss(order.at(-1), cols, rows)}; }`;
+    const s = ensureSheet();
+    s.insertRule(`@keyframes ${name} { ${steps} }`, s.cssRules.length);
+    sequences.set(name, { name, length: order.length });
+  }
+  return sequences.get(name);
+}
+
+// Eulerian circuit of the complete directed graph on `frames` (Hierholzer's
+// algorithm, seeded): every transition between two different frames once.
+function shuffled(frames, seed, cols, rows) {
+  const key = `pt-filmstrip-shuffle-${frames}-${cols}-${seed}`;
+  if (!sequences.has(key)) {
     const rand = random(seed * 7919 + frames);
-    // each frame's unused ways out, in a random order
     const out = [...Array(frames).keys()].map((a) => {
       const to = [...Array(frames).keys()].filter((b) => b !== a);
       for (let i = to.length - 1; i > 0; i--) {
@@ -77,31 +105,27 @@ function shuffled(frames, seed) {
       if (out[at].length) stack.push(out[at].pop());
       else circuit.push(stack.pop());
     }
-    // (the circuit ends where it began: that last step is the loop closing)
     const order = circuit.reverse().slice(0, -1);
-    const pct = (i) => ((i / order.length) * 100).toFixed(4);
-    const at = (f) => `background-position-y: ${frames > 1 ? (f / (frames - 1)) * 100 : 0}%`;
-    const name = `pt-filmstrip-shuffle-${key}`;
-    const steps = order.map((f, i) => `${pct(i)}% { ${at(f)}; }`).join(" ") + ` 100% { ${at(order.at(-1))}; }`;
-    if (!sheet) {
-      const style = document.createElement("style");
-      style.id = "pt-filmstrip-shuffles";
-      document.head.append(style);
-      sheet = style.sheet;
-    }
-    sheet.insertRule(`@keyframes ${name} { ${steps} }`, sheet.cssRules.length);
-    shuffles.set(key, { name, length: order.length });
+    return sequenceRule(key, order, cols, rows);
   }
-  return shuffles.get(key);
+  return sequences.get(key);
+}
+
+// Sequential keyframe rule for a 2D grid with a partially filled last row.
+function partialGrid(frames, cols, rows) {
+  const key = `pt-filmstrip-grid-${frames}-${cols}`;
+  if (!sequences.has(key)) {
+    return sequenceRule(key, [...Array(frames).keys()], cols, rows);
+  }
+  return sequences.get(key);
 }
 
 /**
- * Makes `node` a filmstrip: `src` (an image of `frames` frames, top to
- * bottom) at `fps`; `fit: "cover"` to fill it, cropped around
- * `focusX`/`focusY`; `scrub` to follow the scroll instead; `shuffle` (on,
- * or a seed) to play every transition between frames once, in a random
- * order. Returns
- * `update(options)` and `destroy()`.
+ * Makes `node` a filmstrip: `src` (a vertical strip or 2D sprite grid with
+ * `columns`) of `frames` frames at `fps`; `fit: "cover"` to fill it, cropped
+ * around `focusX`/`focusY`; `scrub` to follow the scroll (auto-binding to
+ * `--pt-scene` inside a pinned layer); `shuffle` (on, or a seed) to play every
+ * transition between frames once. Returns `update(options)` and `destroy()`.
  */
 export function filmstrip(node, options = {}) {
   let set = [];
@@ -115,27 +139,49 @@ export function filmstrip(node, options = {}) {
       set.push(name);
     };
     for (const [name, value] of Object.entries(toVars(o, VAR_KEYS))) put(name, value);
+    const frames = Math.max(1, Math.round(parseFloat(o.frames) || 1));
+    const cols = Math.max(1, Math.min(frames, Math.round(parseFloat(o.columns) || 1)));
+    const rows = Math.ceil(frames / cols);
+    const isGrid = cols > 1;
+    const partial = isGrid && frames !== cols * rows;
+    const isShuffle = isOn(o.shuffle) && frames > 1;
+    const useSeq = isShuffle || partial;
+
+    if (isGrid) put("--_pt-rows", String(rows));
     node.classList.add("pt-filmstrip");
     node.classList.toggle("pt-filmstrip--cover", o.fit === "cover");
-    node.classList.toggle("pt-filmstrip--scrub", isOn(o.scrub)); // (a bare attribute is "": on)
-    // shuffled: its own keyframes, each frame held until the next
-    const frames = Math.max(1, Math.round(parseFloat(o.frames) || 1));
-    if (isOn(o.shuffle) && frames > 1) {
+    node.classList.toggle("pt-filmstrip--scrub", isOn(o.scrub));
+    node.classList.toggle("pt-filmstrip--grid", isGrid);
+    node.classList.toggle("pt-filmstrip--seq", useSeq);
+
+    // reduced-motion still position for 2D grids
+    if (isGrid) {
+      const stillFrame = Math.max(0, Math.min(frames - 1, Math.round(parseFloat(o.still) || 0)));
+      const [sx, sy] = framePos(stillFrame, cols, rows);
+      put("--_pt-still-x", `${sx}%`);
+      put("--_pt-still-y", `${sy}%`);
+    }
+
+    if (isShuffle) {
       const seed = Number.isFinite(parseFloat(o.shuffle)) ? parseFloat(o.shuffle) : 1;
-      const run = shuffled(frames, seed);
+      const run = shuffled(frames, seed, cols, rows);
+      put("--_pt-film-keyframes", run.name);
+      put("--_pt-film-length", String(run.length));
+      put("--_pt-film-ease", "step-end");
+    } else if (partial) {
+      const run = partialGrid(frames, cols, rows);
       put("--_pt-film-keyframes", run.name);
       put("--_pt-film-length", String(run.length));
       put("--_pt-film-ease", "step-end");
     }
+
     if (!o.src) return;
     const url = new URL(o.src, document.baseURI).href;
     put("--pt-src", `url("${url.replace(/"/g, '\\"')}")`);
-    // the frame's shape, from the image, unless given
     if (o.ratio == null || o.ratio === "") {
       sizeOf(url).then((size) => {
         if (!size || mine !== asked) return;
-        const frames = Math.max(1, parseFloat(o.frames) || 1);
-        put("--pt-ratio", String(size[0] / (size[1] / frames)));
+        put("--pt-ratio", String((size[0] / cols) / (size[1] / rows)));
       });
     }
   };
@@ -147,7 +193,7 @@ export function filmstrip(node, options = {}) {
       asked++;
       seen?.unobserve(node);
       for (const name of set) node.style.removeProperty(name);
-      node.classList.remove("pt-filmstrip", "pt-filmstrip--cover", "pt-filmstrip--scrub");
+      node.classList.remove("pt-filmstrip", "pt-filmstrip--cover", "pt-filmstrip--scrub", "pt-filmstrip--grid", "pt-filmstrip--seq");
       node.removeAttribute("data-pt-paused");
     },
   };

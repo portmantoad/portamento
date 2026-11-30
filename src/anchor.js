@@ -1,13 +1,13 @@
 // Keeps the reader's place when the window width changes. Docs: README.md.
 const CANDIDATES = [
   ".pt-layer:not(.pt-layer--pinned)", "pt-layer:not([pinned])",
-  ".pt-row", "pt-row", ".pt-group", "pt-group", ".pt-section", "pt-section",
+  ".pt-row", "pt-row", ".pt-grid", "pt-grid",
+  ".pt-frame", "pt-frame", ".pt-scene", "pt-scene",
 ].join(", ");
 
 export function keepPlaceOnResize({ root = document } = {}) {
   if (typeof window === "undefined") return () => {};
   const html = document.documentElement;
-  // the browser's own scroll anchoring would fight the correction
   const ownAnchoring = html.style.overflowAnchor;
   html.style.overflowAnchor = "none";
 
@@ -16,8 +16,6 @@ export function keepPlaceOnResize({ root = document } = {}) {
   let timer = 0;
   let frame = 0;
 
-  // The smallest candidate crossing the middle of the screen, and how far
-  // through it the middle is.
   const remember = () => {
     const middle = window.innerHeight / 2;
     let best = null;
@@ -38,16 +36,14 @@ export function keepPlaceOnResize({ root = document } = {}) {
     if (Math.abs(by) >= 1) window.scrollBy({ top: by, behavior: "instant" });
   };
 
-  // Only once scrolling settles, so nothing runs per frame while scrolling.
   const onScroll = () => {
     clearTimeout(timer);
     timer = setTimeout(remember, 150);
   };
-  // Width changes only: phone toolbars change the height mid-scroll.
   const onResize = () => {
     if (window.innerWidth === width) return;
     width = window.innerWidth;
-    clearTimeout(timer); // our own correction shouldn't re-pick the place mid-resize
+    clearTimeout(timer);
     if (!frame) frame = requestAnimationFrame(restore);
   };
 

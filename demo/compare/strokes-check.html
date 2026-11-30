@@ -65,7 +65,7 @@
           await wait(50);
           const strokes = el.querySelectorAll(".pt-stroke");
           // one stroke per line (a box: one), each with its image: the redraw after a resize has run
-          const want = el.hasAttribute("box") ? 1 : wordLines(el).length;
+          const want = el.localName === "pt-surface" ? 1 : wordLines(el).length;
           // (a live box's image is on its cropped pieces)
           const painted = (s) => s.style.borderImageSource.includes("url") || !!s.querySelector(".pt-crop")?.style.backgroundImage.includes("url");
           if (strokes.length === want && [...strokes].every(painted)) {
@@ -294,9 +294,9 @@
           const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
           const wrap = document.createElement("div");
           wrap.innerHTML = `
-            <pt-text id="t-lg" size="lg" lines="pen" color="#fd0">one line here<br>and another</pt-text>
-            <pt-text id="t-next" size="lg" lines="pen" color="#fd0">a third line<br>and a fourth</pt-text>
-            <pt-text id="t-tight" size="lg" lines="watercolor" color="#fd0" leading="0">no added leading</pt-text>
+            <pt-text id="t-lg" size="lg" strokes="pen" color="#fd0">one line here<br>and another</pt-text>
+            <pt-text id="t-next" size="lg" strokes="pen" color="#fd0">a third line<br>and a fourth</pt-text>
+            <pt-text id="t-tight" size="lg" strokes="watercolor" color="#fd0" leading="0">no added leading</pt-text>
             <pt-text id="t-plain" size="2xl">size alone</pt-text>`;
           wrap.style.width = "520px";
           document.body.insertBefore(wrap, document.getElementById("rk"));
@@ -330,7 +330,7 @@
         {
           const wrap = document.createElement("div");
           wrap.style.width = "400px";
-          wrap.innerHTML = `<pt-text id="t-box" size="base" box="tape"><p style="margin:0">A passage in a box, long enough to wrap onto a few lines in four hundred pixels.</p></pt-text>`;
+          wrap.innerHTML = `<pt-surface id="t-box" size="base" kind="tape"><p style="margin:0">A passage in a box, long enough to wrap onto a few lines in four hundred pixels.</p></pt-surface>`;
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const el = document.getElementById("t-box");
           await settled(el);
@@ -356,7 +356,7 @@
         // strokes follow it
         {
           const wrap = document.createElement("div");
-          wrap.innerHTML = `<pt-text id="t-font" lines="marker" reveal="none" style="width: 420px; height: 160px; font-size: 20px; line-height: 40px">A line of words that wraps one way at one size and another at the next</pt-text>`;
+          wrap.innerHTML = `<pt-text id="t-font" strokes="marker" reveal="none" style="width: 420px; height: 160px; font-size: 20px; line-height: 40px">A line of words that wraps one way at one size and another at the next</pt-text>`;
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const el = document.getElementById("t-font");
           await settled(el);
@@ -375,8 +375,8 @@
           const wrap = document.createElement("div");
           wrap.style.width = "400px";
           wrap.innerHTML = `
-            <pt-text id="t-tape" size="base" lines="tape">one line<br>and a longer second line</pt-text>
-            <pt-text id="t-paper" size="base" box="paper"><p style="margin:0">A passage on a torn sheet of paper, a couple of lines long.</p></pt-text>`;
+            <pt-text id="t-tape" size="base" strokes="tape">one line<br>and a longer second line</pt-text>
+            <pt-surface id="t-paper" size="base" kind="paper"><p style="margin:0">A passage on a torn sheet of paper, a couple of lines long.</p></pt-surface>`;
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const tape = document.getElementById("t-tape");
           const paper = document.getElementById("t-paper");
@@ -437,7 +437,7 @@
           const wrap = document.createElement("div");
           wrap.style.width = "400px";
           wrap.innerHTML = ["marker", "watercolor", "pen", "tape", "paper"]
-            .map((name) => `<pt-text data-pack="${name}" lines="${name}">one line<br>and a second</pt-text>`).join("");
+            .map((name) => `<pt-text data-pack="${name}" strokes="${name}">one line<br>and a second</pt-text>`).join("");
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const els = [...wrap.querySelectorAll("pt-text")];
           for (const el of els) await settled(el);
@@ -457,7 +457,7 @@
           await new Promise((done) => (css.onload = done));
           const wrap = document.createElement("div");
           wrap.style.width = "400px";
-          wrap.innerHTML = `<pt-text id="t-kraft" box="paper" paper="kraft" reveal="none"><p style="margin:0">On kraft paper.</p></pt-text>
+          wrap.innerHTML = `<pt-surface id="t-kraft" kind="paper:kraft" reveal="none"><p style="margin:0">On kraft paper.</p></pt-surface>
             <div id="t-bg" class="pt-paper-kraft" style="height:40px"></div>`;
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const el = document.getElementById("t-kraft");
@@ -484,8 +484,8 @@
         {
           const wrap = document.createElement("div");
           wrap.style.width = "900px";
-          wrap.innerHTML = `<pt-text id="t-big" size="8xl" lines="marker" reveal="none" leading="0">Big</pt-text>
-            <pt-text id="t-body" size="sm" lines="marker" reveal="none">small</pt-text>`;
+          wrap.innerHTML = `<pt-text id="t-big" size="8xl" strokes="marker" reveal="none" leading="0">Big</pt-text>
+            <pt-text id="t-body" size="sm" strokes="marker" reveal="none">small</pt-text>`;
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const [big, body] = ["t-big", "t-body"].map((id) => document.getElementById(id));
           await settled(big);
@@ -507,7 +507,7 @@
           wrap.style.width = "400px";
           wrap.innerHTML = `<pt-text id="t-ink" size="3xl" ink>Printed</pt-text>
             <pt-text id="t-ink-small" size="sm" ink="0.5">small print</pt-text>
-            <pt-text id="t-ink-lines" size="base" lines="marker" ink reveal="none">printed<br>on strokes</pt-text>`;
+            <pt-text id="t-ink-lines" size="base" strokes="marker" ink reveal="none">printed<br>on strokes</pt-text>`;
           document.body.insertBefore(wrap, document.getElementById("rk"));
           const [big, small, lined] = ["t-ink", "t-ink-small", "t-ink-lines"].map((id) => document.getElementById(id));
           await settled(lined);
@@ -527,8 +527,8 @@
           wrap.remove();
         }
 
-        // what isn't: a pack as a box (paper instead), the draw reveal (wipe
-        // instead), and an unknown source (refused by name)
+        // what isn't: a pack as a surface (paper instead), an unknown source
+        // (refused by name), and inert on .pt-stroke-layer (no tab-order clones)
         {
           const said = [];
           const [warn, error] = [console.warn, console.error];
@@ -536,21 +536,20 @@
           console.error = (...a) => said.push(String(a[0]?.message ?? a[0]));
           const wrap = document.createElement("div");
           wrap.style.width = "400px";
-          wrap.innerHTML = `<pt-text id="t-packbox" box="marker"><p style="margin:0">A pack named as a box.</p></pt-text>
-            <pt-text id="t-draw" lines="marker" reveal="draw">drawn, once</pt-text>
-            <pt-text id="t-unknown" lines="spiral">no such thing</pt-text>`;
+          wrap.innerHTML = `<pt-surface id="t-packbox" kind="marker"><p style="margin:0">A pack named as a surface.</p></pt-surface>
+            <pt-text id="t-unknown" strokes="spiral">no such thing</pt-text>`;
           document.body.insertBefore(wrap, document.getElementById("rk"));
           await settled(document.getElementById("t-packbox"));
-          await settled(document.getElementById("t-draw"));
           await wait(300);
           console.warn = warn;
           console.error = error;
           const box = document.querySelector("#t-packbox > .pt-stroke-layer > .pt-stroke");
-          check("not a box: a pack named as one gets paper, with a warning",
-            box?.dataset.stroke === "paper-0" && said.some((m) => /can't be a box/.test(m)), `${box?.dataset.stroke}; ${said.join(" | ")}`);
-          check("draw is gone: it wipes instead, with a warning; an unknown source is refused by name",
-            document.getElementById("t-draw").dataset.ptStrokeReveal === "wipe" && said.some((m) => /reveal="draw"/.test(m)) &&
-              said.some((m) => /spiral/.test(m)), said.join(" | "));
+          const layer = document.querySelector("#t-packbox > .pt-stroke-layer");
+          check("not a surface: a pack named as one gets paper, with a warning, and stroke layer is inert",
+            box?.dataset.stroke === "paper-0" && layer?.inert === true && said.some((m) => /can't be a surface/.test(m)),
+            `${box?.dataset.stroke}, inert ${layer?.inert}; ${said.join(" | ")}`);
+          check("unknown stroke source is refused by name",
+            said.some((m) => /spiral/.test(m)), said.join(" | "));
           wrap.remove();
         }
       } catch (error) {

@@ -1,16 +1,23 @@
-// React components. Docs: README.md.
+// React components for layout, scenes, animation, and filmstrips.
+// For Text and Surface, import from "portamento/react/text". Docs: README.md.
 import { createElement, useEffect, useRef } from "react";
-import { TEXT_KEYS, text } from "../text-core.js";
 import { FILMSTRIP_KEYS, filmstrip } from "../filmstrip.js";
 import {
   ANIM_KEYS,
-  GROUP_KEYS,
+  FRAME_KEYS,
+  GRID_KEYS,
   LAYER_ANIM_KEYS,
   LAYER_KEYS,
   ROW_KEYS,
-  SECTION_KEYS,
+  SCENE_KEYS,
+  animChannels,
+  checkLayerConflicts,
+  hasMappedCols,
+  observeSlowLayer,
   overlapClass,
   pick,
+  slowParallaxMode,
+  staticTransforms,
   toReactStyle,
 } from "../props.js";
 
@@ -22,30 +29,43 @@ export function Layer({
   as = "div",
   pinned = false,
   stretch = false,
-  bleed = false,
+  hang = false,
   overlap = false,
-  fade = false,
+  sceneFade = false,
   className,
   style,
   children,
   ...props
 }) {
-  const [options, others] = pick({ ...props, bleed }, LAYER_KEYS);
-  // animation options (xStart, parallax, …) animate the layer itself
+  const [options, others] = pick({ ...props, hang }, LAYER_KEYS);
   const [animOptions, rest] = pick(others, LAYER_ANIM_KEYS);
+  checkLayerConflicts({ ...options, ...animOptions });
   const animated = Object.values(animOptions).some((value) => value != null && value !== false);
+  const channels = animated ? animChannels(animOptions) : undefined;
+  const staticTf = staticTransforms(options);
+  const mappedCols = hasMappedCols(options);
+  const slowMode = slowParallaxMode(animOptions.parallax, pinned);
+  const slowParallax = slowMode != null;
+  const ref = useRef(null);
+  useEffect(() => (slowParallax && ref.current ? observeSlowLayer(ref.current) : undefined), [slowParallax]);
   return createElement(
     as,
     {
       ...rest,
+      ref,
+      "data-pt-channels": channels,
+      "data-pt-static": staticTf,
+      "data-pt-mapped-cols": mappedCols ? "" : undefined,
+      "data-pt-width-keyframes": options.widthKeyframes ? "" : undefined,
+      "data-pt-slow-parallax": slowMode ?? undefined,
       className: cx(
         "pt-layer",
         pinned && "pt-layer--pinned",
-        bleed === true && "pt-layer--bleed",
+        hang === true && "pt-layer--hang",
         stretch && "pt-layer--stretch",
         animated && "pt-anim",
         overlapClass(overlap),
-        fade && "pt-fade",
+        sceneFade && "pt-scene-fade",
         className,
       ),
       style: { ...toReactStyle(options, LAYER_KEYS), ...toReactStyle(animOptions, LAYER_ANIM_KEYS), ...style },
@@ -54,89 +74,90 @@ export function Layer({
   );
 }
 
-export function Section({
+export function Scene({
   as = "section",
-  timed = false,
-  fade = false,
+  triggered = false,
+  clip = false,
+  sceneFade = false,
   progress = false,
   className,
   style,
   ...props
 }) {
-  const [options, rest] = pick(props, SECTION_KEYS);
+  const [options, rest] = pick(props, SCENE_KEYS);
   return createElement(as, {
     ...rest,
     className: cx(
-      "pt-section",
-      timed && "pt-section--timed",
-      fade && "pt-fade",
+      "pt-scene",
+      triggered && "pt-scene--triggered",
+      clip && "pt-scene--clip",
+      sceneFade && "pt-scene-fade",
       progress && "pt-progress",
       className,
     ),
-    style: { ...toReactStyle(options, SECTION_KEYS), ...style },
+    style: { ...toReactStyle(options, SCENE_KEYS), ...style },
   });
 }
 
-export function Group({ as = "div", fade = false, progress = false, className, style, children, ...props }) {
-  const [options, rest] = pick(props, GROUP_KEYS);
+export function Frame({ as = "div", clip = false, sceneFade = false, progress = false, className, style, children, ...props }) {
+  const [options, rest] = pick(props, FRAME_KEYS);
   return createElement(
     as,
     {
       ...rest,
-      className: cx("pt-group", fade && "pt-fade", progress && "pt-progress", className),
-      style: { ...toReactStyle(options, GROUP_KEYS), ...style },
+      "data-pt-width-keyframes": options.widthKeyframes ? "" : undefined,
+      className: cx("pt-frame", clip && "pt-frame--clip", sceneFade && "pt-scene-fade", progress && "pt-progress", className),
+      style: { ...toReactStyle(options, FRAME_KEYS), ...style },
     },
     children,
   );
 }
 
-export function Row({ as = "div", fade = false, flow = false, className, style, children, ...props }) {
+export function Row({ as = "div", sceneFade = false, className, style, children, ...props }) {
   const [options, rest] = pick(props, ROW_KEYS);
   return createElement(
     as,
     {
       ...rest,
-      className: cx("pt-row", fade && "pt-fade", flow && "pt-row--flow", className),
+      "data-pt-width-keyframes": options.widthKeyframes ? "" : undefined,
+      className: cx("pt-row", sceneFade && "pt-scene-fade", className),
       style: { ...toReactStyle(options, ROW_KEYS), ...style },
     },
     children,
   );
 }
 
-export function Anim({ as = "div", fade = false, className, style, ...props }) {
+export function Grid({ as = "div", sceneFade = false, className, style, children, ...props }) {
+  const [options, rest] = pick(props, GRID_KEYS);
+  return createElement(
+    as,
+    {
+      ...rest,
+      "data-pt-width-keyframes": options.widthKeyframes ? "" : undefined,
+      className: cx("pt-grid", sceneFade && "pt-scene-fade", className),
+      style: { ...toReactStyle(options, GRID_KEYS), ...style },
+    },
+    children,
+  );
+}
+
+export function Anim({ as = "div", sceneFade = false, className, style, ...props }) {
   const [options, rest] = pick(props, ANIM_KEYS);
   return createElement(as, {
     ...rest,
-    className: cx("pt-anim", fade && "pt-fade", className),
+    "data-pt-channels": animChannels(options),
+    className: cx("pt-anim", sceneFade && "pt-scene-fade", className),
     style: { ...toReactStyle(options, ANIM_KEYS), ...style },
   });
 }
 
 export function anim(options) {
-  return { className: "pt-anim", style: toReactStyle(options, ANIM_KEYS) };
-}
-
-// Text on the type scale, with strokes behind its lines: text() on the
-// element once it's in the page, updated when the options change.
-export function Text({ as = "div", children, ...props }) {
-  const [options, rest] = pick(props, TEXT_KEYS);
-  const ref = useRef(null);
-  const handle = useRef(null);
-  const key = JSON.stringify(options);
-  const last = useRef(key);
-  useEffect(() => {
-    handle.current = text(ref.current, options);
-    return () => {
-      handle.current.destroy();
-      handle.current = null;
-    };
-  }, []);
-  useEffect(() => {
-    if (last.current === key) return; // set up with these already
-    last.current = key;
-    handle.current?.update(options);
-  }, [key]);
-  return createElement(as, { ...rest, ref }, children);
+  const channels = animChannels(options);
+  return {
+    className: "pt-anim",
+    ...(channels ? { "data-pt-channels": channels } : {}),
+    style: toReactStyle(options, ANIM_KEYS),
+  };
 }
 
 /** A short animation from one image of stacked frames (see <pt-filmstrip>). */
@@ -154,7 +175,7 @@ export function Filmstrip({ as = "div", ...props }) {
     };
   }, []);
   useEffect(() => {
-    if (last.current === key) return; // set up with these already
+    if (last.current === key) return;
     last.current = key;
     handle.current?.update(options);
   }, [key]);

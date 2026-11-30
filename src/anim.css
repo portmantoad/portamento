@@ -1,15 +1,15 @@
 /* portamento: scroll-driven animation (.pt-anim). Docs: README.md. */
 
-@property --pt-x-start { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
-@property --pt-x-end { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
-@property --pt-y-start { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
-@property --pt-y-end { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
-@property --pt-scale-start { syntax: "<number>"; inherits: false; initial-value: 1; }
-@property --pt-scale-end { syntax: "<number>"; inherits: false; initial-value: 1; }
-@property --pt-rotate-start { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@property --pt-rotate-end { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@property --pt-skew-start { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@property --pt-skew-end { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --pt-x-from { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --pt-x-to { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --pt-y-from { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --pt-y-to { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --pt-scale-from { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --pt-scale-to { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --pt-rotate-from { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --pt-rotate-to { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --pt-skew-from { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --pt-skew-to { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
 @property --pt-x-hold { syntax: "*"; inherits: false; }
 @property --pt-y-hold { syntax: "*"; inherits: false; }
@@ -17,17 +17,17 @@
 @property --pt-rotate-hold { syntax: "*"; inherits: false; }
 @property --pt-skew-hold { syntax: "*"; inherits: false; }
 
-@property --pt-filter-start { syntax: "*"; inherits: false; }
-@property --pt-filter-end { syntax: "*"; inherits: false; }
+@property --pt-filter-from { syntax: "*"; inherits: false; }
+@property --pt-filter-to { syntax: "*"; inherits: false; }
 @property --pt-filter-hold { syntax: "*"; inherits: false; }
 
-@property --pt-opacity-start { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
-@property --pt-opacity-end { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
+@property --pt-opacity-from { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
+@property --pt-opacity-to { syntax: "<number> | <percentage>"; inherits: false; initial-value: 1; }
 @property --pt-opacity-hold { syntax: "*"; inherits: false; }
 
 @property --pt-parallax { syntax: "*"; inherits: false; }
 /* unset: the sentinel below; any real speed reads as "set" */
-@property --pt-section-parallax { syntax: "<number>"; inherits: false; initial-value: -9999; }
+@property --pt-drift { syntax: "<number>"; inherits: false; initial-value: -9999; }
 
 @property --pt-range { syntax: "*"; inherits: false; }
 @property --pt-ease { syntax: "*"; inherits: false; }
@@ -43,19 +43,19 @@
 @property --pt-opacity-timeline { syntax: "*"; inherits: false; }
 @property --pt-parallax-timeline { syntax: "*"; inherits: false; }
 @property --pt-parallax-range { syntax: "*"; inherits: false; }
-@property --pt-in-range { syntax: "*"; inherits: false; }
-@property --pt-out-range { syntax: "*"; inherits: false; }
-@property --pt-in-ease { syntax: "*"; inherits: false; }
-@property --pt-out-ease { syntax: "*"; inherits: false; }
+@property --pt-enter-range { syntax: "*"; inherits: false; }
+@property --pt-exit-range { syntax: "*"; inherits: false; }
+@property --pt-enter-ease { syntax: "*"; inherits: false; }
+@property --pt-exit-ease { syntax: "*"; inherits: false; }
 @property --pt-composition { syntax: "*"; inherits: false; }
 @property --pt-transform-composition { syntax: "*"; inherits: false; }
 @property --pt-filter-composition { syntax: "*"; inherits: false; }
 @property --pt-parallax-composition { syntax: "*"; inherits: false; }
 
-@property --pt-extra { syntax: "*"; inherits: false; }
-@property --pt-extra-range { syntax: "*"; inherits: false; }
-@property --pt-extra-timeline { syntax: "*"; inherits: false; }
-@property --pt-extra-composition { syntax: "*"; inherits: false; }
+@property --pt-keyframes { syntax: "*"; inherits: false; }
+@property --pt-keyframes-range { syntax: "*"; inherits: false; }
+@property --pt-keyframes-timeline { syntax: "*"; inherits: false; }
+@property --pt-keyframes-composition { syntax: "*"; inherits: false; }
 
 pt-anim {
   display: block;
@@ -66,51 +66,46 @@ pt-anim {
     :is(.pt-anim, pt-anim) {
       --_pt-p: var(--_pt-pinned, 0);
       --_pt-tl: var(--_pt-ctx-timeline, view());
-      /* section parallax: a pinned element moves as if in flow, at that speed,
-         across its section (the in-flow formula on the section's timeline) */
-      --_pt-sp: clamp(0, var(--pt-section-parallax, -9999) + 9999, 1);
+      /* drift: a pinned element moves as if in flow, at that speed, across its scene */
+      --_pt-sp: clamp(0, var(--pt-drift, -9999) + 9999, 1);
       --_pt-pp: calc(var(--_pt-p) * (1 - var(--_pt-sp)));
       --_pt-s: calc(
-        var(--_pt-sp) * var(--pt-section-parallax, -9999) +
+        var(--_pt-sp) * var(--pt-drift, -9999) +
           (1 - var(--_pt-sp)) * var(--pt-parallax, calc(1 - var(--_pt-p)))
       );
-      --_pt-d: var(--pt-pin-distance, 1000lvh);
+      --_pt-d: var(--pt-parallax-horizon, 1000lvh);
       --_pt-te: var(--pt-transform-ease, var(--pt-ease, linear));
       --_pt-fe: var(--pt-filter-ease, var(--pt-ease, linear));
       --_pt-oe: var(--pt-opacity-ease, var(--pt-ease, linear));
       --_pt-tr: var(--pt-transform-range, var(--pt-range, cover));
       --_pt-fr: var(--pt-filter-range, var(--pt-range, cover));
       --_pt-or: var(--pt-opacity-range, var(--pt-range, cover));
-      /* each channel runs only when used (below): an animation from nothing
-         to nothing still costs a frame-by-frame update, and a filter one costs
-         a filter, which across a thousand elements is a third of the frame rate */
+      /* each channel runs only when used (below) */
       --_pt-tk: none;
       --_pt-fk: none;
       --_pt-ok: none;
       --_pt-pk: none;
-      /* second slot per channel: the out, in custom in/out mode */
+      /* second slot per channel: the exit, in custom enter/exit mode */
       --_pt-tk2: none;
       --_pt-fk2: none;
       --_pt-ok2: none;
-      --_pt-thold: skew(var(--pt-skew-hold, calc((var(--pt-skew-start, 0deg) + var(--pt-skew-end, 0deg)) / 2)))
-        translateX(var(--pt-x-hold, calc((var(--pt-x-start, 0px) + var(--pt-x-end, 0px)) / 2)))
-        translateY(var(--pt-y-hold, calc((var(--pt-y-start, 0px) + var(--pt-y-end, 0px)) / 2)))
-        scale(var(--pt-scale-hold, calc((var(--pt-scale-start, 1) + var(--pt-scale-end, 1)) / 2)))
-        rotate(var(--pt-rotate-hold, calc((var(--pt-rotate-start, 0deg) + var(--pt-rotate-end, 0deg)) / 2)));
+      --_pt-thold: skew(var(--pt-skew-hold, calc((var(--pt-skew-from, 0deg) + var(--pt-skew-to, 0deg)) / 2)))
+        translateX(var(--pt-x-hold, calc((var(--pt-x-from, 0px) + var(--pt-x-to, 0px)) / 2)))
+        translateY(var(--pt-y-hold, calc((var(--pt-y-from, 0px) + var(--pt-y-to, 0px)) / 2)))
+        scale(var(--pt-scale-hold, calc((var(--pt-scale-from, 1) + var(--pt-scale-to, 1)) / 2)))
+        rotate(var(--pt-rotate-hold, calc((var(--pt-rotate-from, 0deg) + var(--pt-rotate-to, 0deg)) / 2)));
 
-      /* the fill mode before the name: "ease none both" would read none as
-         the fill mode and run an animation named "both". Parallax first:
-         after the others, Safari 27 locks up when a hold, an eased curve and
-         a narrowed range meet on an element in view at load. */
+      /* Parallax first: after the others, Safari 27 locks up when a hold, an eased
+         curve and a narrowed range meet on an element in view at load. */
       animation:
         linear both var(--_pt-pk),
         var(--_pt-te) both var(--_pt-tk),
-        var(--pt-out-ease, var(--pt-transform-ease, var(--pt-ease, linear))) forwards var(--_pt-tk2),
+        var(--pt-exit-ease, var(--pt-transform-ease, var(--pt-ease, linear))) forwards var(--_pt-tk2),
         var(--_pt-fe) both var(--_pt-fk),
-        var(--pt-out-ease, var(--pt-filter-ease, var(--pt-ease, linear))) forwards var(--_pt-fk2),
+        var(--pt-exit-ease, var(--pt-filter-ease, var(--pt-ease, linear))) forwards var(--_pt-fk2),
         var(--_pt-oe) both var(--_pt-ok),
-        var(--pt-out-ease, var(--pt-opacity-ease, var(--pt-ease, linear))) forwards var(--_pt-ok2),
-        var(--pt-extra, none);
+        var(--pt-exit-ease, var(--pt-opacity-ease, var(--pt-ease, linear))) forwards var(--_pt-ok2),
+        var(--pt-keyframes, none);
 
       animation-range:
         var(
@@ -119,12 +114,12 @@ pt-anim {
             calc(var(--_pt-pp) * var(--_pt-d) + (1 - var(--_pt-pp)) * 100%)
         ),
         var(--_pt-tr),
-        var(--pt-out-range, exit),
+        var(--pt-exit-range, exit),
         var(--_pt-fr),
-        var(--pt-out-range, exit),
+        var(--pt-exit-range, exit),
         var(--_pt-or),
-        var(--pt-out-range, exit),
-        var(--pt-extra-range, var(--pt-range, cover));
+        var(--pt-exit-range, exit),
+        var(--pt-keyframes-range, var(--pt-range, cover));
 
       animation-timeline:
         var(--pt-parallax-timeline, var(--pt-timeline, var(--_pt-tl))),
@@ -134,7 +129,7 @@ pt-anim {
         var(--pt-filter-timeline, var(--pt-timeline, var(--_pt-tl))),
         var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
         var(--pt-opacity-timeline, var(--pt-timeline, var(--_pt-tl))),
-        var(--pt-extra-timeline, var(--pt-timeline, var(--_pt-tl)));
+        var(--pt-keyframes-timeline, var(--pt-timeline, var(--_pt-tl)));
 
       animation-composition:
         var(--pt-parallax-composition, var(--pt-composition, replace)),
@@ -144,11 +139,12 @@ pt-anim {
         var(--pt-filter-composition, var(--pt-composition, replace)),
         add,
         add,
-        var(--pt-extra-composition, replace);
+        var(--pt-keyframes-composition, replace);
     }
 
     :is(.pt-anim, pt-anim):is(
         .pt-anim--transform,
+        [data-pt-channels~="transform"],
         [style*="--pt-x-"],
         [style*="--pt-y-"],
         [style*="--pt-scale-"],
@@ -158,18 +154,32 @@ pt-anim {
       ) {
       --_pt-tk: pt-transform;
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--parallax, [style*="--pt-parallax"], [style*="--pt-section-parallax"]) {
+    :is(.pt-anim, pt-anim):is(
+        .pt-anim--parallax,
+        [data-pt-channels~="parallax"],
+        [style*="--pt-parallax"],
+        [style*="--pt-drift"]
+      ) {
       --_pt-pk: pt-parallax;
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--filter, [style*="--pt-filter-"]) {
+    :is(.pt-anim, pt-anim):is(
+        .pt-anim--filter,
+        [data-pt-channels~="filter"],
+        [style*="--pt-filter-"]
+      ) {
       --_pt-fk: pt-filter;
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--opacity, [style*="--pt-opacity-"]) {
+    :is(.pt-anim, pt-anim):is(
+        .pt-anim--opacity,
+        [data-pt-channels~="opacity"],
+        [style*="--pt-opacity-"]
+      ) {
       --_pt-ok: pt-opacity;
     }
 
     :is(.pt-anim, pt-anim):is(
         .pt-anim--transform-hold,
+        [data-pt-channels~="transform-hold"],
         [style*="--pt-x-hold"],
         [style*="--pt-y-hold"],
         [style*="--pt-scale-hold"],
@@ -178,186 +188,233 @@ pt-anim {
       ) {
       --_pt-tk: pt-transform-hold;
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--filter-hold, [style*="--pt-filter-hold"]) {
+    :is(.pt-anim, pt-anim):is(
+        .pt-anim--filter-hold,
+        [data-pt-channels~="filter-hold"],
+        [style*="--pt-filter-hold"]
+      ) {
       --_pt-fk: pt-filter-hold;
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--opacity-hold, [style*="--pt-opacity-hold"]) {
+    :is(.pt-anim, pt-anim):is(
+        .pt-anim--opacity-hold,
+        [data-pt-channels~="opacity-hold"],
+        [style*="--pt-opacity-hold"]
+      ) {
       --_pt-ok: pt-opacity-hold;
     }
 
     :is(.pt-anim, pt-anim):is(
         .pt-anim--transform-hold,
+        [data-pt-channels~="transform-hold"],
         [style*="--pt-x-hold"],
         [style*="--pt-y-hold"],
         [style*="--pt-scale-hold"],
         [style*="--pt-rotate-hold"],
         [style*="--pt-skew-hold"]
       ):is(
-        .pt-anim--in-out,
-        [style*="--pt-in-range"],
-        [style*="--pt-out-range"],
-        [style*="--pt-in-ease"],
-        [style*="--pt-out-ease"]
+        .pt-anim--enter-exit,
+        [data-pt-channels~="enter-exit"],
+        [style*="--pt-enter-range"],
+        [style*="--pt-exit-range"],
+        [style*="--pt-enter-ease"],
+        [style*="--pt-exit-ease"]
       ) {
-      --_pt-tk: pt-transform-in;
-      --_pt-tk2: pt-transform-out;
-      --_pt-tr: var(--pt-in-range, entry);
-      --_pt-te: var(--pt-in-ease, var(--pt-transform-ease, var(--pt-ease, linear)));
+      --_pt-tk: pt-transform-enter;
+      --_pt-tk2: pt-transform-exit;
+      --_pt-tr: var(--pt-enter-range, entry);
+      --_pt-te: var(--pt-enter-ease, var(--pt-transform-ease, var(--pt-ease, linear)));
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--filter-hold, [style*="--pt-filter-hold"]):is(
-        .pt-anim--in-out,
-        [style*="--pt-in-range"],
-        [style*="--pt-out-range"],
-        [style*="--pt-in-ease"],
-        [style*="--pt-out-ease"]
+    :is(.pt-anim, pt-anim):is(
+        .pt-anim--filter-hold,
+        [data-pt-channels~="filter-hold"],
+        [style*="--pt-filter-hold"]
+      ):is(
+        .pt-anim--enter-exit,
+        [data-pt-channels~="enter-exit"],
+        [style*="--pt-enter-range"],
+        [style*="--pt-exit-range"],
+        [style*="--pt-enter-ease"],
+        [style*="--pt-exit-ease"]
       ) {
-      --_pt-fk: pt-filter-in;
-      --_pt-fk2: pt-filter-out;
-      --_pt-fr: var(--pt-in-range, entry);
-      --_pt-fe: var(--pt-in-ease, var(--pt-filter-ease, var(--pt-ease, linear)));
+      --_pt-fk: pt-filter-enter;
+      --_pt-fk2: pt-filter-exit;
+      --_pt-fr: var(--pt-enter-range, entry);
+      --_pt-fe: var(--pt-enter-ease, var(--pt-filter-ease, var(--pt-ease, linear)));
     }
-    :is(.pt-anim, pt-anim):is(.pt-anim--opacity-hold, [style*="--pt-opacity-hold"]):is(
-        .pt-anim--in-out,
-        [style*="--pt-in-range"],
-        [style*="--pt-out-range"],
-        [style*="--pt-in-ease"],
-        [style*="--pt-out-ease"]
+    :is(.pt-anim, pt-anim):is(
+        .pt-anim--opacity-hold,
+        [data-pt-channels~="opacity-hold"],
+        [style*="--pt-opacity-hold"]
+      ):is(
+        .pt-anim--enter-exit,
+        [data-pt-channels~="enter-exit"],
+        [style*="--pt-enter-range"],
+        [style*="--pt-exit-range"],
+        [style*="--pt-enter-ease"],
+        [style*="--pt-exit-ease"]
       ) {
-      --_pt-ok: pt-opacity-in;
-      --_pt-ok2: pt-opacity-out;
-      --_pt-or: var(--pt-in-range, entry);
-      --_pt-oe: var(--pt-in-ease, var(--pt-opacity-ease, var(--pt-ease, linear)));
+      --_pt-ok: pt-opacity-enter;
+      --_pt-ok2: pt-opacity-exit;
+      --_pt-or: var(--pt-enter-range, entry);
+      --_pt-oe: var(--pt-enter-ease, var(--pt-opacity-ease, var(--pt-ease, linear)));
+    }
+
+    /* Slow or reversed in-flow parallax (s < 0 or 0 < s <= 0.5 without pinned):
+       outer layer stays in flow as a spacer owning --_pt-slot; inner layer fixes
+       to the viewport so it never fights native scroll. */
+    :is(.pt-layer, pt-layer)[data-pt-slow-parallax] {
+      --_pt-pk: none;
+      --_pt-slow-s: var(--pt-parallax, 1);
+      view-timeline: --_pt-slot block;
+      min-height: var(--_pt-slot-h, 0px);
+    }
+    :is(.pt-layer, pt-layer)[data-pt-slow-parallax="reverse"] {
+      --_pt-slow-s: calc(-1 * var(--pt-parallax, -1));
+    }
+    :is(.pt-layer, pt-layer)[data-pt-slow-parallax] > .pt-layer__inner {
+      position: fixed;
+      top: 0;
+      left: var(--_pt-slot-x, 0px);
+      width: var(--_pt-slot-w, 100%);
+      animation: linear both pt-slow-parallax;
+      animation-timeline: --_pt-slot;
+      animation-range:
+        cover calc(50% - 50% / var(--_pt-slow-s, 1))
+        cover calc(50% + 50% / var(--_pt-slow-s, 1));
+    }
+    :is(.pt-layer, pt-layer)[data-pt-slow-parallax="reverse"] > .pt-layer__inner {
+      animation-direction: reverse;
     }
   }
 }
 
 @keyframes pt-transform {
   from {
-    transform: skew(var(--pt-skew-start, 0deg)) translateX(var(--pt-x-start, 0px))
-      translateY(var(--pt-y-start, 0px)) scale(var(--pt-scale-start, 1))
-      rotate(var(--pt-rotate-start, 0deg));
+    transform: skew(var(--pt-skew-from, 0deg)) translateX(var(--pt-x-from, 0px))
+      translateY(var(--pt-y-from, 0px)) scale(var(--pt-scale-from, 1))
+      rotate(var(--pt-rotate-from, 0deg));
   }
   to {
-    transform: skew(var(--pt-skew-end, 0deg)) translateX(var(--pt-x-end, 0px))
-      translateY(var(--pt-y-end, 0px)) scale(var(--pt-scale-end, 1))
-      rotate(var(--pt-rotate-end, 0deg));
+    transform: skew(var(--pt-skew-to, 0deg)) translateX(var(--pt-x-to, 0px))
+      translateY(var(--pt-y-to, 0px)) scale(var(--pt-scale-to, 1))
+      rotate(var(--pt-rotate-to, 0deg));
   }
 }
 
 @keyframes pt-transform-hold {
   entry 0% {
-    transform: skew(var(--pt-skew-start, 0deg)) translateX(var(--pt-x-start, 0px))
-      translateY(var(--pt-y-start, 0px)) scale(var(--pt-scale-start, 1))
-      rotate(var(--pt-rotate-start, 0deg));
+    transform: skew(var(--pt-skew-from, 0deg)) translateX(var(--pt-x-from, 0px))
+      translateY(var(--pt-y-from, 0px)) scale(var(--pt-scale-from, 1))
+      rotate(var(--pt-rotate-from, 0deg));
   }
   entry 100%,
   exit 0% {
     transform: var(--_pt-thold);
   }
   exit 100% {
-    transform: skew(var(--pt-skew-end, 0deg)) translateX(var(--pt-x-end, 0px))
-      translateY(var(--pt-y-end, 0px)) scale(var(--pt-scale-end, 1))
-      rotate(var(--pt-rotate-end, 0deg));
+    transform: skew(var(--pt-skew-to, 0deg)) translateX(var(--pt-x-to, 0px))
+      translateY(var(--pt-y-to, 0px)) scale(var(--pt-scale-to, 1))
+      rotate(var(--pt-rotate-to, 0deg));
   }
 }
 
-@keyframes pt-transform-in {
+@keyframes pt-transform-enter {
   from {
-    transform: skew(var(--pt-skew-start, 0deg)) translateX(var(--pt-x-start, 0px))
-      translateY(var(--pt-y-start, 0px)) scale(var(--pt-scale-start, 1))
-      rotate(var(--pt-rotate-start, 0deg));
+    transform: skew(var(--pt-skew-from, 0deg)) translateX(var(--pt-x-from, 0px))
+      translateY(var(--pt-y-from, 0px)) scale(var(--pt-scale-from, 1))
+      rotate(var(--pt-rotate-from, 0deg));
   }
   to {
     transform: var(--_pt-thold);
   }
 }
-@keyframes pt-transform-out {
+@keyframes pt-transform-exit {
   from {
     transform: var(--_pt-thold);
   }
   to {
-    transform: skew(var(--pt-skew-end, 0deg)) translateX(var(--pt-x-end, 0px))
-      translateY(var(--pt-y-end, 0px)) scale(var(--pt-scale-end, 1))
-      rotate(var(--pt-rotate-end, 0deg));
+    transform: skew(var(--pt-skew-to, 0deg)) translateX(var(--pt-x-to, 0px))
+      translateY(var(--pt-y-to, 0px)) scale(var(--pt-scale-to, 1))
+      rotate(var(--pt-rotate-to, 0deg));
   }
 }
 
 @keyframes pt-filter {
   from {
-    filter: var(--pt-filter-start, none);
+    filter: var(--pt-filter-from, none);
   }
   to {
-    filter: var(--pt-filter-end, none);
+    filter: var(--pt-filter-to, none);
   }
 }
 
 @keyframes pt-filter-hold {
   entry 0% {
-    filter: var(--pt-filter-start, none);
+    filter: var(--pt-filter-from, none);
   }
   entry 100%,
   exit 0% {
     filter: var(--pt-filter-hold, none);
   }
   exit 100% {
-    filter: var(--pt-filter-end, none);
+    filter: var(--pt-filter-to, none);
   }
 }
 
-@keyframes pt-filter-in {
+@keyframes pt-filter-enter {
   from {
-    filter: var(--pt-filter-start, none);
+    filter: var(--pt-filter-from, none);
   }
   to {
     filter: var(--pt-filter-hold, none);
   }
 }
-@keyframes pt-filter-out {
+@keyframes pt-filter-exit {
   from {
     filter: var(--pt-filter-hold, none);
   }
   to {
-    filter: var(--pt-filter-end, none);
+    filter: var(--pt-filter-to, none);
   }
 }
 
 @keyframes pt-opacity {
   from {
-    filter: opacity(var(--pt-opacity-start, 1));
+    filter: opacity(var(--pt-opacity-from, 1));
   }
   to {
-    filter: opacity(var(--pt-opacity-end, 1));
+    filter: opacity(var(--pt-opacity-to, 1));
   }
 }
 
 @keyframes pt-opacity-hold {
   entry 0% {
-    filter: opacity(var(--pt-opacity-start, 1));
+    filter: opacity(var(--pt-opacity-from, 1));
   }
   entry 100%,
   exit 0% {
     filter: opacity(var(--pt-opacity-hold, 1));
   }
   exit 100% {
-    filter: opacity(var(--pt-opacity-end, 1));
+    filter: opacity(var(--pt-opacity-to, 1));
   }
 }
 
-@keyframes pt-opacity-in {
+@keyframes pt-opacity-enter {
   from {
-    filter: opacity(var(--pt-opacity-start, 1));
+    filter: opacity(var(--pt-opacity-from, 1));
   }
   to {
     filter: opacity(var(--pt-opacity-hold, 1));
   }
 }
-/* the in stops at the hold value, so the out runs as a fraction of it */
-@keyframes pt-opacity-out {
+/* the enter stops at the hold value, so the exit runs as a fraction of it */
+@keyframes pt-opacity-exit {
   from {
     filter: opacity(1);
   }
   to {
-    filter: opacity(calc(var(--pt-opacity-end, 1) / var(--pt-opacity-hold, 1)));
+    filter: opacity(calc(var(--pt-opacity-to, 1) / var(--pt-opacity-hold, 1)));
   }
 }
 
@@ -376,5 +433,14 @@ pt-anim {
         (1 - var(--_pt-pp)) * -100lvh * (var(--_pt-s) - 1) +
           var(--_pt-pp) * var(--_pt-s) * (100dvh - var(--_pt-d))
       );
+  }
+}
+
+@keyframes pt-slow-parallax {
+  from {
+    translate: 0 100dvh;
+  }
+  to {
+    translate: 0 -100%;
   }
 }

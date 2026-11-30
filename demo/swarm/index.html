@@ -154,19 +154,19 @@
           `--s:${Math.round(between(10, 70))}px;--c:${pick(COLORS)};` +
           `--r:${kind === "square" ? "18%" : "50%"}`;
         // plain mode writes the same values as variables for the hand-written CSS
-        const PLAIN = { parallax: "--p", "x-start": "--xs", "x-end": "--xe", "rotate-start": "--rs", "rotate-end": "--re",
-          "scale-start": "--ss", "scale-end": "--se", "opacity-start": "--os", "opacity-end": "--oe", range: "--range", ease: "--ease",
-          "filter-start": "--fs", "filter-end": "--fe" };
+        const PLAIN = { parallax: "--p", "x-from": "--xs", "x-to": "--xe", "rotate-from": "--rs", "rotate-to": "--re",
+          "scale-from": "--ss", "scale-to": "--se", "opacity-from": "--os", "opacity-to": "--oe", range: "--range", ease: "--ease",
+          "filter-from": "--fs", "filter-to": "--fe" };
         const set = (k, v) => (plain ? PLAIN[k] && el.style.setProperty(PLAIN[k], v) : el.setAttribute(k, v));
         set("parallax", r1(between(0.4, 1.9)));
-        set("x-start", `${Math.round(between(-30, 30))}vw`);
-        set("x-end", `${Math.round(between(-30, 30))}vw`);
-        set("rotate-start", `${Math.round(between(-360, 360))}deg`);
-        set("rotate-end", `${Math.round(between(-360, 360))}deg`);
-        set("scale-start", r1(between(0.3, 1.6)));
-        set("scale-end", r1(between(0.3, 1.6)));
-        if (rnd() < 0.5) set("opacity-start", r1(between(0, 0.6)));
-        if (rnd() < 0.3) set("opacity-end", "0");
+        set("x-from", `${Math.round(between(-30, 30))}vw`);
+        set("x-to", `${Math.round(between(-30, 30))}vw`);
+        set("rotate-from", `${Math.round(between(-360, 360))}deg`);
+        set("rotate-to", `${Math.round(between(-360, 360))}deg`);
+        set("scale-from", r1(between(0.3, 1.6)));
+        set("scale-to", r1(between(0.3, 1.6)));
+        if (rnd() < 0.5) set("opacity-from", r1(between(0, 0.6)));
+        if (rnd() < 0.3) set("opacity-to", "0");
         if (rnd() < 0.25) {
           // in, hold, out
           set("x-hold", "0px");
@@ -183,8 +183,8 @@
         ];
         const chosen = [pick(FILTERS)(), pick(FILTERS)()].slice(0, rnd() < 0.5 ? 1 : 2);
         if (rnd() < filters) {
-          set("filter-start", chosen.map(([a]) => a).join(" "));
-          set("filter-end", chosen.map(([, b]) => b).join(" "));
+          set("filter-from", chosen.map(([a]) => a).join(" "));
+          set("filter-to", chosen.map(([, b]) => b).join(" "));
           if (plain) el.classList.add("filtered");
         }
         set("range", pick(["cover", "cover", "contain", "entry 0% exit 100%", "cover 20% cover 80%"]));

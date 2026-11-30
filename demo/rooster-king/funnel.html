@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900px">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,26 +28,26 @@
     </nav>
 
     <main>
-<pt-section timed trigger-inset="-20dvh">
-  <pt-layer pinned y-end="-20lvh" style="z-index: -200">
+<pt-scene triggered enter-at="-20dvh" exit-at="-20dvh">
+  <pt-layer pinned y-to="-20lvh" style="z-index: -200">
     <img
       src="img/funnel/spaceneedle.jpg"
       style="width:100vw; height:120lvh; object-fit:cover; object-position: 75% 0%;"
     />
   </pt-layer>
 
-  <pt-layer pinned align-x=".95" align-y=".66" section-parallax="1.05" style="z-index: 500">
+  <pt-layer pinned align-x=".95" align-y=".66" drift="1.05" style="z-index: 500">
     <img
       src="img/funnel/dollar.gif"
       style="width:5rem; image-rendering: pixelated; object-fit:cover; translate: -94% -46%;"
     />
   </pt-layer>
 
-  <pt-layer pinned align-x=".5" align-y=".2" section-parallax="1.05" style="mix-blend-mode: multiply">
+  <pt-layer pinned align-x=".5" align-y=".2" drift="1.05" style="mix-blend-mode: multiply">
     <img src="img/funnel/funnel.webp" style="width:80lvh;" />
   </pt-layer>
 
-  <pt-layer pinned align-x="1" align-y="1" class="pt-fade" style="--pt-fade-duration: 1s">
+  <pt-layer pinned align-x="1" align-y="1" class="pt-scene-fade" style="--pt-fade-duration: 1s">
     <img
       src="img/funnel/desktop.webp"
       style="
@@ -67,8 +67,8 @@
     
   </pt-layer>
 
-  <pt-section timed trigger-inset="0dvh 50dvh">
-    <pt-layer pinned y-end="-20lvh" style="z-index: -100">
+  <pt-scene triggered exit-at="0dvh" enter-at="50dvh">
+    <pt-layer pinned y-to="-20lvh" style="z-index: -100">
       
       <img
         src="img/funnel/street.jpg"
@@ -78,11 +78,11 @@
     <pt-layer align-x=".75" min-height="100lvh">
       <div class="textblock"><span class="stroked medium-4" style="--indent: calc(1 * 2em)">We saw a movie about a pair of arms dealers</span><span class="stroked medium-4" style="--indent: calc(0 * 2em)">He told me that had been his childhood dream</span><span class="stroked medium-1" style="--indent: calc(0 * 2em)">I told him I would sell guns with him</span><span class="stroked small-8" style="--indent: calc(1 * 2em)">if he asked me to</span></div>
     </pt-layer>
-  </pt-section>
-</pt-section>
+  </pt-scene>
+</pt-scene>
 
-<pt-section timed style="padding-bottom: 50lvh;">
-  <pt-layer pinned y-end="-20lvh" style="z-index: -100">
+<pt-scene triggered style="padding-bottom: 50lvh;">
+  <pt-layer pinned y-to="-20lvh" style="z-index: -100">
     <img
       src="img/funnel/cars.jpg"
       style="width:100vw; height:120lvh; object-fit:cover;"
@@ -96,10 +96,10 @@
   <pt-layer min-height="50lvh">
     <div class="textblock"><span class="stroked medium-7" style="--indent: calc(0 * 2em)">A few weeks later he was forced out of the company</span><span class="stroked medium-2" style="--indent: calc(1 * 2em)">He told me it was only a matter of time </span><span class="stroked medium-3" style="--indent: calc(0 * 2em)">and to just quit without saying anything </span><span class="stroked small-8" style="--indent: calc(0 * 2em)">as a final fuck you</span></div>
   </pt-layer>
-</pt-section>
+</pt-scene>
 
-<pt-section timed>
-  <pt-layer pinned y-end="-20lvh" class="pt-fade" style="z-index: -100; --pt-fade-duration: 1s">
+<pt-scene triggered>
+  <pt-layer pinned y-to="-20lvh" class="pt-scene-fade" style="z-index: -100; --pt-fade-duration: 1s">
     <img
       src="img/funnel/livingroom.jpg"
       style="width:100vw; height:120lvh; object-fit:cover;"
@@ -110,25 +110,25 @@
     <div class="textblock"><span class="stroked small-12" style="--indent: calc(0 * 2em)">He came back to my apartment</span><span class="stroked small-15" style="--indent: calc(0 * 2em)">and passed out on my expensive sofa</span><span class="stroked small-12" style="--indent: calc(1 * 2em)">I watched him for a minute </span><span class="stroked small-14" style="--indent: calc(1 * 2em)">before putting a blanket over him</span></div>
   </pt-layer>
 
-  <pt-group>
-    <pt-layer overlap col-start="mobile:4 mobile:8" col-end="mobile:14 mobile:13" parallax="1.2">
+  <pt-frame>
+    <pt-layer overlap col-start="3 @mobile:7" col-end="13 @mobile:12" parallax="1.2">
       <img src="img/funnel/hand.jpg" style="width:100vw;" />
     </pt-layer>
     <pt-layer align-x=".3" min-height="50lvh">
       <div class="textblock"><span class="stroked small-15" style="--indent: calc(0 * 2em)">In the morning he called his wife </span><span class="stroked small-12" style="--indent: calc(0 * 2em)">and told her I was quitting.</span><span class="stroked small-11" style="--indent: calc(1 * 2em)">was that what I was doing?</span><span class="spacer small-1" style="--indent: calc(0 * 2em)"></span><span class="stroked small-9" style="--indent: calc(1 * 2em)">my hand was swelling</span></div>
     </pt-layer>
-  </pt-group>
-</pt-section>
+  </pt-frame>
+</pt-scene>
 
-<pt-section timed>
-  <pt-layer pinned y-end="-20lvh" style="z-index: -200">
+<pt-scene triggered>
+  <pt-layer pinned y-to="-20lvh" style="z-index: -200">
     <img
       src="img/funnel/nipples.jpg"
       style="width:100vw; height:120lvh; object-fit:cover;"
     />
   </pt-layer>
 
-  <pt-layer pinned y-start="-20lvh" style="mix-blend-mode: color-burn">
+  <pt-layer pinned y-from="-20lvh" style="mix-blend-mode: color-burn">
     <img
       src="img/funnel/skin.jpeg"
       style="width:100vw; height:120lvh; object-fit:cover;"
@@ -138,28 +138,28 @@
   <pt-layer min-height="100lvh">
     <div class="textblock"><span class="stroked medium-1" style="--indent: calc(0 * 2em)">At my gym I went to a wrestling class </span><span class="stroked medium-1" style="--indent: calc(0 * 2em)">for a “very special training session” </span><span class="stroked medium-5" style="--indent: calc(0 * 2em)">We took off our shirts and covered ourselves in</span><span class="stroked small-11" style="--indent: calc(1 * 2em)"> grease and my body was </span><span class="stroked medium-1" style="--indent: calc(1 * 2em)"> slammed on the dirty, sticky, sweat</span><span class="stroked medium-1" style="--indent: calc(2 * 2em)">  filled ground over and over until </span><span class="stroked small-4" style="--indent: calc(2 * 2em)">  I puked</span></div>
   </pt-layer>
-</pt-section>
+</pt-scene>
 
-<pt-section timed trigger-inset="25dvh">
-  <pt-layer pinned rotate-end="calc(1deg * pow(3, 0))" style="mix-blend-mode: difference">
+<pt-scene triggered enter-at="25dvh" exit-at="25dvh">
+  <pt-layer pinned rotate-to="calc(1deg * pow(3, 0))" style="mix-blend-mode: difference">
     <img
       src="img/funnel/lobby.jpg"
       style="width:100vw; height:100lvh; object-fit:cover;"
     />
   </pt-layer>
-  <pt-layer pinned rotate-end="calc(1deg * pow(3, 1))" style="mix-blend-mode: difference">
+  <pt-layer pinned rotate-to="calc(1deg * pow(3, 1))" style="mix-blend-mode: difference">
     <img
       src="img/funnel/lobby.jpg"
       style="width:80vw; height:80lvh; object-fit:cover;"
     />
   </pt-layer>
-  <pt-layer pinned rotate-end="calc(1deg * pow(3, 2))" style="mix-blend-mode: difference">
+  <pt-layer pinned rotate-to="calc(1deg * pow(3, 2))" style="mix-blend-mode: difference">
     <img
       src="img/funnel/lobby.jpg"
       style="width:60vw; height:60lvh; object-fit:cover;"
     />
   </pt-layer>
-  <pt-layer pinned rotate-end="calc(1deg * pow(3, 3))" style="mix-blend-mode: difference">
+  <pt-layer pinned rotate-to="calc(1deg * pow(3, 3))" style="mix-blend-mode: difference">
     <img
       src="img/funnel/lobby.jpg"
       style="width:40vw; height:40lvh; object-fit:cover;"
@@ -172,9 +172,9 @@
   <pt-layer align-x=".7" min-height="50lvh">
     <div class="textblock"><span class="stroked small-13" style="--indent: calc(0 * 2em)">I began to lose track of time</span><span class="stroked medium-7" style="--indent: calc(1 * 2em)">I messaged him again and again deep into the night </span><span class="stroked small-10" style="--indent: calc(2 * 2em)">until he threatened me</span></div>
   </pt-layer>
-</pt-section>
+</pt-scene>
 
-<pt-section timed>
+<pt-scene triggered>
   <pt-layer pinned style="z-index: -100">
     <video
       class="autoplay"
@@ -208,7 +208,7 @@
 </div>
   </pt-layer>
 
-  <pt-group>
+  <pt-frame>
     <pt-layer overlap style="background: rgba(89, 0, 115, 0.1)"></pt-layer>
     <pt-layer overlap style="mix-blend-mode: plus-lighter; background: rgb(89 0 115)">
       <video
@@ -226,8 +226,8 @@
     </pt-layer>
 
     <pt-layer overlap align-x="1" align-y="1" style="pointer-events: none; z-index: 1000"><a href="factory.html" class="link">6. The Factory That Produces Factories</a></pt-layer>
-  </pt-group>
-</pt-section>
+  </pt-frame>
+</pt-scene>
     </main>
 
     <div class="scrollnag">Scroll<span class="arrow" style="--duration: 900ms"></span><span class="arrow" style="--duration: 800ms"></span><span class="arrow" style="--duration: 700ms"></span></div>

@@ -31,10 +31,10 @@ main {
 }
 /* the old components' timing: .fade took 500ms, and a pinned layer without
    it switched instantly */
-.pt-fade {
+.pt-scene-fade {
   --pt-fade-duration: 500ms;
 }
-pt-layer[pinned]:not(.pt-fade) {
+pt-layer[pinned]:not(.pt-scene-fade) {
   --pt-fade-duration: 0s;
 }
 

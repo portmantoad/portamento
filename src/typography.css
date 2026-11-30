@@ -8,138 +8,119 @@
    small text is open and display type is tight. Spaces are powers of √φ
    from 1rem.
 
+   All custom properties are namespaced under --pt-* so they never collide
+   with page-level variables: --pt-text-lg, --pt-leading-lg, --pt-space-lg.
    Load it on its own, beside portamento or not:
      @import "portamento/typography.css";
-   then use the variables, or the .pt-font-* classes (a size with its
-   line-height: .pt-font-lg, like .pt-blend-multiply). It sets the grid for
-   portamento's strokes too (--pt-grid). The variables keep the names the
-   sites this came from use (--font-size--lg, --font-lh--lg, --spacing--lg).
-
-   1rem grows gently with the screen, from the reader's own font size (100%,
-   usually 16px) on phones to 125% (20px) on very wide screens, so the whole
-   design, grid and all, scales in proportion, and a reader who has set a
-   bigger size gets everything bigger. It leans on the screen width only a
-   little, so browser zoom still roughly doubles text at 200%. Set html's
-   font-size yourself to change it (a fixed 20px, say): everything here has
-   zero specificity, so your own rules win.
-
-   The formulas need round() and pow() (Chrome 125, Safari 15.4, Firefox
-   118); before those, the same values, worked out, apply. */
+   then use the variables, or the .pt-font-* classes. */
 
 :where(:root) {
   /* the reader's size up to about 800px wide, 125% of it by about 2500px */
   font-size: clamp(100%, 87.5% + 0.25vw, 125%);
   --pt-grid: 0.25rem;
-  --font-scale: 1.27201964951; /* √φ */
-  --font-lead: 1.61803398875; /* φ: the leading at the smallest size */
+  --pt-font-scale: 1.27201964951; /* √φ */
+  --pt-font-lead: 1.61803398875; /* φ: the leading at the smallest size */
 
   /* the values the formulas below give, for browsers without round() */
-  --font-size--xs: 0.625rem;
-  --font-size--sm: 0.75rem;
-  --font-size--base: 1rem;
-  --font-size--lg: 1.25rem;
-  --font-size--xl: 1.5rem;
-  --font-size--2xl: 2rem;
-  --font-size--3xl: 2.5rem;
-  --font-size--4xl: 3.25rem;
-  --font-size--5xl: 4.25rem;
-  --font-size--6xl: 5.5rem;
-  --font-size--7xl: 7rem;
-  --font-size--8xl: 9rem;
-  --font-lh--xs: 1rem;
-  --font-lh--sm: 1.25rem;
-  --font-lh--base: 1.5rem;
-  --font-lh--lg: 1.75rem;
-  --font-lh--xl: 2rem;
-  --font-lh--2xl: 2.5rem;
-  --font-lh--3xl: 3rem;
-  --font-lh--4xl: 3.75rem;
-  --font-lh--5xl: 4.5rem;
-  --font-lh--6xl: 5.5rem;
-  --font-lh--7xl: 7rem;
-  --font-lh--8xl: 9rem;
-  --spacing--xs: 0.5rem;
-  --spacing--sm: 0.75rem;
-  --spacing--base: 1rem;
-  --spacing--lg: 1.25rem;
-  --spacing--xl: 1.5rem;
-  --spacing--2xl: 2rem;
-  --spacing--3xl: 2.5rem;
-  --spacing--4xl: 3.25rem;
-  --spacing--5xl: 4rem;
-  --spacing--6xl: 5.5rem;
-  --spacing--7xl: 7rem;
-  --spacing--8xl: 8.5rem;
-  --spacing--9xl: 11rem;
-  --spacing--10xl: 14rem;
+  --pt-text-xs: 0.625rem;
+  --pt-text-sm: 0.75rem;
+  --pt-text-base: 1rem;
+  --pt-text-lg: 1.25rem;
+  --pt-text-xl: 1.5rem;
+  --pt-text-2xl: 2rem;
+  --pt-text-3xl: 2.5rem;
+  --pt-text-4xl: 3.25rem;
+  --pt-text-5xl: 4.25rem;
+  --pt-text-6xl: 5.5rem;
+  --pt-text-7xl: 7rem;
+  --pt-text-8xl: 9rem;
+  --pt-leading-xs: 1rem;
+  --pt-leading-sm: 1.25rem;
+  --pt-leading-base: 1.5rem;
+  --pt-leading-lg: 1.75rem;
+  --pt-leading-xl: 2rem;
+  --pt-leading-2xl: 2.5rem;
+  --pt-leading-3xl: 3rem;
+  --pt-leading-4xl: 3.75rem;
+  --pt-leading-5xl: 4.5rem;
+  --pt-leading-6xl: 5.5rem;
+  --pt-leading-7xl: 7rem;
+  --pt-leading-8xl: 9rem;
+  --pt-space-xs: 0.5rem;
+  --pt-space-sm: 0.75rem;
+  --pt-space-base: 1rem;
+  --pt-space-lg: 1.25rem;
+  --pt-space-xl: 1.5rem;
+  --pt-space-2xl: 2rem;
+  --pt-space-3xl: 2.5rem;
+  --pt-space-4xl: 3.25rem;
+  --pt-space-5xl: 4rem;
+  --pt-space-6xl: 5.5rem;
+  --pt-space-7xl: 7rem;
+  --pt-space-8xl: 8.5rem;
+  --pt-space-9xl: 11rem;
+  --pt-space-10xl: 14rem;
 }
 
 @supports (width: round(1.3px, 1px)) and (width: calc(pow(2, 2) * 1px)) {
   :where(:root) {
-    /* each size is the one before it times √φ, rounded to the grid */
-    --font-size--base: 1rem;
-    --font-size--lg: round(var(--font-size--base) * var(--font-scale), 0.25rem);
-    --font-size--xl: round(var(--font-size--lg) * var(--font-scale), 0.25rem);
-    --font-size--2xl: round(var(--font-size--xl) * var(--font-scale), 0.25rem);
-    --font-size--3xl: round(var(--font-size--2xl) * var(--font-scale), 0.25rem);
-    --font-size--4xl: round(var(--font-size--3xl) * var(--font-scale), 0.25rem);
-    --font-size--5xl: round(var(--font-size--4xl) * var(--font-scale), 0.25rem);
-    --font-size--6xl: round(var(--font-size--5xl) * var(--font-scale), 0.25rem);
-    --font-size--7xl: round(var(--font-size--6xl) * var(--font-scale), 0.25rem);
-    --font-size--8xl: round(var(--font-size--7xl) * var(--font-scale), 0.25rem);
-    --font-size--sm: round(var(--font-size--base) / var(--font-scale), 0.125rem);
-    --font-size--xs: round(var(--font-size--sm) / var(--font-scale), 0.125rem);
+    --pt-text-base: 1rem;
+    --pt-text-lg: round(var(--pt-text-base) * var(--pt-font-scale), 0.25rem);
+    --pt-text-xl: round(var(--pt-text-lg) * var(--pt-font-scale), 0.25rem);
+    --pt-text-2xl: round(var(--pt-text-xl) * var(--pt-font-scale), 0.25rem);
+    --pt-text-3xl: round(var(--pt-text-2xl) * var(--pt-font-scale), 0.25rem);
+    --pt-text-4xl: round(var(--pt-text-3xl) * var(--pt-font-scale), 0.25rem);
+    --pt-text-5xl: round(var(--pt-text-4xl) * var(--pt-font-scale), 0.25rem);
+    --pt-text-6xl: round(var(--pt-text-5xl) * var(--pt-font-scale), 0.25rem);
+    --pt-text-7xl: round(var(--pt-text-6xl) * var(--pt-font-scale), 0.25rem);
+    --pt-text-8xl: round(var(--pt-text-7xl) * var(--pt-font-scale), 0.25rem);
+    --pt-text-sm: round(var(--pt-text-base) / var(--pt-font-scale), 0.125rem);
+    --pt-text-xs: round(var(--pt-text-sm) / var(--pt-font-scale), 0.125rem);
 
-    /* line-height: the size times φ^e, e fading from 1 at xs (step 0) to 0 at
-       6xl (step 9) and staying there, rounded to the grid, never tighter than
-       solid. (The hand-set scale this came from has xl at 2.25rem; this
-       gives 2rem.) */
-    --font-lh--xs: max(round(var(--font-size--xs) * pow(var(--font-lead), pow(1 - 0/9, 0.8)), 0.25rem), round(up, var(--font-size--xs), 0.25rem));
-    --font-lh--sm: max(round(var(--font-size--sm) * pow(var(--font-lead), pow(1 - 1/9, 0.8)), 0.25rem), round(up, var(--font-size--sm), 0.25rem));
-    --font-lh--base: max(round(var(--font-size--base) * pow(var(--font-lead), pow(1 - 2/9, 0.8)), 0.25rem), round(up, var(--font-size--base), 0.25rem));
-    --font-lh--lg: max(round(var(--font-size--lg) * pow(var(--font-lead), pow(1 - 3/9, 0.8)), 0.25rem), round(up, var(--font-size--lg), 0.25rem));
-    --font-lh--xl: max(round(var(--font-size--xl) * pow(var(--font-lead), pow(1 - 4/9, 0.8)), 0.25rem), round(up, var(--font-size--xl), 0.25rem));
-    --font-lh--2xl: max(round(var(--font-size--2xl) * pow(var(--font-lead), pow(1 - 5/9, 0.8)), 0.25rem), round(up, var(--font-size--2xl), 0.25rem));
-    --font-lh--3xl: max(round(var(--font-size--3xl) * pow(var(--font-lead), pow(1 - 6/9, 0.8)), 0.25rem), round(up, var(--font-size--3xl), 0.25rem));
-    --font-lh--4xl: max(round(var(--font-size--4xl) * pow(var(--font-lead), pow(1 - 7/9, 0.8)), 0.25rem), round(up, var(--font-size--4xl), 0.25rem));
-    --font-lh--5xl: max(round(var(--font-size--5xl) * pow(var(--font-lead), pow(1 - 8/9, 0.8)), 0.25rem), round(up, var(--font-size--5xl), 0.25rem));
-    --font-lh--6xl: max(round(var(--font-size--6xl) * pow(var(--font-lead), 0), 0.25rem), round(up, var(--font-size--6xl), 0.25rem));
-    --font-lh--7xl: max(round(var(--font-size--7xl) * pow(var(--font-lead), 0), 0.25rem), round(up, var(--font-size--7xl), 0.25rem));
-    --font-lh--8xl: max(round(var(--font-size--8xl) * pow(var(--font-lead), 0), 0.25rem), round(up, var(--font-size--8xl), 0.25rem));
+    --pt-leading-xs: max(round(var(--pt-text-xs) * pow(var(--pt-font-lead), pow(1 - 0/9, 0.8)), 0.25rem), round(up, var(--pt-text-xs), 0.25rem));
+    --pt-leading-sm: max(round(var(--pt-text-sm) * pow(var(--pt-font-lead), pow(1 - 1/9, 0.8)), 0.25rem), round(up, var(--pt-text-sm), 0.25rem));
+    --pt-leading-base: max(round(var(--pt-text-base) * pow(var(--pt-font-lead), pow(1 - 2/9, 0.8)), 0.25rem), round(up, var(--pt-text-base), 0.25rem));
+    --pt-leading-lg: max(round(var(--pt-text-lg) * pow(var(--pt-font-lead), pow(1 - 3/9, 0.8)), 0.25rem), round(up, var(--pt-text-lg), 0.25rem));
+    --pt-leading-xl: max(round(var(--pt-text-xl) * pow(var(--pt-font-lead), pow(1 - 4/9, 0.8)), 0.25rem), round(up, var(--pt-text-xl), 0.25rem));
+    --pt-leading-2xl: max(round(var(--pt-text-2xl) * pow(var(--pt-font-lead), pow(1 - 5/9, 0.8)), 0.25rem), round(up, var(--pt-text-2xl), 0.25rem));
+    --pt-leading-3xl: max(round(var(--pt-text-3xl) * pow(var(--pt-font-lead), pow(1 - 6/9, 0.8)), 0.25rem), round(up, var(--pt-text-3xl), 0.25rem));
+    --pt-leading-4xl: max(round(var(--pt-text-4xl) * pow(var(--pt-font-lead), pow(1 - 7/9, 0.8)), 0.25rem), round(up, var(--pt-text-4xl), 0.25rem));
+    --pt-leading-5xl: max(round(var(--pt-text-5xl) * pow(var(--pt-font-lead), pow(1 - 8/9, 0.8)), 0.25rem), round(up, var(--pt-text-5xl), 0.25rem));
+    --pt-leading-6xl: max(round(var(--pt-text-6xl) * pow(var(--pt-font-lead), 0), 0.25rem), round(up, var(--pt-text-6xl), 0.25rem));
+    --pt-leading-7xl: max(round(var(--pt-text-7xl) * pow(var(--pt-font-lead), 0), 0.25rem), round(up, var(--pt-text-7xl), 0.25rem));
+    --pt-leading-8xl: max(round(var(--pt-text-8xl) * pow(var(--pt-font-lead), 0), 0.25rem), round(up, var(--pt-text-8xl), 0.25rem));
 
-    /* spaces: √φ to the power of the step from base, rounded to the grid
-       (to half rems from 4rem up) */
-    --spacing--xs: round(1rem * pow(var(--font-scale), -2), 0.25rem);
-    --spacing--sm: round(1rem * pow(var(--font-scale), -1), 0.25rem);
-    --spacing--base: round(1rem * pow(var(--font-scale), 0), 0.25rem);
-    --spacing--lg: round(1rem * pow(var(--font-scale), 1), 0.25rem);
-    --spacing--xl: round(1rem * pow(var(--font-scale), 2), 0.25rem);
-    --spacing--2xl: round(1rem * pow(var(--font-scale), 3), 0.25rem);
-    --spacing--3xl: round(1rem * pow(var(--font-scale), 4), 0.25rem);
-    --spacing--4xl: round(1rem * pow(var(--font-scale), 5), 0.25rem);
-    --spacing--5xl: round(1rem * pow(var(--font-scale), 6), 0.5rem);
-    --spacing--6xl: round(1rem * pow(var(--font-scale), 7), 0.5rem);
-    --spacing--7xl: round(1rem * pow(var(--font-scale), 8), 0.5rem);
-    --spacing--8xl: round(1rem * pow(var(--font-scale), 9), 0.5rem);
-    --spacing--9xl: round(1rem * pow(var(--font-scale), 10), 0.5rem);
-    --spacing--10xl: round(1rem * pow(var(--font-scale), 11), 0.5rem);
+    --pt-space-xs: round(1rem * pow(var(--pt-font-scale), -2), 0.25rem);
+    --pt-space-sm: round(1rem * pow(var(--pt-font-scale), -1), 0.25rem);
+    --pt-space-base: round(1rem * pow(var(--pt-font-scale), 0), 0.25rem);
+    --pt-space-lg: round(1rem * pow(var(--pt-font-scale), 1), 0.25rem);
+    --pt-space-xl: round(1rem * pow(var(--pt-font-scale), 2), 0.25rem);
+    --pt-space-2xl: round(1rem * pow(var(--pt-font-scale), 3), 0.25rem);
+    --pt-space-3xl: round(1rem * pow(var(--pt-font-scale), 4), 0.25rem);
+    --pt-space-4xl: round(1rem * pow(var(--pt-font-scale), 5), 0.25rem);
+    --pt-space-5xl: round(1rem * pow(var(--pt-font-scale), 6), 0.5rem);
+    --pt-space-6xl: round(1rem * pow(var(--pt-font-scale), 7), 0.5rem);
+    --pt-space-7xl: round(1rem * pow(var(--pt-font-scale), 8), 0.5rem);
+    --pt-space-8xl: round(1rem * pow(var(--pt-font-scale), 9), 0.5rem);
+    --pt-space-9xl: round(1rem * pow(var(--pt-font-scale), 10), 0.5rem);
+    --pt-space-10xl: round(1rem * pow(var(--pt-font-scale), 11), 0.5rem);
   }
 }
 
 :where(body) {
-  font-size: var(--font-size--base);
-  line-height: var(--font-lh--base);
+  font-size: var(--pt-text-base);
+  line-height: var(--pt-leading-base);
 }
 
-:where(.pt-font-xs) { font-size: var(--font-size--xs); line-height: var(--font-lh--xs); }
-:where(.pt-font-sm) { font-size: var(--font-size--sm); line-height: var(--font-lh--sm); }
-:where(.pt-font-base) { font-size: var(--font-size--base); line-height: var(--font-lh--base); }
-:where(.pt-font-lg) { font-size: var(--font-size--lg); line-height: var(--font-lh--lg); }
-:where(.pt-font-xl) { font-size: var(--font-size--xl); line-height: var(--font-lh--xl); }
-:where(.pt-font-2xl) { font-size: var(--font-size--2xl); line-height: var(--font-lh--2xl); }
-:where(.pt-font-3xl) { font-size: var(--font-size--3xl); line-height: var(--font-lh--3xl); }
-:where(.pt-font-4xl) { font-size: var(--font-size--4xl); line-height: var(--font-lh--4xl); }
-:where(.pt-font-5xl) { font-size: var(--font-size--5xl); line-height: var(--font-lh--5xl); }
-:where(.pt-font-6xl) { font-size: var(--font-size--6xl); line-height: var(--font-lh--6xl); }
-:where(.pt-font-7xl) { font-size: var(--font-size--7xl); line-height: var(--font-lh--7xl); }
-:where(.pt-font-8xl) { font-size: var(--font-size--8xl); line-height: var(--font-lh--8xl); }
+:where(.pt-font-xs) { font-size: var(--pt-text-xs); line-height: var(--pt-leading-xs); }
+:where(.pt-font-sm) { font-size: var(--pt-text-sm); line-height: var(--pt-leading-sm); }
+:where(.pt-font-base) { font-size: var(--pt-text-base); line-height: var(--pt-leading-base); }
+:where(.pt-font-lg) { font-size: var(--pt-text-lg); line-height: var(--pt-leading-lg); }
+:where(.pt-font-xl) { font-size: var(--pt-text-xl); line-height: var(--pt-leading-xl); }
+:where(.pt-font-2xl) { font-size: var(--pt-text-2xl); line-height: var(--pt-leading-2xl); }
+:where(.pt-font-3xl) { font-size: var(--pt-text-3xl); line-height: var(--pt-leading-3xl); }
+:where(.pt-font-4xl) { font-size: var(--pt-text-4xl); line-height: var(--pt-leading-4xl); }
+:where(.pt-font-5xl) { font-size: var(--pt-text-5xl); line-height: var(--pt-leading-5xl); }
+:where(.pt-font-6xl) { font-size: var(--pt-text-6xl); line-height: var(--pt-leading-6xl); }
+:where(.pt-font-7xl) { font-size: var(--pt-text-7xl); line-height: var(--pt-leading-7xl); }
+:where(.pt-font-8xl) { font-size: var(--pt-text-8xl); line-height: var(--pt-leading-8xl); }

@@ -1,49 +1,53 @@
-/* portamento: groups, sections and their in-view fades. Docs: README.md. */
+/* portamento: scenes, frames and their in-view fades. Docs: README.md. */
 
 @property --pt-in-view { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --_pt-enter { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --_pt-leave { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --_pt-on { syntax: "<number>"; inherits: true; initial-value: 0; }
-/* a nested section uses its own defaults, not its parent's; fade duration inherits on purpose */
-@property --pt-trigger-inset { syntax: "*"; inherits: false; }
-@property --pt-trigger-inset-top { syntax: "*"; inherits: false; }
-@property --pt-trigger-inset-bottom { syntax: "*"; inherits: false; }
+/* a nested scene uses its own defaults, not its parent's; fade duration inherits on purpose */
+@property --pt-enter-at { syntax: "*"; inherits: false; }
+@property --pt-exit-at { syntax: "*"; inherits: false; }
 @property --pt-fade-distance { syntax: "*"; inherits: false; }
-/* progress: 0 to 1 while a section or group crosses the screen, and down the page */
+/* progress: 0 to 1 while a scene or frame crosses the screen, and down the page */
 @property --pt-progress { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --pt-page-progress { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --_pt-prog { syntax: "*"; inherits: false; initial-value: none; }
 
-.pt-group,
-.pt-section,
-pt-group,
-pt-section {
+.pt-frame,
+pt-frame {
   display: block;
   position: relative;
-  view-timeline: --pt-group block;
-  /* translated and bleeding layers can hang off the screen without widening
-     the page (clip, unlike hidden, doesn't make a scroll container, so it
-     also doesn't stop a grid or flex parent sizing this to its content:
-     hence min-width) */
+  view-timeline: --pt-frame block;
   overflow-x: clip;
   min-width: 0;
 }
 
-.pt-section,
-pt-section {
-  --_pt-inset: var(--pt-trigger-inset, 50dvh);
+.pt-scene,
+pt-scene {
+  display: block;
+  position: relative;
+  view-timeline: --pt-scene block;
+  overflow-x: clip;
+  min-width: 0;
   /* entering is measured from the bottom of the screen, leaving from the top */
-  --_pt-inset-top: var(--pt-trigger-inset-top, var(--_pt-inset));
-  --_pt-inset-bottom: var(--pt-trigger-inset-bottom, var(--_pt-inset));
+  --_pt-enter-at: var(--pt-enter-at, 50dvh);
+  --_pt-exit-at: var(--pt-exit-at, 50dvh);
 }
 
-.pt-fade,
-:is(pt-layer, pt-group, pt-section, pt-row, pt-anim)[fade] {
+.pt-scene--clip,
+pt-scene[clip],
+.pt-frame--clip,
+pt-frame[clip] {
+  clip-path: inset(0);
+}
+
+.pt-scene-fade,
+:is(pt-layer, pt-frame, pt-scene, pt-row, pt-grid, pt-anim)[scene-fade] {
   opacity: var(--pt-in-view, 1);
 }
 
 @supports (animation-timeline: view()) {
-  :is(.pt-section, pt-section):not(.pt-section--timed, [timed]) {
+  :is(.pt-scene, pt-scene):not(.pt-scene--triggered, [triggered]) {
     --_pt-half-fade: calc(var(--pt-fade-distance, 40dvh) / 2);
     --pt-in-view: calc(var(--_pt-enter, 0) - var(--_pt-leave, 0));
 
@@ -53,30 +57,30 @@ pt-section {
       linear var(--_pt-prog, none) both;
     animation-timeline: view(), view(), view();
     animation-range:
-      cover calc(var(--_pt-inset-bottom) - var(--_pt-half-fade))
-        cover calc(var(--_pt-inset-bottom) + var(--_pt-half-fade)),
-      cover calc(100% - var(--_pt-inset-top) - var(--_pt-half-fade))
-        cover calc(100% - var(--_pt-inset-top) + var(--_pt-half-fade)),
+      cover calc(var(--_pt-enter-at) - var(--_pt-half-fade))
+        cover calc(var(--_pt-enter-at) + var(--_pt-half-fade)),
+      cover calc(100% - var(--_pt-exit-at) - var(--_pt-half-fade))
+        cover calc(100% - var(--_pt-exit-at) + var(--_pt-half-fade)),
       cover;
   }
 
-  :is(.pt-section--timed, pt-section[timed]) {
-    /* off unless its own animation says on, never inherited from an outer section */
+  :is(.pt-scene--triggered, pt-scene[triggered]) {
+    /* off unless its own animation says on, never inherited from an outer scene */
     --_pt-on: 0;
     animation-name: pt-on, var(--_pt-prog, none);
     animation-timing-function: linear;
     animation-fill-mode: none, both;
     animation-timeline: view(), view();
     animation-range:
-      cover var(--_pt-inset-bottom) cover calc(100% - var(--_pt-inset-top)),
+      cover var(--_pt-enter-at) cover calc(100% - var(--_pt-exit-at)),
       cover;
   }
 
   /* opt in: an inherited value that changes every frame restyles everything inside */
-  :is(.pt-section, pt-section):is(.pt-progress, [progress]) {
+  :is(.pt-scene, pt-scene):is(.pt-progress, [progress]) {
     --_pt-prog: pt-progress;
   }
-  :is(.pt-group, pt-group):is(.pt-progress, [progress]) {
+  :is(.pt-frame, pt-frame):is(.pt-progress, [progress]) {
     animation: linear pt-progress both;
     animation-timeline: view();
     animation-range: cover;
@@ -88,19 +92,19 @@ pt-section {
 
   /* set by a style query, not an animation, so the transition fires */
   @container style(--_pt-on: 1) {
-    :is(.pt-section--timed, pt-section[timed]) > * {
+    :is(.pt-scene--triggered, pt-scene[triggered]) > * {
       --pt-in-view: 1;
     }
   }
   @container style(--_pt-on: 0) {
-    :is(.pt-section--timed, pt-section[timed]) > * {
+    :is(.pt-scene--triggered, pt-scene[triggered]) > * {
       --pt-in-view: 0;
     }
   }
 }
 
-:is(.pt-section--timed, pt-section[timed])
-  :is(.pt-layer--pinned, pt-layer[pinned], .pt-fade, [fade]) {
+:is(.pt-scene--triggered, pt-scene[triggered])
+  :is(.pt-layer--pinned, pt-layer[pinned], .pt-scene-fade, [scene-fade]) {
   transition: opacity var(--pt-fade-duration, 1s);
 }
 
@@ -129,12 +133,20 @@ pt-section {
   }
 }
 
-:is(.pt-section, pt-section)[data-pt-in-view="false"] {
+:is(.pt-scene--triggered, pt-scene[triggered])[data-pt-in-view] {
+  animation-name: none, var(--_pt-prog, none);
+}
+:is(.pt-scene, pt-scene)[data-pt-in-view="false"],
+:is(.pt-scene, pt-scene)[data-pt-in-view="false"] > * {
   --pt-in-view: 0;
+}
+:is(.pt-scene, pt-scene)[data-pt-in-view="true"],
+:is(.pt-scene, pt-scene)[data-pt-in-view="true"] > * {
+  --pt-in-view: 1;
 }
 
 @supports not (animation-timeline: view()) {
-  :is(.pt-layer--pinned, pt-layer[pinned], .pt-fade, [fade]) {
+  :is(.pt-layer--pinned, pt-layer[pinned], .pt-scene-fade, [scene-fade]) {
     transition: opacity var(--pt-fade-duration, 1s);
   }
 }

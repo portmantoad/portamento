@@ -1,12 +1,11 @@
 /**
- * Fallback for browsers that can't run the CSS-only path: section fades via
- * IntersectionObserver, and `--pt-stack-below` via matchMedia where there are
- * no container style queries. Does nothing where the CSS works. Returns a
- * cleanup function.
+ * Fallbacks for browsers without scroll timelines, container style queries, or
+ * `tan()`/`atan2()`. Does nothing where the CSS path works. Returns a cleanup
+ * function.
  */
-export function initScrollFallback(options?: {
-  /** Where to look for sections. Default `document`. */
+export function initFallback(options?: {
+  /** Where to look for scenes, frames, rows, grids, and layers. Default `document`. */
   root?: ParentNode;
-  /** Force one rootMargin for every section instead of reading `--pt-trigger-inset`. */
+  /** Force one rootMargin for every scene instead of reading `--pt-enter-at` / `--pt-exit-at`. */
   rootMargin?: string;
 }): () => void;

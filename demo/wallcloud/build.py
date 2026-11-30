@@ -11,10 +11,10 @@ Here the two tracks part ways:
 - The poem scrolls: each stanza is ordinary text in the page, a screen
   each, placed across it where the original's focal points put it, on Wall
   Cloud's own watercolor strokes, wiping in a line at a time as you scroll
-  to them (<pt-text lines="watercolor">).
+  to them (<pt-text strokes="watercolor">).
 - The pictures stay behind it and turn as the original's did, by
   themselves, once you reach them: each picture's span of pages is a timed
-  <pt-section> (a chapter), and its picture, a pinned layer, slides in from
+  <pt-scene> (a chapter), and its picture, a pinned layer, slides in from
   the right as the chapter crosses the middle of the screen, and out to the
   left as it leaves (from the left and back out to the right, scrolling
   up: a scroll-driven flag says which side of the chapter you're on). The
@@ -69,7 +69,7 @@ def words(s):
     color = 'color="#fff"' if s["light"] else 'color="rgb(8, 0, 57)"'
     cls = "stanza stanza--light" if s["light"] else "stanza"
     return (f'<pt-layer class="words" align-x="{s["x"]:g}" align-y="{s["y"]:g}" min-height="100lvh">'
-            f'<pt-text class="{cls}" lines="watercolor" {color} reveal="wipe" leading="0">{s["body"]}</pt-text>'
+            f'<pt-text class="{cls}" strokes="watercolor" {color} reveal="wipe" leading="0">{s["body"]}</pt-text>'
             "</pt-layer>")
 
 
@@ -80,15 +80,15 @@ def page(k, text="", over="", over_duration=None):
         d = f' fade-duration="{over_duration}"' if over_duration else ""
         o = f'<pt-layer pinned class="over"{d}>{over}</pt-layer>'
     t = text or '<pt-layer class="words" min-height="100lvh"></pt-layer>'
-    return f'<pt-section timed class="page" data-page="{k}">{o}{t}</pt-section>'
+    return f'<pt-scene triggered class="page" data-page="{k}">{o}{t}</pt-scene>'
 
 
 def chapter(picture, pages, turn="slide"):
     """A picture and the pages it's behind: it turns (slides; or, turn="fade",
     fades in; "fadeout", slides in and fades out) as the chapter crosses the
     middle of the screen."""
-    return (f'<pt-section timed class="chapter chapter--{turn}"><div class="side">'
-            f'<pt-layer pinned class="pic">{picture}</pt-layer>' + "".join(pages) + "</div></pt-section>")
+    return (f'<pt-scene triggered class="chapter chapter--{turn}"><div class="side">'
+            f'<pt-layer pinned class="pic">{picture}</pt-layer>' + "".join(pages) + "</div></pt-scene>")
 
 
 S = stanzas

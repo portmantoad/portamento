@@ -46,7 +46,12 @@ export async function packStrokes(url, { color } = {}) {
     ? Object.entries(pack.scales).map(([f, pattern]) => [+f, pattern]).sort((a, b) => a[0] - b[0])
     : [];
   const sheets = new Map(); // a sprite's sharper copies, each fetched once
-  return Promise.all(
+  const blobUrls = new Set();
+  const track = (u) => {
+    if (typeof u === "string" && u.startsWith("blob:")) blobUrls.add(u);
+    return u;
+  };
+  const result = await Promise.all(
     pieces.map(async ({ img, x, y, w }, id) => {
       const c = canvas(w, h);
       const g = c.getContext("2d", { willReadFrequently: true });
@@ -56,7 +61,7 @@ export async function packStrokes(url, { color } = {}) {
         g.fillStyle = color;
         g.fillRect(0, 0, w, h);
       }
-      const url = await toURL(c);
+      const url = track(await toURL(c));
       const stroke = { id, height: h, ratio: w / h, left: ends, right: ends, ink: inkOf(c), url: () => Promise.resolve(url) };
       if (scales.length) {
         // a sharper copy for a line shown `need` device px tall: the smallest
@@ -81,7 +86,7 @@ export async function packStrokes(url, { color } = {}) {
                 gb.fillStyle = color;
                 gb.fillRect(0, 0, cb.width, cb.height);
               }
-              return { url: await toURL(cb), scale: f };
+              return { url: track(await toURL(cb)), scale: f };
             }).catch(() => ({ url, scale: 1 }))); // (missing: the pack's own)
           }
           return sharper.get(f);
@@ -90,6 +95,11 @@ export async function packStrokes(url, { color } = {}) {
       return stroke;
     }),
   );
+  result.revoke = () => {
+    for (const u of blobUrls) URL.revokeObjectURL(u);
+    blobUrls.clear();
+  };
+  return result;
 }
 
 /**
@@ -212,7 +222,7 @@ const STYLE = `
  */
 export function strokeText(
   element,
-  { strokes, padX = "auto", padY = "touch", stagger = 0, grid, avoid = 3, reveal = "wipe", clipText = true, before, box: asBox = false, variant = 0, ink } = {},
+  { strokes, overhangX = "auto", overhangY = "touch", stagger = 0, grid, avoid = 3, reveal = "wipe", clipText = true, before, box: asBox = false, variant = 0, ink } = {},
 ) {
   if (!document.getElementById("pt-strokes-style")) {
     const style = document.createElement("style");
@@ -225,6 +235,7 @@ export function strokeText(
   const layer = document.createElement("span");
   layer.className = "pt-stroke-layer";
   layer.setAttribute("aria-hidden", "true");
+  layer.inert = true;
   element.prepend(layer);
 
   // the reveal runs only with scroll timelines and motion; only then is the
@@ -353,11 +364,11 @@ export function strokeText(
       : lines(element, layer).map((row) => {
       const middle = (row.top + row.bottom) / 2;
       const reach = g ? 0.5 : 0.53;
-      const [top, bottom] = padY === "touch"
+      const [top, bottom] = overhangY === "touch"
         ? [middle - lineHeight * reach, middle + lineHeight * reach]
-        : [row.top - snap(padY * em), row.bottom + snap(padY * em)];
+        : [row.top - snap(overhangY * em), row.bottom + snap(overhangY * em)];
       // the room above the capitals, roughly: the text's own height is about 0.7em
-      const room = padX === "auto" ? Math.max(em * 0.2, (bottom - top - em * 0.7) / 2) : padX * em;
+      const room = overhangX === "auto" ? Math.max(em * 0.2, (bottom - top - em * 0.7) / 2) : overhangX * em;
       const side = g ? Math.max(g, snap(room)) : room;
       const [x0, x1] = [lineBefore(row.left - side), lineAfter(row.right + side)];
       const band = [middle - lineHeight / 2, middle + lineHeight / 2];

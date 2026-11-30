@@ -140,6 +140,7 @@ async function withShadow(W, H, draw, shadow = 0.28, contact = 0, basis = Math.m
 // A surface stroke: drawn (and its ink measured) the first time it's asked for.
 function lazyStroke(width, height, unit, ends, paint) {
   let url;
+  let resolvedUrl = null;
   const stroke = {
     height,
     unit,
@@ -153,8 +154,16 @@ function lazyStroke(width, height, unit, ends, paint) {
       (url ??= (async () => {
         const c = await paint();
         stroke.ink = inkOf(c);
-        return toURL(c);
+        resolvedUrl = await toURL(c);
+        return resolvedUrl;
       })()),
+    revoke() {
+      if (resolvedUrl) {
+        URL.revokeObjectURL(resolvedUrl);
+        resolvedUrl = null;
+        url = null;
+      }
+    },
   };
   return stroke;
 }
@@ -388,6 +397,7 @@ export function tapeStrokes({ color = TAPE, height = 96, shortest = 1.6, longest
       strokes.push(Object.assign(stroke, { id: n }));
     }
   }
+  strokes.revoke = () => strokes.forEach((s) => s.revoke?.());
   return strokes;
 }
 
@@ -932,6 +942,7 @@ export function paperStrokes({ paper = "white", color, edge = "torn", height = 9
       strokes.push(Object.assign(stroke, { id: n }));
     }
   }
+  strokes.revoke = () => strokes.forEach((s) => s.revoke?.());
   return strokes;
 }
 

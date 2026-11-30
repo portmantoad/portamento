@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900.02px">
+<html lang="en" data-pt-widths="mobile:900.02" style="--pt-full-width-below: 900px">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,8 +28,8 @@
     </nav>
 
     <main>
-<pt-section timed trigger-inset="0dvh">
-  <pt-layer pinned section-parallax="2">
+<pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+  <pt-layer pinned drift="2">
     <img
       style="
         width:100vw; 
@@ -50,7 +50,7 @@
     />
   </pt-layer>
 
-  <pt-layer pinned col-end="7" align-y="1" class="pt-anim" style="/* --pt-parallax: 1.25; */ --pt-fade-duration: 2s; mix-blend-mode: hard-light">
+  <pt-layer pinned col-end="6" align-y="1" class="pt-anim" style="/* --pt-parallax: 1.25; */ --pt-fade-duration: 2s; mix-blend-mode: hard-light">
     <img
       style="
         width:100vw;
@@ -75,9 +75,9 @@
       src="img/cherrycoke/pizzaslice.gif"
     />
   </pt-layer>
-</pt-section>
-<pt-section timed trigger-inset="0dvh">
-  <pt-layer pinned y-end="-10lvh" style="z-index: -100">
+</pt-scene>
+<pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+  <pt-layer pinned y-to="-10lvh" style="z-index: -100">
     <img
       src="img/cherrycoke/treea.jpg"
       style="
@@ -88,8 +88,8 @@
     />
   </pt-layer>
 
-  <pt-section timed trigger-inset="0dvh">
-    <pt-layer pinned col-end="10" y-end="-50lvh" class="pt-fade" style="z-index: -80; --pt-fade-duration: 1s">
+  <pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+    <pt-layer pinned col-end="9" y-to="-50lvh" class="pt-scene-fade" style="z-index: -80; --pt-fade-duration: 1s">
       <img
         style="
           width: 100vw;
@@ -104,9 +104,9 @@
     <pt-layer align-x=".7" align-y=".7" min-height="80lvh">
       <div class="textblock"><span class="stroked small-10" style="--indent: calc(0 * 2em)">When I first met him, </span><span class="stroked medium-2" style="--indent: calc(1 * 2em)">I hid myself in a stairwell and stared </span><span class="stroked small-9" style="--indent: calc(1 * 2em)">until he spotted me. </span></div>
     </pt-layer>
-  </pt-section>
+  </pt-scene>
 
-  <pt-layer col-start="7" parallax="1.2">
+  <pt-layer col-start="6" parallax="1.2">
     <img
       style="
       width:100vw; 
@@ -120,8 +120,8 @@
     <div class="textblock"><span class="stroked medium-7" style="--indent: calc(0 * 2em)">He was a new transplant from a town of less than 100</span><span class="stroked small-13" style="--indent: calc(1 * 2em)">somewhere in Quebec, I think.</span><span class="stroked medium-2" style="--indent: calc(0 * 2em)">He had gotten a job as a horse handler </span><span class="stroked small-15" style="--indent: calc(1 * 2em)">for a circus act that was in town.</span></div>
   </pt-layer>
 
-  <pt-group>
-    <pt-layer overlap col-end="10" y-end="-100lvh" style="mix-blend-mode: multiply">
+  <pt-frame>
+    <pt-layer overlap col-end="9" y-to="-100lvh" style="mix-blend-mode: multiply">
       <img
         style="
           width:100vw; 
@@ -133,7 +133,7 @@
         src="img/cherrycoke/signs_crop.jpg"
       />
     </pt-layer>
-    <pt-layer overlap col-start="mobile:8 mobile:10" col-end="14" y-end="-50lvh">
+    <pt-layer overlap col-start="7 @mobile:9" col-end="13" y-to="-50lvh">
       <img
         style="
           width:100vw; 
@@ -145,14 +145,14 @@
         src="img/cherrycoke/hostel.jpg"
       />
     </pt-layer>
-    <pt-layer col-end="10" min-height="80lvh">
+    <pt-layer col-end="9" min-height="80lvh">
       <div class="textblock"><span class="stroked medium-13" style="--indent: calc(0 * 2em)">We decided to move into a shared room at the hostel to save money</span></div>
     </pt-layer>
-  </pt-group>
-</pt-section>
+  </pt-frame>
+</pt-scene>
 
-<pt-section timed trigger-inset="0dvh">
-  <pt-layer pinned y-end="-20lvh" class="pt-fade" style="z-index: -100; --pt-fade-duration: 1s">
+<pt-scene triggered enter-at="0dvh" exit-at="0dvh">
+  <pt-layer pinned y-to="-20lvh" class="pt-scene-fade" style="z-index: -100; --pt-fade-duration: 1s">
     <img
       style="
         width: 100vw; 
@@ -171,9 +171,9 @@
   <pt-layer align-x=".7" min-height="80lvh">
     <div class="textblock"><span class="stroked medium-9" style="--indent: calc(0 * 2em)">I pretended nothing was happening all the way to the end.</span><span class="stroked small-13" style="--indent: calc(1 * 2em)">I walked him to the bus stop </span><span class="stroked small-15" style="--indent: calc(1 * 2em)">and gave him a final kiss goodbye.</span></div>
   </pt-layer>
-</pt-section>
-<pt-section timed>
-  <pt-layer pinned class="pt-fade" style="mix-blend-mode: plus-lighter; --pt-fade-duration: 1s">
+</pt-scene>
+<pt-scene triggered>
+  <pt-layer pinned class="pt-scene-fade" style="mix-blend-mode: plus-lighter; --pt-fade-duration: 1s">
     
     <video
       class="autoplay"
@@ -203,7 +203,7 @@
   </pt-layer>
   
   <pt-layer overlap align-x="1" align-y="1" style="pointer-events: none; z-index: 1000"><a href="dog-bed.html" class="link">4. Dog Bed</a></pt-layer>
-</pt-section>
+</pt-scene>
     </main>
 
     <div class="scrollnag">Scroll<span class="arrow" style="--duration: 900ms"></span><span class="arrow" style="--duration: 800ms"></span><span class="arrow" style="--duration: 700ms"></span></div>

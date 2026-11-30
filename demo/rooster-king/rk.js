@@ -29,5 +29,5 @@ for (const video of document.querySelectorAll(".rk-video")) {
   video.addEventListener("pause", () => video.classList.remove("playing"));
 }
 
-portamento.initScrollFallback();
+portamento.initFallback();
 portamento.keepPlaceOnResize();

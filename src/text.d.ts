@@ -1,99 +1,101 @@
 /** A step of the type scale (portamento/typography.css). */
 export type TypeSize = "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl";
+export type SpaceStep = "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "10xl";
+export type PaperStock = "white" | "cream" | "newsprint" | "kraft" | "washi" | "watercolor" | "recycled" | "black";
+export type PaperSource = "paper" | `paper:${PaperStock}`;
 
 export interface TextOptions {
   /** Font size and line-height from the type scale. */
   size?: TypeSize;
-  /** Grid lines added to the line-height (a number, or "+2"); 2 with lines, else 0. */
+  /** Grid lines added to the line-height (a number, or `"+2"`); 2 with `strokes`, else 0. */
   leading?: number | string;
   /**
-   * Strokes behind each line: hand-drawn strokes ("marker", the default,
-   * "watercolor", "pen"), masking tape ("tape") or torn paper ("paper"), a
-   * pack of your own ("pack:" and its folder), or "images" (with `images`).
+   * Strokes behind each line: hand-drawn packs (`"marker"`, `"watercolor"`, `"pen"`),
+   * masking tape (`"tape"`), torn/cut paper (`"paper"`, `"paper:kraft"`, …),
+   * custom pack (`"pack:…"`), or `"images"` (with `images`).
    */
-  lines?: "marker" | "watercolor" | "pen" | "tape" | "paper" | "images" | `pack:${string}` | boolean;
-  /**
-   * A surface behind the whole passage: torn paper ("paper", the default) or
-   * masking tape ("tape"), painted to fit once near the screen, or images
-   * (picked by proportion). Not a pack (marker, watercolor, pen): those are
-   * strokes for lines. Instead of lines, not as well: given both, the box is
-   * used.
-   */
-  box?: "paper" | "tape" | "images" | boolean;
-  /** A box's padding: a step of the spacing scale, a number of em, or "none" ("base"). */
-  pad?: "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | "8xl" | "9xl" | "10xl" | "none" | number;
-  /**
-   * Which paper for lines="paper" and box="paper": a blank sheet rendered with
-   * patina ("white", "cream", "newsprint", "kraft", "washi", "watercolor",
-   * "recycled", "black"); white unless said.
-   */
-  paper?: "white" | "cream" | "newsprint" | "kraft" | "washi" | "watercolor" | "recycled" | "black";
-  /** How the paper's edges were made: torn (the default) or cut with scissors. */
+  strokes?: "marker" | "watercolor" | "pen" | "tape" | PaperSource | "images" | `pack:${string}` | boolean;
+  /** How paper edges are made when `strokes` is paper: `"torn"` (default) or `"cut"`. */
   edge?: "cut" | "torn";
   /** Image strokes: URLs, as a list or space-separated. */
   images?: string | string[];
-  /** Recolours the strokes (a pack's, as a shape filled with it), or the tape or paper keeping its texture. */
+  /** Recolours strokes, tape, or paper keeping its texture. */
   color?: string;
-  /** The same seed paints the same tape and paper (1). */
+  /** Seed for deterministic tape/paper generation (default 1). */
   seed?: number;
-  /**
-   * Printed ink: the text's edges nudged and spread unevenly, as type pressed
-   * into paper, in its own colours, on any background. On (`true`, or the
-   * bare attribute), or a strength (1; 1.5 heavier, 0.5 lighter). With lines
-   * or a box it prints the text, not the strokes.
-   */
+  /** Printed ink filter: `true` (strength 1), a strength number, or `"none"`. */
   ink?: boolean | number | "" | "none";
-  /** How each line's stroke comes in as it scrolls into view ("wipe"). */
+  /** Scroll-driven reveal for line strokes (`"wipe"`, `"fade"`, `"none"`, or `false`). Default `"wipe"`. */
   reveal?: "wipe" | "fade" | "none" | false;
-  /** Indent lines now and then by this many em a step (0). */
+  /** Indent lines intermittently by this many em per step (default 0). */
   stagger?: number;
-  /** A baseline grid to snap to (the element's --pt-grid). */
+  /** Baseline grid to snap to (defaults to `--pt-grid`). */
   grid?: string | number;
-  /** Room beside the text, in em ("auto": as much as above). */
-  padX?: number | "auto";
-  /** "touch" (lines' strokes meet), or room above and below the text, in em. */
-  padY?: number | "touch";
-  /** Show the text only where the ink has arrived (true). */
+  /** Horizontal overhang beside each line's text, in em (`"auto"` default). */
+  overhangX?: number | "auto";
+  /** Vertical overhang: `"touch"` (default) or room above/below in em. */
+  overhangY?: number | "touch";
+  /** Uncover text with the stroke reveal (default `true`). */
   clipText?: boolean;
-  /** How many lines back a stroke isn't reused (3). */
+  /** How many previous lines a stroke isn't reused (default 3). */
   avoid?: number;
 }
 
-/** Every option `text()` takes (as `<pt-text>` attributes, kebab-case). */
-export const TEXT_KEYS: readonly (keyof TextOptions)[];
+export interface SurfaceOptions {
+  /**
+   * Block surface behind the passage: torn/cut paper (`"paper"`, `"paper:kraft"`, …; default `"paper"`),
+   * masking tape (`"tape"`), or `"images"` (with `images`).
+   */
+  kind?: PaperSource | "tape" | "images" | boolean;
+  /** How paper edges are made: `"torn"` (default) or `"cut"`. */
+  edge?: "cut" | "torn";
+  /** Padding from the spacing scale, an em number, or `"none"`. Default `"base"`. */
+  pad?: SpaceStep | "none" | number;
+  /** Optional font size and line-height from the type scale. */
+  size?: TypeSize;
+  /** Grid lines added to the line-height (default 0). */
+  leading?: number | string;
+  /** Image surfaces: URLs, as a list or space-separated. */
+  images?: string | string[];
+  /** Recolours tape or paper keeping its texture. */
+  color?: string;
+  /** Seed for deterministic tape/paper generation (default 1). */
+  seed?: number;
+  /** Printed ink filter on the text inside the surface. */
+  ink?: boolean | number | "" | "none";
+  /** Scroll-driven reveal (`"wipe"`, `"fade"`, `"none"`, or `false`). Default `"wipe"`. */
+  reveal?: "wipe" | "fade" | "none" | false;
+  /** Baseline grid to snap to. */
+  grid?: string | number;
+  /** Uncover text with the surface reveal (default `true`). */
+  clipText?: boolean;
+}
 
-/**
- * Puts an element on the type scale with strokes behind its lines, as
- * `<pt-text>` does. Strokes with the same source and look are one set for
- * the page: painted once, and not repeated from one element to the next.
- */
+export const TEXT_KEYS: readonly (keyof TextOptions)[];
+export const SURFACE_KEYS: readonly (keyof SurfaceOptions)[];
+
 export function text(
   element: HTMLElement,
   options?: TextOptions,
 ): { update(options?: TextOptions): void; destroy(): void };
 
-/** Defines <pt-text>. Runs automatically on import. */
+export function surface(
+  element: HTMLElement,
+  options?: SurfaceOptions,
+): { update(options?: SurfaceOptions): void; destroy(): void };
+
+/** Defines <pt-text> and <pt-surface>. Runs automatically on import. */
 export function defineText(): void;
 
-/**
- * The printed-ink filter for text set at `fontSize` px, as a CSS `filter`
- * value (`url(#…)`), made once per size and `strength` (1). For printing text
- * yourself, outside `<pt-text>`: put it on an element with nothing behind
- * its text.
- */
 export function inkFilter(fontSize: number, strength?: number): string;
 
-/** The packs built in, by name. */
 export const BUILT_IN_PACKS: readonly ["marker", "watercolor", "pen"];
 
-/**
- * Where the built-in packs are served from, if not beside portamento's own
- * files (a URL ending in "/" holding the folders in node_modules/portamento/packs).
- */
 export function setPackBase(url: string): void;
 
 declare global {
   interface HTMLElementTagNameMap {
     "pt-text": HTMLElement;
+    "pt-surface": HTMLElement;
   }
 }
