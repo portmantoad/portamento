@@ -741,7 +741,7 @@
           !!rule && ["step-end", "steps(1)", "steps(1, end)"].includes(sh.animationTimingFunction) && order.length === N * (N - 1) &&
             new Set(pairs).size === N * (N - 1) && pairs.every((p) => p[0] !== p[1]),
           `${sh.animationName}: ${order.join("")} (${order.length} frames, ${new Set(pairs).size} transitions)`);
-        // pinned scrub auto-binds to --pt-frame pt-frame--fade, and 2D sprite grids (full & partial)
+        // pinned scrub auto-binds to --pt-frame, and 2D sprite grids (full & partial)
         const gridCanvas = Object.assign(document.createElement("canvas"), { width: S * 4, height: S * 3 });
         const gg = gridCanvas.getContext("2d");
         for (let i = 0; i < 12; i++) { gg.fillStyle = `hsl(${i * 30} 80% 50%)`; gg.fillRect((i % 4) * S, Math.floor(i / 4) * S, S, S); }
@@ -754,9 +754,9 @@
         for (let i = 0; i < 40 && !fs("fs-pin").style.getPropertyValue("--pt-ratio"); i++) await sleep(25);
         const pinStyle = getComputedStyle(fs("fs-pin"), "::before");
         const partStyle = getComputedStyle(fs("fs-partial"), "::before");
-        check("filmstrip: pinned scrub auto-binds to --pt-frame pt-frame--fade, and 2D grid computes frame ratio",
+        check("filmstrip: pinned scrub auto-binds to --pt-frame, and 2D grid computes frame ratio",
           fs("fs-pin").style.getPropertyValue("--pt-ratio") === "1" &&
-            (!CSS.supports("animation-timeline: view()") || pinStyle.animationTimeline.includes("--pt-frame pt-frame--fade")) &&
+            (!CSS.supports("animation-timeline: view()") || pinStyle.animationTimeline.includes("--pt-frame")) &&
             pinStyle.backgroundSize === "400% 300%" &&
             partStyle.animationName === "pt-filmstrip-grid-10-4",
           `ratio ${fs("fs-pin").style.getPropertyValue("--pt-ratio")}, timeline ${pinStyle.animationTimeline}, bg ${pinStyle.backgroundSize}, partial ${partStyle.animationName}`);

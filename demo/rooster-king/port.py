@@ -50,8 +50,8 @@ VAR_RENAMES = [
 def rename_vars(text):
     for a, b in VAR_RENAMES:
         text = re.sub(a, b, text)
-    # the old named timeline was --section; portamento's is --pt-frame pt-frame--fade
-    text = re.sub(r"(--pt-[\w-]*timeline\s*:\s*)--section\b", r"\1--pt-frame pt-frame--fade", text)
+    # the old named timeline was --section; portamento's is --pt-frame
+    text = re.sub(r"(--pt-[\w-]*timeline\s*:\s*)--section\b", r"\1--pt-frame", text)
     return text
 
 def fix_urls(text):
