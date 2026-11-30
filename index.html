@@ -1,0 +1,2058 @@
+<!doctype html>
+<html lang="en" data-pt-widths="phone:720">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portamento — declarative scrollytelling by Drew Schorno</title>
+    <meta
+      name="description"
+      content="Portamento: CSS-only scroll-driven animation, 12-column fluid layout, brush strokes, and tactile paper/tape surfaces. Built by Drew Schorno."
+    />
+    <link rel="stylesheet" href="./src/index.css" />
+    <link rel="stylesheet" href="./src/typography.css" />
+    <link rel="stylesheet" href="./src/paper.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:ital,wght@0,500;1,400;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    />
+    <script type="module" src="./src/elements.js"></script>
+    <script type="module" src="./src/text.js"></script>
+    <style>
+      :root {
+        --ink: #111110;
+        --ink-soft: #3a3d3e;
+        --ink-light: #f4f1ea;
+        --ink-light-soft: #c5ced1;
+        --paper: #f4f1ea;
+        --accent: #d81b76;
+        --cyan: #2f5b6e;
+        --cyan-soft: #dce5e7;
+        --yellow: #ded36a;
+        --rule: rgb(17 17 16 / 0.22);
+        --rule-dark: rgb(244 241 234 / 0.24);
+        --serif: "Newsreader", Georgia, serif;
+        --cond: "IBM Plex Sans Condensed", system-ui, sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        --pt-body-width: min(68rem, 100vw);
+        --pt-col-gap: min(1.25rem, 3vw);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        color: var(--ink);
+        font-family: var(--serif);
+      }
+
+      body {
+        margin: 0;
+        overflow-x: clip;
+        background: var(--cyan-soft);
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+
+      a {
+        color: inherit;
+        text-decoration-color: var(--accent);
+        text-underline-offset: 0.18em;
+        text-decoration-thickness: 2px;
+      }
+      a:hover {
+        color: var(--accent);
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.82em;
+        background: rgb(47 91 110 / 0.12);
+        padding: 0.08em 0.35em;
+        border-radius: 1px;
+      }
+
+      .dark code {
+        background: rgb(216 27 118 / 0.24);
+        color: #fff;
+      }
+
+      /* Reading progress hairline */
+      .progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--accent);
+        transform-origin: left;
+        scale: var(--pt-page-progress, 0) 1;
+        z-index: 10001;
+        pointer-events: none;
+      }
+
+      /* Editorial top bar */
+      .topbar {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        right: 0.75rem;
+        z-index: 10000;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        pointer-events: none;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      .topbar__group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        pointer-events: auto;
+      }
+
+      .pill {
+        appearance: none;
+        border: 1.5px solid var(--ink);
+        background: rgb(244 241 234 / 0.92);
+        backdrop-filter: blur(6px);
+        color: var(--ink);
+        padding: 0.32rem 0.65rem;
+        border-radius: 0;
+        font: inherit;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 2px 2px 0 var(--ink);
+        transition: transform 0.12s, background 0.12s, color 0.12s, box-shadow 0.12s;
+      }
+      .pill:hover {
+        background: var(--ink);
+        color: var(--paper);
+        transform: translate(-1px, -1px);
+        box-shadow: 3px 3px 0 var(--accent);
+      }
+      .pill[aria-pressed="true"] {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--ink);
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+
+      /* Live 12-column grid overlay */
+      .col-overlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9998;
+        display: none;
+      }
+      .col-overlay.on {
+        display: block;
+      }
+      .col-overlay .pt-layer {
+        position: absolute;
+        inset: 0;
+        outline: 1px dashed rgb(216 27 118 / 0.45);
+        background: rgb(216 27 118 / 0.05);
+      }
+      .col-overlay .col-num {
+        position: fixed;
+        bottom: 0.5rem;
+        font: 500 10px/1 var(--mono);
+        color: var(--accent);
+        opacity: 0.9;
+      }
+
+      /* Shared zine typography helpers */
+      .kicker {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 0.22rem 0.55rem;
+        margin: 0 0 0.85rem;
+        transform: rotate(-0.8deg);
+      }
+      .dark .kicker {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .lede {
+        font-size: clamp(1.15rem, 1.5vw, 1.38rem);
+        line-height: 1.55;
+        color: var(--ink);
+        margin: 0;
+      }
+      .dark .lede {
+        color: var(--ink-light-soft);
+      }
+
+      .mono-note {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        line-height: 1.6;
+        color: var(--ink-soft);
+      }
+      .dark .mono-note {
+        color: var(--ink-light-soft);
+      }
+
+      .band {
+        padding-block: clamp(5.5rem, 13lvh, 9.5rem);
+      }
+      .band.dark {
+        color: var(--ink-light);
+      }
+      .band--cyan {
+        background-color: #e4ecef;
+        background-image: radial-gradient(rgb(47 91 110 / 0.14) 1px, transparent 1px);
+        background-size: 16px 16px;
+      }
+
+      /* Hero */
+      /* Hero: full-bleed 16:10 multi-layer parallax zine cover */
+      .hero {
+        position: relative;
+        background: #dce5e7;
+        padding-top: clamp(2.9rem, 4.5lvh, 3.5rem);
+      }
+      .hero__stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+      }
+      .hero__layer {
+        position: absolute;
+        pointer-events: none;
+      }
+      .hero__layer pt-anim,
+      .hero__layer img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .hero__ransom {
+        position: absolute;
+        left: 4.5%;
+        top: 10.2%;
+        width: 91.8%;
+        aspect-ratio: 1600 / 411;
+        display: flex;
+        align-items: stretch;
+        mix-blend-mode: color-burn;
+        margin: 0;
+        z-index: 2;
+        filter: saturate(2);
+      }
+      .hero__letter {
+        flex: 0 0 var(--lw);
+        height: 100%;
+      }
+      .hero__letter pt-filmstrip {
+        width: 100%;
+        height: 100%;
+      }
+      .hero__intro {
+        position: relative;
+        z-index: 8;
+        margin-top: clamp(-30rem, -24vw, -8rem);
+        padding: 0 0 clamp(3.5rem, 8lvh, 6rem);
+      }
+      @media (max-width: 720px) {
+        .hero__intro {
+          margin-top: -1.5rem;
+        }
+      }
+      .shout {
+        font-family: var(--cond);
+        font-weight: 600;
+        font-style: italic;
+        font-size: clamp(2.8rem, 8vw, 6.4rem);
+        line-height: 0.9;
+        letter-spacing: -0.025em;
+        text-transform: uppercase;
+        margin: 0 0 1rem;
+        color: var(--ink);
+      }
+      .shout--md {
+        font-size: clamp(2.2rem, 5.2vw, 4rem);
+      }
+      .shout__accent {
+        color: var(--accent);
+      }
+      .shout__blue {
+        color: var(--cyan);
+      }
+      .shout__invert {
+        display: inline-block;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 0.04em 0.22em 0.08em;
+        transform: rotate(-1deg);
+      }
+      .shout__yellow {
+        display: inline-block;
+        background: var(--yellow);
+        color: var(--ink);
+        padding: 0.02em 0.2em 0.06em;
+        transform: rotate(0.8deg);
+      }
+      .hero__note p {
+        margin: 0 0 0.75rem;
+      }
+      .hero__note p:last-child {
+        margin: 0;
+      }
+
+      /* Walkthrough specimens & diagrams */
+      .specimen-bar {
+        width: 100%;
+        background: var(--ink);
+        color: var(--ink-light);
+        padding: 1.25rem 1.5rem;
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        line-height: 1.6;
+        border: 2px solid var(--ink);
+        border-left: 6px solid var(--accent);
+        box-shadow: 6px 6px 0 var(--cyan);
+      }
+      .specimen-bar code {
+        background: rgb(244 241 234 / 0.14);
+        color: var(--yellow);
+      }
+
+      /* 12-column architectural diagram */
+      .grid-diagram {
+        width: 100%;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        box-shadow: 6px 6px 0 var(--ink);
+        padding: 1.25rem 1.25rem 1.4rem;
+      }
+      .grid-diagram__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.85rem;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+      }
+      .grid-diagram__tracks {
+        display: grid;
+        grid-template-columns: 1.5fr repeat(12, 1fr) 1.5fr;
+        gap: 4px;
+      }
+      .grid-diagram__cell {
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        text-align: center;
+        padding: 0.45rem 0.15rem;
+        background: rgb(47 91 110 / 0.08);
+        border: 1px solid rgb(17 17 16 / 0.24);
+        color: var(--ink);
+      }
+      .grid-diagram__cell--gutter {
+        background: rgb(216 27 118 / 0.09);
+        border-style: dashed;
+        border-color: rgb(216 27 118 / 0.55);
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .grid-diagram__spans {
+        display: grid;
+        grid-template-columns: 1.5fr repeat(12, 1fr) 1.5fr;
+        gap: 6px 4px;
+        margin-top: 0.65rem;
+      }
+      .grid-diagram__bar {
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        line-height: 1.2;
+        padding: 0.42rem 0.6rem;
+        background: var(--ink);
+        color: var(--paper);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .grid-diagram__bar--accent {
+        background: var(--accent);
+        color: #fff;
+      }
+      .grid-diagram__bar--soft {
+        background: var(--cyan-soft);
+        color: var(--ink);
+        border: 1.5px solid var(--ink);
+      }
+
+      /* Scroll-scrubbed Desktop → Laptop → Phone column preview (sticky runway, 100% compositor) */
+      .fluid-sim__runway {
+        width: 100%;
+        view-timeline: --fluid-sim block;
+      }
+      .fluid-sim__sticky {
+        width: 100%;
+      }
+      .fluid-sim {
+        width: 100%;
+        padding: 0.5rem 0;
+      }
+      .fluid-sim__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin-bottom: 1.1rem;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+      }
+      .fluid-sim__pills {
+        display: inline-flex;
+        gap: 0.35rem;
+      }
+      .fluid-sim__pill {
+        padding: 0.22rem 0.55rem;
+        border: 1px solid var(--rule);
+        font-size: 0.68rem;
+        color: var(--ink-soft);
+        background: transparent;
+      }
+      .fluid-sim__pill--desktop {
+        background: var(--ink);
+        color: var(--ink-light);
+        border-color: var(--ink);
+      }
+
+      /* Device shell */
+      .fluid-sim__wrap {
+        position: relative;
+        max-width: 46rem;
+        margin: 0 auto;
+        padding-bottom: 1.85rem;
+      }
+      .fluid-sim__bezel {
+        position: relative;
+        height: clamp(13rem, 24vw, 17.5rem);
+        background: var(--ink);
+        clip-path: inset(0 0% 0 0% round 12px);
+      }
+      .fluid-sim__screen {
+        position: absolute;
+        inset: 0;
+        background: #faf7f0;
+        clip-path: inset(10px calc(0% + 10px) 14px calc(0% + 10px) round 4px);
+        overflow: hidden;
+      }
+      /* Outer desktop gutters (0 & 13), naturally hidden once clipped to laptop/phone */
+      .fluid-sim__gutter {
+        position: absolute;
+        top: 10px;
+        bottom: 14px;
+        width: 17%;
+        background: rgb(216 27 118 / 0.08);
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-size: 0.62rem;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+        pointer-events: none;
+      }
+      .fluid-sim__gutter--left {
+        left: 0;
+        border-right: 1px dashed rgb(216 27 118 / 0.45);
+      }
+      .fluid-sim__gutter--right {
+        right: 0;
+        border-left: 1px dashed rgb(216 27 118 / 0.45);
+      }
+
+      /* 12-column body inside the screen (scales down proportionally on phone) */
+      .fluid-sim__body {
+        position: absolute;
+        top: 10px;
+        bottom: 14px;
+        left: 17%;
+        width: 66%;
+        transform-origin: center center;
+        padding: 1.35rem 0.6rem 1.15rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      .fluid-sim__cols {
+        position: absolute;
+        inset: 0 0.6rem;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 3px;
+        pointer-events: none;
+      }
+      .fluid-sim__cols i {
+        display: block;
+        height: 100%;
+        background: rgb(24 21 18 / 0.055);
+        border-inline: 1px solid rgb(24 21 18 / 0.05);
+      }
+      .fluid-sim__track {
+        position: relative;
+        z-index: 1;
+        height: 1.2rem;
+        overflow: hidden;
+      }
+      .fluid-sim__track--bleed {
+        overflow: visible;
+      }
+      .fluid-sim__bar {
+        width: 100%;
+        height: 100%;
+        border-radius: 2px;
+      }
+      .fluid-sim__bar--bleed {
+        position: relative;
+        left: -30%;
+        width: 96.67%;
+        background: var(--accent);
+        border-radius: 0 2px 2px 0;
+      }
+      .fluid-sim__bar--snap {
+        background: var(--ink);
+        transform-origin: center center;
+        transform: scaleX(0.667);
+      }
+      .fluid-sim__bar--step {
+        background: var(--cyan);
+        transform-origin: left center;
+        transform: translateX(50%) scaleX(0.5);
+      }
+      .fluid-sim__bar--smooth {
+        background: #cf6d4d;
+        transform-origin: left center;
+        transform: translateX(30%) scaleX(0.35);
+      }
+
+      /* Phone notch & home pill (appear in phone phase) */
+      .fluid-sim__notch {
+        position: absolute;
+        top: 19px;
+        left: 50%;
+        width: 2.6rem;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--ink);
+        transform: translateX(-50%);
+        opacity: 0;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .fluid-sim__home {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        width: 3.2rem;
+        height: 3px;
+        border-radius: 999px;
+        background: rgb(24 21 18 / 0.35);
+        transform: translateX(-50%);
+        opacity: 0;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      /* Hardware stands beneath the bezel */
+      .fluid-sim__stand-desktop {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .fluid-sim__stand-neck {
+        width: 3.4rem;
+        height: 1.15rem;
+        background: #3a3530;
+      }
+      .fluid-sim__stand-foot {
+        width: 10rem;
+        height: 0.45rem;
+        border-radius: 3px 3px 2px 2px;
+        background: var(--ink);
+      }
+      .fluid-sim__stand-laptop {
+        position: absolute;
+        left: 50%;
+        bottom: 0.95rem;
+        width: 78%;
+        height: 0.72rem;
+        transform: translateX(-50%);
+        background: linear-gradient(#3a3530, var(--ink));
+        border-radius: 2px 2px 10px 10px;
+        opacity: 0;
+      }
+      .fluid-sim__stand-laptop::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 3.6rem;
+        height: 3px;
+        transform: translateX(-50%);
+        background: #7c7469;
+        border-radius: 0 0 4px 4px;
+      }
+
+      .fluid-sim__legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem 1.5rem;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--rule);
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        color: var(--ink-soft);
+      }
+      .fluid-sim__swatch {
+        display: inline-block;
+        width: 0.75rem;
+        height: 0.75rem;
+        vertical-align: -0.12rem;
+        margin-right: 0.35rem;
+        border-radius: 2px;
+      }
+
+      @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+          .fluid-sim__runway {
+            height: 250lvh;
+          }
+          .fluid-sim__sticky {
+            position: sticky;
+            top: 0;
+            height: 100lvh;
+            display: flex;
+            align-items: center;
+          }
+          .fluid-sim {
+            animation: fluid-sim-drift cubic-bezier(0.08, 0.4, 0.92, 0.6) both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__bezel {
+            animation: fluid-sim-bezel linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__screen {
+            animation: fluid-sim-screen linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__body {
+            animation: fluid-sim-body linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__bar--snap {
+            animation: fluid-sim-snap linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__bar--step {
+            animation: fluid-sim-step linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__bar--smooth {
+            animation: fluid-sim-smooth linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__stand-desktop {
+            animation: fluid-sim-desktop-only linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__stand-laptop {
+            animation: fluid-sim-laptop-only linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__notch,
+          .fluid-sim__home {
+            animation: fluid-sim-phone-only linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__pill--desktop {
+            animation: fluid-sim-pill-desktop linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__pill--laptop {
+            animation: fluid-sim-pill-laptop linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+          .fluid-sim__pill--phone {
+            animation: fluid-sim-pill-phone linear both;
+            animation-timeline: --fluid-sim;
+            animation-range: contain 0% contain 100%;
+          }
+        }
+      }
+      @keyframes fluid-sim-drift {
+        from { translate: 0 12lvh; }
+        to { translate: 0 -12lvh; }
+      }
+      @keyframes fluid-sim-bezel {
+        0% { clip-path: inset(0 0% 0 0% round 12px); }
+        45% { clip-path: inset(0 17% 0 17% round 10px 10px 4px 4px); }
+        100% { clip-path: inset(0 39% 0 39% round 22px); }
+      }
+      @keyframes fluid-sim-screen {
+        0% { clip-path: inset(10px calc(0% + 10px) 14px calc(0% + 10px) round 4px); }
+        45% { clip-path: inset(10px calc(17% + 10px) 10px calc(17% + 10px) round 4px); }
+        100% { clip-path: inset(14px calc(39% + 7px) 14px calc(39% + 7px) round 15px); }
+      }
+      @keyframes fluid-sim-body {
+        0%, 45% { transform: scaleX(1); }
+        100% { transform: scaleX(0.305); }
+      }
+      @keyframes fluid-sim-snap {
+        0%, 34.9% { transform: scaleX(0.667); }
+        35%, 67.9% { transform: scaleX(0.833); }
+        68%, 100% { transform: scaleX(1); }
+      }
+      @keyframes fluid-sim-step {
+        0%, 71.9% { transform: translateX(50%) scaleX(0.5); }
+        72%, 100% { transform: translateX(0%) scaleX(1); }
+      }
+      @keyframes fluid-sim-smooth {
+        0% { transform: translateX(30%) scaleX(0.35); }
+        100% { transform: translateX(0%) scaleX(0.75); }
+      }
+      @keyframes fluid-sim-desktop-only {
+        0%, 24% { opacity: 1; }
+        38%, 100% { opacity: 0; }
+      }
+      @keyframes fluid-sim-laptop-only {
+        0%, 30% { opacity: 0; }
+        42%, 62% { opacity: 1; }
+        74%, 100% { opacity: 0; }
+      }
+      @keyframes fluid-sim-phone-only {
+        0%, 72% { opacity: 0; }
+        84%, 100% { opacity: 1; }
+      }
+      @keyframes fluid-sim-pill-desktop {
+        0%, 34% { background: var(--ink); color: var(--ink-light); border-color: var(--ink); }
+        35%, 100% { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
+      }
+      @keyframes fluid-sim-pill-laptop {
+        0%, 34% { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
+        35%, 71% { background: var(--ink); color: var(--ink-light); border-color: var(--ink); }
+        72%, 100% { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
+      }
+      @keyframes fluid-sim-pill-phone {
+        0%, 71% { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
+        72%, 100% { background: var(--accent); color: var(--ink-light); border-color: var(--accent); }
+      }
+
+      /* Hang visual specimen */
+      .hang-photo {
+        width: min(82vw, 62rem);
+        height: clamp(12.5rem, 24vw, 20rem);
+        object-fit: cover;
+        box-shadow: 8px 8px 0 var(--ink);
+        border: 2px solid var(--ink);
+      }
+
+      /* Animations & parallax section */
+      .anim-band {
+        position: relative;
+      }
+      .anim-band__fg {
+        position: relative;
+        z-index: 1;
+      }
+      .swarm-bg {
+        position: absolute;
+        inset: 0;
+        overflow: clip;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .swarm-shape {
+        position: absolute;
+        display: block;
+        width: var(--w);
+        height: var(--h);
+        background: var(--c);
+        border-radius: var(--r);
+        mix-blend-mode: multiply;
+        opacity: var(--o);
+      }
+      .swarm-shape--ring {
+        background: none;
+        border: var(--b) solid var(--c);
+      }
+      .syntax-card {
+        width: 100%;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        padding: 1.25rem 1.35rem;
+        height: 100%;
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+      .parallax-stage pt-anim {
+        width: 100%;
+      }
+      .syntax-card__label {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 0.18rem 0.5rem;
+        margin: 0 0 0.75rem;
+      }
+      .syntax-card pre {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 0.76rem;
+        line-height: 1.55;
+        color: var(--ink);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .parallax-stage {
+        margin-top: 3.5rem;
+        padding-block: 4rem 5rem;
+      }
+      .speed-card {
+        width: 100%;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        padding: 1.35rem 1.25rem;
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+      .speed-card--accent {
+        border-left: 6px solid var(--accent);
+        box-shadow: 5px 5px 0 var(--accent);
+      }
+      .speed-card__rate {
+        font-family: var(--cond);
+        font-style: italic;
+        font-size: 3.1rem;
+        font-weight: 600;
+        line-height: 0.9;
+        margin: 0 0 0.55rem;
+        color: var(--ink);
+      }
+      .speed-card--accent .speed-card__rate {
+        color: var(--accent);
+      }
+      .speed-card__var {
+        display: inline-block;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        background: var(--cyan-soft);
+        border: 1px solid var(--ink);
+        padding: 0.15rem 0.45rem;
+        margin-bottom: 0.55rem;
+      }
+      .speed-card p {
+        margin: 0;
+        font-size: 0.88rem;
+        line-height: 1.45;
+        color: var(--ink-soft);
+      }
+
+      /* Darkroom scene */
+      .darkroom {
+        min-height: 250lvh;
+      }
+      .darkroom__bg {
+        width: 100vw;
+        height: 134lvh;
+        object-fit: cover;
+        opacity: 0.52;
+      }
+      .darkroom__card {
+        width: 100%;
+        background: rgb(14 13 12 / 0.92);
+        border: 2px solid var(--paper);
+        box-shadow: 7px 7px 0 var(--accent);
+        padding: 1.65rem 1.85rem;
+      }
+      .darkroom__card h3 {
+        margin: 0 0 0.55rem;
+        font-family: var(--cond);
+        font-style: italic;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        font-weight: 600;
+        font-size: 1.85rem;
+        line-height: 0.98;
+      }
+      .darkroom__card p {
+        margin: 0;
+        color: var(--ink-light-soft);
+      }
+
+      /* Strokes & Surfaces studio */
+      .poem {
+        font-family: var(--cond);
+        font-style: italic;
+        color: var(--ink);
+        margin: 0 0 1.75rem;
+      }
+      pt-surface {
+        width: 100%;
+      }
+      .surface-card {
+        color: var(--ink);
+        font-family: var(--serif);
+      }
+      .surface-card h3 {
+        margin: 0 0 0.4rem;
+        font-family: var(--cond);
+        font-style: italic;
+        text-transform: uppercase;
+        font-size: 1.4rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .surface-card p {
+        margin: 0;
+        font-size: 0.98rem;
+        line-height: 1.55;
+      }
+
+      /* Cinema filmstrip scene */
+      .cinema {
+        min-height: 260lvh;
+      }
+      .cinema__frame {
+        width: 100vw;
+        height: 100lvh;
+        opacity: 0.52;
+      }
+      .cinema__vignette {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border: 2px solid var(--paper);
+        box-shadow: 7px 7px 0 var(--cyan);
+      }
+
+      /* Demo gallery cards */
+      .demo-card {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        box-shadow: 5px 5px 0 var(--ink);
+        text-decoration: none;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        height: 100%;
+      }
+      .demo-card:hover {
+        transform: translate(-3px, -3px);
+        box-shadow: 8px 8px 0 var(--accent);
+        color: inherit;
+      }
+      .demo-card__img {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        border-bottom: 2px solid var(--ink);
+      }
+      .demo-card__body {
+        padding: 1rem 1.15rem 1.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .demo-card__tag {
+        align-self: flex-start;
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 0.14rem 0.45rem;
+      }
+      .demo-card:hover .demo-card__tag {
+        background: var(--accent);
+        color: #fff;
+      }
+      .demo-card__title {
+        font-family: var(--cond);
+        font-style: italic;
+        text-transform: uppercase;
+        font-size: 1.45rem;
+        font-weight: 600;
+        line-height: 1;
+        margin: 0.15rem 0 0;
+      }
+      .demo-card__desc {
+        font-size: 0.92rem;
+        line-height: 1.48;
+        color: var(--ink-soft);
+        margin: 0;
+      }
+
+      .lab-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1.25rem;
+      }
+
+      /* About section */
+      .about-list {
+        list-style: none;
+        padding: 0;
+        margin: 0.75rem 0 0;
+        display: grid;
+        gap: 0.55rem;
+      }
+      .about-list li {
+        font-size: 0.96rem;
+        line-height: 1.45;
+      }
+      .about-list .sub {
+        color: var(--ink-soft);
+        font-style: italic;
+      }
+
+      .colophon {
+        background: var(--ink);
+        color: var(--ink-light);
+        border-top: 4px solid var(--accent);
+        padding: 2.25rem 0 3.5rem;
+        font-family: var(--mono);
+        font-size: 0.76rem;
+      }
+      .colophon a {
+        color: var(--yellow);
+        text-decoration-color: var(--accent);
+      }
+
+      @media (max-width: 720px) {
+        .topbar {
+          top: 0.5rem;
+          left: 0.5rem;
+          right: 0.5rem;
+        }
+        .hang-ribbon {
+          width: 92vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress-bar pt-page-progress" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="topbar__group" style="margin:0 0 0 auto">
+        <button class="pill" id="toggle-cols" type="button" aria-pressed="false">columns</button>
+        <button class="pill" id="toggle-markers" type="button" aria-pressed="false">markers</button>
+      </div>
+    </header>
+
+    <div class="col-overlay" id="col-overlay" aria-hidden="true"></div>
+
+    <!-- ================================================================ HERO -->
+    <pt-scene id="top" class="hero" clip min-height="130lvh">
+      <div class="hero__stage">
+        <pt-layer pinned style="z-index:0">
+          <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-12lvh">
+            <img src="./img/hero/highway.jpg" width="1920" height="1200" style="width:100vw; height:112lvh; object-fit:cover; object-position: bottom left; display:block;" alt="Cyanotype pickup truck in tall grass" />
+          </pt-anim>
+        </pt-layer>
+
+        <img src="./img/hero/subtitle.webp" />
+
+        <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips -->
+        <h1 class="hero__ransom" aria-label="Portamento">
+          <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="12lvh" rotate-to="-3.5deg">
+            <pt-filmstrip src="./img/hero/letter-0-p.jpg" frames="9" fps="9" shuffle="1"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(1px)" y-to="100lvh" rotate-to="4deg">
+            <pt-filmstrip src="./img/hero/letter-1-o1.jpg" frames="9" fps="8" shuffle="3"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="15lvh" rotate-to="-2.5deg">
+            <pt-filmstrip src="./img/hero/letter-2-r.jpg" frames="9" fps="10" shuffle="5"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="95lvh" rotate-to="3deg">
+            <pt-filmstrip src="./img/hero/letter-3-t1.jpg" frames="9" fps="9.5" shuffle="7"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="10lvh" rotate-to="-4.5deg">
+            <pt-filmstrip src="./img/hero/letter-4-a.jpg" frames="9" fps="11" shuffle="11"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(1px)" y-to="87lvh" rotate-to="2.5deg">
+            <pt-filmstrip src="./img/hero/letter-5-m.jpg" frames="9" fps="8.5" shuffle="13"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="92lvh" rotate-to="-3deg">
+            <pt-filmstrip src="./img/hero/letter-6-e.jpg" frames="9" fps="10.5" shuffle="17"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="14lvh" rotate-to="4.5deg">
+            <pt-filmstrip src="./img/hero/letter-7-n.jpg" frames="9" fps="7" shuffle="19"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(3px)" y-to="74lvh" rotate-to="-2deg">
+            <pt-filmstrip src="./img/hero/letter-8-t2.jpg" frames="9" fps="9" shuffle="23"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="105lvh" rotate-to="3.5deg">
+            <pt-filmstrip src="./img/hero/letter-9-o2.jpg" frames="9" fps="8" shuffle="29"></pt-filmstrip>
+          </pt-anim>
+        </h1>
+
+        <!-- 3. Hand-scribbled PORTAMENTO outline + underline -->
+        <div class="hero__layer" style="z-index: 3; left: 5.78%; top: 11.17%; width: 94.17%">
+          <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="50lvh" x-to="-1.2vw">
+            <img src="./img/hero/scribble.webp" width="1808" height="527" alt="" />
+          </pt-anim>
+        </div>
+
+      </div>
+    
+
+    <!-- Intro note right below the cover -->
+    <pt-frame class="hero__intro">
+      <pt-row stack-below="phone" row-gap="2rem">
+        <pt-layer cols="2..5" align-x="0" align-y="0.5">
+          <pt-text class="poem" size="xl" strokes="pen" color="#b83a16" style="text-wrap: balance; color:#fff;">
+            In music, a <span style="color:#000">portamento</span> is a smooth slide from one note to the next.
+          </pt-text>      
+
+          <div style="position:relative">
+            <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="25lvh" x-to="-0.8vw">
+              <img src="./img/hero/staff.webp" width="686" height="233" alt="" />
+            </pt-anim>
+            <div style="position:absolute; width: 30%; left:36%; top:12%;">
+              <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-31lvh" scale-to="1.05">
+                <img src="./img/hero/slide.webp" width="214" height="180" alt="" />
+              </pt-anim>
+            </div>
+          </div>
+        </pt-layer>
+        <pt-layer cols="6..11" align-x="0" align-y="0.5" rotate="-0.5deg" timeline="--pt-scene" range="exit-crossing" y-to="60lvh">
+          <pt-surface class="hero__note" kind="paper:white" pad="lg" reveal="none">
+            <p>
+              <strong>Portamento is a layout + animation library for web narratives:</strong> a layout system that
+              fluidly slides from widescreen to laptop to phone without relying on breakpoints,
+              and easy scroll-based animations that move elements as you slide down
+              the page without nausea-inducing scrolljacking.
+            </p>
+            <p class="mono-note">
+              These core functions are CSS-based and can (theoretically) be used with just CSS
+              classes. But for the sane we also include a suite of React, Svelte, and web components to make things read a
+              little easier, along with a few other handy tools.
+            </p>
+          </pt-surface>
+        </pt-layer>
+      </pt-row>
+    </pt-frame>
+    </pt-scene>
+
+    <!-- ===================================== ACT 1A: 12-COLUMN GRID & FLUID -->
+    <pt-frame id="walkthrough" class="band pt-paper-cream">
+      <pt-layer cols="1..12" align-x="0" style="margin-bottom: 2.5rem">
+        <pt-anim x-from="-2vw" x-to="2vw" range="cover">
+          <h2 class="shout">
+            Break up <span class="shout__accent">with</span><br />
+            <span class="shout__blue">breakpoints</span>
+          </h2>
+        </pt-anim>
+      </pt-layer>
+
+      <pt-row stack-below="phone" row-gap="2rem">
+        <pt-layer cols="1..6" align-x="0" align-y="0">
+          <p class="lede">
+            Portamento layouts are based on a 12-column grid that scales with the viewport
+            until it reaches a comfortable size, and then is centered beyond that point.
+          </p>
+          <p style="margin: 1rem 0 0; font-size: 1rem; line-height: 1.6; color: var(--ink-soft)">
+            Each element defines where it lives on the grid at different sizes, and as you
+            scale between those sizes the layout either blends smoothly between those states
+            or optionally snaps to the nearest column line.
+          </p>
+          <p style="margin: 0.85rem 0 0; font-size: 1rem; line-height: 1.6; color: var(--ink-soft)">
+            For elements that don’t need to line up with the columns, you can set their
+            position with simple x/y coordinates, similar to how background positions are set
+            in CSS — or combine both layout options together.
+          </p>
+        </pt-layer>
+
+        <pt-layer cols="7..12" align-y="0.5">
+          <pt-surface kind="tape" pad="lg" reveal="fade">
+            <p class="mono-note" style="margin: 0; color: var(--ink)">
+              &lt;pt-layer cols="body @phone:2..8"&gt;<br />
+              &lt;pt-anim x-from="xs:-8vw xl:-24vw"&gt;<br />
+              &lt;pt-layer hang cols="left..8" align-x="1"&gt;
+            </p>
+          </pt-surface>
+        </pt-layer>
+      </pt-row>
+
+      <!-- Architectural 12-column grid diagram -->
+      <pt-layer cols="body" style="margin-top: 2.75rem">
+        <div class="grid-diagram">
+          <div class="grid-diagram__head">
+            <span><strong>0</strong> = left gutter · <strong>1..12</strong> = body columns (<code>--pt-body-width</code>) · <strong>13</strong> = right gutter</span>
+            <span>shorthands: <code>body</code> (1..12) · <code>full</code> (0..13) · <code>left</code> / <code>right</code></span>
+          </div>
+          <div class="grid-diagram__tracks" aria-hidden="true">
+            <div class="grid-diagram__cell grid-diagram__cell--gutter">0 · left</div>
+            <div class="grid-diagram__cell">1</div>
+            <div class="grid-diagram__cell">2</div>
+            <div class="grid-diagram__cell">3</div>
+            <div class="grid-diagram__cell">4</div>
+            <div class="grid-diagram__cell">5</div>
+            <div class="grid-diagram__cell">6</div>
+            <div class="grid-diagram__cell">7</div>
+            <div class="grid-diagram__cell">8</div>
+            <div class="grid-diagram__cell">9</div>
+            <div class="grid-diagram__cell">10</div>
+            <div class="grid-diagram__cell">11</div>
+            <div class="grid-diagram__cell">12</div>
+            <div class="grid-diagram__cell grid-diagram__cell--gutter">13 · right</div>
+          </div>
+          <div class="grid-diagram__spans">
+            <div class="grid-diagram__bar" style="grid-column: 2 / 8">cols="1..6"</div>
+            <div class="grid-diagram__bar" style="grid-column: 8 / 14">cols="7..12"</div>
+            <div class="grid-diagram__bar grid-diagram__bar--accent" style="grid-column: 1 / 10">cols="left..8" (bleeds to left edge)</div>
+            <div class="grid-diagram__bar grid-diagram__bar--soft" style="grid-column: 1 / 15">cols="full" (0..13, edge to edge)</div>
+          </div>
+        </div>
+      </pt-layer>
+
+      <!-- Scroll-scrubbed Desktop → Laptop → Phone column preview (scrolls in, pins to center, morphs, scrolls out) -->
+      <pt-layer cols="body" style="margin-top: 2rem">
+        <div class="fluid-sim__runway">
+          <div class="fluid-sim__sticky">
+            <div class="fluid-sim">
+              <div class="fluid-sim__head">
+                <span><strong>Responsive column preview</strong> — scroll to morph screen size</span>
+                <div class="fluid-sim__pills" aria-hidden="true">
+                  <span class="fluid-sim__pill fluid-sim__pill--desktop">Desktop · 1440px</span>
+                  <span class="fluid-sim__pill fluid-sim__pill--laptop">Laptop · 1024px</span>
+                  <span class="fluid-sim__pill fluid-sim__pill--phone">Phone · 390px</span>
+                </div>
+              </div>
+
+              <div class="fluid-sim__wrap">
+                <div class="fluid-sim__bezel">
+                  <div class="fluid-sim__screen">
+                    <div class="fluid-sim__gutter fluid-sim__gutter--left" aria-hidden="true">0 · left</div>
+                    <div class="fluid-sim__gutter fluid-sim__gutter--right" aria-hidden="true">13 · right</div>
+
+                    <div class="fluid-sim__body">
+                      <div class="fluid-sim__cols" aria-hidden="true">
+                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                      </div>
+                      <div class="fluid-sim__track fluid-sim__track--bleed">
+                        <div class="fluid-sim__bar fluid-sim__bar--bleed"></div>
+                      </div>
+                      <div class="fluid-sim__track">
+                        <div class="fluid-sim__bar fluid-sim__bar--snap"></div>
+                      </div>
+                      <div class="fluid-sim__track">
+                        <div class="fluid-sim__bar fluid-sim__bar--step"></div>
+                      </div>
+                      <div class="fluid-sim__track">
+                        <div class="fluid-sim__bar fluid-sim__bar--smooth"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="fluid-sim__notch" aria-hidden="true"></div>
+                  <div class="fluid-sim__home" aria-hidden="true"></div>
+                </div>
+
+                <div class="fluid-sim__stand-desktop" aria-hidden="true">
+                  <div class="fluid-sim__stand-neck"></div>
+                  <div class="fluid-sim__stand-foot"></div>
+                </div>
+                <div class="fluid-sim__stand-laptop" aria-hidden="true"></div>
+              </div>
+
+              <div class="fluid-sim__legend">
+                <span><i class="fluid-sim__swatch" style="background: var(--accent)"></i>bleed to edge: <code>cols="left..8"</code> (spans gutter 0 → col 8)</span>
+                <span><i class="fluid-sim__swatch" style="background: var(--ink)"></i>column snap: <code>col-start="xs:1 xl:3" col-end="xs:12 xl:10"</code> (snaps via <code>round()</code>)</span>
+                <span><i class="fluid-sim__swatch" style="background: var(--cyan)"></i>breakpoint step: <code>cols="1..12 @phone:7..12"</code> (jumps at <code>@phone</code>)</span>
+                <span><i class="fluid-sim__swatch" style="background: #cf6d4d"></i>smooth fluid value: <code>x-from</code> / <code>min-height</code> (continuous interpolation)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </pt-layer>
+
+      <pt-layer col-start="xs:1 xl:3" col-end="xs:12 xl:10" style="margin-top: 2rem">
+        <div class="specimen-bar">
+          <strong>Live fluid-stop layer:</strong>
+          <code>col-start="xs:1 xl:3" col-end="xs:12 xl:10"</code> — resize your actual
+          browser window and watch this bar slide smoothly via pure CSS
+          <code>calc(tan(atan2(...)))</code>.
+        </div>
+      </pt-layer>
+
+      <!-- Hang example: oversized artwork bleeding off the left edge, readable caption inside body -->
+      <pt-layer hang cols="left..9" align-x="1" style="margin-top: 2.75rem">
+        <pt-anim x-from="-6vw" x-to="2vw" range="cover">
+          <img
+            class="hang-photo"
+            src="./img/hang-crystal.jpg"
+            width="1600"
+            height="950"
+            alt="Retro low-poly crystal pattern bleeding off the left viewport edge"
+          />
+        </pt-anim>
+      </pt-layer>
+      <pt-layer cols="1..9" align-x="1" style="margin-top: 0.75rem">
+        <p class="mono-note" style="margin: 0; max-width: 58ch; text-align: right">
+          <code>&lt;pt-layer hang cols="left..9" align-x="1"&gt;</code> — great for oversized
+          photos or artwork: the image keeps its wide intrinsic size, anchors its right edge to
+          column 9, and bleeds cleanly off the left viewport edge without horizontal scrollbars.
+        </p>
+      </pt-layer>
+    </pt-frame>
+
+    <!-- ===================================== ACT 1B: ANIMATIONS & PARALLAX -->
+    <pt-frame class="band pt-paper-cream anim-band" clip>
+      <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
+      <div class="anim-band__fg">
+      <pt-layer cols="1..9" align-x="0" rotate="-0.6deg">
+        <pt-surface class="surface-card" kind="paper:white" pad="xl" reveal="none">
+          <p class="kicker">animations &amp; parallax</p>
+          <h2 class="shout shout--md">
+            Smooth, responsive <span class="shout__accent">parallax</span><br />
+            that doesn’t feel <span class="shout__blue">mushy</span>
+          </h2>
+          <p class="lede" style="max-width: 60ch">
+            In Portamento, animations are set using basic CSS variables. You can set the
+            parallax speed, have images fade in and out, apply filter effects like
+            <code>blur</code> or <code>hue-rotate</code>, or transforms like <code>scale</code>
+            and <code>rotate</code>. It’s a modular system — just set the corresponding
+            <code>*-from</code> and/or <code>*-to</code> variable and it handles the rest. If
+            you want it to animate both in and out separately, set the optional
+            <code>*-hold</code> variable. You can set the easings and timings of the
+            animations, and even stack them with your own custom animations.
+          </p>
+          <p style="margin: 1rem 0 0; max-width: 60ch; font-size: 1rem; line-height: 1.6; color: var(--ink-soft)">
+            Other libraries insert a layer of JavaScript between your inputs and what shows up
+            on screen to smooth it out — a practice called scrolljacking. It gives websites a
+            queasy, seasick feeling. Portamento uses native CSS <code>scroll-timeline</code> /
+            <code>view()</code> animations that are GPU-accelerated and fast enough to work
+            without that smoothing, so the website remains snappy and responsive.
+          </p>
+        </pt-surface>
+      </pt-layer>
+
+      <pt-grid stack-below="phone" row-gap="1.25rem" style="margin-top: 2.25rem">
+        <pt-layer cols="1..4" rotate="-0.8deg">
+          <div class="syntax-card">
+            <p class="syntax-card__label">1 · Plain CSS variables</p>
+            <pre>&lt;div class="pt-anim"
+  style="--pt-parallax: 1.3;
+         --pt-rotate-from: -6deg;
+         --pt-rotate-to: 6deg"&gt;</pre>
+          </div>
+        </pt-layer>
+        <pt-layer cols="5..8" rotate="0.5deg">
+          <div class="syntax-card">
+            <p class="syntax-card__label">2 · HTML custom elements</p>
+            <pre>&lt;pt-anim parallax="1.3"
+  rotate-from="-6deg"
+  rotate-to="6deg"&gt;</pre>
+          </div>
+        </pt-layer>
+        <pt-layer cols="9..12" rotate="-0.5deg">
+          <div class="syntax-card">
+            <p class="syntax-card__label">3 · React / Svelte</p>
+            <pre>&lt;Anim parallax={1.3}
+  rotateFrom="-6deg"
+  rotateTo="6deg" /&gt;</pre>
+          </div>
+        </pt-layer>
+      </pt-grid>
+
+      <div class="parallax-stage">
+        <pt-layer cols="body" align-x="0" style="margin-bottom: 1.75rem">
+          <p class="mono-note" style="margin: 0; display: inline-block; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 0.45rem 0.85rem; color: var(--ink)">
+            <strong>Scroll past these four cards</strong> — each is driven purely by its CSS variable on <code>view()</code>:
+          </p>
+        </pt-layer>
+
+        <pt-row stack-below="phone" row-gap="2rem">
+          <pt-layer cols="1..3" align-y="0.5" rotate="-1.4deg">
+            <pt-anim parallax="0.9">
+              <div class="speed-card">
+                <p class="speed-card__rate">0.9×</p>
+                <span class="speed-card__var">--pt-parallax: 0.9</span>
+                <p>Lags slightly behind normal scroll, giving subtle background depth.</p>
+              </div>
+            </pt-anim>
+          </pt-layer>
+
+          <pt-layer cols="4..6" align-y="0.5" rotate="0.8deg">
+            <pt-anim parallax="1">
+              <div class="speed-card">
+                <p class="speed-card__rate">1.0×</p>
+                <span class="speed-card__var">--pt-parallax: 1</span>
+                <p>Baseline scroll speed — moves locked to the page flow.</p>
+              </div>
+            </pt-anim>
+          </pt-layer>
+
+          <pt-layer cols="7..9" align-y="0.5" rotate="-0.9deg">
+            <pt-anim parallax="1.1">
+              <div class="speed-card speed-card--accent">
+                <p class="speed-card__rate">1.1×</p>
+                <span class="speed-card__var">--pt-parallax: 1.1</span>
+                <p>Pulls gently ahead of the baseline as you scroll past.</p>
+              </div>
+            </pt-anim>
+          </pt-layer>
+
+          <pt-layer cols="10..12" align-y="0.5">
+            <pt-anim rotate-from="-10deg" rotate-to="10deg" scale-from="0.9" scale-to="1.06">
+              <div class="speed-card">
+                <p class="speed-card__rate">±10°</p>
+                <span class="speed-card__var">--pt-rotate / --pt-scale</span>
+                <p>Transform channels compose independently on the compositor.</p>
+              </div>
+            </pt-anim>
+          </pt-layer>
+        </pt-row>
+        <pt-layer cols="body" align-x="0" style="margin-top: 1.75rem">
+          <p class="mono-note" style="margin: 0; display: inline-block; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 0.55rem 0.9rem; color: var(--ink)">
+            For slower-than-scroll speeds (<code>&lt; 1×</code>), pair <code>parallax</code> or <code>drift</code> with a <code>pinned</code> layer inside a <code>&lt;pt-scene&gt;</code> — like the hero backdrop and the flower scene right below.
+          </p>
+        </pt-layer>
+      </div>
+      </div>
+    </pt-frame>
+
+    <!-- ===================================== ACT 1B: SCENES, PINNING, MOTION -->
+    <pt-scene class="band dark darkroom pt-paper-black" clip triggered fade-duration="0.9s" enter-at="25dvh" exit-at="25dvh">
+      <pt-layer pinned style="z-index: 0">
+        <pt-anim drift="1.15">
+          <img
+            class="darkroom__bg"
+            src="./img/bloom-bg.jpg"
+            width="1920"
+            height="1080"
+            alt="Cyan and crimson risograph flowers"
+          />
+        </pt-anim>
+      </pt-layer>
+
+      <pt-frame style="position: relative; z-index: 1">
+        <pt-layer cols="1..6" align-x="0" min-height="80lvh" align-y="0.45">
+          <div class="darkroom__card">
+            <p class="kicker">scenes, pinning &amp; triggers</p>
+            <h3>Pinned layers inherit the scene’s timeline</h3>
+            <p>
+              This whole spread is a <code>&lt;pt-scene clip triggered enter-at="25dvh" exit-at="25dvh"&gt;</code>.
+              The flower print behind us is pinned with <code>drift="1.15"</code>, gently floating
+              across the scene’s lifespan, clipped cleanly to the band, and fading smoothly at the
+              trigger lines. Hit <strong>markers</strong> in the top bar to see them live.
+            </p>
+          </div>
+        </pt-layer>
+
+        <pt-layer cols="6..12" align-x="1" min-height="80lvh" align-y="0.5">
+          <pt-anim
+            class="darkroom__card"
+            x-from="16vw"
+            x-hold="0px"
+            x-to="-16vw"
+            opacity-from="0"
+            opacity-hold="1"
+            opacity-to="0"
+            enter-range="entry 0% cover 40%"
+            exit-range="cover 65% exit 100%"
+            enter-ease="ease-out"
+            exit-ease="ease-in"
+          >
+            <p class="kicker">enter · hold · exit</p>
+            <h3>Three-stage scroll keyframes</h3>
+            <p>
+              Adding <code>x-hold</code> and <code>opacity-hold</code> turns any channel into
+              an enter → hold → exit sequence with independent <code>enter-range</code>,
+              <code>exit-range</code>, and easings — still 100% compositor/CSS driven.
+            </p>
+          </pt-anim>
+        </pt-layer>
+
+        <pt-layer cols="1..6" align-x="0" min-height="70lvh" align-y="0.4">
+          <pt-anim
+            class="darkroom__card"
+            filter-from="blur(12px)"
+            filter-to="blur(0px)"
+            opacity-from="0.15"
+            opacity-to="1"
+            range="entry 0% cover 45%"
+          >
+            <p class="kicker">multiplicative opacity &amp; filters</p>
+            <h3>Channels compose without fighting</h3>
+            <p>
+              Transform, parallax, filter, and opacity run as independent channels activated
+              via <code>data-pt-channels</code>. Opacity animates <code>filter: opacity()</code>
+              so it multiplies cleanly with your element’s own opacity.
+            </p>
+          </pt-anim>
+        </pt-layer>
+      </pt-frame>
+    </pt-scene>
+
+    <!-- ===================================== ACT 1C: BONUS GOODIES — STROKES & SURFACES -->
+    <pt-frame class="band pt-paper-kraft">
+      <pt-layer cols="1..10" align-x="0" style="margin-bottom: 2.5rem">
+        <p class="kicker">bonus goodies</p>
+        <h2 class="shout">
+          Bonus goodies:<br />
+          <span class="shout__accent">strokes</span>, <span class="shout__invert">boxes</span> &amp; <span class="shout__blue">filmstrips</span>
+        </h2>
+        <p class="lede" style="max-width: 56ch">
+          Alongside the core layout and scroll animation engine, Portamento ships a set of
+          optional tactile tools — hand-drawn line strokes (<code>&lt;pt-text strokes&gt;</code>),
+          torn paper &amp; masking-tape boxes (<code>&lt;pt-surface&gt;</code>), and sprite
+          filmstrips (<code>&lt;pt-filmstrip&gt;</code>).
+        </p>
+      </pt-layer>
+
+      <pt-row stack-below="phone" row-gap="2.5rem">
+        <pt-layer cols="1..6" align-x="0" align-y="0">
+          <p class="kicker" style="margin-bottom: 1rem">&lt;pt-text strokes&gt; — hand-drawn line strokes &amp; ink</p>
+          <pt-text class="poem" size="xl" strokes="marker" stagger="1.5">
+            each wrapped line measured<br />
+            given the hand-drawn stroke<br />
+            closest to its length<br />
+            never repeated nearby
+          </pt-text>
+
+          <pt-text class="poem" size="lg" strokes="pen" color="#ded36a" stagger="1.2">
+            dry pen strokes in yellow<br />
+            drawn as nine-slices so the<br />
+            brushy tips never stretch
+          </pt-text>
+
+          <pt-text class="poem" size="lg" strokes="tape" ink>
+            masking tape per line<br />
+            with printed ink on top
+          </pt-text>
+        </pt-layer>
+
+        <pt-layer cols="7..12" align-y="0">
+          <div style="width: 100%; display: grid; gap: 2rem">
+            <p class="kicker" style="margin: 0">&lt;pt-surface&gt; — torn paper &amp; tape boxes</p>
+            <pt-anim parallax="1.05" style="rotate: -1.1deg">
+              <pt-surface class="surface-card" kind="paper:cream" pad="lg" reveal="wipe">
+                <h3>Torn paper surface</h3>
+                <p>
+                  <code>&lt;pt-surface kind="paper:cream"&gt;</code> paints a seamless
+                  patina sheet with a fibrous torn core and crops it dynamically across
+                  four corners as the window resizes — zero stretching.
+                </p>
+              </pt-surface>
+            </pt-anim>
+
+            <pt-anim parallax="1.08" style="rotate: 0.9deg">
+              <pt-surface class="surface-card" kind="paper:washi" edge="cut" pad="lg" reveal="fade">
+                <h3>Scissor-cut washi</h3>
+                <p>
+                  <code>edge="cut"</code> trims straight snips slightly off-square; eight
+                  paper stocks (<code>white</code>, <code>cream</code>, <code>newsprint</code>,
+                  <code>kraft</code>, <code>washi</code>, <code>watercolor</code>,
+                  <code>recycled</code>, <code>black</code>) work both as surfaces and
+                  plain CSS backgrounds.
+                </p>
+              </pt-surface>
+            </pt-anim>
+
+            <pt-anim parallax="1.04" style="rotate: -0.7deg">
+              <pt-surface class="surface-card" kind="tape" pad="lg" reveal="fade">
+                <h3>Layered masking tape</h3>
+                <p>
+                  <code>&lt;pt-surface kind="tape"&gt;</code> lays overlapping translucent
+                  crepe strips with torn serrated ends.
+                </p>
+              </pt-surface>
+            </pt-anim>
+          </div>
+        </pt-layer>
+      </pt-row>
+    </pt-frame>
+
+    <!-- ===================================== ACT 1D: SCROLL-SCRUBBED FILMSTRIP -->
+    <pt-scene class="band dark cinema pt-paper-black" clip fade-distance="30dvh">
+      <pt-layer pinned style="z-index: 0">
+        <pt-filmstrip
+          class="cinema__frame"
+          src="./img/falling-grid.jpg"
+          frames="24"
+          columns="4"
+          fit="cover"
+          scrub
+          loops="2"
+          scrub-range="cover"
+        ></pt-filmstrip>
+      </pt-layer>
+
+      <pt-frame style="position: relative; z-index: 1">
+        <pt-row stack-below="phone" row-gap="2rem" min-height="100lvh">
+          <pt-layer cols="1..6" align-x="0" align-y="0.5">
+            <div class="darkroom__card">
+              <p class="kicker">bonus goodies · &lt;pt-filmstrip&gt;</p>
+              <h3>Scroll plays the frames</h3>
+              <p>
+                Behind this scene is a 24-frame risograph animation packed into a single 4×6
+                JPEG sprite grid, driven by
+                <code>&lt;pt-filmstrip frames="24" columns="4" scrub&gt;</code>. Inside a pinned
+                layer it automatically binds to <code>--pt-scene</code> and plays the entire time
+                it’s visible.
+              </p>
+            </div>
+          </pt-layer>
+
+          <pt-layer cols="8..12" align-y="0.5">
+            <div style="width: 100%">
+              <pt-filmstrip
+                class="cinema__vignette"
+                src="./demo/wallcloud/img/snowfall-strip.jpg"
+                frames="5"
+                fps="8"
+                shuffle="3"
+              ></pt-filmstrip>
+              <p class="mono-note" style="margin: 0.65rem 0 0">
+                <code>shuffle</code> plays an Eulerian circuit across every frame pair —
+                5 frames become a 20-step non-repeating flicker, paused automatically off-screen.
+              </p>
+            </div>
+          </pt-layer>
+        </pt-row>
+      </pt-frame>
+    </pt-scene>
+
+    <!-- ===================================== ACT 2: REAL-WORLD DEMOS GALLERY -->
+    <pt-frame id="demos" class="band band--cyan">
+      <pt-layer cols="1..10" align-x="0" style="margin-bottom: 2.5rem">
+        <p class="kicker">proven on real sites</p>
+        <h2 class="shout">
+          Ten sites rebuilt<br />
+          on <span class="shout__accent">portamento</span>
+        </h2>
+        <p class="lede" style="max-width: 56ch">
+          Portamento wasn’t designed in a vacuum — it was extracted from a decade of
+          hand-built memoirs, essays, cabaret scrapbooks, and client sites, each ported
+          and verified across desktop and phone.
+        </p>
+      </pt-layer>
+
+      <pt-grid stack-below="phone" row-gap="1.75rem">
+        <pt-layer cols="1..4">
+          <a class="demo-card" href="./demo/rooster-king/index.html">
+            <img class="demo-card__img" src="./demo/homepage/img/roosterking.webp" alt="Rooster King" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">9-page memoir</span>
+              <h3 class="demo-card__title">Rooster King</h3>
+              <p class="demo-card__desc">Pinned backdrops, lyric videos, and poems typed across 43 hand-drawn marker strokes.</p>
+            </div>
+          </a>
+        </pt-layer>
+
+        <pt-layer cols="5..8">
+          <a class="demo-card" href="./demo/wallcloud/index.html">
+            <img class="demo-card__img" src="./demo/wallcloud/img/train-strip.jpg" style="object-position: top" alt="Wall Cloud" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">media book</span>
+              <h3 class="demo-card__title">Wall Cloud</h3>
+              <p class="demo-card__desc">Triggered chapters, watercolor strokes wiping in line by line, and shuffled filmstrips.</p>
+            </div>
+          </a>
+        </pt-layer>
+
+        <pt-layer cols="9..12">
+          <a class="demo-card" href="./demo/paris/index.html">
+            <img class="demo-card__img" src="./demo/paris/img/paris.jpg" alt="Paris — Poison Cookie" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">cabaret scrapbook</span>
+              <h3 class="demo-card__title">Paris (Poison Cookie)</h3>
+              <p class="demo-card__desc">40 scenes of postcards, torn posters, and CSS-only curtains driven by <code>--pt-in-view</code>.</p>
+            </div>
+          </a>
+        </pt-layer>
+
+        <pt-layer cols="1..4">
+          <a class="demo-card" href="./demo/gauntlet/index.html">
+            <img class="demo-card__img" src="./demo/gauntlet/img/fog.jpg" alt="Throwing Down the Gauntlet" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">photo essay</span>
+              <h3 class="demo-card__title">Throwing Down the Gauntlet</h3>
+              <p class="demo-card__desc">Rows, overlapping collages, pinned fog, and three-stage gloom text transitions.</p>
+            </div>
+          </a>
+        </pt-layer>
+
+        <pt-layer cols="5..8">
+          <a class="demo-card" href="./demo/homepage/index.html">
+            <img class="demo-card__img" src="./demo/homepage/img/intro__kitchen.jpg" alt="Personal Homepage" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">personal site</span>
+              <h3 class="demo-card__title">Homepage</h3>
+              <p class="demo-card__desc">Blend modes and twenty scroll animations rebuilt onto <code>&lt;pt-grid&gt;</code>.</p>
+            </div>
+          </a>
+        </pt-layer>
+
+        <pt-layer cols="9..12">
+          <a class="demo-card" href="./demo/portfolio/index.html">
+            <img class="demo-card__img" src="./demo/portfolio/img/about2.jpg" alt="Design Portfolio" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">portfolio</span>
+              <h3 class="demo-card__title">Portfolio</h3>
+              <p class="demo-card__desc">Hand-placed Rellax parallax collages rebuilt in zero-JS CSS with phone layouts.</p>
+            </div>
+          </a>
+        </pt-layer>
+
+        <pt-layer cols="1..3">
+          <a class="demo-card" href="./demo/gather/index.html">
+            <img class="demo-card__img" src="./demo/gather/img/dancers.jpg" alt="Gather" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">event</span>
+              <h3 class="demo-card__title">Gather</h3>
+              <p class="demo-card__desc">Photo collages over pinned parallax layers.</p>
+            </div>
+          </a>
+        </pt-layer>
+
+        <pt-layer cols="4..6">
+          <a class="demo-card" href="./demo/lyra/index.html">
+            <img class="demo-card__img" src="./demo/lyra/img/hero.jpg" alt="LYRA" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">product</span>
+              <h3 class="demo-card__title">LYRA</h3>
+              <p class="demo-card__desc">Masked wordmarks on a 1.5rem baseline grid.</p>
+            </div>
+          </a>
+        </pt-layer>
+
+        <pt-layer cols="7..9">
+          <a class="demo-card" href="./demo/bowman/index.html">
+            <img class="demo-card__img" src="./demo/bowman/img/hero.webp" alt="Bowman" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">event</span>
+              <h3 class="demo-card__title">Bowman</h3>
+              <p class="demo-card__desc">Turning patterned backdrops &amp; two-layer logo drift.</p>
+            </div>
+          </a>
+        </pt-layer>
+
+        <pt-layer cols="10..12">
+          <a class="demo-card" href="./demo/lcc/index.html">
+            <img class="demo-card__img" src="./demo/lcc/img/sunset.png" alt="LCC" />
+            <div class="demo-card__body">
+              <span class="demo-card__tag">homepage</span>
+              <h3 class="demo-card__title">LCC</h3>
+              <p class="demo-card__desc">Full-page drifting sunset, pinned logo &amp; film grain.</p>
+            </div>
+          </a>
+        </pt-layer>
+      </pt-grid>
+
+      <pt-layer cols="1..12" align-x="0" style="margin-top: 2.5rem">
+        <p class="mono-note" style="margin: 0">Playgrounds, comparisons &amp; stress tests:</p>
+        <div class="lab-links">
+          <a class="pill" href="./demo/strokes/">strokes playground</a>
+          <a class="pill" href="./demo/boxes/">paper &amp; tape boxes</a>
+          <a class="pill" href="./demo/recipes/">copy-paste recipes</a>
+          <a class="pill" href="./demo/fluid/">fluid stops</a>
+          <a class="pill" href="./demo/compare/classes.html">same scene, 4 ways</a>
+          <a class="pill" href="./demo/swarm/">swarm stress test</a>
+          <a class="pill" href="./demo/index.html">classic demo</a>
+        </div>
+      </pt-layer>
+    </pt-frame>
+
+    <!-- ===================================== ACT 3: ABOUT DREW SCHORNO -->
+    <pt-frame id="about" class="band pt-paper-newsprint">
+      <pt-row stack-below="phone" row-gap="2.5rem">
+        <pt-layer cols="1..7" align-x="0" align-y="0" rotate="-0.5deg">
+          <pt-surface class="surface-card" kind="paper:white" pad="xl" reveal="fade">
+            <p class="kicker">about this project</p>
+            <h2 class="shout shout--md">
+              About this project<br />
+              <span class="shout__blue">&amp; Drew Schorno</span>
+            </h2>
+            <p style="margin: 0 0 1rem; font-size: 1.05rem; line-height: 1.65">
+              I’m a designer, writer, musician, and creative technologist building
+              tactile, story-driven web experiences. For years I kept rewriting the same
+              grid math, parallax rigging, and hand-drawn stroke treatments for every
+              memoir, essay, and client site — until CSS scroll-driven animations made
+              it possible to distill all of it into one declarative, zero-listener
+              library.
+            </p>
+            <p style="margin: 0 0 1rem; font-size: 1.05rem; line-height: 1.65">
+              Every marker, pen, and watercolor stroke in <code>packs/</code> was drawn
+              by hand; the paper stocks were rendered with <em>patina</em>, my physical
+              media emulator. Portamento is the toolkit I wish existed when I started
+              making weird, personal corners of the web.
+            </p>
+            <p class="mono-note" style="margin: 0">
+              Free for personal projects, study, hobby work, charities, schools, and
+              public institutions (PolyForm Noncommercial 1.0.0). For commercial or
+              client licensing — or to work together — message
+              <a href="https://twitter.com/dschorno">@dschorno</a>.
+            </p>
+          </pt-surface>
+        </pt-layer>
+
+        <pt-layer cols="8..12" align-y="0">
+          <div style="width: 100%; display: grid; gap: 1.75rem">
+            <pt-surface class="surface-card" kind="tape" pad="lg" reveal="fade">
+              <p class="kicker" style="margin-bottom: 0.35rem">selected writing &amp; work</p>
+              <ul class="about-list">
+                <li>
+                  <a href="https://roosterking.drewschorno.com"><strong>Rooster King</strong></a>
+                  — <span class="sub">multimedia memoir</span>
+                </li>
+                <li>
+                  <a href="https://arcove.substack.com/p/kamikaze-dreaming">Kamikaze Dreaming</a>
+                  — <span class="sub">an antiresume</span>
+                </li>
+                <li>
+                  <a href="https://arcove.substack.com/p/six-masks">Six Masks</a>
+                  — <span class="sub">memoir of clown school</span>
+                </li>
+                <li>
+                  <a href="https://arcove.substack.com/p/units-of-breath">Units of Breath</a>
+                  — <span class="sub">how do you measure your life</span>
+                </li>
+                <li>
+                  <a href="https://arcove.substack.com/p/the-form-of-formats">The Form of Formats</a>
+                  — <span class="sub">how to play a game that doesn't exist</span>
+                </li>
+                <li>
+                  <a href="https://arcove.substack.com/p/generative-adversarial-relationships">Generative Adversarial Relationships</a>
+                  — <span class="sub">creative systems &amp; AI</span>
+                </li>
+              </ul>
+            </pt-surface>
+
+            <pt-surface class="surface-card" kind="paper:newsprint" edge="cut" pad="lg" reveal="fade">
+              <p class="kicker" style="margin-bottom: 0.35rem">elsewhere</p>
+              <ul class="about-list">
+                <li><a href="https://twitter.com/dschorno">Twitter / X (@dschorno)</a></li>
+                <li><a href="https://arcove.substack.com">Substack Essays</a></li>
+                <li><a href="./demo/homepage/">Personal Homepage (ported)</a></li>
+                <li><a href="./demo/portfolio/">Design Portfolio (ported)</a></li>
+              </ul>
+            </pt-surface>
+          </div>
+        </pt-layer>
+      </pt-row>
+    </pt-frame>
+
+    <footer class="colophon">
+      <pt-layer cols="body" align-x="0">
+        <p style="margin: 0">
+          portamento 0.2.0 · built by Andrew (Drew) Schorno · zero scroll listeners ·
+          <a href="./README.md">README</a> · <a href="./LICENSE">PolyForm Noncommercial 1.0.0</a>
+        </p>
+      </pt-layer>
+    </footer>
+
+    <script type="module">
+      import { initFallback } from "./src/fallback.js";
+      import { keepPlaceOnResize } from "./src/anchor.js";
+      import { showMarkers } from "./src/markers.js";
+
+      initFallback();
+      keepPlaceOnResize();
+
+      // 125 seeded-random bold risograph shapes in Section 02, all mix-blend-mode: multiply
+      // and driven purely by Portamento CSS custom properties on animation-timeline: view().
+      {
+        const swarm = document.getElementById("swarm-bg");
+        const inks = ["#d81b76", "#2f5b6e", "#d6cd6e", "#6db26a", "#cf6d4d", "#1c1a18"];
+        const eases = ["linear", "ease-in-out", "ease-out"];
+        let seed = 4219;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 125; i++) {
+          const el = document.createElement("span");
+          const kind = rand();
+          const size = Math.round(28 + rand() * 88);
+          const isPill = kind > 0.65;
+          const isSquare = kind > 0.35 && kind <= 0.65;
+          const isRing = kind > 0.18 && kind <= 0.35;
+          const isCircle = kind <= 0.18 || isRing;
+          const w = isPill ? Math.round(size * (1.8 + rand() * 1.6)) : size;
+          const h = isPill ? Math.max(6, Math.round(size * 0.34)) : isSquare ? Math.round(size * (0.65 + rand() * 0.5)) : size;
+          const color = inks[Math.floor(rand() * inks.length)];
+          const opacity = (0.18 + rand() * 0.24).toFixed(2);
+
+          const channels = ["transform", "parallax"];
+          const vars = [
+            `left:${(rand() * 100).toFixed(2)}%`,
+            `top:${(rand() * 100).toFixed(2)}%`,
+            `--w:${w}px`,
+            `--h:${h}px`,
+            `--r:${isCircle ? "50%" : isPill ? "999px" : "3px"}`,
+            `--c:${color}`,
+            `--o:${opacity}`,
+            `--b:${Math.max(2, Math.round(size / 8))}px`,
+            `--pt-parallax:${(0.86 + rand() * 0.56).toFixed(2)}`,
+            `--pt-ease:${eases[Math.floor(rand() * eases.length)]}`,
+          ];
+
+          // Horizontal drift + scale + selective rotation (never on circles) + occasional skew
+          const xFrom = Math.round((rand() - 0.5) * 32);
+          const xTo = Math.round((rand() - 0.5) * 32);
+          const sFrom = (0.35 + rand() * 1.15).toFixed(2);
+          const sTo = (0.35 + rand() * 1.25).toFixed(2);
+          vars.push(
+            `--pt-x-from:${xFrom}vw`, `--pt-x-to:${xTo}vw`,
+            `--pt-scale-from:${sFrom}`, `--pt-scale-to:${sTo}`,
+          );
+          if (!isCircle) {
+            const spinRoll = rand();
+            const rFrom = Math.round((rand() - 0.5) * 180);
+            if (spinRoll < 0.35) {
+              // Fast multi-turn spinners
+              const spinDir = rand() < 0.5 ? -1 : 1;
+              const rTo = Math.round(rFrom + spinDir * (360 + rand() * 900));
+              vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
+            } else if (spinRoll < 0.7) {
+              // Gentle tilt
+              const rTo = Math.round(rFrom + (rand() - 0.5) * 140);
+              vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
+            } else {
+              // Static angle (no rotation animation)
+              vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rFrom}deg`);
+            }
+          }
+          if (rand() < 0.28) {
+            const sk = Math.round((rand() - 0.5) * 28);
+            vars.push(`--pt-skew-from:${sk}deg`, `--pt-skew-to:${-sk}deg`);
+          }
+
+          // ~35% animate filter (blur focus pulls or hue shifts)
+          if (rand() < 0.35) {
+            channels.push("filter");
+            if (rand() < 0.72) {
+              const blur = (3 + rand() * 6).toFixed(1);
+              const inFocus = rand() < 0.5;
+              vars.push(
+                `--pt-filter-from:blur(${inFocus ? blur : 0}px)`,
+                `--pt-filter-to:blur(${inFocus ? 0 : blur}px)`,
+              );
+            } else {
+              const hue = Math.round(25 + rand() * 55);
+              vars.push(
+                `--pt-filter-from:hue-rotate(${-hue}deg)`,
+                `--pt-filter-to:hue-rotate(${hue}deg)`,
+              );
+            }
+          }
+
+          // ~30% animate multiplicative opacity
+          if (rand() < 0.3) {
+            channels.push("opacity");
+            const fadeIn = rand() < 0.5;
+            vars.push(
+              `--pt-opacity-from:${fadeIn ? 0.15 : 1}`,
+              `--pt-opacity-to:${fadeIn ? 1 : 0.15}`,
+            );
+          }
+
+          el.className = isRing ? "swarm-shape swarm-shape--ring pt-anim" : "swarm-shape pt-anim";
+          el.setAttribute("data-pt-channels", channels.join(" "));
+          el.style.cssText = vars.join(";");
+          frag.append(el);
+        }
+        swarm.append(frag);
+      }
+
+      // 12-column grid overlay (body columns 1..12)
+      const overlay = document.getElementById("col-overlay");
+      for (let i = 1; i <= 12; i++) {
+        const col = document.createElement("div");
+        col.className = "pt-layer";
+        col.style.cssText = `--pt-col-start:${i};--pt-col-end:${i}`;
+        const inner = document.createElement("div");
+        inner.className = "pt-layer__inner";
+        const num = document.createElement("span");
+        num.className = "col-num";
+        num.textContent = String(i);
+        inner.append(num);
+        col.append(inner);
+        overlay.append(col);
+      }
+
+      const colBtn = document.getElementById("toggle-cols");
+      colBtn.addEventListener("click", () => {
+        const on = overlay.classList.toggle("on");
+        colBtn.setAttribute("aria-pressed", String(on));
+        colBtn.textContent = on ? "hide columns" : "columns";
+      });
+
+      const markerBtn = document.getElementById("toggle-markers");
+      let stopMarkers = null;
+      markerBtn.addEventListener("click", () => {
+        if (stopMarkers) {
+          stopMarkers();
+          stopMarkers = null;
+          markerBtn.setAttribute("aria-pressed", "false");
+          markerBtn.textContent = "markers";
+        } else {
+          stopMarkers = showMarkers();
+          markerBtn.setAttribute("aria-pressed", "true");
+          markerBtn.textContent = "hide markers";
+        }
+      });
+    </script>
+  </body>
+</html>
