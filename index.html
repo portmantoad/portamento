@@ -1449,12 +1449,11 @@
       <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
       <div class="anim-band__fg">
       <pt-layer cols="1..9" align-x="0" rotate="-0.6deg">
-        <pt-surface class="surface-card" kind="paper:white" pad="xl" reveal="none">
-          <p class="kicker">animations &amp; parallax</p>
           <h2 class="shout shout--md">
             Smooth, responsive <span class="shout__accent">parallax</span><br />
             that doesn’t feel <span class="shout__blue">mushy</span>
           </h2>
+        <pt-text size="xl" strokes="marker" stagger="1.5">
           <p class="lede" style="max-width: 60ch">
             In Portamento, animations are set using basic CSS variables. You can set the
             parallax speed, have images fade in and out, apply filter effects like
@@ -1465,6 +1464,8 @@
             <code>*-hold</code> variable. You can set the easings and timings of the
             animations, and even stack them with your own custom animations.
           </p>
+        </pt-text>
+        <pt-text size="xl" strokes="marker" stagger="1.5">
           <p style="margin: 1rem 0 0; max-width: 60ch; font-size: 1rem; line-height: 1.6; color: var(--ink-soft)">
             Other libraries insert a layer of JavaScript between your inputs and what shows up
             on screen to smooth it out — a practice called scrolljacking. It gives websites a
@@ -1472,7 +1473,7 @@
             <code>view()</code> animations that are GPU-accelerated and fast enough to work
             without that smoothing, so the website remains snappy and responsive.
           </p>
-        </pt-surface>
+        </pt-text>
       </pt-layer>
 
       <pt-row wrap stack-below="phone" row-gap="1.25rem" style="margin-top: 2.25rem">
@@ -2161,7 +2162,7 @@
         for (let i = 0; i < 42; i++) {
           const el = document.createElement("img");
           const idx = String(i % SCRAP_COUNT).padStart(2, "0");
-          el.src = `./img/scraps/scrap-${idx}.webp`;
+          el.src = `./img/scraps/scrap-${idx}.webp?v=3`;
           el.alt = "";
           el.loading = "lazy";
           el.decoding = "async";
