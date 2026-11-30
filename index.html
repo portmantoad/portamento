@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans+Condensed:ital,wght@0,500;1,400;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Special+Elite&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Vollkorn:ital,wght@0,400;0,600;1,400&display=swap"
     />
     <script type="module" src="./src/elements.js"></script>
     <script type="module" src="./src/text.js"></script>
@@ -32,10 +32,11 @@
         --yellow: #ded36a;
         --rule: rgb(17 17 16 / 0.22);
         --rule-dark: rgb(244 241 234 / 0.24);
-        --serif: "Newsreader", Georgia, serif;
-        --cond: "IBM Plex Sans Condensed", system-ui, sans-serif;
-        --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        --serif: "Vollkorn", Georgia, serif;
+        --cond: "Anton", Impact, system-ui, sans-serif;
+        --mono: "Space Mono", ui-monospace, Menlo, monospace;
         --type: "Special Elite", "Courier New", monospace;
+        --hand: "Caveat", cursive;
         --pt-body-width: min(68rem, 100vw);
         --pt-col-gap: min(1.25rem, 3vw);
       }
@@ -355,11 +356,11 @@
       }
       .shout {
         font-family: var(--cond);
-        font-weight: 600;
-        font-style: italic;
-        font-size: clamp(2.8rem, 8vw, 6.4rem);
-        line-height: 0.9;
-        letter-spacing: -0.025em;
+        font-weight: 400;
+        font-style: normal;
+        font-size: clamp(2.8rem, 7.6vw, 6.1rem);
+        line-height: 0.94;
+        letter-spacing: 0.01em;
         text-transform: uppercase;
         margin: 0 0 1rem;
         color: var(--ink);
@@ -1113,10 +1114,11 @@
       }
       .speed-card__rate {
         font-family: var(--cond);
-        font-style: italic;
+        font-style: normal;
         font-size: 3.1rem;
-        font-weight: 600;
-        line-height: 0.9;
+        font-weight: 400;
+        line-height: 0.95;
+        letter-spacing: 0.01em;
         margin: 0 0 0.55rem;
         color: var(--ink);
       }
@@ -1157,12 +1159,12 @@
       .darkroom__card h3 {
         margin: 0 0 0.75rem;
         font-family: var(--cond);
-        font-style: italic;
+        font-style: normal;
         text-transform: uppercase;
-        letter-spacing: -0.01em;
-        font-weight: 600;
-        font-size: clamp(1.75rem, 2.8vw, 2.35rem);
-        line-height: 1.18;
+        letter-spacing: 0.02em;
+        font-weight: 400;
+        font-size: clamp(1.7rem, 2.6vw, 2.25rem);
+        line-height: 1.24;
       }
       .darkroom__card h3 span {
         display: inline;
@@ -1181,8 +1183,10 @@
 
       /* Strokes & Surfaces studio */
       .poem {
-        font-family: var(--cond);
-        font-style: italic;
+        font-family: var(--hand);
+        font-style: normal;
+        font-weight: 600;
+        letter-spacing: 0.01em;
         color: var(--ink);
         margin: 0 0 1.75rem;
       }
@@ -1196,11 +1200,11 @@
       .surface-card h3 {
         margin: 0 0 0.4rem;
         font-family: var(--cond);
-        font-style: italic;
+        font-style: normal;
         text-transform: uppercase;
-        font-size: 1.4rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
+        font-size: 1.38rem;
+        font-weight: 400;
+        letter-spacing: 0.02em;
       }
       .surface-card p {
         margin: 0;
@@ -1284,12 +1288,13 @@
       }
       .demo-card__title {
         font-family: var(--cond);
-        font-style: italic;
+        font-style: normal;
         text-transform: uppercase;
-        font-size: 1.42rem;
-        font-weight: 600;
-        line-height: 1;
-        margin: 0.15rem 0 0;
+        font-size: 1.38rem;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        line-height: 1.05;
+        margin: 0.2rem 0 0;
       }
       .demo-card__desc {
         font-family: var(--type);
@@ -1419,7 +1424,7 @@
     <div class="hero__intro">
       <pt-row stack-below="phone" row-gap="2rem">
         <pt-layer cols="2..5" align-x="0" align-y="0.5">
-          <pt-text class="poem" size="xl" strokes="pen" color="#b83a16" style="text-wrap: balance; color:#fff;">
+          <pt-text class="poem" size="xl" strokes="pen" color="#b83a16" reveal="none" style="text-wrap: balance; color:#fff;">
             In music, a <span style="color:#000">portamento</span> is a smooth slide from one note to the next.
           </pt-text>      
 
@@ -1437,10 +1442,9 @@
         <pt-layer cols="6..11" align-x="0" align-y="0.5" rotate="-0.5deg" timeline="--pt-frame" range="exit-crossing" y-to="60lvh">
           <pt-surface class="hero__note" kind="paper:white" pad="lg" reveal="none">
             <p>
-              <strong>Portamento is a layout + animation library for web narratives:</strong> a layout system that
-              fluidly slides from widescreen to laptop to phone without relying on breakpoints,
-              and easy scroll-based animations that move elements as you slide down
-              the page without nausea-inducing scrolljacking.
+              <strong>A animation + layout library for web narratives:</strong> easy scroll-based animations that move elements as you slide down
+              the page without nausea-inducing scrolljacking, and a layout system that
+              fluidly slides from widescreen to laptop to phone without relying on breakpoints.
             </p>
             <p class="mono-note">
               These core functions are CSS-based and can (theoretically) be used with just CSS
