@@ -1034,10 +1034,9 @@
         display: block;
         width: var(--w);
         height: auto;
-        opacity: var(--o);
+        mix-blend-mode: var(--bm, multiply);
         pointer-events: none;
         user-select: none;
-        filter: drop-shadow(0 3px 6px rgb(17 17 16 / 0.22));
       }
       .syntax-card {
         position: relative;
@@ -2142,19 +2141,24 @@
         render(1440);
       }
 
-      // 64 seeded-random ragged torn-edge photo scraps in Section 02,
-      // driven purely by Portamento CSS custom properties on animation-timeline: view().
+      // 42 seeded-random borderless scissor-cut photo scraps in Section 02,
+      // with random mix-blend-modes and Portamento CSS view() animations.
       {
         const swarm = document.getElementById("swarm-bg");
         const SCRAP_COUNT = 24;
         const eases = ["linear", "ease-in-out", "ease-out"];
+        const blends = [
+          "multiply", "multiply", "darken", "hard-light",
+          "overlay", "color-burn", "difference", "exclusion",
+          "soft-light", "screen", "luminosity", "normal",
+        ];
         let seed = 4219;
         const rand = () => {
           seed = (seed * 1664525 + 1013904223) >>> 0;
           return seed / 4294967296;
         };
         const frag = document.createDocumentFragment();
-        for (let i = 0; i < 64; i++) {
+        for (let i = 0; i < 42; i++) {
           const el = document.createElement("img");
           const idx = String(i % SCRAP_COUNT).padStart(2, "0");
           el.src = `./img/scraps/scrap-${idx}.webp`;
@@ -2162,14 +2166,14 @@
           el.loading = "lazy";
           el.decoding = "async";
 
-          const w = Math.round(115 + rand() * 145);
-          const opacity = (0.55 + rand() * 0.35).toFixed(2);
+          const w = Math.round(210 + rand() * 230);
+          const blend = blends[Math.floor(rand() * blends.length)];
           const channels = ["transform", "parallax"];
           const vars = [
-            `left:${(rand() * 94 - 4).toFixed(2)}%`,
-            `top:${(rand() * 96).toFixed(2)}%`,
+            `left:${(rand() * 92 - 6).toFixed(2)}%`,
+            `top:${(rand() * 94).toFixed(2)}%`,
             `--w:${w}px`,
-            `--o:${opacity}`,
+            `--bm:${blend}`,
             `--pt-parallax:${(0.84 + rand() * 0.56).toFixed(2)}`,
             `--pt-ease:${eases[Math.floor(rand() * eases.length)]}`,
           ];
@@ -2177,38 +2181,35 @@
           // Horizontal drift + scale + selective tumble/tilt + occasional skew
           const xFrom = Math.round((rand() - 0.5) * 28);
           const xTo = Math.round((rand() - 0.5) * 28);
-          const sFrom = (0.65 + rand() * 0.55).toFixed(2);
-          const sTo = (0.7 + rand() * 0.6).toFixed(2);
+          const sFrom = (0.75 + rand() * 0.5).toFixed(2);
+          const sTo = (0.8 + rand() * 0.55).toFixed(2);
           vars.push(
             `--pt-x-from:${xFrom}vw`, `--pt-x-to:${xTo}vw`,
             `--pt-scale-from:${sFrom}`, `--pt-scale-to:${sTo}`,
           );
 
           const spinRoll = rand();
-          const rFrom = Math.round((rand() - 0.5) * 60);
-          if (spinRoll < 0.22) {
-            // Tumbling photo scrap
+          const rFrom = Math.round((rand() - 0.5) * 50);
+          if (spinRoll < 0.2) {
             const spinDir = rand() < 0.5 ? -1 : 1;
             const rTo = Math.round(rFrom + spinDir * (180 + rand() * 360));
             vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
-          } else if (spinRoll < 0.75) {
-            // Gentle collage tilt
-            const rTo = Math.round(rFrom + (rand() - 0.5) * 70);
+          } else if (spinRoll < 0.72) {
+            const rTo = Math.round(rFrom + (rand() - 0.5) * 65);
             vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
           } else {
-            // Fixed angle
             vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rFrom}deg`);
           }
 
-          if (rand() < 0.18) {
-            const sk = Math.round((rand() - 0.5) * 16);
+          if (rand() < 0.16) {
+            const sk = Math.round((rand() - 0.5) * 14);
             vars.push(`--pt-skew-from:${sk}deg`, `--pt-skew-to:${-sk}deg`);
           }
 
-          // ~30% animate filter (blur focus pulls or subtle hue shifts)
-          if (rand() < 0.3) {
+          // ~28% animate filter (blur focus pulls or subtle hue shifts)
+          if (rand() < 0.28) {
             channels.push("filter");
-            if (rand() < 0.78) {
+            if (rand() < 0.72) {
               const blur = (3 + rand() * 5).toFixed(1);
               const inFocus = rand() < 0.5;
               vars.push(
@@ -2216,22 +2217,12 @@
                 `--pt-filter-to:blur(${inFocus ? 0 : blur}px)`,
               );
             } else {
-              const hue = Math.round(20 + rand() * 45);
+              const hue = Math.round(25 + rand() * 60);
               vars.push(
                 `--pt-filter-from:hue-rotate(${-hue}deg)`,
                 `--pt-filter-to:hue-rotate(${hue}deg)`,
               );
             }
-          }
-
-          // ~28% animate multiplicative opacity
-          if (rand() < 0.28) {
-            channels.push("opacity");
-            const fadeIn = rand() < 0.5;
-            vars.push(
-              `--pt-opacity-from:${fadeIn ? 0.2 : 1}`,
-              `--pt-opacity-to:${fadeIn ? 1 : 0.2}`,
-            );
           }
 
           el.className = "swarm-scrap pt-anim";
