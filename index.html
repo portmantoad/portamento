@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:ital,wght@0,500;1,400;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans+Condensed:ital,wght@0,500;1,400;1,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Special+Elite&display=swap"
     />
     <script type="module" src="./src/elements.js"></script>
     <script type="module" src="./src/text.js"></script>
@@ -35,6 +35,7 @@
         --serif: "Newsreader", Georgia, serif;
         --cond: "IBM Plex Sans Condensed", system-ui, sans-serif;
         --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        --type: "Special Elite", "Courier New", monospace;
         --pt-body-width: min(68rem, 100vw);
         --pt-col-gap: min(1.25rem, 3vw);
       }
@@ -127,30 +128,36 @@
 
       .pill {
         appearance: none;
-        border: 1.5px solid var(--ink);
-        background: rgb(244 241 234 / 0.92);
-        backdrop-filter: blur(6px);
+        border: 1px solid rgb(17 17 16 / 0.45);
+        background: #f8f6f0;
         color: var(--ink);
-        padding: 0.32rem 0.65rem;
+        padding: 0.32rem 0.68rem;
         border-radius: 0;
-        font: inherit;
-        font-weight: 500;
+        font-family: var(--type);
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+        text-transform: lowercase;
         text-decoration: none;
         cursor: pointer;
-        box-shadow: 2px 2px 0 var(--ink);
-        transition: transform 0.12s, background 0.12s, color 0.12s, box-shadow 0.12s;
+        clip-path: polygon(1% 4%, 99% 0%, 100% 96%, 0% 100%);
+        filter: drop-shadow(1px 2px 0 rgb(17 17 16 / 0.22));
+        transition: transform 0.14s, background 0.14s, color 0.14s;
+      }
+      .pill:nth-child(even) {
+        transform: rotate(0.7deg);
+      }
+      .pill:nth-child(odd) {
+        transform: rotate(-0.6deg);
       }
       .pill:hover {
         background: var(--ink);
         color: var(--paper);
-        transform: translate(-1px, -1px);
-        box-shadow: 3px 3px 0 var(--accent);
+        transform: rotate(0deg) translateY(-1px);
       }
       .pill[aria-pressed="true"] {
         background: var(--accent);
         color: #fff;
-        border-color: var(--ink);
-        box-shadow: 2px 2px 0 var(--ink);
+        border-color: var(--accent);
       }
 
       /* Live 12-column grid overlay */
@@ -178,23 +185,86 @@
         opacity: 0.9;
       }
 
-      /* Shared zine typography helpers */
+      /* Shared handmade zine helpers */
       .kicker {
         display: inline-block;
-        font-family: var(--mono);
-        font-size: 0.7rem;
-        font-weight: 500;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
+        font-family: var(--type);
+        font-size: 0.82rem;
+        letter-spacing: 0.05em;
+        text-transform: lowercase;
         background: var(--ink);
-        color: var(--paper);
-        padding: 0.22rem 0.55rem;
-        margin: 0 0 0.85rem;
-        transform: rotate(-0.8deg);
+        color: #f8f6f0;
+        padding: 0.28rem 0.7rem 0.2rem;
+        margin: 0 0 0.95rem;
+        clip-path: polygon(0.5% 8%, 99% 0%, 100% 92%, 1.5% 100%);
+        transform: rotate(-1.1deg);
       }
       .dark .kicker {
         background: var(--accent);
         color: #fff;
+      }
+
+      /* Scissor-cut typewriter strips (per-line ragged white paper, zine collage style) */
+      .cut-block {
+        margin: 0;
+        line-height: 2.05;
+        font-family: var(--type);
+        font-size: clamp(0.95rem, 1.2vw, 1.12rem);
+        color: var(--ink);
+        filter: drop-shadow(1px 2px 3px rgb(0 0 0 / 0.28));
+      }
+      .cut-block--lg {
+        font-size: clamp(1.18rem, 1.65vw, 1.5rem);
+        line-height: 1.92;
+      }
+      .cut-block--sm {
+        font-size: 0.84rem;
+        line-height: 2.05;
+      }
+      .cut-strip {
+        display: inline;
+        background: #faf8f2;
+        color: var(--ink);
+        padding: 0.24em 0.55em 0.14em;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+      .cut-strip--ink {
+        background: var(--ink);
+        color: #faf8f2;
+      }
+      .cut-strip--pink {
+        background: var(--accent);
+        color: #fff;
+      }
+      .cut-strip--yellow {
+        background: var(--yellow);
+        color: var(--ink);
+      }
+
+      /* Hand-snipped paper scrap wrapper with masking tape tab */
+      .scrap {
+        position: relative;
+        background: #faf8f2;
+        color: var(--ink);
+        padding: 1.25rem 1.35rem;
+        clip-path: polygon(0.4% 1.2%, 99.3% 0.2%, 99.8% 98.8%, 0.9% 99.7%);
+        filter: drop-shadow(0 3px 6px rgb(17 17 16 / 0.16));
+      }
+      .scrap--alt {
+        clip-path: polygon(0.9% 0.3%, 99.7% 1.4%, 99.1% 99.5%, 0.2% 98.6%);
+      }
+      .scrap--tape::before {
+        content: "";
+        position: absolute;
+        top: -9px;
+        left: 50%;
+        width: 56px;
+        height: 18px;
+        transform: translateX(-50%) rotate(-2.5deg);
+        background: rgb(232 222 184 / 0.78);
+        border-inline: 2px dotted rgb(17 17 16 / 0.12);
+        pointer-events: none;
       }
 
       .lede {
@@ -328,27 +398,30 @@
       .specimen-bar {
         width: 100%;
         background: var(--ink);
-        color: var(--ink-light);
-        padding: 1.25rem 1.5rem;
-        font-family: var(--mono);
-        font-size: 0.8rem;
-        line-height: 1.6;
-        border: 2px solid var(--ink);
-        border-left: 6px solid var(--accent);
-        box-shadow: 6px 6px 0 var(--cyan);
+        color: #f8f6f0;
+        padding: 1.15rem 1.45rem;
+        font-family: var(--type);
+        font-size: 0.88rem;
+        line-height: 1.65;
+        clip-path: polygon(0.3% 3%, 99.6% 0%, 100% 96%, 0.7% 100%);
+        transform: rotate(-0.45deg);
+        filter: drop-shadow(0 4px 10px rgb(17 17 16 / 0.22));
       }
       .specimen-bar code {
-        background: rgb(244 241 234 / 0.14);
+        font-family: var(--mono);
+        background: rgb(244 241 234 / 0.16);
         color: var(--yellow);
       }
 
       /* Interactive resizable 12-column architectural diagram */
       .grid-diagram {
+        position: relative;
         width: 100%;
-        background: var(--paper);
-        border: 2px solid var(--ink);
-        box-shadow: 6px 6px 0 var(--ink);
-        padding: 1.15rem 1.25rem 1.35rem;
+        background: #faf8f2;
+        border: 1px solid rgb(17 17 16 / 0.28);
+        box-shadow: 0 5px 18px rgb(17 17 16 / 0.12);
+        padding: 1.25rem 1.35rem 1.4rem;
+        clip-path: polygon(0.2% 0.6%, 99.7% 0%, 100% 99.3%, 0.4% 100%);
       }
       .grid-diagram__head {
         display: flex;
@@ -371,9 +444,11 @@
         display: inline-block;
         background: var(--ink);
         color: var(--yellow);
-        padding: 0.22rem 0.55rem;
-        font-weight: 500;
-        letter-spacing: 0.03em;
+        font-family: var(--type);
+        font-size: 0.78rem;
+        padding: 0.26rem 0.6rem 0.18rem;
+        clip-path: polygon(1% 6%, 99% 0%, 100% 94%, 0% 100%);
+        transform: rotate(-0.8deg);
       }
       .grid-diagram__readout.is-phone {
         background: var(--accent);
@@ -381,19 +456,20 @@
       }
       .grid-diagram__preset {
         appearance: none;
-        border: 1.5px solid var(--ink);
+        border: 1px dashed rgb(17 17 16 / 0.45);
         background: transparent;
         color: var(--ink);
-        font: inherit;
-        font-size: 0.68rem;
-        padding: 0.2rem 0.45rem;
+        font-family: var(--type);
+        font-size: 0.74rem;
+        padding: 0.22rem 0.48rem 0.16rem;
         cursor: pointer;
         transition: background 0.12s, color 0.12s;
       }
       .grid-diagram__preset:hover,
       .grid-diagram__preset.is-active {
         background: var(--ink);
-        color: var(--paper);
+        color: #faf8f2;
+        border-style: solid;
       }
       .grid-diagram__arena {
         position: relative;
@@ -927,13 +1003,14 @@
         72%, 100% { background: var(--accent); color: var(--ink-light); border-color: var(--accent); }
       }
 
-      /* Hang visual specimen */
+      /* Hang visual specimen (taped darkroom print) */
       .hang-photo {
         width: min(82vw, 62rem);
         height: clamp(12.5rem, 24vw, 20rem);
         object-fit: cover;
-        box-shadow: 8px 8px 0 var(--ink);
-        border: 2px solid var(--ink);
+        border: 7px solid #faf8f2;
+        box-shadow: 0 8px 22px rgb(17 17 16 / 0.22);
+        transform: rotate(-0.6deg);
       }
 
       /* Animations & parallax section */
@@ -966,27 +1043,38 @@
         border: var(--b) solid var(--c);
       }
       .syntax-card {
+        position: relative;
         width: 100%;
-        background: var(--paper);
-        border: 2px solid var(--ink);
-        padding: 1.25rem 1.35rem;
+        background: #faf8f2;
+        padding: 1.35rem 1.35rem 1.25rem;
         height: 100%;
-        box-shadow: 5px 5px 0 var(--ink);
+        clip-path: polygon(0.6% 1.2%, 99.4% 0%, 100% 98.8%, 0.2% 100%);
+        filter: drop-shadow(0 4px 8px rgb(17 17 16 / 0.16));
+      }
+      .syntax-card::before {
+        content: "";
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        width: 54px;
+        height: 16px;
+        transform: translateX(-50%) rotate(-2deg);
+        background: rgb(232 222 184 / 0.78);
+        pointer-events: none;
       }
       .parallax-stage pt-anim {
         width: 100%;
       }
       .syntax-card__label {
         display: inline-block;
-        font-family: var(--mono);
-        font-size: 0.68rem;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
+        font-family: var(--type);
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
         background: var(--ink);
-        color: var(--paper);
-        padding: 0.18rem 0.5rem;
+        color: #faf8f2;
+        padding: 0.22rem 0.55rem 0.14rem;
         margin: 0 0 0.75rem;
+        transform: rotate(-0.8deg);
       }
       .syntax-card pre {
         margin: 0;
@@ -1002,15 +1090,26 @@
         padding-block: 4rem 5rem;
       }
       .speed-card {
+        position: relative;
         width: 100%;
-        background: var(--paper);
-        border: 2px solid var(--ink);
+        background: #faf8f2;
         padding: 1.35rem 1.25rem;
-        box-shadow: 5px 5px 0 var(--ink);
+        clip-path: polygon(0.8% 0.5%, 99.6% 1.4%, 99.1% 99.5%, 0.3% 98.8%);
+        filter: drop-shadow(0 4px 9px rgb(17 17 16 / 0.18));
+      }
+      .speed-card::before {
+        content: "";
+        position: absolute;
+        top: -7px;
+        right: 18px;
+        width: 44px;
+        height: 15px;
+        transform: rotate(3.5deg);
+        background: rgb(232 222 184 / 0.78);
+        pointer-events: none;
       }
       .speed-card--accent {
-        border-left: 6px solid var(--accent);
-        box-shadow: 5px 5px 0 var(--accent);
+        background: #fff7fa;
       }
       .speed-card__rate {
         font-family: var(--cond);
@@ -1026,21 +1125,22 @@
       }
       .speed-card__var {
         display: inline-block;
-        font-family: var(--mono);
-        font-size: 0.72rem;
-        background: var(--cyan-soft);
-        border: 1px solid var(--ink);
-        padding: 0.15rem 0.45rem;
+        font-family: var(--type);
+        font-size: 0.76rem;
+        background: var(--yellow);
+        padding: 0.18rem 0.48rem 0.12rem;
         margin-bottom: 0.55rem;
+        transform: rotate(-0.7deg);
       }
       .speed-card p {
         margin: 0;
-        font-size: 0.88rem;
-        line-height: 1.45;
-        color: var(--ink-soft);
+        font-family: var(--type);
+        font-size: 0.86rem;
+        line-height: 1.5;
+        color: var(--ink);
       }
 
-      /* Darkroom scene */
+      /* Darkroom scene (pasted scissor-cut typewriter strips directly over dark artwork) */
       .darkroom {
         min-height: 250lvh;
       }
@@ -1048,28 +1148,35 @@
         width: 100vw;
         height: 134lvh;
         object-fit: cover;
-        opacity: 0.52;
+        opacity: 0.62;
       }
       .darkroom__card {
         width: 100%;
-        background: rgb(14 13 12 / 0.92);
-        border: 2px solid var(--paper);
-        box-shadow: 7px 7px 0 var(--accent);
-        padding: 1.65rem 1.85rem;
+        padding: 0.5rem 0;
       }
       .darkroom__card h3 {
-        margin: 0 0 0.55rem;
+        margin: 0 0 0.75rem;
         font-family: var(--cond);
         font-style: italic;
         text-transform: uppercase;
         letter-spacing: -0.01em;
         font-weight: 600;
-        font-size: 1.85rem;
-        line-height: 0.98;
+        font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+        line-height: 1.18;
       }
-      .darkroom__card p {
-        margin: 0;
-        color: var(--ink-light-soft);
+      .darkroom__card h3 span {
+        display: inline;
+        background: var(--ink);
+        color: #faf8f2;
+        padding: 0.06em 0.34em 0.1em;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+      .darkroom__card code {
+        font-family: var(--mono);
+        font-size: 0.85em;
+        background: rgb(216 27 118 / 0.16);
+        color: var(--ink);
       }
 
       /* Strokes & Surfaces studio */
@@ -1108,54 +1215,68 @@
       .cinema__frame {
         width: 100vw;
         height: 100lvh;
-        opacity: 0.52;
+        opacity: 0.58;
       }
       .cinema__vignette {
         width: 100%;
         aspect-ratio: 16 / 10;
-        border: 2px solid var(--paper);
-        box-shadow: 7px 7px 0 var(--cyan);
+        border: 7px solid #faf8f2;
+        box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
+        transform: rotate(1.1deg);
       }
 
-      /* Demo gallery cards */
+      /* Demo gallery cards (hand-trimmed taped zine clippings) */
       .demo-card {
+        position: relative;
         width: 100%;
         display: flex;
         flex-direction: column;
-        background: var(--paper);
-        border: 2px solid var(--ink);
-        box-shadow: 5px 5px 0 var(--ink);
+        background: #faf8f2;
+        padding: 0.55rem 0.55rem 0.35rem;
         text-decoration: none;
-        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        clip-path: polygon(0.5% 0.8%, 99.4% 0.1%, 99.8% 99.2%, 0.2% 99.8%);
+        filter: drop-shadow(0 4px 9px rgb(17 17 16 / 0.18));
+        transition: transform 0.18s ease, filter 0.18s ease;
         height: 100%;
       }
+      .demo-card::before {
+        content: "";
+        position: absolute;
+        top: -7px;
+        left: 50%;
+        width: 52px;
+        height: 15px;
+        transform: translateX(-50%) rotate(-1.8deg);
+        background: rgb(232 222 184 / 0.78);
+        pointer-events: none;
+        z-index: 2;
+      }
       .demo-card:hover {
-        transform: translate(-3px, -3px);
-        box-shadow: 8px 8px 0 var(--accent);
+        transform: translateY(-4px) rotate(0deg) !important;
+        filter: drop-shadow(0 8px 16px rgb(17 17 16 / 0.26));
         color: inherit;
       }
       .demo-card__img {
         width: 100%;
         aspect-ratio: 16 / 10;
         object-fit: cover;
-        border-bottom: 2px solid var(--ink);
+        filter: contrast(1.06) saturate(0.92);
       }
       .demo-card__body {
-        padding: 1rem 1.15rem 1.2rem;
+        padding: 0.85rem 0.55rem 0.75rem;
         display: flex;
         flex-direction: column;
-        gap: 0.4rem;
+        gap: 0.38rem;
       }
       .demo-card__tag {
         align-self: flex-start;
-        font-family: var(--mono);
-        font-size: 0.65rem;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        background: var(--ink);
-        color: var(--paper);
-        padding: 0.14rem 0.45rem;
+        font-family: var(--type);
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
+        background: var(--yellow);
+        color: var(--ink);
+        padding: 0.16rem 0.48rem 0.1rem;
+        transform: rotate(-1deg);
       }
       .demo-card:hover .demo-card__tag {
         background: var(--accent);
@@ -1165,14 +1286,15 @@
         font-family: var(--cond);
         font-style: italic;
         text-transform: uppercase;
-        font-size: 1.45rem;
+        font-size: 1.42rem;
         font-weight: 600;
         line-height: 1;
         margin: 0.15rem 0 0;
       }
       .demo-card__desc {
-        font-size: 0.92rem;
-        line-height: 1.48;
+        font-family: var(--type);
+        font-size: 0.84rem;
+        line-height: 1.5;
         color: var(--ink-soft);
         margin: 0;
       }
@@ -1598,9 +1720,9 @@
       </pt-grid>
 
       <div class="parallax-stage">
-        <pt-layer cols="body" align-x="0" style="margin-bottom: 1.75rem">
-          <p class="mono-note" style="margin: 0; display: inline-block; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 0.45rem 0.85rem; color: var(--ink)">
-            <strong>Scroll past these four cards</strong> — each is driven purely by its CSS variable on <code>view()</code>:
+        <pt-layer cols="body" align-x="0" style="margin-bottom: 1.75rem" rotate="-0.6deg">
+          <p class="cut-block cut-block--sm">
+            <span class="cut-strip"><strong>Scroll past these four cards</strong> — each is driven purely by its CSS variable on <code>view()</code>:</span>
           </p>
         </pt-layer>
 
@@ -1645,9 +1767,9 @@
             </pt-anim>
           </pt-layer>
         </pt-row>
-        <pt-layer cols="body" align-x="0" style="margin-top: 1.75rem">
-          <p class="mono-note" style="margin: 0; display: inline-block; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 0.55rem 0.9rem; color: var(--ink)">
-            For slower-than-scroll speeds (<code>&lt; 1×</code>), pair <code>parallax</code> or <code>drift</code> with a <code>pinned</code> layer inside a <code>&lt;pt-scene&gt;</code> — like the hero backdrop and the flower scene right below.
+        <pt-layer cols="body" align-x="0" style="margin-top: 1.75rem" rotate="0.5deg">
+          <p class="cut-block cut-block--sm">
+            <span class="cut-strip">For slower-than-scroll speeds (<code>&lt; 1×</code>), pair <code>parallax</code> or <code>drift</code> with a <code>pinned</code> layer inside a <code>&lt;pt-scene&gt;</code> — like the hero backdrop and the flower scene right below.</span>
           </p>
         </pt-layer>
       </div>
@@ -1669,20 +1791,17 @@
       </pt-layer>
 
       <pt-frame style="position: relative; z-index: 1">
-        <pt-layer cols="1..6" align-x="0" min-height="80lvh" align-y="0.45">
+        <pt-layer cols="1..6" align-x="0" min-height="80lvh" align-y="0.45" rotate="-1.1deg">
           <div class="darkroom__card">
             <p class="kicker">scenes, pinning &amp; triggers</p>
-            <h3>Pinned layers inherit the scene’s timeline</h3>
-            <p>
-              This whole spread is a <code>&lt;pt-scene clip triggered enter-at="25dvh" exit-at="25dvh"&gt;</code>.
-              The flower print behind us is pinned with <code>drift="1.15"</code>, gently floating
-              across the scene’s lifespan, clipped cleanly to the band, and fading smoothly at the
-              trigger lines. Hit <strong>markers</strong> in the top bar to see them live.
+            <h3><span>Pinned layers inherit the scene’s timeline</span></h3>
+            <p class="cut-block">
+              <span class="cut-strip">This whole spread is a <code>&lt;pt-scene clip triggered enter-at="25dvh" exit-at="25dvh"&gt;</code>. The flower print behind us is pinned with <code>drift="1.15"</code>, gently floating across the scene’s lifespan, clipped cleanly to the band, and fading smoothly at the trigger lines. Hit <strong>markers</strong> in the top bar to see them live.</span>
             </p>
           </div>
         </pt-layer>
 
-        <pt-layer cols="6..12" align-x="1" min-height="80lvh" align-y="0.5">
+        <pt-layer cols="6..12" align-x="1" min-height="80lvh" align-y="0.5" rotate="0.9deg">
           <pt-anim
             class="darkroom__card"
             x-from="16vw"
@@ -1697,16 +1816,14 @@
             exit-ease="ease-in"
           >
             <p class="kicker">enter · hold · exit</p>
-            <h3>Three-stage scroll keyframes</h3>
-            <p>
-              Adding <code>x-hold</code> and <code>opacity-hold</code> turns any channel into
-              an enter → hold → exit sequence with independent <code>enter-range</code>,
-              <code>exit-range</code>, and easings — still 100% compositor/CSS driven.
+            <h3><span>Three-stage scroll keyframes</span></h3>
+            <p class="cut-block">
+              <span class="cut-strip">Adding <code>x-hold</code> and <code>opacity-hold</code> turns any channel into an enter → hold → exit sequence with independent <code>enter-range</code>, <code>exit-range</code>, and easings — still 100% compositor/CSS driven.</span>
             </p>
           </pt-anim>
         </pt-layer>
 
-        <pt-layer cols="1..6" align-x="0" min-height="70lvh" align-y="0.4">
+        <pt-layer cols="1..6" align-x="0" min-height="70lvh" align-y="0.4" rotate="-0.7deg">
           <pt-anim
             class="darkroom__card"
             filter-from="blur(12px)"
@@ -1716,11 +1833,9 @@
             range="entry 0% cover 45%"
           >
             <p class="kicker">multiplicative opacity &amp; filters</p>
-            <h3>Channels compose without fighting</h3>
-            <p>
-              Transform, parallax, filter, and opacity run as independent channels activated
-              via <code>data-pt-channels</code>. Opacity animates <code>filter: opacity()</code>
-              so it multiplies cleanly with your element’s own opacity.
+            <h3><span>Channels compose without fighting</span></h3>
+            <p class="cut-block">
+              <span class="cut-strip">Transform, parallax, filter, and opacity run as independent channels activated via <code>data-pt-channels</code>. Opacity animates <code>filter: opacity()</code> so it multiplies cleanly with your element’s own opacity.</span>
             </p>
           </pt-anim>
         </pt-layer>
@@ -1823,16 +1938,12 @@
 
       <pt-frame style="position: relative; z-index: 1">
         <pt-row stack-below="phone" row-gap="2rem" min-height="100lvh">
-          <pt-layer cols="1..6" align-x="0" align-y="0.5">
+          <pt-layer cols="1..6" align-x="0" align-y="0.5" rotate="-0.9deg">
             <div class="darkroom__card">
               <p class="kicker">bonus goodies · &lt;pt-filmstrip&gt;</p>
-              <h3>Scroll plays the frames</h3>
-              <p>
-                Behind this scene is a 24-frame risograph animation packed into a single 4×6
-                JPEG sprite grid, driven by
-                <code>&lt;pt-filmstrip frames="24" columns="4" scrub&gt;</code>. Inside a pinned
-                layer it automatically binds to <code>--pt-scene</code> and plays the entire time
-                it’s visible.
+              <h3><span>Scroll plays the frames</span></h3>
+              <p class="cut-block">
+                <span class="cut-strip">Behind this scene is a 24-frame risograph animation packed into a single 4×6 JPEG sprite grid, driven by <code>&lt;pt-filmstrip frames="24" columns="4" scrub&gt;</code>. Inside a pinned layer it automatically binds to <code>--pt-scene</code> and plays the entire time it’s visible.</span>
               </p>
             </div>
           </pt-layer>
@@ -1846,9 +1957,8 @@
                 fps="8"
                 shuffle="3"
               ></pt-filmstrip>
-              <p class="mono-note" style="margin: 0.65rem 0 0">
-                <code>shuffle</code> plays an Eulerian circuit across every frame pair —
-                5 frames become a 20-step non-repeating flicker, paused automatically off-screen.
+              <p class="cut-block cut-block--sm" style="margin: 0.9rem 0 0; transform: rotate(-0.7deg)">
+                <span class="cut-strip"><code>shuffle</code> plays an Eulerian circuit across every frame pair — 5 frames become a 20-step non-repeating flicker, paused automatically off-screen.</span>
               </p>
             </div>
           </pt-layer>
@@ -1871,8 +1981,8 @@
         </p>
       </pt-layer>
 
-      <pt-grid stack-below="phone" row-gap="1.75rem">
-        <pt-layer cols="1..4">
+      <pt-grid stack-below="phone" row-gap="2rem">
+        <pt-layer cols="1..4" rotate="-0.9deg">
           <a class="demo-card" href="./demo/rooster-king/index.html">
             <img class="demo-card__img" src="./demo/homepage/img/roosterking.webp" alt="Rooster King" />
             <div class="demo-card__body">
@@ -1883,7 +1993,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="5..8">
+        <pt-layer cols="5..8" rotate="0.7deg">
           <a class="demo-card" href="./demo/wallcloud/index.html">
             <img class="demo-card__img" src="./demo/wallcloud/img/train-strip.jpg" style="object-position: top" alt="Wall Cloud" />
             <div class="demo-card__body">
@@ -1894,7 +2004,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="9..12">
+        <pt-layer cols="9..12" rotate="-0.5deg">
           <a class="demo-card" href="./demo/paris/index.html">
             <img class="demo-card__img" src="./demo/paris/img/paris.jpg" alt="Paris — Poison Cookie" />
             <div class="demo-card__body">
@@ -1905,7 +2015,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="1..4">
+        <pt-layer cols="1..4" rotate="0.8deg">
           <a class="demo-card" href="./demo/gauntlet/index.html">
             <img class="demo-card__img" src="./demo/gauntlet/img/fog.jpg" alt="Throwing Down the Gauntlet" />
             <div class="demo-card__body">
@@ -1916,7 +2026,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="5..8">
+        <pt-layer cols="5..8" rotate="-0.6deg">
           <a class="demo-card" href="./demo/homepage/index.html">
             <img class="demo-card__img" src="./demo/homepage/img/intro__kitchen.jpg" alt="Personal Homepage" />
             <div class="demo-card__body">
@@ -1927,7 +2037,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="9..12">
+        <pt-layer cols="9..12" rotate="1deg">
           <a class="demo-card" href="./demo/portfolio/index.html">
             <img class="demo-card__img" src="./demo/portfolio/img/about2.jpg" alt="Design Portfolio" />
             <div class="demo-card__body">
@@ -1938,7 +2048,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="1..3">
+        <pt-layer cols="1..3" rotate="-0.7deg">
           <a class="demo-card" href="./demo/gather/index.html">
             <img class="demo-card__img" src="./demo/gather/img/dancers.jpg" alt="Gather" />
             <div class="demo-card__body">
@@ -1949,7 +2059,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="4..6">
+        <pt-layer cols="4..6" rotate="0.9deg">
           <a class="demo-card" href="./demo/lyra/index.html">
             <img class="demo-card__img" src="./demo/lyra/img/hero.jpg" alt="LYRA" />
             <div class="demo-card__body">
@@ -1960,7 +2070,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="7..9">
+        <pt-layer cols="7..9" rotate="-0.8deg">
           <a class="demo-card" href="./demo/bowman/index.html">
             <img class="demo-card__img" src="./demo/bowman/img/hero.webp" alt="Bowman" />
             <div class="demo-card__body">
@@ -1971,7 +2081,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="10..12">
+        <pt-layer cols="10..12" rotate="0.6deg">
           <a class="demo-card" href="./demo/lcc/index.html">
             <img class="demo-card__img" src="./demo/lcc/img/sunset.png" alt="LCC" />
             <div class="demo-card__body">
