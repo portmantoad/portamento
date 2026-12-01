@@ -16,6 +16,7 @@ export function keepPlaceOnResize({ root = document } = {}) {
   let width = window.innerWidth;
   let timer = 0;
   let ignoreScrollUntil = 0;
+  let resizingUntil = 0;
 
   const remember = () => {
     const target = window.innerHeight * 0.35;
@@ -54,17 +55,32 @@ export function keepPlaceOnResize({ root = document } = {}) {
   const onResize = () => {
     if (window.innerWidth === width) return;
     width = window.innerWidth;
-    ignoreScrollUntil = performance.now() + 250;
+    const now = performance.now();
+    ignoreScrollUntil = now + 300;
+    resizingUntil = now + 300;
     clearTimeout(timer);
-    // Run synchronously in the resize handler (before paint) so column snaps
-    // and reflows don't flash 1 frame off before being pulled back.
     restore();
   };
+
+  // ResizeObserver runs right before paint (after CSS layout and sibling
+  // ResizeObservers like <pt-text>/<pt-surface>), catching same-frame reflows.
+  let ro = null;
+  if (typeof ResizeObserver !== "undefined" && document.body) {
+    ro = new ResizeObserver(() => {
+      if (window.innerWidth !== width) {
+        onResize();
+      } else if (performance.now() < resizingUntil) {
+        restore();
+      }
+    });
+    ro.observe(document.body);
+  }
 
   remember();
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize);
   return () => {
+    ro?.disconnect();
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", onResize);
     clearTimeout(timer);
