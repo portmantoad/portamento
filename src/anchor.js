@@ -15,7 +15,6 @@ export function keepPlaceOnResize({ root = document } = {}) {
   let place = null;
   let width = window.innerWidth;
   let timer = 0;
-  let frame = 0;
   let ignoreScrollUntil = 0;
 
   const remember = () => {
@@ -31,8 +30,7 @@ export function keepPlaceOnResize({ root = document } = {}) {
   };
 
   const restore = () => {
-    frame = 0;
-    if (!place?.el.isConnected) return;
+    if (!place?.el.isConnected || window.scrollY < 2) return;
     const r = place.el.getBoundingClientRect();
     const by = r.top + place.at * r.height - window.innerHeight / 2;
     if (Math.abs(by) >= 2) {
@@ -51,7 +49,9 @@ export function keepPlaceOnResize({ root = document } = {}) {
     width = window.innerWidth;
     ignoreScrollUntil = performance.now() + 250;
     clearTimeout(timer);
-    if (!frame) frame = requestAnimationFrame(restore);
+    // Run synchronously in the resize handler (before paint) so column snaps
+    // and reflows don't flash 1 frame off before being pulled back.
+    restore();
   };
 
   remember();
@@ -61,7 +61,6 @@ export function keepPlaceOnResize({ root = document } = {}) {
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", onResize);
     clearTimeout(timer);
-    cancelAnimationFrame(frame);
     html.style.overflowAnchor = ownAnchoring;
   };
 }
