@@ -15,7 +15,7 @@
 
 .pt-frame,
 pt-frame {
-  display: block;
+  display: flow-root;
   position: relative;
   view-timeline: --pt-frame block;
   overflow-x: clip;
