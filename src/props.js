@@ -154,6 +154,9 @@ export function parseFluidStops(value) {
         stops.push([item.px, item.to]);
         current = item.to;
       } else {
+        if (stops.length === 0 && current != null && item.px > WIDTH_PRESETS.xs) {
+          stops.push([WIDTH_PRESETS.xs, current]);
+        }
         stops.push([item.px, item.value]);
         current = item.value;
       }
@@ -188,6 +191,9 @@ export function parseFluidStops(value) {
         stops.push([item.px, item.to]);
         current = item.to;
       } else {
+        if (stops.length === 0 && current != null && item.px > WIDTH_PRESETS.xs) {
+          stops.push([WIDTH_PRESETS.xs, current]);
+        }
         stops.push([item.px, item.value]);
         current = item.value;
       }

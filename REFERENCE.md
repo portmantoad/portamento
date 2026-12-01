@@ -93,7 +93,7 @@ Options marked **Fluid** below accept a single value, a **smooth fluid ramp** be
 
 | Pattern | HTML / String Syntax | React / Svelte Object Syntax | Behavior |
 | --- | --- | --- | --- |
-| Smooth ramp | `"xs:-8vw xl:-24vw"` | `{ xs: "-8vw", xl: "-24vw" }` | Interpolates linearly from `375px` to `1280px`, clamped outside |
+| Smooth ramp | `"xs:-8vw xl:-24vw"` or `"-8vw xl:-24vw"` | `{ xs: "-8vw", xl: "-24vw" }` or `{ base: "-8vw", xl: "-24vw" }` | Interpolates linearly from `375px` (`xs`) to `1280px`, clamped outside |
 | Multi-stop ramp | `"xs:1 md:2 xl:4"` | `{ xs: 1, md: 2, xl: 4 }` | Piecewise linear across stops |
 | Bare pixel widths | `"400:1rem 1200:4rem"` | `{ 400: "1rem", 1200: "4rem" }` | Any numeric px width works |
 | Hard step (`@width`) | `"1..12 @phone:3..10"` | `{ base: "1..12", "@phone": "3..10" }` | Uses `1..12` below `phone`, jumps to `3..10` at/above `phone` |
