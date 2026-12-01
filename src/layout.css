@@ -311,7 +311,7 @@ pt-layer[pinned] {
   pointer-events: none;
   opacity: var(--pt-in-view, 1);
   --_pt-pinned: 1;
-  --_pt-ctx-timeline: --pt-frame;
+  --_pt-ctx-timeline: --pt-scene;
 }
 
 /* Pinned layers with drift (symmetrical ±travel) honor align-y even when content

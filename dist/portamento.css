@@ -745,7 +745,7 @@ pt-layer[pinned] {
   pointer-events: none;
   opacity: var(--pt-in-view, 1);
   --_pt-pinned: 1;
-  --_pt-ctx-timeline: --pt-frame;
+  --_pt-ctx-timeline: --pt-scene;
 }
 
 /* Pinned layers with drift (symmetrical ±travel) honor align-y even when content
@@ -802,6 +802,13 @@ pt-frame {
   /* entering is measured from the bottom of the screen, leaving from the top */
   --_pt-enter-at: var(--pt-enter-at, 50dvh);
   --_pt-exit-at: var(--pt-exit-at, 50dvh);
+}
+
+/* Outermost frames and fading/triggered frames own --pt-scene too, so a plain
+   nested <pt-frame> wrapper never shadows the enclosing scene's timeline. */
+:is(.pt-frame, pt-frame):not(:is(.pt-frame, pt-frame) *),
+:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered]) {
+  view-timeline: --pt-scene block, --pt-frame block;
 }
 
 .pt-frame--clip,

@@ -25,6 +25,13 @@ pt-frame {
   --_pt-exit-at: var(--pt-exit-at, 50dvh);
 }
 
+/* Outermost frames and fading/triggered frames own --pt-scene too, so a plain
+   nested <pt-frame> wrapper never shadows the enclosing scene's timeline. */
+:is(.pt-frame, pt-frame):not(:is(.pt-frame, pt-frame) *),
+:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered]) {
+  view-timeline: --pt-scene block, --pt-frame block;
+}
+
 .pt-frame--clip,
 pt-frame[clip] {
   clip-path: inset(0);

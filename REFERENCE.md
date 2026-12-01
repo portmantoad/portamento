@@ -136,7 +136,7 @@ Options marked **Fluid** below accept a single value, a **smooth fluid ramp** be
 
 ## 4. `<pt-frame>` / `Frame` / `.pt-frame`
 
-The unified section/scene container. Always owns the `--pt-frame` view-timeline (which `pinned` layers automatically inherit). Plain `<pt-frame>` is a zero-overhead layout band; add `fade` (scroll-scrubbed) or `triggered` (CSS transition at trigger lines) to turn on `--pt-in-view` fading for pinned and `fade` children.
+The unified section/scene container. Every `<pt-frame>` owns `--pt-frame`; outermost frames and `fade`/`triggered` frames also own `--pt-scene` (which `pinned` layers automatically inherit), so a plain nested `<pt-frame>` wrapper never shadows the enclosing scene's `--pt-scene` timeline. Plain `<pt-frame>` is a zero-overhead layout band; add `fade` (scroll-scrubbed) or `triggered` (CSS transition at trigger lines) to turn on `--pt-in-view` fading for pinned and `fade` children.
 
 ### Options & Flags
 
@@ -268,7 +268,7 @@ Every channel supports **two-stage** (`from` → `to`) or **three-stage** (`from
 | `parallaxHorizon` | `parallax-horizon` | `--pt-parallax-horizon` | `string` | `1000lvh` | Scroll horizon over which pinned `parallax` maintains constant velocity |
 | `range` | `range` | `--pt-range` | `string` | `cover` | Animation range (e.g. `"entry"`, `"exit-crossing"`, `"contain 0% cover 50%"`) |
 | `ease` | `ease` | `--pt-ease` | `string` | `linear` | Easing function |
-| `timeline` | `timeline` | `--pt-timeline` | `string` | `view()` (pinned: `--pt-frame`) | Scroll/view timeline name (`"--pt-frame"`, `"scroll()"`) |
+| `timeline` | `timeline` | `--pt-timeline` | `string` | `view()` (pinned: `--pt-scene`) | Scroll/view timeline name (`"--pt-scene"`, `"--pt-frame"`, `"scroll()"`) |
 | `composition` | `composition` | `--pt-composition` | `"replace" \| "add" \| "accumulate"` | `"replace"` | How animated transforms/filters compose with existing styles |
 | `enterRange` / `exitRange` | `enter-range` / `exit-range` | `--pt-enter-range` / `--pt-exit-range` | `string` | `cover 0% cover 25%` / `cover 75% cover 100%` | Custom enter and exit ranges when using `*-hold` |
 | `enterEase` / `exitEase` | `enter-ease` / `exit-ease` | `--pt-enter-ease` / `--pt-exit-ease` | `string` | `ease` | Custom enter and exit easings when using `*-hold` |
