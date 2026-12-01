@@ -38,8 +38,11 @@ export function keepPlaceOnResize({ root = document } = {}) {
     if (!place?.el.isConnected || window.scrollY < 2) return;
     const by = place.el.getBoundingClientRect().top - place.offset;
     if (Math.abs(by) >= 0.5) {
-      ignoreScrollUntil = performance.now() + 250;
-      document.documentElement.scrollTop += by;
+      ignoreScrollUntil = performance.now() + 300;
+      const prev = html.style.scrollBehavior;
+      html.style.scrollBehavior = "auto";
+      window.scrollBy({ top: by, behavior: "instant" });
+      html.style.scrollBehavior = prev;
     }
   };
 
