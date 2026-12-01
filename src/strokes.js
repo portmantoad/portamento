@@ -138,6 +138,12 @@ const STYLE = `
 /* the element's own text hidden while each line shows a copy of it, cut to
    the line: to uncover it with the ink, or to indent it (stagger) */
 :where(.pt-stroked--clip) { -webkit-text-fill-color: transparent; text-decoration-color: transparent; }
+:where(.pt-stroked--clip) > :not(.pt-stroke-layer),
+:where(.pt-stroked--clip) > :not(.pt-stroke-layer) * {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
 /* a live box (a box maker's mount): painted bigger than it's shown and cropped
    to its element, in quarters (a strip of tape: halves), each pinned to its
    own corner, cross-fading into each other across the middle; added, their

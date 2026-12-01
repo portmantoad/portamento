@@ -1449,30 +1449,26 @@
       <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
       <div class="anim-band__fg">
       <pt-layer cols="1..9" align-x="0" rotate="-0.6deg">
-          <h2 class="shout shout--md">
+          <h2 class="shout shout--md" style="mix-blend-mode: difference; font-size: 12vw">
             Smooth, responsive <span class="shout__accent">parallax</span><br />
             that doesn’t feel <span class="shout__blue">mushy</span>
           </h2>
-        <pt-text size="xl" strokes="marker" stagger="1.5">
-          <p class="lede" style="max-width: 60ch">
-            In Portamento, animations are set using basic CSS variables. You can set the
-            parallax speed, have images fade in and out, apply filter effects like
-            <code>blur</code> or <code>hue-rotate</code>, or transforms like <code>scale</code>
-            and <code>rotate</code>. It’s a modular system — just set the corresponding
-            <code>*-from</code> and/or <code>*-to</code> variable and it handles the rest. If
-            you want it to animate both in and out separately, set the optional
-            <code>*-hold</code> variable. You can set the easings and timings of the
-            animations, and even stack them with your own custom animations.
-          </p>
+        <pt-text size="lg" strokes="marker" stagger="1.2" style="max-width: 60ch; margin: 0 0 1.25rem">
+          In Portamento, animations are set using basic CSS variables. You can set the
+          parallax speed, have images fade in and out, apply filter effects like
+          <code>blur</code> or <code>hue-rotate</code>, or transforms like <code>scale</code>
+          and <code>rotate</code>. It’s a modular system — just set the corresponding
+          <code>*-from</code> and/or <code>*-to</code> variable and it handles the rest. If
+          you want it to animate both in and out separately, set the optional
+          <code>*-hold</code> variable. You can set the easings and timings of the
+          animations, and even stack them with your own custom animations.
         </pt-text>
-        <pt-text size="xl" strokes="marker" stagger="1.5">
-          <p style="margin: 1rem 0 0; max-width: 60ch; font-size: 1rem; line-height: 1.6; color: var(--ink-soft)">
-            Other libraries insert a layer of JavaScript between your inputs and what shows up
-            on screen to smooth it out — a practice called scrolljacking. It gives websites a
-            queasy, seasick feeling. Portamento uses native CSS <code>scroll-timeline</code> /
-            <code>view()</code> animations that are GPU-accelerated and fast enough to work
-            without that smoothing, so the website remains snappy and responsive.
-          </p>
+        <pt-text size="base" strokes="marker" stagger="1.1" style="max-width: 60ch; color: var(--ink-soft)">
+          Other libraries insert a layer of JavaScript between your inputs and what shows up
+          on screen to smooth it out — a practice called scrolljacking. It gives websites a
+          queasy, seasick feeling. Portamento uses native CSS <code>scroll-timeline</code> /
+          <code>view()</code> animations that are GPU-accelerated and fast enough to work
+          without that smoothing, so the website remains snappy and responsive.
         </pt-text>
       </pt-layer>
 
