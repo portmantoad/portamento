@@ -1,6 +1,7 @@
 // Keeps the reader's place when the window width changes. Docs: README.md.
 const CANDIDATES = [
-  ".pt-layer:not(.pt-layer--pinned)", "pt-layer:not([pinned])",
+  ".pt-layer:not(.pt-layer--pinned, .pt-layer--overlap, .pt-anim)",
+  "pt-layer:not([pinned], [overlap], .pt-anim)",
   ".pt-row", "pt-row",
   ".pt-frame", "pt-frame",
 ].join(", ");
@@ -15,6 +16,7 @@ export function keepPlaceOnResize({ root = document } = {}) {
   let width = window.innerWidth;
   let timer = 0;
   let frame = 0;
+  let ignoreScrollUntil = 0;
 
   const remember = () => {
     const middle = window.innerHeight / 2;
@@ -33,16 +35,21 @@ export function keepPlaceOnResize({ root = document } = {}) {
     if (!place?.el.isConnected) return;
     const r = place.el.getBoundingClientRect();
     const by = r.top + place.at * r.height - window.innerHeight / 2;
-    if (Math.abs(by) >= 1) window.scrollBy({ top: by, behavior: "instant" });
+    if (Math.abs(by) >= 2) {
+      ignoreScrollUntil = performance.now() + 250;
+      window.scrollBy({ top: by, behavior: "instant" });
+    }
   };
 
   const onScroll = () => {
+    if (performance.now() < ignoreScrollUntil) return;
     clearTimeout(timer);
     timer = setTimeout(remember, 150);
   };
   const onResize = () => {
     if (window.innerWidth === width) return;
     width = window.innerWidth;
+    ignoreScrollUntil = performance.now() + 250;
     clearTimeout(timer);
     if (!frame) frame = requestAnimationFrame(restore);
   };
