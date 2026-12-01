@@ -130,9 +130,9 @@ function jitterRule(strength, seed, cover) {
     const rand = random(seed * 104729 + s * 31 + 7);
     const scale = cover ? (1 + Math.min(0.15, 0.025 * strength)).toFixed(3) : null;
     const stepCss = () => {
-      const dx = ((rand() - 0.5) * 5 * strength).toFixed(2);
-      const dy = ((rand() - 0.5) * 5 * strength).toFixed(2);
-      const rot = ((rand() - 0.5) * 2.2 * strength).toFixed(2);
+      const dx = ((rand() - 0.5) * 3 * strength).toFixed(2);
+      const dy = ((rand() - 0.5) * 3 * strength).toFixed(2);
+      const rot = ((rand() - 0.5) * 0.5 * strength).toFixed(2);
       return `transform: translate(${dx}px, ${dy}px) rotate(${rot}deg)${scale ? ` scale(${scale})` : ""}`;
     };
     const vals = [...Array(JITTER_STEPS)].map(stepCss);
