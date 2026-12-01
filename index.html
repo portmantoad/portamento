@@ -1059,6 +1059,28 @@
         user-select: none;
         will-change: transform;
       }
+      .mushy-wrap {
+        position: relative;
+        z-index: 1;
+        mix-blend-mode: multiply;
+        margin-bottom: 2.25rem;
+      }
+      .mushy-title {
+        flex: 1 1 100%;
+        width: 100%;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .mushy-line {
+        width: var(--mw);
+        will-change: transform;
+        contain: layout paint;
+      }
+      .mushy-line pt-filmstrip {
+        width: 100%;
+      }
       .syntax-card {
         position: relative;
         width: 100%;
@@ -1469,12 +1491,27 @@
     <pt-frame class="band pt-paper-newsprint anim-band" clip>
       <pt-surface class="anim-band__tape anim-band__tape--top" kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true"></pt-surface>
       <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
+      <pt-layer class="mushy-wrap" cols="1..12" align-x="0">
+        <h2 class="mushy-title" aria-label="Smooth, responsive parallax that doesn’t feel mushy">
+          <pt-anim class="mushy-line" style="--mw: 68.2%" range="cover" x-from="-6vw" x-to="12vw">
+            <pt-filmstrip src="./img/mushy/line-0-smooth.jpg" frames="6" fps="5" shuffle="1"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="mushy-line" style="--mw: 68.3%" range="cover" x-from="14vw" x-to="-7vw">
+            <pt-filmstrip src="./img/mushy/line-1-responsive.jpg" frames="6" fps="6" shuffle="3"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="mushy-line" style="--mw: 69.1%" range="cover" x-from="-10vw" x-to="16vw">
+            <pt-filmstrip src="./img/mushy/line-2-parallax.jpg" frames="6" fps="5.5" shuffle="5"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="mushy-line" style="--mw: 78.0%" range="cover" x-from="10vw" x-to="-8vw">
+            <pt-filmstrip src="./img/mushy/line-3-doesnt.jpg" frames="6" fps="6.5" shuffle="7"></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="mushy-line" style="--mw: 69.8%" range="cover" x-from="-5vw" x-to="11vw">
+            <pt-filmstrip src="./img/mushy/line-4-mushy.jpg" frames="6" fps="5" shuffle="11"></pt-filmstrip>
+          </pt-anim>
+        </h2>
+      </pt-layer>
       <div class="anim-band__fg">
       <pt-layer cols="1..9" align-x="0" rotate="-0.6deg">
-          <h2 class="shout shout--md" style="mix-blend-mode: difference; font-size: 12vw">
-            Smooth, responsive <span class="shout__accent">parallax</span><br />
-            that doesn’t feel <span class="shout__blue">mushy</span>
-          </h2>
         <pt-text size="lg" strokes="marker" stagger="1.2" color="white" style="max-width: 60ch; margin: 0 0 1.25rem">
           In Portamento, animations are set using basic CSS variables. You can set the
           parallax speed, have images fade in and out, apply filter effects like
