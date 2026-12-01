@@ -300,33 +300,7 @@
         background-size: 16px 16px;
       }
 
-      /* Hero */
-      /* Hero: full-bleed 16:10 multi-layer parallax zine cover */
-      .hero {
-        position: relative;
-        background: #dce5e7;
-        padding-top: clamp(2.9rem, 4.5lvh, 3.5rem);
-      }
-      .hero__layer {
-        position: absolute;
-        pointer-events: none;
-      }
-      .hero__layer pt-anim,
-      .hero__layer img {
-        width: 100%;
-        height: auto;
-        display: block;
-      }
-      .hero__ransom {
-        width:100%;
-        aspect-ratio: 1600 / 411;
-        display: flex;
-        align-items: stretch;
-        mix-blend-mode: color-burn;
-        margin: 0;
-        z-index: 2;
-        filter: saturate(2);
-      }
+      /* Hero letters (repeated 10×) */
       .hero__letter {
         flex: 0 0 var(--lw);
         height: 100%;
@@ -336,17 +310,6 @@
       .hero__letter pt-filmstrip {
         width: 100%;
         height: 100%;
-      }
-      .hero__intro {
-        position: relative;
-        z-index: 8;
-        margin-top: clamp(-30rem, -24vw, -8rem);
-        padding: 0 0 clamp(3.5rem, 8lvh, 6rem);
-      }
-      @media (max-width: 720px) {
-        .hero__intro {
-          margin-top: -1.5rem;
-        }
       }
       .shout {
         font-family: var(--cond);
@@ -387,25 +350,6 @@
       }
       .hero__note p:last-child {
         margin: 0;
-      }
-
-      /* Walkthrough specimens & diagrams */
-      .specimen-bar {
-        width: 100%;
-        background: var(--ink);
-        color: #f8f6f0;
-        padding: 1.15rem 1.45rem;
-        font-family: var(--type);
-        font-size: 0.88rem;
-        line-height: 1.65;
-        clip-path: polygon(0.3% 3%, 99.6% 0%, 100% 96%, 0.7% 100%);
-        transform: rotate(-0.45deg);
-        filter: drop-shadow(0 4px 10px rgb(17 17 16 / 0.22));
-      }
-      .specimen-bar code {
-        font-family: var(--mono);
-        background: rgb(244 241 234 / 0.16);
-        color: var(--yellow);
       }
 
       /* Interactive resizable 12-column architectural diagram */
@@ -619,428 +563,7 @@
         gap: 0.5rem;
       }
 
-      /* Scroll-scrubbed Desktop → Laptop → Phone column preview (sticky runway, 100% compositor) */
-      .fluid-sim__runway {
-        width: 100%;
-        view-timeline: --fluid-sim block;
-      }
-      .fluid-sim__sticky {
-        width: 100%;
-      }
-      .fluid-sim {
-        width: 100%;
-        padding: 0.5rem 0;
-      }
-      .fluid-sim__head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.65rem;
-        margin-bottom: 1.1rem;
-        font-family: var(--mono);
-        font-size: 0.72rem;
-        color: var(--ink-soft);
-      }
-      .fluid-sim__pills {
-        display: inline-flex;
-        gap: 0.35rem;
-      }
-      .fluid-sim__pill {
-        padding: 0.22rem 0.55rem;
-        border: 1px solid var(--rule);
-        font-size: 0.68rem;
-        color: var(--ink-soft);
-        background: transparent;
-      }
-      .fluid-sim__pill--desktop {
-        background: var(--ink);
-        color: var(--ink-light);
-        border-color: var(--ink);
-      }
-
-      /* Device shell */
-      .fluid-sim__wrap {
-        position: relative;
-        max-width: 46rem;
-        margin: 0 auto;
-        padding-bottom: 1.85rem;
-      }
-      .fluid-sim__bezel {
-        position: relative;
-        height: clamp(13rem, 24vw, 17.5rem);
-        background: var(--ink);
-        clip-path: inset(0 0% 0 0% round 12px);
-      }
-      .fluid-sim__screen {
-        position: absolute;
-        inset: 0;
-        background: #faf7f0;
-        clip-path: inset(10px calc(0% + 10px) 14px calc(0% + 10px) round 4px);
-        overflow: hidden;
-      }
-      /* Outer desktop gutters (0 & 13), naturally hidden once clipped to laptop/phone */
-      .fluid-sim__gutter {
-        position: absolute;
-        top: 10px;
-        bottom: 14px;
-        width: 17%;
-        background: rgb(216 27 118 / 0.08);
-        display: grid;
-        place-items: center;
-        font-family: var(--mono);
-        font-size: 0.62rem;
-        color: var(--accent);
-        letter-spacing: 0.04em;
-        pointer-events: none;
-      }
-      .fluid-sim__gutter--left {
-        left: 0;
-        border-right: 1px dashed rgb(216 27 118 / 0.45);
-      }
-      .fluid-sim__gutter--right {
-        right: 0;
-        border-left: 1px dashed rgb(216 27 118 / 0.45);
-      }
-
-      /* 12-column body inside the screen (scales down proportionally on phone) */
-      .fluid-sim__body {
-        position: absolute;
-        top: 10px;
-        bottom: 14px;
-        left: 17%;
-        width: 66%;
-        transform-origin: center center;
-        padding: 1.35rem 0.6rem 1.15rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 0.5rem;
-      }
-      .fluid-sim__cols {
-        position: absolute;
-        inset: 0 0.6rem;
-        display: grid;
-        grid-template-columns: repeat(12, 1fr);
-        gap: 3px;
-        pointer-events: none;
-      }
-      .fluid-sim__cols i {
-        display: block;
-        height: 100%;
-        background: rgb(24 21 18 / 0.055);
-        border-inline: 1px solid rgb(24 21 18 / 0.05);
-      }
-      .fluid-sim__track {
-        position: relative;
-        z-index: 1;
-        height: 1.2rem;
-        overflow: hidden;
-      }
-      .fluid-sim__track--bleed {
-        overflow: visible;
-      }
-      .fluid-sim__bar {
-        width: 100%;
-        height: 100%;
-        border-radius: 2px;
-      }
-      .fluid-sim__bar--bleed {
-        position: relative;
-        left: -30%;
-        width: 96.67%;
-        background: var(--accent);
-        border-radius: 0 2px 2px 0;
-      }
-      .fluid-sim__bar--snap {
-        background: var(--ink);
-        transform-origin: center center;
-        transform: scaleX(0.667);
-      }
-      .fluid-sim__bar--step {
-        background: var(--cyan);
-        transform-origin: left center;
-        transform: translateX(50%) scaleX(0.5);
-      }
-      .fluid-sim__bar--smooth {
-        background: #cf6d4d;
-        transform-origin: left center;
-        transform: translateX(30%) scaleX(0.35);
-      }
-
-      /* Phone notch & home pill (appear in phone phase) */
-      .fluid-sim__notch {
-        position: absolute;
-        top: 19px;
-        left: 50%;
-        width: 2.6rem;
-        height: 5px;
-        border-radius: 999px;
-        background: var(--ink);
-        transform: translateX(-50%);
-        opacity: 0;
-        z-index: 3;
-        pointer-events: none;
-      }
-      .fluid-sim__home {
-        position: absolute;
-        bottom: 20px;
-        left: 50%;
-        width: 3.2rem;
-        height: 3px;
-        border-radius: 999px;
-        background: rgb(24 21 18 / 0.35);
-        transform: translateX(-50%);
-        opacity: 0;
-        z-index: 3;
-        pointer-events: none;
-      }
-
-      /* Hardware stands beneath the bezel */
-      .fluid-sim__stand-desktop {
-        position: absolute;
-        left: 50%;
-        bottom: 0;
-        transform: translateX(-50%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      .fluid-sim__stand-neck {
-        width: 3.4rem;
-        height: 1.15rem;
-        background: #3a3530;
-      }
-      .fluid-sim__stand-foot {
-        width: 10rem;
-        height: 0.45rem;
-        border-radius: 3px 3px 2px 2px;
-        background: var(--ink);
-      }
-      .fluid-sim__stand-laptop {
-        position: absolute;
-        left: 50%;
-        bottom: 0.95rem;
-        width: 78%;
-        height: 0.72rem;
-        transform: translateX(-50%);
-        background: linear-gradient(#3a3530, var(--ink));
-        border-radius: 2px 2px 10px 10px;
-        opacity: 0;
-      }
-      .fluid-sim__stand-laptop::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 50%;
-        width: 3.6rem;
-        height: 3px;
-        transform: translateX(-50%);
-        background: #7c7469;
-        border-radius: 0 0 4px 4px;
-      }
-
-      .fluid-sim__legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.65rem 1.5rem;
-        margin-top: 0.75rem;
-        padding-top: 0.75rem;
-        border-top: 1px solid var(--rule);
-        font-family: var(--mono);
-        font-size: 0.7rem;
-        color: var(--ink-soft);
-      }
-      .fluid-sim__swatch {
-        display: inline-block;
-        width: 0.75rem;
-        height: 0.75rem;
-        vertical-align: -0.12rem;
-        margin-right: 0.35rem;
-        border-radius: 2px;
-      }
-
-      @supports (animation-timeline: view()) {
-        @media (prefers-reduced-motion: no-preference) {
-          .fluid-sim__runway {
-            height: 250lvh;
-          }
-          .fluid-sim__sticky {
-            position: sticky;
-            top: 0;
-            height: 100lvh;
-            display: flex;
-            align-items: center;
-          }
-          .fluid-sim {
-            animation: fluid-sim-drift cubic-bezier(0.08, 0.4, 0.92, 0.6) both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__bezel {
-            animation: fluid-sim-bezel linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__screen {
-            animation: fluid-sim-screen linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__body {
-            animation: fluid-sim-body linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__bar--snap {
-            animation: fluid-sim-snap linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__bar--step {
-            animation: fluid-sim-step linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__bar--smooth {
-            animation: fluid-sim-smooth linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__stand-desktop {
-            animation: fluid-sim-desktop-only linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__stand-laptop {
-            animation: fluid-sim-laptop-only linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__notch,
-          .fluid-sim__home {
-            animation: fluid-sim-phone-only linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__pill--desktop {
-            animation: fluid-sim-pill-desktop linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__pill--laptop {
-            animation: fluid-sim-pill-laptop linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-          .fluid-sim__pill--phone {
-            animation: fluid-sim-pill-phone linear both;
-            animation-timeline: --fluid-sim;
-            animation-range: contain 0% contain 100%;
-          }
-        }
-      }
-      @keyframes fluid-sim-drift {
-        from { translate: 0 12lvh; }
-        to { translate: 0 -12lvh; }
-      }
-      @keyframes fluid-sim-bezel {
-        0% { clip-path: inset(0 0% 0 0% round 12px); }
-        45% { clip-path: inset(0 17% 0 17% round 10px 10px 4px 4px); }
-        100% { clip-path: inset(0 39% 0 39% round 22px); }
-      }
-      @keyframes fluid-sim-screen {
-        0% { clip-path: inset(10px calc(0% + 10px) 14px calc(0% + 10px) round 4px); }
-        45% { clip-path: inset(10px calc(17% + 10px) 10px calc(17% + 10px) round 4px); }
-        100% { clip-path: inset(14px calc(39% + 7px) 14px calc(39% + 7px) round 15px); }
-      }
-      @keyframes fluid-sim-body {
-        0%, 45% { transform: scaleX(1); }
-        100% { transform: scaleX(0.305); }
-      }
-      @keyframes fluid-sim-snap {
-        0%, 34.9% { transform: scaleX(0.667); }
-        35%, 67.9% { transform: scaleX(0.833); }
-        68%, 100% { transform: scaleX(1); }
-      }
-      @keyframes fluid-sim-step {
-        0%, 71.9% { transform: translateX(50%) scaleX(0.5); }
-        72%, 100% { transform: translateX(0%) scaleX(1); }
-      }
-      @keyframes fluid-sim-smooth {
-        0% { transform: translateX(30%) scaleX(0.35); }
-        100% { transform: translateX(0%) scaleX(0.75); }
-      }
-      @keyframes fluid-sim-desktop-only {
-        0%, 24% { opacity: 1; }
-        38%, 100% { opacity: 0; }
-      }
-      @keyframes fluid-sim-laptop-only {
-        0%, 30% { opacity: 0; }
-        42%, 62% { opacity: 1; }
-        74%, 100% { opacity: 0; }
-      }
-      @keyframes fluid-sim-phone-only {
-        0%, 72% { opacity: 0; }
-        84%, 100% { opacity: 1; }
-      }
-      @keyframes fluid-sim-pill-desktop {
-        0%, 34% { background: var(--ink); color: var(--ink-light); border-color: var(--ink); }
-        35%, 100% { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
-      }
-      @keyframes fluid-sim-pill-laptop {
-        0%, 34% { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
-        35%, 71% { background: var(--ink); color: var(--ink-light); border-color: var(--ink); }
-        72%, 100% { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
-      }
-      @keyframes fluid-sim-pill-phone {
-        0%, 71% { background: transparent; color: var(--ink-soft); border-color: var(--rule); }
-        72%, 100% { background: var(--accent); color: var(--ink-light); border-color: var(--accent); }
-      }
-
-      /* Hang visual specimen (taped darkroom print) */
-      .hang-photo {
-        width: min(82vw, 62rem);
-        height: clamp(12.5rem, 24vw, 20rem);
-        object-fit: cover;
-        border: 7px solid #faf8f2;
-        box-shadow: 0 8px 22px rgb(17 17 16 / 0.22);
-        transform: rotate(-0.6deg);
-      }
-
-      /* Animations & parallax section */
-      .anim-band {
-        position: relative;
-        border-top: 0;
-      }
-      .anim-band__tape {
-        position: absolute;
-        left: -2vw;
-        width: 104vw !important;
-        height: 2.35rem;
-        z-index: 3;
-        pointer-events: none;
-      }
-      .anim-band__tape--top {
-        top: 0;
-        transform: rotate(-0.25deg);
-      }
-      .anim-band__tape--bottom {
-        bottom: 0;
-        transform: rotate(0.2deg);
-      }
-      .anim-band__fg {
-        position: relative;
-        z-index: 1;
-      }
-      .swarm-bg {
-        position: absolute;
-        inset: 0;
-        overflow: clip;
-        pointer-events: none;
-        z-index: 0;
-        contain: layout style paint;
-      }
+      /* Reusable collage scraps, mushy lines & syntax cards */
       .swarm-scrap {
         position: absolute;
         display: block;
@@ -1051,65 +574,12 @@
         user-select: none;
         will-change: transform;
       }
-      .mushy-wrap {
-        position: relative;
-        z-index: 1;
-        mix-blend-mode: multiply;
-        margin-bottom: 2.25rem;
-      }
-      .mushy-title {
-        flex: 1 1 100%;
-        width: 100%;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-      }
       .mushy-line {
         width: var(--mw);
         will-change: transform;
         contain: layout paint;
       }
       .mushy-line pt-filmstrip {
-        width: 100%;
-      }
-      .squishy-lockup {
-        flex: 1 1 100%;
-        width: 100%;
-        max-width: 50rem;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-      }
-      .squishy-lockup__word {
-        font-family: var(--cond);
-        font-weight: 400;
-        font-size: clamp(2.6rem, 6.2vw, 4.8rem);
-        line-height: 0.9;
-        letter-spacing: 0.02em;
-        text-transform: uppercase;
-        color: var(--ink);
-      }
-      .squishy-lockup__word--top {
-        align-self: flex-start;
-        transform: rotate(-1.5deg);
-        margin-bottom: -0.35em;
-        position: relative;
-        z-index: 2;
-      }
-      .squishy-lockup__word--bottom {
-        align-self: flex-end;
-        color: var(--cyan);
-        transform: rotate(1deg);
-        margin-top: -0.35em;
-        position: relative;
-        z-index: 2;
-      }
-      .squishy-lockup__art {
-        width: 100%;
-        mix-blend-mode: multiply;
-      }
-      .squishy-lockup__art pt-filmstrip {
         width: 100%;
       }
       .syntax-card {
@@ -1132,9 +602,6 @@
         background: rgb(232 222 184 / 0.78);
         pointer-events: none;
       }
-      .parallax-stage pt-anim {
-        width: 100%;
-      }
       .syntax-card__label {
         display: inline-block;
         font-family: var(--type);
@@ -1155,72 +622,8 @@
         white-space: pre-wrap;
         overflow-wrap: anywhere;
       }
-      .parallax-stage {
-        margin-top: 3.5rem;
-        padding-block: 4rem 5rem;
-      }
-      .speed-card {
-        position: relative;
-        width: 100%;
-        background: #faf8f2;
-        padding: 1.35rem 1.25rem;
-        clip-path: polygon(0.8% 0.5%, 99.6% 1.4%, 99.1% 99.5%, 0.3% 98.8%);
-        filter: drop-shadow(0 4px 9px rgb(17 17 16 / 0.18));
-      }
-      .speed-card::before {
-        content: "";
-        position: absolute;
-        top: -7px;
-        right: 18px;
-        width: 44px;
-        height: 15px;
-        transform: rotate(3.5deg);
-        background: rgb(232 222 184 / 0.78);
-        pointer-events: none;
-      }
-      .speed-card--accent {
-        background: #fff7fa;
-      }
-      .speed-card__rate {
-        font-family: var(--cond);
-        font-style: normal;
-        font-size: 3.1rem;
-        font-weight: 400;
-        line-height: 0.95;
-        letter-spacing: 0.01em;
-        margin: 0 0 0.55rem;
-        color: var(--ink);
-      }
-      .speed-card--accent .speed-card__rate {
-        color: var(--accent);
-      }
-      .speed-card__var {
-        display: inline-block;
-        font-family: var(--type);
-        font-size: 0.76rem;
-        background: var(--yellow);
-        padding: 0.18rem 0.48rem 0.12rem;
-        margin-bottom: 0.55rem;
-        transform: rotate(-0.7deg);
-      }
-      .speed-card p {
-        margin: 0;
-        font-family: var(--type);
-        font-size: 0.86rem;
-        line-height: 1.5;
-        color: var(--ink);
-      }
 
-      /* Darkroom scene (pasted scissor-cut typewriter strips directly over dark artwork) */
-      .darkroom {
-        min-height: 250lvh;
-      }
-      .darkroom__bg {
-        width: 100vw;
-        height: 134lvh;
-        object-fit: cover;
-        opacity: 0.62;
-      }
+      /* Pasted scissor-cut headline & code inside dark filmstrip band */
       .darkroom__card {
         width: 100%;
         padding: 0.5rem 0;
@@ -1279,23 +682,6 @@
         margin: 0;
         font-size: 0.98rem;
         line-height: 1.55;
-      }
-
-      /* Cinema filmstrip scene */
-      .cinema {
-        min-height: 260lvh;
-      }
-      .cinema__frame {
-        width: 100vw;
-        height: 100lvh;
-        opacity: 0.58;
-      }
-      .cinema__vignette {
-        width: 100%;
-        aspect-ratio: 16 / 10;
-        border: 7px solid #faf8f2;
-        box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
-        transform: rotate(1.1deg);
       }
 
       /* Demo gallery cards (hand-trimmed taped zine clippings) */
@@ -1416,9 +802,6 @@
           left: 0.5rem;
           right: 0.5rem;
         }
-        .hang-ribbon {
-          width: 92vw;
-        }
       }
     </style>
   </head>
@@ -1438,14 +821,14 @@
     <pt-frame scene id="top" clip min-height="130lvh">
         <pt-layer pinned style="z-index:0">
           <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-12lvh">
-            <img src="./img/hero/highway.jpg" width="1920" height="1200" style="width:100vw; height:112lvh; object-fit:cover; object-position: bottom left; display:block;" alt="Cyanotype pickup truck in tall grass" />
+            <img src="./img/hero/highway.jpg" width="1920" height="1200" style="width:100vw; height:112lvh; object-fit:cover; object-position: bottom left; display:block;" alt="a truck on a highway" />
           </pt-anim>
         </pt-layer>
 
         <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips -->
         <pt-frame min-height="50lvh">
         <pt-layer overlap cols="body" align-y=".75">
-          <h1 class="hero__ransom" aria-label="Portamento">
+          <h1 aria-label="Portamento" style="width: 100%; aspect-ratio: 1600 / 411; display: flex; align-items: stretch; mix-blend-mode: color-burn; margin: 0; z-index: 2; filter: saturate(2)">
             <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-scene" range="exit-crossing" y-to="12lvh" rotate-to="-3.5deg">
               <pt-filmstrip src="./img/hero/letter-0-p.jpg" frames="9" fps="6" shuffle="1"></pt-filmstrip>
             </pt-anim>
@@ -1516,11 +899,11 @@
     </pt-frame>
 
        <!-- ===================================== ACT 1B: ANIMATIONS & PARALLAX -->
-    <pt-frame class="band pt-paper-newsprint anim-band">
-      <pt-surface class="anim-band__tape anim-band__tape--top" kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true" style="translate: 0 -50%"></pt-surface>
-      <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
-      <pt-layer class="mushy-wrap" cols="1..12" align-x="0">
-        <h2 class="mushy-title" aria-label="Smooth, responsive parallax that doesn’t feel mushy">
+    <pt-frame scene class="band pt-paper-newsprint" style="position: relative; border-top: 0">
+      <pt-surface kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true" style="position: absolute; top: 0; left: -2vw; width: 104vw; height: 2.35rem; z-index: 3; pointer-events: none; transform: rotate(-0.25deg); translate: 0 -50%"></pt-surface>
+      <div id="swarm-bg" aria-hidden="true" style="position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: 0; contain: layout style paint"></div>
+      <pt-layer cols="1..12" align-x="0" style="position: relative; z-index: 1; mix-blend-mode: multiply; margin-bottom: 2.25rem">
+        <h2 aria-label="Smooth, responsive parallax that doesn’t feel mushy" style="flex: 1 1 100%; width: 100%; margin: 0; display: flex; flex-direction: column; gap: 0">
           <pt-anim class="mushy-line" style="--mw: 68.2%" range="cover" x-from="-1vw" x-to="3vw">
             <pt-filmstrip src="./img/mushy/line-0-smooth.jpg" frames="6" fps="5" shuffle="1" jitter></pt-filmstrip>
           </pt-anim>
@@ -1538,7 +921,7 @@
           </pt-anim>
         </h2>
       </pt-layer>
-      <div class="anim-band__fg">
+      <div style="position: relative; z-index: 1">
       <pt-layer cols="1..9" align-x="0" rotate="-0.6deg">
         <pt-text size="lg" strokes="marker" stagger="1.2" color="white" style="max-width: 60ch; margin: 0 0 1.25rem">
           In Portamento, animations are set using basic CSS variables. You can set the
@@ -1598,20 +981,26 @@
         </pt-layer>
       </pt-row>
       </div>
-      <pt-surface class="anim-band__tape anim-band__tape--bottom" kind="tape" pad="none" reveal="none" seed="19" aria-hidden="true"></pt-surface>
+      <pt-surface kind="tape" pad="none" reveal="none" seed="19" aria-hidden="true" style="position: absolute; bottom: 0; left: -2vw; width: 104vw; height: 2.35rem; z-index: 3; pointer-events: none; transform: rotate(0.2deg)"></pt-surface>
     </pt-frame>
 
     <!-- ===================================== ACT 1A: 12-COLUMN GRID & FLUID -->
-    <pt-frame id="walkthrough" class="band pt-paper-cream">
-      <pt-layer cols="1..12" align-x="0" style="margin-bottom: 2.5rem">
-        <h2 class="squishy-lockup" aria-label="Easy squishy layouts">
-          <pt-anim class="squishy-lockup__word squishy-lockup__word--top" x-from="-2vw" x-to="2vw" range="cover">
+    <pt-frame scene id="walkthrough" class="band">
+      <pt-layer pinned style="z-index:0">
+          <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-12lvh">
+            <img src="./img/hero/carbg.jpg" width="1920" height="1200" style="width:100vw; height:112lvh; object-fit:cover; object-position: bottom left; display:block;" alt="Cyanotype pickup truck in tall grass" />
+          </pt-anim>
+        </pt-layer>
+
+      <pt-layer cols="body md:4..12" align-x="0" style="margin-bottom: 2.5rem">
+        <h2 aria-label="Easy squishy layouts" style="flex: 1 1 100%; width: 100%; margin: 0; display: flex; flex-direction: column">
+          <pt-anim x-from="-2vw" x-to="2vw" range="cover" style="font-family: var(--cond); font-weight: 400; font-size: clamp(2.6rem, 6.2vw, 4.8rem); line-height: 0.9; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); align-self: flex-start; transform: rotate(-1.5deg); margin-bottom: -0.35em; position: relative; z-index: 2">
             Easy
           </pt-anim>
-          <pt-anim class="squishy-lockup__art" scale-from="0.96" scale-to="1.03" range="cover">
-            <pt-filmstrip src="./img/squishy-strip.jpg" frames="6" fps="6" shuffle="5" jitter></pt-filmstrip>
+          <pt-anim scale-from="0.96" scale-to="1.03" range="cover" style="width: 100%; mix-blend-mode: darken">
+            <pt-filmstrip src="./img/squishy-strip.jpg" frames="6" fps="6" shuffle="5" jitter style="width: 100%"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="squishy-lockup__word squishy-lockup__word--bottom" x-from="3vw" x-to="-2vw" range="cover">
+          <pt-anim x-from="3vw" x-to="-2vw" range="cover" style="font-family: var(--cond); font-weight: 400; font-size: clamp(2.6rem, 6.2vw, 4.8rem); line-height: 0.9; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); align-self: flex-end; transform: rotate(1deg); margin-top: -0.35em; position: relative; z-index: 2">
             layouts
           </pt-anim>
         </h2>
@@ -1805,10 +1194,9 @@
     </pt-frame>
 
     <!-- ===================================== ACT 1D: SCROLL-SCRUBBED FILMSTRIP -->
-    <pt-frame scene class="band dark cinema pt-paper-black" clip fade-distance="30dvh">
+    <pt-frame scene class="band dark pt-paper-black" clip fade-distance="30dvh" min-height="260lvh">
       <pt-layer pinned style="z-index: 0">
         <pt-filmstrip
-          class="cinema__frame"
           src="./img/falling-grid.jpg"
           frames="24"
           columns="4"
@@ -1816,6 +1204,7 @@
           scrub
           loops="2"
           scrub-range="cover"
+          style="width: 100vw; height: 100lvh; opacity: 0.58"
         ></pt-filmstrip>
       </pt-layer>
 
@@ -1826,7 +1215,7 @@
               <p class="kicker">bonus goodies · &lt;pt-filmstrip&gt;</p>
               <h3><span>Scroll plays the frames</span></h3>
               <p class="cut-block">
-                <span class="cut-strip">Behind this scene is a 24-frame risograph animation packed into a single 4×6 JPEG sprite grid, driven by <code>&lt;pt-filmstrip frames="24" columns="4" scrub&gt;</code>. Inside a pinned layer it automatically binds to <code>--pt-frame</code> and plays the entire time it’s visible.</span>
+                <span class="cut-strip">Behind this scene is a 24-frame risograph animation packed into a single 4×6 JPEG sprite grid, driven by <code>&lt;pt-filmstrip frames="24" columns="4" scrub&gt;</code>. Inside a pinned layer it automatically binds to <code>--pt-scene</code> and plays the entire time it’s visible.</span>
               </p>
             </div>
           </pt-layer>
@@ -1834,11 +1223,11 @@
           <pt-layer cols="8..12" align-y="0.5">
             <div style="width: 100%">
               <pt-filmstrip
-                class="cinema__vignette"
                 src="./demo/wallcloud/img/snowfall-strip.jpg"
                 frames="5"
                 fps="8"
                 shuffle="3"
+                style="width: 100%; aspect-ratio: 16 / 10; border: 7px solid #faf8f2; box-shadow: 0 10px 28px rgb(0 0 0 / 0.5); transform: rotate(1.1deg)"
               ></pt-filmstrip>
               <p class="cut-block cut-block--sm" style="margin: 0.9rem 0 0; transform: rotate(-0.7deg)">
                 <span class="cut-strip"><code>shuffle</code> plays an Eulerian circuit across every frame pair — 5 frames become a 20-step non-repeating flicker, paused automatically off-screen.</span>
