@@ -25,10 +25,11 @@ pt-frame {
   --_pt-exit-at: var(--pt-exit-at, 50dvh);
 }
 
-/* Frames with `scene` or `triggered` own --pt-scene too, so a plain nested
-   <pt-frame> wrapper never shadows the enclosing scene's timeline. */
+/* Frames with `scene` or `triggered` own --pt-scene (single timeline name so
+   Safari/WebKit doesn't reject comma-separated view-timeline lists), and plain
+   nested <pt-frame> wrappers own --pt-frame without shadowing --pt-scene. */
 :is(.pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]) {
-  view-timeline: --pt-scene block, --pt-frame block;
+  view-timeline: --pt-scene block;
 }
 
 .pt-frame--clip,
