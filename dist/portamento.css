@@ -8,6 +8,10 @@
 @property --pt-y-to { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
 @property --pt-scale-from { syntax: "<number>"; inherits: false; initial-value: 1; }
 @property --pt-scale-to { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --pt-scale-x-from { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --pt-scale-x-to { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --pt-scale-y-from { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --pt-scale-y-to { syntax: "<number>"; inherits: false; initial-value: 1; }
 @property --pt-rotate-from { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @property --pt-rotate-to { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @property --pt-skew-from { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -16,6 +20,8 @@
 @property --pt-x-hold { syntax: "*"; inherits: false; }
 @property --pt-y-hold { syntax: "*"; inherits: false; }
 @property --pt-scale-hold { syntax: "*"; inherits: false; }
+@property --pt-scale-x-hold { syntax: "*"; inherits: false; }
+@property --pt-scale-y-hold { syntax: "*"; inherits: false; }
 @property --pt-rotate-hold { syntax: "*"; inherits: false; }
 @property --pt-skew-hold { syntax: "*"; inherits: false; }
 
@@ -80,7 +86,16 @@ pt-anim {
       --_pt-thold: skew(var(--pt-skew-hold, calc((var(--pt-skew-from, 0deg) + var(--pt-skew-to, 0deg)) / 2)))
         translateX(var(--pt-x-hold, calc((var(--pt-x-from, 0px) + var(--pt-x-to, 0px)) / 2)))
         translateY(var(--pt-y-hold, calc((var(--pt-y-from, 0px) + var(--pt-y-to, 0px)) / 2)))
-        scale(var(--pt-scale-hold, calc((var(--pt-scale-from, 1) + var(--pt-scale-to, 1)) / 2)))
+        scale(
+          calc(
+            var(--pt-scale-hold, calc((var(--pt-scale-from, 1) + var(--pt-scale-to, 1)) / 2)) *
+              var(--pt-scale-x-hold, calc((var(--pt-scale-x-from, 1) + var(--pt-scale-x-to, 1)) / 2))
+          ),
+          calc(
+            var(--pt-scale-hold, calc((var(--pt-scale-from, 1) + var(--pt-scale-to, 1)) / 2)) *
+              var(--pt-scale-y-hold, calc((var(--pt-scale-y-from, 1) + var(--pt-scale-y-to, 1)) / 2))
+          )
+        )
         rotate(var(--pt-rotate-hold, calc((var(--pt-rotate-from, 0deg) + var(--pt-rotate-to, 0deg)) / 2)));
 
       /* Parallax first: after the others, Safari 27 locks up when a hold, an eased
@@ -170,6 +185,8 @@ pt-anim {
         [style*="--pt-x-hold"],
         [style*="--pt-y-hold"],
         [style*="--pt-scale-hold"],
+        [style*="--pt-scale-x-hold"],
+        [style*="--pt-scale-y-hold"],
         [style*="--pt-rotate-hold"],
         [style*="--pt-skew-hold"]
       ) {
@@ -196,6 +213,8 @@ pt-anim {
         [style*="--pt-x-hold"],
         [style*="--pt-y-hold"],
         [style*="--pt-scale-hold"],
+        [style*="--pt-scale-x-hold"],
+        [style*="--pt-scale-y-hold"],
         [style*="--pt-rotate-hold"],
         [style*="--pt-skew-hold"]
       ):is(
@@ -278,12 +297,20 @@ pt-anim {
 @keyframes pt-transform {
   from {
     transform: skew(var(--pt-skew-from, 0deg)) translateX(var(--pt-x-from, 0px))
-      translateY(var(--pt-y-from, 0px)) scale(var(--pt-scale-from, 1))
+      translateY(var(--pt-y-from, 0px))
+      scale(
+        calc(var(--pt-scale-from, 1) * var(--pt-scale-x-from, 1)),
+        calc(var(--pt-scale-from, 1) * var(--pt-scale-y-from, 1))
+      )
       rotate(var(--pt-rotate-from, 0deg));
   }
   to {
     transform: skew(var(--pt-skew-to, 0deg)) translateX(var(--pt-x-to, 0px))
-      translateY(var(--pt-y-to, 0px)) scale(var(--pt-scale-to, 1))
+      translateY(var(--pt-y-to, 0px))
+      scale(
+        calc(var(--pt-scale-to, 1) * var(--pt-scale-x-to, 1)),
+        calc(var(--pt-scale-to, 1) * var(--pt-scale-y-to, 1))
+      )
       rotate(var(--pt-rotate-to, 0deg));
   }
 }
@@ -291,7 +318,11 @@ pt-anim {
 @keyframes pt-transform-hold {
   0% {
     transform: skew(var(--pt-skew-from, 0deg)) translateX(var(--pt-x-from, 0px))
-      translateY(var(--pt-y-from, 0px)) scale(var(--pt-scale-from, 1))
+      translateY(var(--pt-y-from, 0px))
+      scale(
+        calc(var(--pt-scale-from, 1) * var(--pt-scale-x-from, 1)),
+        calc(var(--pt-scale-from, 1) * var(--pt-scale-y-from, 1))
+      )
       rotate(var(--pt-rotate-from, 0deg));
   }
   25%,
@@ -300,7 +331,11 @@ pt-anim {
   }
   100% {
     transform: skew(var(--pt-skew-to, 0deg)) translateX(var(--pt-x-to, 0px))
-      translateY(var(--pt-y-to, 0px)) scale(var(--pt-scale-to, 1))
+      translateY(var(--pt-y-to, 0px))
+      scale(
+        calc(var(--pt-scale-to, 1) * var(--pt-scale-x-to, 1)),
+        calc(var(--pt-scale-to, 1) * var(--pt-scale-y-to, 1))
+      )
       rotate(var(--pt-rotate-to, 0deg));
   }
 }
@@ -308,7 +343,11 @@ pt-anim {
 @keyframes pt-transform-enter {
   from {
     transform: skew(var(--pt-skew-from, 0deg)) translateX(var(--pt-x-from, 0px))
-      translateY(var(--pt-y-from, 0px)) scale(var(--pt-scale-from, 1))
+      translateY(var(--pt-y-from, 0px))
+      scale(
+        calc(var(--pt-scale-from, 1) * var(--pt-scale-x-from, 1)),
+        calc(var(--pt-scale-from, 1) * var(--pt-scale-y-from, 1))
+      )
       rotate(var(--pt-rotate-from, 0deg));
   }
   to {
@@ -321,7 +360,11 @@ pt-anim {
   }
   to {
     transform: skew(var(--pt-skew-to, 0deg)) translateX(var(--pt-x-to, 0px))
-      translateY(var(--pt-y-to, 0px)) scale(var(--pt-scale-to, 1))
+      translateY(var(--pt-y-to, 0px))
+      scale(
+        calc(var(--pt-scale-to, 1) * var(--pt-scale-x-to, 1)),
+        calc(var(--pt-scale-to, 1) * var(--pt-scale-y-to, 1))
+      )
       rotate(var(--pt-rotate-to, 0deg));
   }
 }

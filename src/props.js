@@ -24,7 +24,10 @@ export const ROW_KEYS = [
 
 export const ANIM_KEYS = [
   "xFrom", "xHold", "xTo", "yFrom", "yHold", "yTo",
-  "scaleFrom", "scaleHold", "scaleTo", "rotateFrom", "rotateHold", "rotateTo",
+  "scaleFrom", "scaleHold", "scaleTo",
+  "scaleXFrom", "scaleXHold", "scaleXTo",
+  "scaleYFrom", "scaleYHold", "scaleYTo",
+  "rotateFrom", "rotateHold", "rotateTo",
   "skewFrom", "skewHold", "skewTo",
   "filterFrom", "filterHold", "filterTo", "opacityFrom", "opacityHold", "opacityTo",
   "parallax", "drift", "parallaxHorizon",
@@ -100,7 +103,10 @@ export const RESPONSIVE_KEYS = new Set([
   "colStart", "colEnd", "alignX", "alignY", "translateX", "translateY", "rotate", "scale",
   "hang", "minHeight", "height", "rowGap",
   "xFrom", "xHold", "xTo", "yFrom", "yHold", "yTo",
-  "scaleFrom", "scaleHold", "scaleTo", "rotateFrom", "rotateHold", "rotateTo",
+  "scaleFrom", "scaleHold", "scaleTo",
+  "scaleXFrom", "scaleXHold", "scaleXTo",
+  "scaleYFrom", "scaleYHold", "scaleYTo",
+  "rotateFrom", "rotateHold", "rotateTo",
   "skewFrom", "skewHold", "skewTo", "opacityFrom", "opacityHold", "opacityTo",
   "parallax", "drift",
 ]);
@@ -287,10 +293,13 @@ function resolveBreakpointLength(value) {
 
 const TRANSFORM_KEYS = [
   "xFrom", "xHold", "xTo", "yFrom", "yHold", "yTo",
-  "scaleFrom", "scaleHold", "scaleTo", "rotateFrom", "rotateHold", "rotateTo",
+  "scaleFrom", "scaleHold", "scaleTo",
+  "scaleXFrom", "scaleXHold", "scaleXTo",
+  "scaleYFrom", "scaleYHold", "scaleYTo",
+  "rotateFrom", "rotateHold", "rotateTo",
   "skewFrom", "skewHold", "skewTo",
 ];
-const TRANSFORM_HOLD_KEYS = ["xHold", "yHold", "scaleHold", "rotateHold", "skewHold"];
+const TRANSFORM_HOLD_KEYS = ["xHold", "yHold", "scaleHold", "scaleXHold", "scaleYHold", "rotateHold", "skewHold"];
 const ENTER_EXIT_KEYS = ["enterRange", "exitRange", "enterEase", "exitEase"];
 
 const isSet = (v) => v != null && v !== false;

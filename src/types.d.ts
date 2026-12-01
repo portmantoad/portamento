@@ -108,6 +108,14 @@ export interface AnimOptions {
   scaleFrom?: Responsive<CssValue>;
   scaleHold?: Responsive<CssValue>;
   scaleTo?: Responsive<CssValue>;
+  /** Horizontal scale (multiplies with `scale`). Default `1`. Takes fluid stops. */
+  scaleXFrom?: Responsive<CssValue>;
+  scaleXHold?: Responsive<CssValue>;
+  scaleXTo?: Responsive<CssValue>;
+  /** Vertical scale (multiplies with `scale`). Default `1`. Takes fluid stops. */
+  scaleYFrom?: Responsive<CssValue>;
+  scaleYHold?: Responsive<CssValue>;
+  scaleYTo?: Responsive<CssValue>;
   /** Rotation, e.g. `"-40deg"`. Default `0deg`. Takes fluid stops. */
   rotateFrom?: Responsive<CssValue>;
   rotateHold?: Responsive<CssValue>;

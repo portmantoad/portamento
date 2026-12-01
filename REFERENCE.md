@@ -254,6 +254,8 @@ Every channel supports **two-stage** (`from` → `to`) or **three-stage** (`from
 | Translate X | `xFrom`, `xHold`, `xTo` | `x-from`, `x-hold`, `x-to` | `--pt-x-from`, `--pt-x-hold`, `--pt-x-to` | `0px` | Yes |
 | Translate Y | `yFrom`, `yHold`, `yTo` | `y-from`, `y-hold`, `y-to` | `--pt-y-from`, `--pt-y-hold`, `--pt-y-to` | `0px` | Yes |
 | Scale | `scaleFrom`, `scaleHold`, `scaleTo` | `scale-from`, `scale-hold`, `scale-to` | `--pt-scale-from`, `--pt-scale-hold`, `--pt-scale-to` | `1` | Yes |
+| Scale X | `scaleXFrom`, `scaleXHold`, `scaleXTo` | `scale-x-from`, `scale-x-hold`, `scale-x-to` | `--pt-scale-x-from`, `--pt-scale-x-hold`, `--pt-scale-x-to` | `1` | Yes |
+| Scale Y | `scaleYFrom`, `scaleYHold`, `scaleYTo` | `scale-y-from`, `scale-y-hold`, `scale-y-to` | `--pt-scale-y-from`, `--pt-scale-y-hold`, `--pt-scale-y-to` | `1` | Yes |
 | Rotate | `rotateFrom`, `rotateHold`, `rotateTo` | `rotate-from`, `rotate-hold`, `rotate-to` | `--pt-rotate-from`, `--pt-rotate-hold`, `--pt-rotate-to` | `0deg` | Yes |
 | Skew | `skewFrom`, `skewHold`, `skewTo` | `skew-from`, `skew-hold`, `skew-to` | `--pt-skew-from`, `--pt-skew-hold`, `--pt-skew-to` | `0deg` | Yes |
 | Filter | `filterFrom`, `filterHold`, `filterTo` | `filter-from`, `filter-hold`, `filter-to` | `--pt-filter-from`, `--pt-filter-hold`, `--pt-filter-to` | `none` | No |
