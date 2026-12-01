@@ -338,6 +338,8 @@
       .hero__letter {
         flex: 0 0 var(--lw);
         height: 100%;
+        contain: layout paint;
+        will-change: transform;
       }
       .hero__letter pt-filmstrip {
         width: 100%;
@@ -1045,6 +1047,7 @@
         overflow: clip;
         pointer-events: none;
         z-index: 0;
+        contain: layout style paint;
       }
       .swarm-scrap {
         position: absolute;
@@ -1054,6 +1057,7 @@
         mix-blend-mode: var(--bm, multiply);
         pointer-events: none;
         user-select: none;
+        will-change: transform;
       }
       .syntax-card {
         position: relative;
@@ -1390,35 +1394,35 @@
 
         <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips -->
         <h1 class="hero__ransom" aria-label="Portamento">
-          <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(10px)" y-to="12lvh" rotate-to="-3.5deg">
-            <pt-filmstrip src="./img/hero/letter-0-p.jpg" frames="9" fps="9" shuffle="1"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-frame" range="exit-crossing" y-to="12lvh" rotate-to="-3.5deg">
+            <pt-filmstrip src="./img/hero/letter-0-p.jpg" frames="9" fps="6" shuffle="1"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(1px)" y-to="100lvh" rotate-to="4deg">
-            <pt-filmstrip src="./img/hero/letter-1-o1.jpg" frames="9" fps="8" shuffle="3"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-frame" range="exit-crossing" y-to="100lvh" rotate-to="4deg">
+            <pt-filmstrip src="./img/hero/letter-1-o1.jpg" frames="9" fps="5.5" shuffle="3"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(10px)" y-to="15lvh" rotate-to="-2.5deg">
-            <pt-filmstrip src="./img/hero/letter-2-r.jpg" frames="9" fps="10" shuffle="5"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" y-to="15lvh" rotate-to="-2.5deg">
+            <pt-filmstrip src="./img/hero/letter-2-r.jpg" frames="9" fps="6.5" shuffle="5"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(10px)" y-to="95lvh" rotate-to="3deg">
-            <pt-filmstrip src="./img/hero/letter-3-t1.jpg" frames="9" fps="9.5" shuffle="7"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-frame" range="exit-crossing" y-to="95lvh" rotate-to="3deg">
+            <pt-filmstrip src="./img/hero/letter-3-t1.jpg" frames="9" fps="6" shuffle="7"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(10px)" y-to="10lvh" rotate-to="-4.5deg">
-            <pt-filmstrip src="./img/hero/letter-4-a.jpg" frames="9" fps="11" shuffle="11"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-frame" range="exit-crossing" y-to="10lvh" rotate-to="-4.5deg">
+            <pt-filmstrip src="./img/hero/letter-4-a.jpg" frames="9" fps="7" shuffle="11"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(1px)" y-to="87lvh" rotate-to="2.5deg">
-            <pt-filmstrip src="./img/hero/letter-5-m.jpg" frames="9" fps="8.5" shuffle="13"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-frame" range="exit-crossing" y-to="87lvh" rotate-to="2.5deg">
+            <pt-filmstrip src="./img/hero/letter-5-m.jpg" frames="9" fps="5.5" shuffle="13"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(10px)" y-to="92lvh" rotate-to="-3deg">
-            <pt-filmstrip src="./img/hero/letter-6-e.jpg" frames="9" fps="10.5" shuffle="17"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-frame" range="exit-crossing" y-to="92lvh" rotate-to="-3deg">
+            <pt-filmstrip src="./img/hero/letter-6-e.jpg" frames="9" fps="6.5" shuffle="17"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(10px)" y-to="14lvh" rotate-to="4.5deg">
-            <pt-filmstrip src="./img/hero/letter-7-n.jpg" frames="9" fps="7" shuffle="19"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" y-to="14lvh" rotate-to="4.5deg">
+            <pt-filmstrip src="./img/hero/letter-7-n.jpg" frames="9" fps="5" shuffle="19"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(3px)" y-to="74lvh" rotate-to="-2deg">
-            <pt-filmstrip src="./img/hero/letter-8-t2.jpg" frames="9" fps="9" shuffle="23"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-frame" range="exit-crossing" y-to="74lvh" rotate-to="-2deg">
+            <pt-filmstrip src="./img/hero/letter-8-t2.jpg" frames="9" fps="6" shuffle="23"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(10px)" y-to="105lvh" rotate-to="3.5deg">
-            <pt-filmstrip src="./img/hero/letter-9-o2.jpg" frames="9" fps="8" shuffle="29"></pt-filmstrip>
+          <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-frame" range="exit-crossing" y-to="105lvh" rotate-to="3.5deg">
+            <pt-filmstrip src="./img/hero/letter-9-o2.jpg" frames="9" fps="5.5" shuffle="29"></pt-filmstrip>
           </pt-anim>
         </h1>
 
@@ -1462,7 +1466,7 @@
     </pt-frame>
 
        <!-- ===================================== ACT 1B: ANIMATIONS & PARALLAX -->
-    <pt-frame class="band pt-paper-cream anim-band" clip>
+    <pt-frame class="band pt-paper-newsprint anim-band" clip>
       <pt-surface class="anim-band__tape anim-band__tape--top" kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true"></pt-surface>
       <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
       <div class="anim-band__fg">
@@ -2157,8 +2161,8 @@
         render(1440);
       }
 
-      // 42 seeded-random borderless scissor-cut photo scraps in Section 02,
-      // with random mix-blend-modes and Portamento CSS view() animations.
+      // 22 seeded-random borderless scissor-cut photo scraps in Section 02,
+      // pure transform + parallax on view() with random mix-blend-modes (no blur repaints).
       {
         const swarm = document.getElementById("swarm-bg");
         const SCRAP_COUNT = 24;
@@ -2174,7 +2178,7 @@
           return seed / 4294967296;
         };
         const frag = document.createDocumentFragment();
-        for (let i = 0; i < 42; i++) {
+        for (let i = 0; i < 22; i++) {
           const el = document.createElement("img");
           const idx = String(i % SCRAP_COUNT).padStart(2, "0");
           el.src = `./img/scraps/scrap-${idx}.webp?v=4`;
@@ -2182,63 +2186,38 @@
           el.loading = "lazy";
           el.decoding = "async";
 
-          const w = Math.round(210 + rand() * 230);
+          const w = Math.round(200 + rand() * 200);
           const blend = blends[Math.floor(rand() * blends.length)];
           const channels = ["transform", "parallax"];
           const vars = [
-            `left:${(rand() * 92 - 6).toFixed(2)}%`,
-            `top:${(rand() * 94).toFixed(2)}%`,
+            `left:${(rand() * 90 - 4).toFixed(2)}%`,
+            `top:${(rand() * 92).toFixed(2)}%`,
             `--w:${w}px`,
             `--bm:${blend}`,
-            `--pt-parallax:${(0.84 + rand() * 0.56).toFixed(2)}`,
+            `--pt-parallax:${(0.86 + rand() * 0.48).toFixed(2)}`,
             `--pt-ease:${eases[Math.floor(rand() * eases.length)]}`,
           ];
 
-          // Horizontal drift + scale + selective tumble/tilt + occasional skew
-          const xFrom = Math.round((rand() - 0.5) * 28);
-          const xTo = Math.round((rand() - 0.5) * 28);
-          const sFrom = (0.75 + rand() * 0.5).toFixed(2);
-          const sTo = (0.8 + rand() * 0.55).toFixed(2);
+          const xFrom = Math.round((rand() - 0.5) * 24);
+          const xTo = Math.round((rand() - 0.5) * 24);
+          const sFrom = (0.8 + rand() * 0.4).toFixed(2);
+          const sTo = (0.85 + rand() * 0.45).toFixed(2);
           vars.push(
             `--pt-x-from:${xFrom}vw`, `--pt-x-to:${xTo}vw`,
             `--pt-scale-from:${sFrom}`, `--pt-scale-to:${sTo}`,
           );
 
           const spinRoll = rand();
-          const rFrom = Math.round((rand() - 0.5) * 50);
+          const rFrom = Math.round((rand() - 0.5) * 45);
           if (spinRoll < 0.2) {
             const spinDir = rand() < 0.5 ? -1 : 1;
-            const rTo = Math.round(rFrom + spinDir * (180 + rand() * 360));
+            const rTo = Math.round(rFrom + spinDir * (180 + rand() * 280));
             vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
           } else if (spinRoll < 0.72) {
-            const rTo = Math.round(rFrom + (rand() - 0.5) * 65);
+            const rTo = Math.round(rFrom + (rand() - 0.5) * 60);
             vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rTo}deg`);
           } else {
             vars.push(`--pt-rotate-from:${rFrom}deg`, `--pt-rotate-to:${rFrom}deg`);
-          }
-
-          if (rand() < 0.16) {
-            const sk = Math.round((rand() - 0.5) * 14);
-            vars.push(`--pt-skew-from:${sk}deg`, `--pt-skew-to:${-sk}deg`);
-          }
-
-          // ~28% animate filter (blur focus pulls or subtle hue shifts)
-          if (rand() < 0.28) {
-            channels.push("filter");
-            if (rand() < 0.72) {
-              const blur = (3 + rand() * 5).toFixed(1);
-              const inFocus = rand() < 0.5;
-              vars.push(
-                `--pt-filter-from:blur(${inFocus ? blur : 0}px)`,
-                `--pt-filter-to:blur(${inFocus ? 0 : blur}px)`,
-              );
-            } else {
-              const hue = Math.round(25 + rand() * 60);
-              vars.push(
-                `--pt-filter-from:hue-rotate(${-hue}deg)`,
-                `--pt-filter-to:hue-rotate(${hue}deg)`,
-              );
-            }
           }
 
           el.className = "swarm-scrap pt-anim";
