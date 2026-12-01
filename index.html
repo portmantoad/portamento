@@ -307,11 +307,6 @@
         background: #dce5e7;
         padding-top: clamp(2.9rem, 4.5lvh, 3.5rem);
       }
-      .hero__stage {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 16 / 10;
-      }
       .hero__layer {
         position: absolute;
         pointer-events: none;
@@ -1115,11 +1110,11 @@
       .syntax-card pre {
         margin: 0;
         font-family: var(--mono);
-        font-size: 0.76rem;
-        line-height: 1.55;
+        font-size: 0.69rem;
+        line-height: 1.6;
         color: var(--ink);
         white-space: pre-wrap;
-        word-break: break-word;
+        overflow-wrap: anywhere;
       }
       .parallax-stage {
         margin-top: 3.5rem;
@@ -1401,69 +1396,62 @@
     <div class="col-overlay" id="col-overlay" aria-hidden="true"></div>
 
     <!-- ================================================================ HERO -->
-    <pt-frame id="top" class="hero" clip min-height="130lvh">
-      <div class="hero__stage">
+    <pt-frame scene id="top" clip min-height="130lvh">
         <pt-layer pinned style="z-index:0">
-          <pt-anim timeline="--pt-frame" range="exit-crossing" y-to="-12lvh">
+          <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-12lvh">
             <img src="./img/hero/highway.jpg" width="1920" height="1200" style="width:100vw; height:112lvh; object-fit:cover; object-position: bottom left; display:block;" alt="Cyanotype pickup truck in tall grass" />
           </pt-anim>
         </pt-layer>
 
-        <img src="./img/hero/subtitle.webp" width="1920" height="1200" />
-
         <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips -->
-        <pt-frame min-height="40lvh">
-        <pt-layer cols="body">
+        <pt-frame min-height="50lvh">
+        <pt-layer overlap cols="body" align-y=".75">
           <h1 class="hero__ransom" aria-label="Portamento">
-            <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-frame" range="exit-crossing" y-to="12lvh" rotate-to="-3.5deg">
+            <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-scene" range="exit-crossing" y-to="12lvh" rotate-to="-3.5deg">
               <pt-filmstrip src="./img/hero/letter-0-p.jpg" frames="9" fps="6" shuffle="1"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(8px)" y-to="100lvh" rotate-to="4deg">
+            <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(8px)" y-to="100lvh" rotate-to="4deg">
               <pt-filmstrip src="./img/hero/letter-1-o1.jpg" frames="9" fps="5.5" shuffle="3"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" y-to="15lvh" rotate-to="-2.5deg">
+            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" y-to="15lvh" rotate-to="-2.5deg">
               <pt-filmstrip src="./img/hero/letter-2-r.jpg" frames="9" fps="6.5" shuffle="5"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(8px)" y-to="95lvh" rotate-to="3deg">
+            <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(8px)" y-to="95lvh" rotate-to="3deg">
               <pt-filmstrip src="./img/hero/letter-3-t1.jpg" frames="9" fps="6" shuffle="7"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-frame" range="exit-crossing" y-to="10lvh" rotate-to="-4.5deg">
+            <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-scene" range="exit-crossing" y-to="10lvh" rotate-to="-4.5deg">
               <pt-filmstrip src="./img/hero/letter-4-a.jpg" frames="9" fps="7" shuffle="11"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(6px)" y-to="87lvh" rotate-to="2.5deg">
+            <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(6px)" y-to="87lvh" rotate-to="2.5deg">
               <pt-filmstrip src="./img/hero/letter-5-m.jpg" frames="9" fps="5.5" shuffle="13"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(8px)" y-to="92lvh" rotate-to="-3deg">
+            <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(8px)" y-to="92lvh" rotate-to="-3deg">
               <pt-filmstrip src="./img/hero/letter-6-e.jpg" frames="9" fps="6.5" shuffle="17"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" y-to="14lvh" rotate-to="4.5deg">
+            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" y-to="14lvh" rotate-to="4.5deg">
               <pt-filmstrip src="./img/hero/letter-7-n.jpg" frames="9" fps="5" shuffle="19"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(5px)" y-to="74lvh" rotate-to="-2deg">
+            <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(5px)" y-to="74lvh" rotate-to="-2deg">
               <pt-filmstrip src="./img/hero/letter-8-t2.jpg" frames="9" fps="6" shuffle="23"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(9px)" y-to="105lvh" rotate-to="3.5deg">
+            <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(9px)" y-to="105lvh" rotate-to="3.5deg">
               <pt-filmstrip src="./img/hero/letter-9-o2.jpg" frames="9" fps="5.5" shuffle="29"></pt-filmstrip>
             </pt-anim>
           </h1>
         </pt-layer>
 
         <!-- 3. Hand-scribbled PORTAMENTO outline + underline -->
-        <pt-layer overlap  cols="body">
-          <pt-anim timeline="--pt-frame" range="exit-crossing" y-to="50lvh" x-to="-1.2vw">
+        <pt-layer overlap cols="body" translate-x="2%" translate-y="7%" align-y=".75">
+          <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="50lvh" x-to="-1.2vw">
             <img src="./img/hero/scribble.webp" width="1808" height="527" alt="" />
           </pt-anim>
         </pt-layer>
       </pt-frame>
 
-      </div>
-    
-
-    <!-- Intro note right below the cover -->
-    <div class="hero__intro">
+  <pt-layer min-height="50lvh" align-y=".35">
       <pt-row stack-below="phone" row-gap="2rem">
 
-        <pt-layer cols="2..6" align-x="0" align-y="0.5" rotate="-0.5deg" timeline="--pt-frame" range="exit-crossing" y-to="-20lvh">
+        <pt-layer cols="2..6" align-x="0" align-y="0.5" rotate="-0.5deg" timeline="--pt-scene" range="exit-crossing" y-to="-20lvh">
           <pt-surface class="hero__note" kind="paper:white" pad="lg" reveal="none">
             <p style="font-family: var(--type);">
               <strong style="font-family: var(--hand); font-size: 1.3em;">A css-first animation + layout library for web narratives:</strong> easy scroll-based animations that move elements as you slide down
@@ -1485,12 +1473,12 @@
         </pt-layer>
 
       </pt-row>
-    </div>
+  </pt-layer>
     </pt-frame>
 
        <!-- ===================================== ACT 1B: ANIMATIONS & PARALLAX -->
-    <pt-frame class="band pt-paper-newsprint anim-band" clip>
-      <pt-surface class="anim-band__tape anim-band__tape--top" kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true"></pt-surface>
+    <pt-frame class="band pt-paper-newsprint anim-band">
+      <pt-surface class="anim-band__tape anim-band__tape--top" kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true" style="translate: 0 -50%"></pt-surface>
       <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
       <pt-layer class="mushy-wrap" cols="1..12" align-x="0">
         <h2 class="mushy-title" aria-label="Smooth, responsive parallax that doesn’t feel mushy">
@@ -1538,9 +1526,9 @@
             <div class="syntax-card">
               <p class="syntax-card__label">1 · Plain CSS variables</p>
               <pre>&lt;div class="pt-anim"
-    style="--pt-parallax: 1.1;
-           --pt-rotate-from: -6deg;
-           --pt-rotate-to: 6deg"&gt;</pre>
+  style="--pt-parallax: 1.1;
+    --pt-rotate-from: -6deg;
+    --pt-rotate-to: 6deg"&gt;</pre>
             </div>
           </pt-anim>
         </pt-layer>
@@ -1548,10 +1536,10 @@
           <pt-anim filter-from="blur(5px) contrast(2)" filter-hold="none" filter-to="blur(5px) contrast(2)">
             <div class="syntax-card">
               <p class="syntax-card__label">2 · HTML custom elements</p>
-              <pre>&lt;pt-anim 
-    filter-from="blur(5px) contrast(2)" 
-    filter-hold="none" 
-    filter-to="blur(5px) contrast(2)"&gt;</pre>
+              <pre>&lt;pt-anim
+  filter-from="blur(5px) contrast(2)"
+  filter-hold="none"
+  filter-to="blur(5px) contrast(2)"&gt;</pre>
             </div>
           </pt-anim>
         </pt-layer>
@@ -1559,13 +1547,13 @@
           <pt-anim opacity-from="0" opacity-to="0" opacity-hold="1" skew-from="10deg" skew-to="-10deg" x-from="-20%">
             <div class="syntax-card">
               <p class="syntax-card__label">3 · React / Svelte</p>
-              <pre>&lt;Anim 
-    opacityFrom="0" 
-    opacityHold="1" 
-    opacityTo="0" 
-    skewFrom="10deg" 
-    skewTo="-10deg" 
-    xFrom="-20%" /&gt;</pre>
+              <pre>&lt;Anim
+  opacityFrom={0}
+  opacityHold={1}
+  opacityTo={0}
+  skewFrom="10deg"
+  skewTo="-10deg"
+  xFrom="-20%" /&gt;</pre>
             </div>
           </pt-anim>
         </pt-layer>
