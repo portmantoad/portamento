@@ -3,7 +3,7 @@
 // --pt-in-view. Off unless asked for: showMarkers(), or <html data-pt-markers>,
 // or ?pt-markers in the URL. Docs: README.md.
 
-const FRAMES = ".pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered]";
+const FRAMES = ".pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]";
 const IN = "#19c37d";
 const OUT = "#ff3d9a";
 

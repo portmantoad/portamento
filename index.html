@@ -323,10 +323,7 @@
         display: block;
       }
       .hero__ransom {
-        position: absolute;
-        left: 4.5%;
-        top: 10.2%;
-        width: 91.8%;
+        width:100%;
         aspect-ratio: 1600 / 411;
         display: flex;
         align-items: stretch;
@@ -1415,45 +1412,49 @@
         <img src="./img/hero/subtitle.webp" width="1920" height="1200" />
 
         <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips -->
-        <h1 class="hero__ransom" aria-label="Portamento">
-          <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-frame" range="exit-crossing" y-to="12lvh" rotate-to="-3.5deg">
-            <pt-filmstrip src="./img/hero/letter-0-p.jpg" frames="9" fps="6" shuffle="1"></pt-filmstrip>
-          </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(8px)" y-to="100lvh" rotate-to="4deg">
-            <pt-filmstrip src="./img/hero/letter-1-o1.jpg" frames="9" fps="5.5" shuffle="3"></pt-filmstrip>
-          </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" y-to="15lvh" rotate-to="-2.5deg">
-            <pt-filmstrip src="./img/hero/letter-2-r.jpg" frames="9" fps="6.5" shuffle="5"></pt-filmstrip>
-          </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(8px)" y-to="95lvh" rotate-to="3deg">
-            <pt-filmstrip src="./img/hero/letter-3-t1.jpg" frames="9" fps="6" shuffle="7"></pt-filmstrip>
-          </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-frame" range="exit-crossing" y-to="10lvh" rotate-to="-4.5deg">
-            <pt-filmstrip src="./img/hero/letter-4-a.jpg" frames="9" fps="7" shuffle="11"></pt-filmstrip>
-          </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(6px)" y-to="87lvh" rotate-to="2.5deg">
-            <pt-filmstrip src="./img/hero/letter-5-m.jpg" frames="9" fps="5.5" shuffle="13"></pt-filmstrip>
-          </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(8px)" y-to="92lvh" rotate-to="-3deg">
-            <pt-filmstrip src="./img/hero/letter-6-e.jpg" frames="9" fps="6.5" shuffle="17"></pt-filmstrip>
-          </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" y-to="14lvh" rotate-to="4.5deg">
-            <pt-filmstrip src="./img/hero/letter-7-n.jpg" frames="9" fps="5" shuffle="19"></pt-filmstrip>
-          </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(5px)" y-to="74lvh" rotate-to="-2deg">
-            <pt-filmstrip src="./img/hero/letter-8-t2.jpg" frames="9" fps="6" shuffle="23"></pt-filmstrip>
-          </pt-anim>
-          <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(9px)" y-to="105lvh" rotate-to="3.5deg">
-            <pt-filmstrip src="./img/hero/letter-9-o2.jpg" frames="9" fps="5.5" shuffle="29"></pt-filmstrip>
-          </pt-anim>
-        </h1>
+        <pt-frame min-height="40lvh">
+        <pt-layer cols="body">
+          <h1 class="hero__ransom" aria-label="Portamento">
+            <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-frame" range="exit-crossing" y-to="12lvh" rotate-to="-3.5deg">
+              <pt-filmstrip src="./img/hero/letter-0-p.jpg" frames="9" fps="6" shuffle="1"></pt-filmstrip>
+            </pt-anim>
+            <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(8px)" y-to="100lvh" rotate-to="4deg">
+              <pt-filmstrip src="./img/hero/letter-1-o1.jpg" frames="9" fps="5.5" shuffle="3"></pt-filmstrip>
+            </pt-anim>
+            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" y-to="15lvh" rotate-to="-2.5deg">
+              <pt-filmstrip src="./img/hero/letter-2-r.jpg" frames="9" fps="6.5" shuffle="5"></pt-filmstrip>
+            </pt-anim>
+            <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(8px)" y-to="95lvh" rotate-to="3deg">
+              <pt-filmstrip src="./img/hero/letter-3-t1.jpg" frames="9" fps="6" shuffle="7"></pt-filmstrip>
+            </pt-anim>
+            <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-frame" range="exit-crossing" y-to="10lvh" rotate-to="-4.5deg">
+              <pt-filmstrip src="./img/hero/letter-4-a.jpg" frames="9" fps="7" shuffle="11"></pt-filmstrip>
+            </pt-anim>
+            <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(6px)" y-to="87lvh" rotate-to="2.5deg">
+              <pt-filmstrip src="./img/hero/letter-5-m.jpg" frames="9" fps="5.5" shuffle="13"></pt-filmstrip>
+            </pt-anim>
+            <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(8px)" y-to="92lvh" rotate-to="-3deg">
+              <pt-filmstrip src="./img/hero/letter-6-e.jpg" frames="9" fps="6.5" shuffle="17"></pt-filmstrip>
+            </pt-anim>
+            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-frame" range="exit-crossing" y-to="14lvh" rotate-to="4.5deg">
+              <pt-filmstrip src="./img/hero/letter-7-n.jpg" frames="9" fps="5" shuffle="19"></pt-filmstrip>
+            </pt-anim>
+            <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(5px)" y-to="74lvh" rotate-to="-2deg">
+              <pt-filmstrip src="./img/hero/letter-8-t2.jpg" frames="9" fps="6" shuffle="23"></pt-filmstrip>
+            </pt-anim>
+            <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-frame" range="exit-crossing" filter-to="blur(9px)" y-to="105lvh" rotate-to="3.5deg">
+              <pt-filmstrip src="./img/hero/letter-9-o2.jpg" frames="9" fps="5.5" shuffle="29"></pt-filmstrip>
+            </pt-anim>
+          </h1>
+        </pt-layer>
 
         <!-- 3. Hand-scribbled PORTAMENTO outline + underline -->
-        <div class="hero__layer" style="z-index: 3; left: 5.78%; top: 11.17%; width: 94.17%">
+        <pt-layer overlap  cols="body">
           <pt-anim timeline="--pt-frame" range="exit-crossing" y-to="50lvh" x-to="-1.2vw">
             <img src="./img/hero/scribble.webp" width="1808" height="527" alt="" />
           </pt-anim>
-        </div>
+        </pt-layer>
+      </pt-frame>
 
       </div>
     
@@ -1493,19 +1494,19 @@
       <div class="swarm-bg" id="swarm-bg" aria-hidden="true"></div>
       <pt-layer class="mushy-wrap" cols="1..12" align-x="0">
         <h2 class="mushy-title" aria-label="Smooth, responsive parallax that doesn’t feel mushy">
-          <pt-anim class="mushy-line" style="--mw: 68.2%" range="cover" x-from="-6vw" x-to="12vw">
+          <pt-anim class="mushy-line" style="--mw: 68.2%" range="cover" x-from="-1vw" x-to="3vw">
             <pt-filmstrip src="./img/mushy/line-0-smooth.jpg" frames="6" fps="5" shuffle="1"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="mushy-line" style="--mw: 68.3%" range="cover" x-from="14vw" x-to="-7vw">
+          <pt-anim class="mushy-line" style="--mw: 68.3%" range="cover" x-from="4vw" x-to="-2vw">
             <pt-filmstrip src="./img/mushy/line-1-responsive.jpg" frames="6" fps="6" shuffle="3"></pt-filmstrip>
           </pt-anim>
           <pt-anim class="mushy-line" style="--mw: 69.1%" range="cover" x-from="-10vw" x-to="16vw">
             <pt-filmstrip src="./img/mushy/line-2-parallax.jpg" frames="6" fps="5.5" shuffle="5"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="mushy-line" style="--mw: 78.0%" range="cover" x-from="10vw" x-to="-8vw">
+          <pt-anim class="mushy-line" style="--mw: 78.0%" range="cover" x-from="2vw" x-to="-1vw">
             <pt-filmstrip src="./img/mushy/line-3-doesnt.jpg" frames="6" fps="6.5" shuffle="7"></pt-filmstrip>
           </pt-anim>
-          <pt-anim class="mushy-line" style="--mw: 69.8%" range="cover" x-from="-5vw" x-to="11vw">
+          <pt-anim class="mushy-line" style="--mw: 69.8%" range="cover" x-from="-2vw" x-to="4vw">
             <pt-filmstrip src="./img/mushy/line-4-mushy.jpg" frames="6" fps="5" shuffle="11"></pt-filmstrip>
           </pt-anim>
         </h2>
@@ -1533,86 +1534,42 @@
 
       <pt-row wrap stack-below="phone" row-gap="1.25rem" style="margin-top: 2.25rem">
         <pt-layer cols="1..4" rotate="-0.8deg">
-          <div class="syntax-card">
-            <p class="syntax-card__label">1 · Plain CSS variables</p>
-            <pre>&lt;div class="pt-anim"
-  style="--pt-parallax: 1.3;
-         --pt-rotate-from: -6deg;
-         --pt-rotate-to: 6deg"&gt;</pre>
-          </div>
+          <pt-anim parallax="1.1" rotate-from="-6deg" rotate-to="6deg">
+            <div class="syntax-card">
+              <p class="syntax-card__label">1 · Plain CSS variables</p>
+              <pre>&lt;div class="pt-anim"
+    style="--pt-parallax: 1.1;
+           --pt-rotate-from: -6deg;
+           --pt-rotate-to: 6deg"&gt;</pre>
+            </div>
+          </pt-anim>
         </pt-layer>
         <pt-layer cols="5..8" rotate="0.5deg">
-          <div class="syntax-card">
-            <p class="syntax-card__label">2 · HTML custom elements</p>
-            <pre>&lt;pt-anim parallax="1.3"
-  rotate-from="-6deg"
-  rotate-to="6deg"&gt;</pre>
-          </div>
+          <pt-anim filter-from="blur(5px) contrast(2)" filter-hold="none" filter-to="blur(5px) contrast(2)">
+            <div class="syntax-card">
+              <p class="syntax-card__label">2 · HTML custom elements</p>
+              <pre>&lt;pt-anim 
+    filter-from="blur(5px) contrast(2)" 
+    filter-hold="none" 
+    filter-to="blur(5px) contrast(2)"&gt;</pre>
+            </div>
+          </pt-anim>
         </pt-layer>
         <pt-layer cols="9..12" rotate="-0.5deg">
-          <div class="syntax-card">
-            <p class="syntax-card__label">3 · React / Svelte</p>
-            <pre>&lt;Anim parallax={1.3}
-  rotateFrom="-6deg"
-  rotateTo="6deg" /&gt;</pre>
-          </div>
+          <pt-anim opacity-from="0" opacity-to="0" opacity-hold="1" skew-from="10deg" skew-to="-10deg" x-from="-20%">
+            <div class="syntax-card">
+              <p class="syntax-card__label">3 · React / Svelte</p>
+              <pre>&lt;Anim 
+    opacityFrom="0" 
+    opacityHold="1" 
+    opacityTo="0" 
+    skewFrom="10deg" 
+    skewTo="-10deg" 
+    xFrom="-20%" /&gt;</pre>
+            </div>
+          </pt-anim>
         </pt-layer>
       </pt-row>
-
-      <div class="parallax-stage">
-        <pt-layer cols="body" align-x="0" style="margin-bottom: 1.75rem" rotate="-0.6deg">
-          <p class="cut-block cut-block--sm">
-            <span class="cut-strip"><strong>Scroll past these four cards</strong> — each is driven purely by its CSS variable on <code>view()</code>:</span>
-          </p>
-        </pt-layer>
-
-        <pt-row stack-below="phone" row-gap="2rem">
-          <pt-layer cols="1..3" align-y="0.5" rotate="-1.4deg">
-            <pt-anim parallax="0.9">
-              <div class="speed-card">
-                <p class="speed-card__rate">0.9×</p>
-                <span class="speed-card__var">--pt-parallax: 0.9</span>
-                <p>Lags slightly behind normal scroll, giving subtle background depth.</p>
-              </div>
-            </pt-anim>
-          </pt-layer>
-
-          <pt-layer cols="4..6" align-y="0.5" rotate="0.8deg">
-            <pt-anim parallax="1">
-              <div class="speed-card">
-                <p class="speed-card__rate">1.0×</p>
-                <span class="speed-card__var">--pt-parallax: 1</span>
-                <p>Baseline scroll speed — moves locked to the page flow.</p>
-              </div>
-            </pt-anim>
-          </pt-layer>
-
-          <pt-layer cols="7..9" align-y="0.5" rotate="-0.9deg">
-            <pt-anim parallax="1.1">
-              <div class="speed-card speed-card--accent">
-                <p class="speed-card__rate">1.1×</p>
-                <span class="speed-card__var">--pt-parallax: 1.1</span>
-                <p>Pulls gently ahead of the baseline as you scroll past.</p>
-              </div>
-            </pt-anim>
-          </pt-layer>
-
-          <pt-layer cols="10..12" align-y="0.5">
-            <pt-anim rotate-from="-10deg" rotate-to="10deg" scale-from="0.9" scale-to="1.06">
-              <div class="speed-card">
-                <p class="speed-card__rate">±10°</p>
-                <span class="speed-card__var">--pt-rotate / --pt-scale</span>
-                <p>Transform channels compose independently on the compositor.</p>
-              </div>
-            </pt-anim>
-          </pt-layer>
-        </pt-row>
-        <pt-layer cols="body" align-x="0" style="margin-top: 1.75rem" rotate="0.5deg">
-          <p class="cut-block cut-block--sm">
-            <span class="cut-strip">For slower-than-scroll speeds (<code>&lt; 1×</code>), pair <code>parallax</code> or <code>drift</code> with a <code>pinned</code> layer inside a <code>&lt;pt-frame&gt;</code> — like the hero backdrop and the flower scene right below.</span>
-          </p>
-        </pt-layer>
-      </div>
       </div>
       <pt-surface class="anim-band__tape anim-band__tape--bottom" kind="tape" pad="none" reveal="none" seed="19" aria-hidden="true"></pt-surface>
     </pt-frame>
@@ -1816,7 +1773,7 @@
     </pt-frame>
 
     <!-- ===================================== ACT 1D: SCROLL-SCRUBBED FILMSTRIP -->
-    <pt-frame fade class="band dark cinema pt-paper-black" clip fade-distance="30dvh">
+    <pt-frame scene class="band dark cinema pt-paper-black" clip fade-distance="30dvh">
       <pt-layer pinned style="z-index: 0">
         <pt-filmstrip
           class="cinema__frame"

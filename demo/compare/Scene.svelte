@@ -2,7 +2,7 @@
   import { Layer, Frame, Row, Anim, anim } from "../../src/svelte/index.js";
 </script>
 
-<Frame fade fadeDistance="20dvh" minHeight="150lvh">
+<Frame scene fadeDistance="20dvh" minHeight="150lvh">
   <Layer pinned cols="body" alignX={0} alignY={0.4}>
     <h1 data-t="title" use:anim={{ parallax: 0.4 }}>portamento</h1>
   </Layer>

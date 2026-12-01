@@ -377,7 +377,7 @@ def convert(page, svelte):
                 attrs = parse_attrs(inner)
                 names = [k for k, _, _ in attrs]
                 timed = name == "SectionWrap" or "toggleVis" in names
-                el = "pt-frame pt-frame--fade" if timed else "pt-frame"
+                el = "pt-frame pt-frame--scene" if timed else "pt-frame"
                 extra = wrap_attrs(attrs, page, timed)
                 out.append(f"<{el}{' timed' if timed else ''}" + "".join(" " + e for e in extra) + ">")
                 stack.append(el)

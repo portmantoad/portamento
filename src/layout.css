@@ -311,6 +311,9 @@ pt-layer[pinned] {
   pointer-events: none;
   opacity: var(--pt-in-view, 1);
   --_pt-pinned: 1;
+  --_pt-ctx-timeline: --pt-frame;
+}
+:is(.pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]) :is(.pt-layer--pinned, pt-layer[pinned]) {
   --_pt-ctx-timeline: --pt-scene;
 }
 

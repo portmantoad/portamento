@@ -3,7 +3,7 @@
   import { FRAME_KEYS, toStyle } from "../props.js";
 
   export let as = "section";
-  export let fade = false;
+  export let scene = false;
   export let triggered = false;
   export let clip = false;
   export let progress = false;
@@ -30,7 +30,7 @@
 <svelte:element
   this={as}
   class="pt-frame {className}"
-  class:pt-frame--fade={fade}
+  class:pt-frame--scene={scene}
   class:pt-frame--triggered={triggered}
   class:pt-frame--clip={clip}
   class:pt-progress={progress}

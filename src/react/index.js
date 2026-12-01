@@ -73,7 +73,7 @@ export function Layer({
 
 export function Frame({
   as = "section",
-  fade = false,
+  scene = false,
   triggered = false,
   clip = false,
   progress = false,
@@ -89,7 +89,7 @@ export function Frame({
       ...rest,
       className: cx(
         "pt-frame",
-        fade && "pt-frame--fade",
+        scene && "pt-frame--scene",
         triggered && "pt-frame--triggered",
         clip && "pt-frame--clip",
         progress && "pt-progress",

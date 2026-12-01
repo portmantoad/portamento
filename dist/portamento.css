@@ -745,6 +745,9 @@ pt-layer[pinned] {
   pointer-events: none;
   opacity: var(--pt-in-view, 1);
   --_pt-pinned: 1;
+  --_pt-ctx-timeline: --pt-frame;
+}
+:is(.pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]) :is(.pt-layer--pinned, pt-layer[pinned]) {
   --_pt-ctx-timeline: --pt-scene;
 }
 
@@ -804,10 +807,9 @@ pt-frame {
   --_pt-exit-at: var(--pt-exit-at, 50dvh);
 }
 
-/* Outermost frames and fading/triggered frames own --pt-scene too, so a plain
-   nested <pt-frame> wrapper never shadows the enclosing scene's timeline. */
-:is(.pt-frame, pt-frame):not(:is(.pt-frame, pt-frame) *),
-:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered]) {
+/* Frames with `scene` or `triggered` own --pt-scene too, so a plain nested
+   <pt-frame> wrapper never shadows the enclosing scene's timeline. */
+:is(.pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]) {
   view-timeline: --pt-scene block, --pt-frame block;
 }
 
@@ -830,8 +832,8 @@ pt-frame[clip] {
     animation-range: cover;
   }
 
-  /* scroll-scrubbed in-view fade (opt in with `fade` on <pt-frame>) */
-  :is(.pt-frame--fade, pt-frame[fade]):not(.pt-frame--triggered, [triggered]) {
+  /* scroll-scrubbed in-view fade (opt in with `scene` on <pt-frame>) */
+  :is(.pt-frame--scene, pt-frame[scene]):not(.pt-frame--triggered, [triggered]) {
     --_pt-half-fade: calc(var(--pt-fade-distance, 40dvh) / 2);
     --pt-in-view: calc(var(--_pt-enter, 0) - var(--_pt-leave, 0));
 
@@ -912,12 +914,12 @@ pt-frame[clip] {
 :is(.pt-frame--triggered, pt-frame[triggered])[data-pt-in-view] {
   animation-name: none, var(--_pt-prog, none);
 }
-:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="false"],
-:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="false"] > * {
+:is(.pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="false"],
+:is(.pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="false"] > * {
   --pt-in-view: 0;
 }
-:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="true"],
-:is(.pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="true"] > * {
+:is(.pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="true"],
+:is(.pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered])[data-pt-in-view="true"] > * {
   --pt-in-view: 1;
 }
 

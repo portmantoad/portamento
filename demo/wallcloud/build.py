@@ -14,7 +14,7 @@ Here the two tracks part ways:
   to them (<pt-text strokes="watercolor">).
 - The pictures stay behind it and turn as the original's did, by
   themselves, once you reach them: each picture's span of pages is a timed
-  <pt-frame fade> (a chapter), and its picture, a pinned layer, slides in from
+  <pt-frame scene> (a chapter), and its picture, a pinned layer, slides in from
   the right as the chapter crosses the middle of the screen, and out to the
   left as it leaves (from the left and back out to the right, scrolling
   up: a scroll-driven flag says which side of the chapter you're on). The

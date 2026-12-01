@@ -136,14 +136,14 @@ Options marked **Fluid** below accept a single value, a **smooth fluid ramp** be
 
 ## 4. `<pt-frame>` / `Frame` / `.pt-frame`
 
-The unified section/scene container. Every `<pt-frame>` owns `--pt-frame`; outermost frames and `fade`/`triggered` frames also own `--pt-scene` (which `pinned` layers automatically inherit), so a plain nested `<pt-frame>` wrapper never shadows the enclosing scene's `--pt-scene` timeline. Plain `<pt-frame>` is a zero-overhead layout band; add `fade` (scroll-scrubbed) or `triggered` (CSS transition at trigger lines) to turn on `--pt-in-view` fading for pinned and `fade` children.
+The unified section/scene container. Every `<pt-frame>` owns `--pt-frame`. Add **`scene`** (scroll-scrubbed) or **`triggered`** (CSS transition at trigger lines) to turn the frame into a scene: it owns `--pt-scene` (so plain nested `<pt-frame>` wrappers never shadow it) and drives `--pt-in-view` fading for `pinned` and `fade` children.
 
 ### Options & Flags
 
 | React / Svelte Prop | HTML Attribute | CSS Variable / Class | Type | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `fade` | `fade` | `.pt-frame--fade` | `boolean` | `false` | Enables scroll-scrubbed `--pt-in-view` (`0` → `1` → `0`) fade across `enterAt`/`exitAt` |
-| `triggered` | `triggered` | `.pt-frame--triggered` | `boolean` | `false` | Enables triggered `--pt-in-view` fade: switches at `enterAt`/`exitAt` and transitions over `fadeDuration` |
+| `scene` | `scene` | `.pt-frame--scene` | `boolean` | `false` | Turns this frame into a scene: owns `--pt-scene` and enables scroll-scrubbed `--pt-in-view` (`0` → `1` → `0`) fade across `enterAt`/`exitAt` |
+| `triggered` | `triggered` | `.pt-frame--triggered` | `boolean` | `false` | Triggered scene: owns `--pt-scene`, switches `--pt-in-view` at `enterAt`/`exitAt`, and transitions over `fadeDuration` |
 | `clip` | `clip` | `.pt-frame--clip` | `boolean` | `false` | Clips all descendants — including `pinned` layers — to the frame's box (`clip-path: inset(0)`) |
 | `progress` | `progress` | `.pt-progress` | `boolean` | `false` | Exposes live `--pt-progress` (`0` → `1`) across the frame's `cover` range |
 | `enterAt` | `enter-at` | `--pt-enter-at` | `string` | `50dvh` | Distance up from viewport bottom where frame top enters view (with `fade`/`triggered`) |
@@ -194,7 +194,7 @@ The core positioning primitive. Places content on the 14-track grid, aligns it, 
 | `overlap` | `overlap` | `.pt-layer--overlap` | `boolean` | `false` | Overlays nearest `<pt-frame>` without taking flow space (drops into flow below `stack-below`) |
 | `stretch` | `stretch` | `.pt-layer--stretch` | `boolean` | `false` | Stretches `.pt-layer__inner` to full height of the layer |
 | `hang` *(Fluid)* | `hang` | `.pt-layer--hang` / `--pt-hang` | `boolean \| Responsive<0\|1>` | `false` | Lets oversized content keep its intrinsic width and bleed past its column edges without horizontal scrollbars |
-| `fade` | `fade` | `.pt-fade` | `boolean` | `false` | Multiplies opacity by enclosing `<pt-frame fade>` / `<pt-frame triggered>`'s `--pt-in-view` |
+| `fade` | `fade` | `.pt-fade` | `boolean` | `false` | Multiplies opacity by enclosing `<pt-frame scene>` / `<pt-frame triggered>`'s `--pt-in-view` |
 | `fadeDuration` | `fade-duration` | `--pt-fade-duration` | `string` | frame's (`1s`) | Override triggered fade duration for this layer |
 | `minHeight` *(Fluid)* | `min-height` | `min-height` | `Responsive<CssValue>` | — | Direct `min-height` shortcut |
 | `height` *(Fluid)* | `height` | `height` | `Responsive<CssValue>` | — | Direct `height` shortcut |

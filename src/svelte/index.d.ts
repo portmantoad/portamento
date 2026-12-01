@@ -29,7 +29,7 @@ export type LayerProps = Base<LayerOptions & Omit<AnimOptions, "blend">> & {
 };
 
 export type FrameProps = Base<FrameOptions> & {
-  fade?: boolean;
+  scene?: boolean;
   triggered?: boolean;
   clip?: boolean;
   progress?: boolean;

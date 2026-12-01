@@ -312,7 +312,7 @@
         await loaded;
         await sleep(300);
         const doc = frame.contentDocument;
-        const sec = doc.createElement("pt-frame pt-frame--fade");
+        const sec = doc.createElement("pt-frame pt-frame--scene");
         sec.innerHTML = `<pt-layer id="hang" col-start="0" col-end="13" translate-x="70% @700:0%"><div style="height:40px;background:#f60"></div></pt-layer><pt-layer id="plain"><div>x</div></pt-layer>`;
         doc.querySelector("main").prepend(sec);
         await sleep(100);
@@ -336,7 +336,7 @@
         await loaded;
         await sleep(300);
         const doc = frame.contentDocument, win = frame.contentWindow;
-        const sec = doc.createElement("pt-frame pt-frame--fade");
+        const sec = doc.createElement("pt-frame pt-frame--scene");
         const box = '<div style="width:600px;height:40px;background:#f60"></div>';
         sec.innerHTML = `<pt-layer id="b1" hang col-start="0" col-end="8" align-x="1">${box}</pt-layer>
           <pt-layer id="b0" hang col-start="5" col-end="13" align-x="0">${box}</pt-layer>
@@ -372,8 +372,8 @@
         await sleep(300);
         const doc = frame.contentDocument;
         const wrap = doc.createElement("div");
-        wrap.innerHTML = `<pt-frame fade style="height:300px;background:#123"></pt-frame>
-          <pt-frame fade style="height:300px;background:#321"><div id="orca" style="position:absolute;top:0;left:40%;width:200px;height:200px;background:#0af;transform:translateY(-50%)"></div></pt-frame>`;
+        wrap.innerHTML = `<pt-frame scene style="height:300px;background:#123"></pt-frame>
+          <pt-frame scene style="height:300px;background:#321"><div id="orca" style="position:absolute;top:0;left:40%;width:200px;height:200px;background:#0af;transform:translateY(-50%)"></div></pt-frame>`;
         doc.querySelector("main").prepend(wrap);
         await sleep(100);
         const orca = doc.getElementById("orca"), r = orca.getBoundingClientRect();
@@ -418,7 +418,7 @@
 
       // A scene nested in one with enter-at/exit-at 0dvh uses its own default (50dvh).
       {
-        const outer = document.createElement("pt-frame pt-frame--fade");
+        const outer = document.createElement("pt-frame pt-frame--scene");
         outer.setAttribute("enter-at", "0dvh");
         outer.setAttribute("exit-at", "0dvh");
         outer.innerHTML = "<pt-frame triggered></pt-frame>";
@@ -448,7 +448,7 @@
         await loaded;
         const doc = frame.contentDocument, win = frame.contentWindow;
         const revealing = doc.documentElement.hasAttribute("data-pt-upgrading");
-        const outer = doc.querySelector("pt-frame pt-frame--fade, pt-frame, pt-row, pt-grid, pt-layer");
+        const outer = doc.querySelector("pt-frame pt-frame--scene, pt-frame, pt-row, pt-grid, pt-layer");
         const fading = win.getComputedStyle(outer).transitionProperty.includes("opacity");
         await sleep(900);
         const done = !doc.documentElement.hasAttribute("data-pt-upgrading");
@@ -458,7 +458,7 @@
             `upgrading at load ${revealing}, outermost transitions opacity ${fading}${reduced ? " (reduced motion)" : ""}, attribute gone after ${done}`);
         }
         doc.documentElement.dataset.ptWidths = "phone:700";
-        const sec = doc.createElement("pt-frame pt-frame--fade");
+        const sec = doc.createElement("pt-frame pt-frame--scene");
         const bar = (w) => `<div style="width:${w}px;height:40px;background:#0af"></div>`;
         sec.innerHTML = `<pt-layer id="two" col-start="5" col-end="12" align-x="1">${bar(100)}${bar(200)}</pt-layer>
           <pt-frame style="height:300px"><pt-layer id="fill" overlap stretch><img style="height:100%;width:200px;object-fit:cover" width="400" height="800" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='800'/%3E"></pt-layer></pt-frame>
@@ -531,7 +531,7 @@
       {
         const box = document.createElement("div");
         box.innerHTML = `
-          <pt-frame fade id="psec" progress style="height: 2000px">
+          <pt-frame scene id="psec" progress style="height: 2000px">
             <pt-layer id="spx" pinned drift="1.2" style="height: 50px"><div>f</div></pt-layer>
             <pt-layer id="spx0" pinned style="height: 50px"><div>g</div></pt-layer>
             <div id="prog"></div>
@@ -574,11 +574,11 @@
       {
         const box = document.createElement("div");
         box.innerHTML = `
-          <pt-frame fade id="hero">
+          <pt-frame scene id="hero">
             <pt-layer pinned><div style="width:100vw;height:100lvh;background:#f60"></div></pt-layer>
             <pt-frame><pt-layer min-height="100lvh"><h1 id="herotitle" style="margin:0">Title</h1></pt-layer></pt-frame>
           </pt-frame>
-          <pt-frame fade id="hscroll" style="height: 400lvh">
+          <pt-frame scene id="hscroll" style="height: 400lvh">
             <pt-layer pinned hang align-x="0">
               <pt-anim id="strip" range="contain" x-to="calc(100vw - 100%)" style="display:flex;gap:20px">
                 ${'<div style="flex:none;width:60vw;height:100px;background:#09f"></div>'.repeat(4)}
@@ -747,7 +747,7 @@
         for (let i = 0; i < 12; i++) { gg.fillStyle = `hsl(${i * 30} 80% 50%)`; gg.fillRect((i % 4) * S, Math.floor(i / 4) * S, S, S); }
         const gridSrc = gridCanvas.toDataURL();
         const extra = document.createElement("div");
-        extra.innerHTML = `<pt-frame fade style="height:200lvh"><pt-layer pinned><pt-filmstrip id="fs-pin" frames="12" columns="4" scrub style="width:80px"></pt-filmstrip></pt-layer></pt-frame>
+        extra.innerHTML = `<pt-frame scene style="height:200lvh"><pt-layer pinned><pt-filmstrip id="fs-pin" frames="12" columns="4" scrub style="width:80px"></pt-filmstrip></pt-layer></pt-frame>
           <pt-filmstrip id="fs-partial" frames="10" columns="4" style="width:80px"></pt-filmstrip>`;
         box.append(extra);
         for (const el of extra.querySelectorAll("pt-filmstrip")) el.setAttribute("src", gridSrc);

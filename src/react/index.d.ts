@@ -34,9 +34,9 @@ export type LayerProps = Base<LayerOptions & Omit<AnimOptions, "blend">> & {
 };
 
 export type FrameProps = Base<FrameOptions> & {
-  /** Enable scroll-scrubbed `--pt-in-view` fade for pinned & `fade` children (adds `.pt-frame--fade`). */
-  fade?: boolean;
-  /** Switch `--pt-in-view` at `enterAt`/`exitAt` and transition over `fadeDuration` (adds `.pt-frame--triggered`). */
+  /** Turn this frame into a scene: owns `--pt-scene` and enables scroll-scrubbed `--pt-in-view` fade (adds `.pt-frame--scene`). */
+  scene?: boolean;
+  /** Triggered scene: owns `--pt-scene`, switches `--pt-in-view` at `enterAt`/`exitAt`, and transitions over `fadeDuration` (adds `.pt-frame--triggered`). */
   triggered?: boolean;
   /** Clip all descendants — including pinned layers — to the frame's border box (`clip-path: inset(0)`). */
   clip?: boolean;

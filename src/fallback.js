@@ -14,7 +14,7 @@ export function initFallback({ root = document, rootMargin } = {}) {
   if (!hasTriggeredCss) {
     const selector = hasTimelines
       ? ".pt-frame--triggered, pt-frame[triggered]"
-      : ".pt-frame--fade, pt-frame[fade], .pt-frame--triggered, pt-frame[triggered]";
+      : ".pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]";
     cleanups.push(inViewFallback(root, selector, rootMargin));
   }
 

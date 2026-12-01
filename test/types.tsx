@@ -30,7 +30,7 @@ export const ok = (
       <Layer hang="1 @700:0" cols="0..10" alignX={1} />
       <Anim opacityHold={0.8} enterRange="cover 0% cover 20%" exitRange="cover 30% cover 50%" enterEase="ease-out" exitEase="ease-in" />
     </Layer>
-    <Frame fade progress fullWidthBelow={900} minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="phone" />
+    <Frame scene progress fullWidthBelow={900} minHeight={{ xs: 300, xl: "80lvh" }} stackBelow="phone" />
     <Row rowGap={{ xs: "1rem", "2xl": "3rem" }} minHeight={300}>
       <Layer cols="7..12" alignY={0} />
       <Layer colStart={{ xs: 2, 900: 1 }} colEnd={6} alignX="xs:.5 xl:0" />

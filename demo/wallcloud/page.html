@@ -39,7 +39,7 @@
       /* sliding: off to the side it'll come in from (a hair past the edge, so
          its filmstrips count as off the screen and pause), hidden once there,
          so a jump past it doesn't sweep it across the screen */
-      pt-frame pt-frame--fade.chapter pt-layer.pic[pinned], pt-frame pt-frame--fade.chapter pt-layer.over[pinned] {
+      pt-frame pt-frame--scene.chapter pt-layer.pic[pinned], pt-frame pt-frame--scene.chapter pt-layer.over[pinned] {
         --wc-off: calc((1 - var(--wc-chapter)) * var(--wc-side) * (100% + 2px));
         translate: var(--wc-off) 0;
         transition:
@@ -47,16 +47,16 @@
           translate 1.2s cubic-bezier(0.6, 0, 0.3, 1),
           visibility 1.2s;
       }
-      pt-frame pt-frame--fade.chapter--slide pt-layer.pic[pinned], pt-frame pt-frame--fade.chapter--fadeout pt-layer.pic[pinned] { opacity: 1; }
+      pt-frame pt-frame--scene.chapter--slide pt-layer.pic[pinned], pt-frame pt-frame--scene.chapter--fadeout pt-layer.pic[pinned] { opacity: 1; }
       @container style(--wc-chapter: 0) { pt-layer.pic, pt-layer.over { visibility: hidden; } }
       /* the coloured buildings slide in, but fade out */
-      pt-frame pt-frame--fade.chapter--fadeout pt-layer.pic[pinned] {
+      pt-frame pt-frame--scene.chapter--fadeout pt-layer.pic[pinned] {
         --wc-off: calc((1 - var(--wc-chapter)) * max(var(--wc-side), 0) * (100% + 2px));
         opacity: calc(1 - (1 - var(--wc-chapter)) * max(-1 * var(--wc-side), 0));
         --pt-fade-duration: 2s;
       }
       /* the end fades in, as it did */
-      pt-frame pt-frame--fade.chapter--fade pt-layer.pic[pinned] { translate: none; --pt-fade-duration: 2s; }
+      pt-frame pt-frame--scene.chapter--fade pt-layer.pic[pinned] { translate: none; --pt-fade-duration: 2s; }
 
       /* the words, over every picture, scrolling */
       .words { position: relative; z-index: 1; pointer-events: none; }
