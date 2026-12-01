@@ -102,11 +102,11 @@ pt-anim {
             calc(var(--_pt-pp) * var(--_pt-d) + (1 - var(--_pt-pp)) * 100%)
         ),
         var(--_pt-tr),
-        var(--pt-exit-range, exit),
+        var(--pt-exit-range, cover 75% cover 100%),
         var(--_pt-fr),
-        var(--pt-exit-range, exit),
+        var(--pt-exit-range, cover 75% cover 100%),
         var(--_pt-or),
-        var(--pt-exit-range, exit),
+        var(--pt-exit-range, cover 75% cover 100%),
         var(--_pt-r);
 
       animation-timeline:
@@ -208,7 +208,7 @@ pt-anim {
       ) {
       --_pt-tk: pt-transform-enter;
       --_pt-tk2: pt-transform-exit;
-      --_pt-tr: var(--pt-enter-range, entry);
+      --_pt-tr: var(--pt-enter-range, cover 0% cover 25%);
       --_pt-te: var(--pt-enter-ease, var(--_pt-e));
     }
     :is(.pt-anim, pt-anim):is(
@@ -225,7 +225,7 @@ pt-anim {
       ) {
       --_pt-fk: pt-filter-enter;
       --_pt-fk2: pt-filter-exit;
-      --_pt-fr: var(--pt-enter-range, entry);
+      --_pt-fr: var(--pt-enter-range, cover 0% cover 25%);
       --_pt-fe: var(--pt-enter-ease, var(--_pt-e));
     }
     :is(.pt-anim, pt-anim):is(
@@ -242,7 +242,7 @@ pt-anim {
       ) {
       --_pt-ok: pt-opacity-enter;
       --_pt-ok2: pt-opacity-exit;
-      --_pt-or: var(--pt-enter-range, entry);
+      --_pt-or: var(--pt-enter-range, cover 0% cover 25%);
       --_pt-oe: var(--pt-enter-ease, var(--_pt-e));
     }
 
@@ -289,16 +289,16 @@ pt-anim {
 }
 
 @keyframes pt-transform-hold {
-  entry 0% {
+  0% {
     transform: skew(var(--pt-skew-from, 0deg)) translateX(var(--pt-x-from, 0px))
       translateY(var(--pt-y-from, 0px)) scale(var(--pt-scale-from, 1))
       rotate(var(--pt-rotate-from, 0deg));
   }
-  entry 100%,
-  exit 0% {
+  25%,
+  75% {
     transform: var(--_pt-thold);
   }
-  exit 100% {
+  100% {
     transform: skew(var(--pt-skew-to, 0deg)) translateX(var(--pt-x-to, 0px))
       translateY(var(--pt-y-to, 0px)) scale(var(--pt-scale-to, 1))
       rotate(var(--pt-rotate-to, 0deg));
@@ -336,14 +336,14 @@ pt-anim {
 }
 
 @keyframes pt-filter-hold {
-  entry 0% {
+  0% {
     filter: var(--pt-filter-from, none);
   }
-  entry 100%,
-  exit 0% {
+  25%,
+  75% {
     filter: var(--pt-filter-hold, none);
   }
-  exit 100% {
+  100% {
     filter: var(--pt-filter-to, none);
   }
 }
@@ -375,14 +375,14 @@ pt-anim {
 }
 
 @keyframes pt-opacity-hold {
-  entry 0% {
+  0% {
     filter: opacity(var(--pt-opacity-from, 1));
   }
-  entry 100%,
-  exit 0% {
+  25%,
+  75% {
     filter: opacity(var(--pt-opacity-hold, 1));
   }
-  exit 100% {
+  100% {
     filter: opacity(var(--pt-opacity-to, 1));
   }
 }

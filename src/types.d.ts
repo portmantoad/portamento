@@ -134,9 +134,9 @@ export interface AnimOptions {
   range?: string;
   /** Easing. Default `linear`. */
   ease?: string;
-  /** Custom range for the enter leg of hold channels. Default `entry`. */
+  /** Custom range for the enter leg of hold channels. Default `cover 0% cover 25%`. */
   enterRange?: string;
-  /** Custom range for the exit leg of hold channels. Default `exit`. */
+  /** Custom range for the exit leg of hold channels. Default `cover 75% cover 100%`. */
   exitRange?: string;
   /** Custom easing for the enter leg of hold channels. Default `ease`. */
   enterEase?: string;

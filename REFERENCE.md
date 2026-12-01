@@ -270,7 +270,7 @@ Every channel supports **two-stage** (`from` → `to`) or **three-stage** (`from
 | `ease` | `ease` | `--pt-ease` | `string` | `linear` | Easing function |
 | `timeline` | `timeline` | `--pt-timeline` | `string` | `view()` (pinned: `--pt-frame`) | Scroll/view timeline name (`"--pt-frame"`, `"scroll()"`) |
 | `composition` | `composition` | `--pt-composition` | `"replace" \| "add" \| "accumulate"` | `"replace"` | How animated transforms/filters compose with existing styles |
-| `enterRange` / `exitRange` | `enter-range` / `exit-range` | `--pt-enter-range` / `--pt-exit-range` | `string` | `entry` / `exit` | Custom enter and exit ranges when using `*-hold` |
+| `enterRange` / `exitRange` | `enter-range` / `exit-range` | `--pt-enter-range` / `--pt-exit-range` | `string` | `cover 0% cover 25%` / `cover 75% cover 100%` | Custom enter and exit ranges when using `*-hold` |
 | `enterEase` / `exitEase` | `enter-ease` / `exit-ease` | `--pt-enter-ease` / `--pt-exit-ease` | `string` | `ease` | Custom enter and exit easings when using `*-hold` |
 | `keyframes` | `keyframes` | `--pt-keyframes` | `string` | `none` | Custom CSS animation shorthand using your own `@keyframes` |
 | `blend` | `blend` | `mix-blend-mode` | `BlendMode` | — | Direct `mix-blend-mode` shortcut |
