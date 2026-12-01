@@ -29,6 +29,8 @@ export type LayerProps = Base<LayerOptions & Omit<AnimOptions, "blend">> & {
   stretch?: boolean;
   /** Let content keep its own intrinsic width even past the layer's columns (`true` or fluid stops `0 | 1`). */
   hang?: boolean | Responsive<0 | 1>;
+  /** Snap fluid column stops to integer grid lines via `round()` instead of sliding smoothly (adds `.pt-layer--snap`). */
+  snap?: boolean;
   /** Follow the enclosing frame's in-view fade (adds `.pt-fade`). */
   fade?: boolean;
 };

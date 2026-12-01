@@ -18,12 +18,17 @@ export function keepPlaceOnResize({ root = document } = {}) {
   let ignoreScrollUntil = 0;
 
   const remember = () => {
-    const middle = window.innerHeight / 2;
+    const target = window.innerHeight * 0.35;
     let best = null;
+    let bestDist = Infinity;
     for (const el of root.querySelectorAll(CANDIDATES)) {
       const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.top <= middle && r.bottom >= middle && (!best || r.height < best.height)) {
-        best = { el, height: r.height, at: (middle - r.top) / r.height };
+      if (r.height <= 0 || r.bottom <= 0 || r.top >= window.innerHeight) continue;
+      // Prefer the element whose top edge is closest to the upper-middle of the screen
+      const dist = Math.abs(r.top - target);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { el, offset: r.top };
       }
     }
     place = best;
@@ -31,11 +36,10 @@ export function keepPlaceOnResize({ root = document } = {}) {
 
   const restore = () => {
     if (!place?.el.isConnected || window.scrollY < 2) return;
-    const r = place.el.getBoundingClientRect();
-    const by = r.top + place.at * r.height - window.innerHeight / 2;
-    if (Math.abs(by) >= 2) {
+    const by = place.el.getBoundingClientRect().top - place.offset;
+    if (Math.abs(by) >= 0.5) {
       ignoreScrollUntil = performance.now() + 250;
-      window.scrollBy({ top: by, behavior: "instant" });
+      document.documentElement.scrollTop += by;
     }
   };
 

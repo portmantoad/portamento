@@ -515,10 +515,10 @@ pt-layer {
   --pt-align-y: initial;
 }
 
-/* whole grid lines; round() is missing before Chrome 125 */
+/* whole grid lines (opt-in with `snap`); round() is missing before Chrome 125 */
 @supports (width: round(1px, 1px)) {
-  .pt-layer,
-  pt-layer {
+  .pt-layer--snap,
+  pt-layer[snap] {
     --_pt-cs-clean: clamp(0, round(var(--_pt-cs)), 13);
     --_pt-ce-clean: clamp(0, calc(13 - round(var(--_pt-ce))), 13);
   }

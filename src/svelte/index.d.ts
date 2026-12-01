@@ -25,6 +25,7 @@ export type LayerProps = Base<LayerOptions & Omit<AnimOptions, "blend">> & {
   overlap?: Overlap;
   stretch?: boolean;
   hang?: boolean | Responsive<0 | 1>;
+  snap?: boolean;
   fade?: boolean;
 };
 

@@ -22,6 +22,7 @@
   export let pinned = false;
   export let stretch = false;
   export let hang = false;
+  export let snap = false;
   export let overlap = false;
   export let fade = false;
   let className = "";
@@ -60,6 +61,7 @@
   class="pt-layer {overlapClass(overlap)} {className}"
   class:pt-layer--pinned={pinned}
   class:pt-layer--hang={hang === true}
+  class:pt-layer--snap={snap}
   class:pt-layer--stretch={stretch}
   class:pt-fade={fade}
   class:pt-anim={animated}

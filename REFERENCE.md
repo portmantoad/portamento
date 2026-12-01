@@ -100,7 +100,7 @@ Options marked **Fluid** below accept a single value, a **smooth fluid ramp** be
 | Hard step tuple | — | `{ phone: ["1..12", "3..10"] }` | Same hard step at `phone` |
 | Combined ramp + step | `"xs:1..12 md:2..11 @xl:3..10"` | `{ xs: "1..12", md: "2..11", "@xl": "3..10" }` | Smoothly ramps then snaps at `@xl` |
 
-> **Column snapping:** When `colStart`, `colEnd`, or `cols` uses fluid stops, Portamento automatically snaps interpolated values to integer column tracks via CSS `round()`.
+> **Smooth vs. snapped columns:** Fluid stops on `cols`, `colStart`, and `colEnd` slide smoothly between column tracks by default. Add `snap` on `<pt-layer>` (`.pt-layer--snap`) to snap interpolated values to integer grid lines via CSS `round()`.
 
 **All responsive/fluid-capable options:**
 `cols`, `colStart`, `colEnd`, `alignX`, `alignY`, `translateX`, `translateY`, `rotate`, `scale`, `hang`, `minHeight`, `height`, `rowGap`, `xFrom`, `xHold`, `xTo`, `yFrom`, `yHold`, `yTo`, `scaleFrom`, `scaleHold`, `scaleTo`, `rotateFrom`, `rotateHold`, `rotateTo`, `skewFrom`, `skewHold`, `skewTo`, `opacityFrom`, `opacityHold`, `opacityTo`, `parallax`, `drift`.
