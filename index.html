@@ -1073,6 +1073,45 @@
       .mushy-line pt-filmstrip {
         width: 100%;
       }
+      .squishy-lockup {
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: 50rem;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .squishy-lockup__word {
+        font-family: var(--cond);
+        font-weight: 400;
+        font-size: clamp(2.6rem, 6.2vw, 4.8rem);
+        line-height: 0.9;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+      .squishy-lockup__word--top {
+        align-self: flex-start;
+        transform: rotate(-1.5deg);
+        margin-bottom: -0.35em;
+        position: relative;
+        z-index: 2;
+      }
+      .squishy-lockup__word--bottom {
+        align-self: flex-end;
+        color: var(--cyan);
+        transform: rotate(1deg);
+        margin-top: -0.35em;
+        position: relative;
+        z-index: 2;
+      }
+      .squishy-lockup__art {
+        width: 100%;
+        mix-blend-mode: multiply;
+      }
+      .squishy-lockup__art pt-filmstrip {
+        width: 100%;
+      }
       .syntax-card {
         position: relative;
         width: 100%;
@@ -1565,12 +1604,17 @@
     <!-- ===================================== ACT 1A: 12-COLUMN GRID & FLUID -->
     <pt-frame id="walkthrough" class="band pt-paper-cream">
       <pt-layer cols="1..12" align-x="0" style="margin-bottom: 2.5rem">
-        <pt-anim x-from="-2vw" x-to="2vw" range="cover">
-          <h2 class="shout">
-            Break up <span class="shout__accent">with</span><br />
-            <span class="shout__blue">breakpoints</span>
-          </h2>
-        </pt-anim>
+        <h2 class="squishy-lockup" aria-label="Easy squishy layouts">
+          <pt-anim class="squishy-lockup__word squishy-lockup__word--top" x-from="-2vw" x-to="2vw" range="cover">
+            Easy
+          </pt-anim>
+          <pt-anim class="squishy-lockup__art" scale-from="0.96" scale-to="1.03" range="cover">
+            <pt-filmstrip src="./img/squishy-strip.jpg" frames="6" fps="6" shuffle="5" jitter></pt-filmstrip>
+          </pt-anim>
+          <pt-anim class="squishy-lockup__word squishy-lockup__word--bottom" x-from="3vw" x-to="-2vw" range="cover">
+            layouts
+          </pt-anim>
+        </h2>
       </pt-layer>
 
       <pt-row stack-below="phone" row-gap="2rem">
