@@ -6,7 +6,7 @@ import { toVars } from "./props.js";
 /** The options a filmstrip takes (attributes are kebab-case). */
 export const FILMSTRIP_KEYS = [
   "src", "frames", "columns", "fps", "ratio", "fit", "focusX", "focusY",
-  "scrub", "loops", "still", "scrubRange", "scrubTimeline", "shuffle",
+  "scrub", "loops", "still", "scrubRange", "scrubTimeline", "shuffle", "jitter",
 ];
 // the ones that map directly to custom properties
 const VAR_KEYS = ["frames", "columns", "fps", "ratio", "focusX", "focusY", "loops", "still", "scrubRange", "scrubTimeline"];
@@ -120,6 +120,31 @@ function partialGrid(frames, cols, rows) {
   return sequences.get(key);
 }
 
+// Prime-length (17-step) flipbook misalignment cycle: coprime to common frame
+// counts so the same jitter offset rarely lands on the same frame twice.
+const JITTER_STEPS = 17;
+function jitterRule(strength, seed, cover) {
+  const s = Math.round(strength * 100);
+  const key = `pt-filmstrip-jitter-${s}-${seed}-${cover ? 1 : 0}`;
+  if (!sequences.has(key)) {
+    const rand = random(seed * 104729 + s * 31 + 7);
+    const scale = cover ? (1 + Math.min(0.15, 0.025 * strength)).toFixed(3) : null;
+    const stepCss = () => {
+      const dx = ((rand() - 0.5) * 5 * strength).toFixed(2);
+      const dy = ((rand() - 0.5) * 5 * strength).toFixed(2);
+      const rot = ((rand() - 0.5) * 2.2 * strength).toFixed(2);
+      return `transform: translate(${dx}px, ${dy}px) rotate(${rot}deg)${scale ? ` scale(${scale})` : ""}`;
+    };
+    const vals = [...Array(JITTER_STEPS)].map(stepCss);
+    const pct = (i) => ((i / JITTER_STEPS) * 100).toFixed(4);
+    const css = vals.map((v, i) => `${pct(i)}% { ${v}; }`).join(" ") + ` 100% { ${vals[0]}; }`;
+    const sheet = ensureSheet();
+    sheet.insertRule(`@keyframes ${key} { ${css} }`, sheet.cssRules.length);
+    sequences.set(key, { name: key, length: JITTER_STEPS });
+  }
+  return sequences.get(key);
+}
+
 /**
  * Makes `node` a filmstrip: `src` (a vertical strip or 2D sprite grid with
  * `columns`) of `frames` frames at `fps`; `fit: "cover"` to fill it, cropped
@@ -173,6 +198,15 @@ export function filmstrip(node, options = {}) {
       put("--_pt-film-keyframes", run.name);
       put("--_pt-film-length", String(run.length));
       put("--_pt-film-ease", "step-end");
+    }
+
+    if (isOn(o.jitter)) {
+      const parsed = parseFloat(o.jitter);
+      const strength = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+      const seed = Number.isFinite(parseFloat(o.shuffle)) ? parseFloat(o.shuffle) : 1;
+      const j = jitterRule(strength, seed, o.fit === "cover");
+      put("--_pt-jitter-keyframes", j.name);
+      put("--_pt-jitter-length", String(j.length));
     }
 
     if (!o.src) return;

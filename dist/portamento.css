@@ -981,11 +981,13 @@ pt-frame[clip] {
   position: absolute;
   inset: 0;
   background: var(--pt-src, none) 0 0 / calc(var(--_pt-cols) * 100%) calc(var(--_pt-rows) * 100%) no-repeat;
-  /* 1D vertical strip (or JS-generated sequence for shuffle / partial grid rows) */
-  animation-name: var(--_pt-film-keyframes, pt-filmstrip);
-  animation-duration: calc(var(--_pt-film-length, var(--pt-frames, 1)) / var(--pt-fps, 10) * 1s);
-  animation-timing-function: var(--_pt-film-ease, steps(var(--pt-frames, 1), jump-none));
-  animation-iteration-count: infinite;
+  /* 1D vertical strip (or JS-generated sequence for shuffle / partial grid rows) + optional flipbook jitter */
+  animation-name: var(--_pt-film-keyframes, pt-filmstrip), var(--_pt-jitter-keyframes, none);
+  animation-duration:
+    calc(var(--_pt-film-length, var(--pt-frames, 1)) / var(--pt-fps, 10) * 1s),
+    calc(var(--_pt-jitter-length, 17) / var(--pt-fps, 10) * 1s);
+  animation-timing-function: var(--_pt-film-ease, steps(var(--pt-frames, 1), jump-none)), step-end;
+  animation-iteration-count: infinite, infinite;
 }
 
 @keyframes pt-filmstrip {
@@ -1000,14 +1002,16 @@ pt-frame[clip] {
 
 /* 2D full sprite grid (frames divisible by columns): pure CSS two-axis stepping */
 :is(.pt-filmstrip--grid, pt-filmstrip[columns]:not([columns="1"])):not(.pt-filmstrip--seq)::before {
-  animation-name: pt-filmstrip, pt-filmstrip-x;
+  animation-name: pt-filmstrip, pt-filmstrip-x, var(--_pt-jitter-keyframes, none);
   animation-duration:
     calc(var(--pt-frames, 1) / var(--pt-fps, 10) * 1s),
-    calc(var(--_pt-cols) / var(--pt-fps, 10) * 1s);
+    calc(var(--_pt-cols) / var(--pt-fps, 10) * 1s),
+    calc(var(--_pt-jitter-length, 17) / var(--pt-fps, 10) * 1s);
   animation-timing-function:
     steps(var(--_pt-rows), jump-none),
-    steps(var(--_pt-cols), jump-none);
-  animation-iteration-count: infinite, infinite;
+    steps(var(--_pt-cols), jump-none),
+    step-end;
+  animation-iteration-count: infinite, infinite, infinite;
 }
 
 /* off the screen: still (clock-driven only; scrubbed strips follow scroll) */
@@ -1036,20 +1040,23 @@ pt-frame[clip] {
     view-timeline: --pt-filmstrip;
   }
   :is(.pt-filmstrip--scrub, pt-filmstrip[scrub]:not([scrub="false"]))::before {
-    animation-duration: auto;
-    animation-iteration-count: var(--pt-loops, 1);
-    animation-timeline: var(--pt-scrub-timeline, var(--_pt-ctx-timeline, --pt-filmstrip));
-    animation-range: var(--pt-scrub-range, cover);
-    animation-fill-mode: both;
-  }
-  :is(.pt-filmstrip--grid, pt-filmstrip[columns]:not([columns="1"])):is(.pt-filmstrip--scrub, pt-filmstrip[scrub]:not([scrub="false"])):not(.pt-filmstrip--seq)::before {
     animation-duration: auto, auto;
-    animation-iteration-count: var(--pt-loops, 1), calc(var(--pt-loops, 1) * var(--_pt-rows));
+    animation-iteration-count: var(--pt-loops, 1), var(--pt-loops, 1);
     animation-timeline:
       var(--pt-scrub-timeline, var(--_pt-ctx-timeline, --pt-filmstrip)),
       var(--pt-scrub-timeline, var(--_pt-ctx-timeline, --pt-filmstrip));
     animation-range: var(--pt-scrub-range, cover), var(--pt-scrub-range, cover);
     animation-fill-mode: both, both;
+  }
+  :is(.pt-filmstrip--grid, pt-filmstrip[columns]:not([columns="1"])):is(.pt-filmstrip--scrub, pt-filmstrip[scrub]:not([scrub="false"])):not(.pt-filmstrip--seq)::before {
+    animation-duration: auto, auto, auto;
+    animation-iteration-count: var(--pt-loops, 1), calc(var(--pt-loops, 1) * var(--_pt-rows)), var(--pt-loops, 1);
+    animation-timeline:
+      var(--pt-scrub-timeline, var(--_pt-ctx-timeline, --pt-filmstrip)),
+      var(--pt-scrub-timeline, var(--_pt-ctx-timeline, --pt-filmstrip)),
+      var(--pt-scrub-timeline, var(--_pt-ctx-timeline, --pt-filmstrip));
+    animation-range: var(--pt-scrub-range, cover), var(--pt-scrub-range, cover), var(--pt-scrub-range, cover);
+    animation-fill-mode: both, both, both;
   }
 }
 

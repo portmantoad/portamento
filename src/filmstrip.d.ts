@@ -30,6 +30,12 @@ export interface FilmstripOptions {
    * seed for a different order.
    */
   shuffle?: boolean | number | string;
+  /**
+   * Flipbook-style per-step frame misalignment (subtle x/y nudge + rotation)
+   * on a prime-length cycle so it doesn't repeat in lockstep with frames.
+   * `true` = default strength (`1`), or pass a number to scale (e.g. `0.5`, `2`).
+   */
+  jitter?: boolean | number | string;
   /** The frame shown with reduced motion (0, the first). */
   still?: number | string;
 }

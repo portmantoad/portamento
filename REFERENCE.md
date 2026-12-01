@@ -304,6 +304,7 @@ Plays a sprite sheet (vertical strip or 2D grid) on a clock (`fps`), shuffled vi
 | `scrubRange` | `scrub-range` | `--pt-scrub-range` | `string` | `cover` | Animation range when `scrub` is enabled |
 | `scrubTimeline` | `scrub-timeline` | `--pt-scrub-timeline` | `string` | `view()` (pinned: `--pt-frame`) | Timeline when `scrub` is enabled |
 | `shuffle` | `shuffle` | — | `boolean \| number \| string` | `false` | Plays a seeded Eulerian circuit across every frame pair (non-repeating flicker; pass a number for a distinct seed) |
+| `jitter` | `jitter` | — | `boolean \| number \| string` | `false` | Flipbook-style per-step frame misalignment (subtle x/y nudge + micro-rotation on a prime 17-step cycle). `true` = strength `1`, or pass a number (`0.5`, `2`, etc.) |
 | `still` | `still` | `--pt-still` | `number \| string` | `0` | 0-based frame index displayed when `prefers-reduced-motion: reduce` is active |
 
 ---
