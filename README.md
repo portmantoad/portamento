@@ -23,18 +23,7 @@ Write it with **HTML custom elements** (no build step), **Svelte**, **React**, o
 </pt-frame>
 ```
 
-> **Full API reference:** See [REFERENCE.md](./REFERENCE.md) for every prop, attribute, CSS variable, and runtime helper.
-
----
-
-## Try the demos locally
-
-```bash
-npm install && npm run demo
-```
-
-- `http://localhost:4321/` — interactive landing page & live 12-column layout playground
-- `http://localhost:4321/demo/` — full demo hub (`rooster-king`, `wallcloud`, `gauntlet`, `homepage`, `gather`, `bowman`, `lcc`, `portfolio`, `paris`, `compare/`, `recipes/`, `strokes/`, `boxes/`)
+> **Full API reference:** See [REFERENCE.md](./REFERENCE.md) for every prop, attribute, CSS variable, and runtime helper. Live examples and seven ported sites are on the showcase page ([index.html](./index.html)).
 
 ---
 
