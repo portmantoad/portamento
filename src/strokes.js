@@ -181,8 +181,8 @@ const STYLE = `
     :where([data-pt-stroke-reveal="wipe"]) > .pt-stroke-layer > .pt-stroke { animation-name: pt-stroke-wipe; }
     :where([data-pt-stroke-reveal="fade"]) > .pt-stroke-layer > .pt-stroke { animation-name: pt-stroke-fade; }
     /* each line's copy of the text, uncovered as the ink arrives, keeping
-       pace with the stroke's own wipe or fade */
-    .pt-stroke-text {
+       pace with the stroke's own wipe or fade (only when reveal is active) */
+    :where([data-pt-stroke-reveal]) > .pt-stroke-layer > .pt-stroke > .pt-stroke-text {
       animation: ease-out both;
       animation-timeline: --pt-stroke-line;
       animation-range: var(--pt-stroke-range);
@@ -333,7 +333,7 @@ export function strokeText(
       line.dataset.stroke = surface.id ?? "live";
       state.set(line, { stroke: null, box: { x: -M, y: -M }, range: [2, 22], indent: 0, band: [0, 0] });
       const text = line.querySelector(".pt-stroke-text");
-      if (text) text.style.animationName = reveal === "fade" ? "pt-stroke-show" : "pt-stroke-wipe";
+      if (text && running) text.style.animationName = reveal === "fade" ? "pt-stroke-show" : "pt-stroke-wipe";
       surface.ready.then(() => {
         if (!layer.isConnected) return;
         chosen = [];
@@ -453,7 +453,7 @@ export function strokeText(
       if (!before || before.stroke !== s) {
         state.set(line, { stroke: s, box, range, indent, band: t.band });
         const text = line.querySelector(".pt-stroke-text");
-        if (text) text.style.animationName = reveal === "fade" ? "pt-stroke-show" : "pt-stroke-wipe";
+        if (text && running) text.style.animationName = reveal === "fade" ? "pt-stroke-show" : "pt-stroke-wipe";
       } else Object.assign(before, { box, range, indent, band: t.band });
       // a box in percentages of the element, so it stretches with it at
       // once (and is painted again to fit when the resize settles)
