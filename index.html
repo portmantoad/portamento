@@ -289,16 +289,27 @@
         .hero__note p:last-child {
           margin: 0;
         }
+        .hero__intro {
+          padding-top: 50lvh;
+          padding-bottom: 2rem;
+          position: relative;
+          z-index: 2;
+        }
+        @media (max-width: 720px) {
+          .hero__intro {
+            padding-top: 26lvh;
+            padding-bottom: 3.5rem;
+          }
+        }
       </style>
         <pt-layer pinned style="z-index:0; opacity:1">
           <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-12lvh">
-            <img src="./img/hero/highway.webp" fetchpriority="high" width="2000" height="1396" style="width:100vw; height:112lvh; object-fit:cover; object-position: bottom left; display:block;" alt="a truck on a highway" />
+            <img src="./img/hero/highway.webp" fetchpriority="high" width="2000" height="1396" style="width:100vw; height:112lvh; object-fit:cover; display:block;" alt="a truck on a highway" />
           </pt-anim>
         </pt-layer>
 
-        <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips -->
-        <pt-frame min-height="50lvh">
-        <pt-layer overlap cols="body" align-y=".75" aria-hidden="true" timeline="--pt-scene" range="exit-crossing 0% exit-crossing 15%" opacity-to="0" filter-to="blur(20px)" style="opacity: 0.92; pointer-events: none">
+        <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips (pinned so motion is 100% compositor-driven with zero scroll jitter) -->
+        <pt-layer pinned height="24lvh @phone:50lvh" cols="body" align-y=".75" aria-hidden="true" timeline="--pt-scene" range="exit-crossing 0% exit-crossing 15%" y-to="-15lvh" opacity-to="0" filter-to="blur(20px)" style="z-index: 1; opacity: 0.92; pointer-events: none">
           <div style="width: 100%; aspect-ratio: 1600 / 411; display: flex; align-items: stretch">
             <div class="hero__letter hero__cutout pt-paper-cream" style="--lw: 15.56%; clip-path: polygon(3% 8%, 94% 5%, 97% 86%, 6% 89%)"></div>
             <div class="hero__letter hero__cutout pt-paper-kraft" style="--lw: 9.06%; clip-path: polygon(3% 19%, 96% 19%, 96% 73%, 3% 74%)"></div>
@@ -312,50 +323,49 @@
             <div class="hero__letter hero__cutout pt-paper-recycled" style="--lw: 10.75%; clip-path: polygon(7% 20%, 95% 22%, 93% 80%, 5% 80%)"></div>
           </div>
         </pt-layer>
-        <pt-layer overlap cols="body" align-y=".75">
-          <h1 aria-label="Portamento" style="width: 100%; aspect-ratio: 1600 / 411; display: flex; align-items: stretch; mix-blend-mode: multiply; margin: 0; z-index: 2; filter: saturate(2)">
-            <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-scene" range="exit-crossing" y-to="12lvh" rotate-to="-3.5deg">
+        <pt-layer pinned blend="multiply" height="24lvh @phone:50lvh" cols="body" align-y=".75" style="z-index: 1; opacity: 1">
+          <h1 aria-label="Portamento" style="width: 100%; aspect-ratio: 1600 / 411; display: flex; align-items: stretch; margin: 0; filter: saturate(2)">
+            <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-scene" range="exit-crossing" y-to="-88lvh" rotate-to="-3.5deg">
               <pt-filmstrip src="./img/hero/letter-0-p.webp" frames="9" fps="6" shuffle="1"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(8px)" y-to="100lvh" rotate-to="4deg">
+            <pt-anim class="hero__letter" style="--lw: 9.06%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(8px)" y-to="0lvh" rotate-to="4deg">
               <pt-filmstrip src="./img/hero/letter-1-o1.webp" frames="9" fps="5.5" shuffle="3"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" y-to="15lvh" rotate-to="-2.5deg">
+            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" y-to="-85lvh" rotate-to="-2.5deg">
               <pt-filmstrip src="./img/hero/letter-2-r.webp" frames="9" fps="6.5" shuffle="5"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="95lvh" rotate-to="3deg">
+            <pt-anim class="hero__letter" style="--lw: 7.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(10px)" y-to="-5lvh" rotate-to="3deg">
               <pt-filmstrip src="./img/hero/letter-3-t1.webp" frames="9" fps="6" shuffle="7"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-scene" range="exit-crossing" y-to="10lvh" rotate-to="-4.5deg">
+            <pt-anim class="hero__letter" style="--lw: 8.44%" timeline="--pt-scene" range="exit-crossing" y-to="-90lvh" rotate-to="-4.5deg">
               <pt-filmstrip src="./img/hero/letter-4-a.webp" frames="9" fps="7" shuffle="11"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(6px)" y-to="87lvh" rotate-to="2.5deg">
+            <pt-anim class="hero__letter" style="--lw: 14.94%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(6px)" y-to="-13lvh" rotate-to="2.5deg">
               <pt-filmstrip src="./img/hero/letter-5-m.webp" frames="9" fps="5.5" shuffle="13"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(15px)" y-to="92lvh" rotate-to="-3deg">
+            <pt-anim class="hero__letter" style="--lw: 6.69%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(15px)" y-to="-8lvh" rotate-to="-3deg">
               <pt-filmstrip src="./img/hero/letter-6-e.webp" frames="9" fps="6.5" shuffle="17"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" y-to="14lvh" rotate-to="4.5deg">
+            <pt-anim class="hero__letter" style="--lw: 10.19%" timeline="--pt-scene" range="exit-crossing" y-to="-86lvh" rotate-to="4.5deg">
               <pt-filmstrip src="./img/hero/letter-7-n.webp" frames="9" fps="5" shuffle="19"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(5px)" y-to="74lvh" rotate-to="-2deg">
+            <pt-anim class="hero__letter" style="--lw: 6.25%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(5px)" y-to="-26lvh" rotate-to="-2deg">
               <pt-filmstrip src="./img/hero/letter-8-t2.webp" frames="9" fps="6" shuffle="23"></pt-filmstrip>
             </pt-anim>
-            <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(12px)" y-to="105lvh" rotate-to="3.5deg">
+            <pt-anim class="hero__letter" style="--lw: 10.75%" timeline="--pt-scene" range="exit-crossing" filter-to="blur(12px)" y-to="5lvh" rotate-to="3.5deg">
               <pt-filmstrip src="./img/hero/letter-9-o2.webp" frames="9" fps="5.5" shuffle="29"></pt-filmstrip>
             </pt-anim>
           </h1>
         </pt-layer>
 
         <!-- 3. Hand-scribbled PORTAMENTO outline + underline -->
-        <pt-layer overlap cols="body" translate-x="2%" translate-y="7%" align-y=".75">
-          <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="50lvh" x-to="-1.2vw">
+        <pt-layer pinned height="24lvh @phone:50lvh" cols="body" translate-x="2%" translate-y="7%" align-y=".75" style="z-index: 1; opacity: 1">
+          <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-50lvh" x-to="-1.2vw">
             <img src="./img/hero/scribble.webp" width="1808" height="527" alt="" />
           </pt-anim>
         </pt-layer>
-      </pt-frame>
 
-  <pt-layer min-height="50lvh" align-y=".35">
+  <pt-layer class="hero__intro" min-height="100lvh" align-y=".35">
       <pt-row stack-below="phone" row-gap="2rem">
 
         <pt-layer cols="2..11 @phone:2..6" align-x="0" align-y="0.5" rotate="-0.5deg" timeline="--pt-scene" range="exit-crossing" y-to="-20lvh">
@@ -552,7 +562,7 @@
     </pt-frame>
 
     <!-- ===================================== ACT 1A: 12-COLUMN GRID & FLUID -->
-    <pt-frame scene id="walkthrough" class="band pt-paper-newsprint">
+    <pt-frame scene id="walkthrough" class="band pt-paper-newsprint" style="padding-top: 0;">
       <style>
         .squishy-word {
           font-family: var(--cond);
