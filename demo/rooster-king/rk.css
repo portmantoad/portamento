@@ -544,3 +544,64 @@ nav a.active {
   background-size: 9rem;
   opacity: 0.4;
 }
+
+main {
+  transition: opacity 200ms ease;
+}
+main.rk-fading {
+  opacity: 0;
+}
+
+.muted {
+  background: #000;
+  color: #fff;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2001;
+}
+.muted .icon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
+.clickModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 200ms ease;
+}
+.clickModal.rk-hiding {
+  opacity: 0;
+  pointer-events: none;
+}
+.clickModal__inner {
+  position: absolute;
+  width: 40em;
+  background: #fff;
+  color: #000;
+  font-family: monospace;
+  padding: 3rem;
+  max-width: calc(100vw - 4rem);
+}
+.clickModal__inner p {
+  margin-bottom: 1rem;
+}
+.clickModal__inner button {
+  font-family: inherit;
+  margin-right: 0.5rem;
+  cursor: pointer;
+}
