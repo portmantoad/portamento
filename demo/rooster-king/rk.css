@@ -546,10 +546,11 @@ nav a.active {
 }
 
 main {
-  transition: opacity 200ms ease;
+  transition: opacity 900ms ease 200ms;
 }
 main.rk-fading {
   opacity: 0;
+  transition: opacity 200ms ease 0ms;
 }
 
 .muted {

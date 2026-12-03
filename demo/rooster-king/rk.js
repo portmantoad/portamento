@@ -292,7 +292,7 @@ const navigate = async (url, push = true) => {
 
   const [res] = await Promise.all([
     fetch(url).catch(() => null),
-    new Promise((r) => setTimeout(r, 180)),
+    new Promise((r) => setTimeout(r, 200)),
   ]);
   if (token !== navToken) return;
   if (!res || !res.ok) {
@@ -325,7 +325,7 @@ const navigate = async (url, push = true) => {
   window.scrollTo(0, 0);
 
   initPage();
-  requestAnimationFrame(() => mainEl.classList.remove("rk-fading"));
+  requestAnimationFrame(() => requestAnimationFrame(() => mainEl.classList.remove("rk-fading")));
 };
 
 document.addEventListener("click", (e) => {
