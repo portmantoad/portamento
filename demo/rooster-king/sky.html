@@ -44,7 +44,7 @@
   </pt-layer>
 
   <pt-frame triggered>
-    <pt-layer pinned col-start="4" align-y="1" drift="1.05" class="pt-fade" style="--pt-fade-duration: 2s; mix-blend-mode: screen">
+    <pt-layer pinned col-start="4" align-y="1" drift="1.05" fade fade-duration="2s" blend="screen">
       <img src="img/sky/fire.jpg" style="width:100vw; " />
     </pt-layer>
 
@@ -53,7 +53,7 @@
     </pt-layer>
 
     <pt-frame triggered>
-      <pt-layer pinned col-start="1" col-end="9" align-y=".4" drift="1.1" class="pt-fade" style="--pt-fade-duration: 2s; mix-blend-mode: lighten">
+      <pt-layer pinned col-start="1" col-end="9" align-y=".4" drift="1.1" fade fade-duration="2s" blend="lighten">
         <img src="img/sky/fog.jpg" style="width:100vw; " />
       </pt-layer>
       <pt-layer align-x=".3" min-height="100lvh">
@@ -61,11 +61,13 @@
       </pt-layer>
 
       <pt-frame triggered>
-        <pt-layer pinned y-to="-5lvh" filter-to="brightness(1.3) contrast(1.5) saturate(1.5)" filter-range="cover 0% contain 100%" class="pt-fade" style="--pt-fade-duration: 2s; z-index: -99">
-          <img
-            src="img/sky/sunrise.jpg"
-            style="width:100vw; height:105lvh; object-fit: cover;"
-          />
+        <pt-layer pinned fade fade-duration="2s" y-to="-5lvh" style="z-index: -99">
+          <pt-anim filter-to="brightness(1.3) contrast(1.5) saturate(1.5)" range="cover 0% contain 100%">
+            <img
+              src="img/sky/sunrise.jpg"
+              style="width:100vw; height:105lvh; object-fit: cover;"
+            />
+          </pt-anim>
         </pt-layer>
         <pt-layer min-height="150lvh"></pt-layer>
 
@@ -73,7 +75,7 @@
           <pt-layer min-height="100lvh">
             <div class="textblock"><span class="stroked medium-11" style="--indent: calc(0 * 2em)">Eventually I convinced myself to go out just a little further</span></div>
           </pt-layer>
-          <pt-layer pinned col-start="3 @mobile:8" col-end="13" align-y=".2" class="pt-fade" style="--pt-fade-duration: 1s"><video
+          <pt-layer pinned col-start="3 @mobile:8" col-end="13" align-y=".2" fade fade-duration="1s"><video
               class="autoplay"
               autoplay
               muted
@@ -86,7 +88,7 @@
 
           <pt-frame triggered>
             <pt-layer min-height="100lvh"></pt-layer>
-            <pt-layer pinned col-start="0 @mobile:1" col-end="11 @mobile:7" align-y="0.2" drift="1.025" class="pt-fade"><video
+            <pt-layer pinned col-start="0 @mobile:1" col-end="11 @mobile:7" align-y="0.2" drift="1.025" fade><video
                 class="autoplay"
                 autoplay
                 muted
@@ -101,7 +103,7 @@
               <pt-layer min-height="100lvh">
                 <div class="textblock"><span class="stroked medium-5" style="--indent: calc(0 * 2em)">To map the network of strange unpaved footpaths</span><span class="stroked medium-1" style="--indent: calc(1 * 2em)">filled with piles of trash and debris</span><span class="stroked small-13" style="--indent: calc(0 * 2em)">slowly being reclaimed by moss</span></div>
               </pt-layer>
-              <pt-layer pinned col-start="1 @mobile:3" col-end="13 @mobile:9" align-y="0.9" drift="1.05" class="pt-fade"><video
+              <pt-layer pinned col-start="1 @mobile:3" col-end="13 @mobile:9" align-y="0.9" drift="1.05" fade><video
                   class="autoplay"
                   autoplay
                   muted
@@ -114,10 +116,10 @@
 
               <pt-frame triggered>
                 <pt-layer min-height="100lvh"></pt-layer>
-                <pt-layer pinned col-start="3 @mobile:6" col-end="13" align-y=".7" drift="1.1" class="pt-fade" style="z-index: 10"><div
+                <pt-layer pinned col-start="3 @mobile:6" col-end="13" align-y=".7" drift="1.1" fade style="z-index: 10"><div
                     style="width: 100vw; max-width: 100%; background:#888; aspect-ratio: 1920 / 1080;"
                   ></div></pt-layer>
-                <pt-layer pinned col-start="3 @mobile:6" col-end="13" align-y=".7" drift="1.1" class="pt-fade" style="z-index: 110; mix-blend-mode: overlay"><video
+                <pt-layer pinned col-start="3 @mobile:6" col-end="13" align-y=".7" drift="1.1" fade blend="overlay" style="z-index: 110"><video
                     class="autoplay"
                     autoplay
                     muted
@@ -130,7 +132,7 @@
 
                 <pt-frame triggered>
                   <pt-layer min-height="100lvh"></pt-layer>
-                  <pt-layer pinned col-start="0 @mobile:-1" col-end="7 @mobile:3" align-y=".5" drift="1.12" class="pt-fade"><video
+                  <pt-layer pinned col-start="0 @mobile:-1" col-end="7 @mobile:3" align-y=".5" drift="1.12" fade><video
                       class="autoplay"
                       autoplay
                       muted
@@ -142,7 +144,7 @@
                     /></pt-layer>
 
                   <pt-frame triggered>
-                    <pt-layer pinned col-start="1" col-end="12" class="pt-fade" style="--pt-fade-duration: 2s; z-index: 100">
+                    <pt-layer pinned col-start="1" col-end="12" fade fade-duration="2s" style="z-index: 100">
                       <img
                         src="img/sky/sky.jpg"
                         style="width:100vw; height:80lvh; object-fit: cover;"
@@ -156,7 +158,7 @@
                       
                     </pt-layer>
 
-                    <pt-layer pinned align-x=".9" align-y=".85" class="pt-fade" style="z-index: 1000; filter: blur(.05em) contrast(2); mix-blend-mode: color-burn">
+                    <pt-layer pinned align-x=".9" align-y=".85" fade blend="color-burn" style="z-index: 1000; filter: blur(.05em) contrast(2)">
                       <div
                         style="font-size: 1rem; font-family: american typewriter, monospace; background: #fff; font-style: italic;"
                       >

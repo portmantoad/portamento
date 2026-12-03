@@ -65,14 +65,14 @@
 
     <pt-layer pinned style="mix-blend-mode: screen; background: rgb(9 24 64); --pt-fade-duration: 2s"></pt-layer>
 
-    <pt-layer pinned class="pt-fade" style="z-index: 5; mix-blend-mode: lighten; --pt-fade-duration: 1s">
+    <pt-layer pinned fade fade-duration="1s" blend="lighten" style="z-index: 5">
       <img
         src="img/train/paintey.webp"
         style="width:100vw; height:100lvh; object-fit:cover;"
       />
     </pt-layer>
 
-    <pt-layer pinned align-x=".9" align-y=".9" drift="1.1" filter-to="brightness(0.5)" filter-range="contain 0% cover 100%" class="pt-fade" style="background: #000; mix-blend-mode: color-dodge; z-index: 6; max-width: unset; --pt-fade-duration: 1s">
+    <pt-layer pinned fade fade-duration="1s" blend="color-dodge" align-x=".9" align-y=".9" drift="1.1" filter-to="brightness(0.5)" range="contain 0% cover 100%" style="background: #000; z-index: 6; max-width: unset">
       <pre class="traintitle">
   ██     ██ ██   ██ ███████ ███    ██     ██     ███████ ██ ██████  ███████ ████████      ██████  █████  ███    ███ ███████ 
   ██     ██ ██   ██ ██      ████   ██     ██     ██      ██ ██   ██ ██         ██        ██      ██   ██ ████  ████ ██      
@@ -139,16 +139,18 @@
 </pt-frame>
 
 <pt-frame triggered enter-at="0dvh" exit-at="0dvh">
-  <pt-layer pinned y-to="-50lvh" transform-ease="ease-out" filter-to="contrast(2) brightness(.7)" filter-range="exit" filter-ease="ease-in" style="z-index: -10">
-    <img
-      src="img/train/blurtrees.JPG"
-      style="
+  <pt-layer pinned y-to="-50lvh" ease="ease-out" style="z-index: -10">
+    <pt-anim filter-to="contrast(2) brightness(.7)" range="exit" ease="ease-in">
+      <img
+        src="img/train/blurtrees.JPG"
+        style="
       width: 100vw; 
       height: calc(100lvh + 50lvh * var(--scroll-anim-toggle));
       object-fit: cover; 
       object-position: top;
     "
-    />
+      />
+    </pt-anim>
   </pt-layer>
 
   <pt-layer align-x=".8" min-height="110lvh">
@@ -221,7 +223,7 @@
     <img src="img/train/raven.webp" style="width:100vw" />
   </pt-layer>
 
-  <pt-layer pinned align-x="0" align-y=".8" x-from="-100%" x-to="150vw" y-from="50lvh" y-to="-150lvh" scale-to="1.75" range="cover 0% cover 75%" class="pt-fade" style="/* --pt-ease: ease-in; */ --pt-fade-duration: 1s">
+  <pt-layer pinned align-x="0" align-y=".8" x-from="-100%" x-to="150vw" y-from="50lvh" y-to="-150lvh" scale-to="1.75" range="cover 0% cover 75%" fade fade-duration="1s">
     <img src="img/train/ganbird.webp" />
   </pt-layer>
 

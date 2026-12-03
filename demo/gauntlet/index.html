@@ -96,7 +96,7 @@
 
     <!--
       Two layouts, switching at 700px, where the rows stack: values like
-      col-start="phone:1 phone:4" are the phone value and the desktop one
+      col-start="1 @phone:4" are the phone value and the desktop one
       ("phone" is 700px, named on <html>). On phones the images stagger
       from side to side, bleed off the screen edge where the desktop image
       touches the edge of the grid, and mostly stay narrower than the
@@ -128,7 +128,7 @@
       </pt-layer>
 
       <!-- text beside the cat poster, with the poster's text drifting across both -->
-      <pt-row stack-below="700px" min-height="0px @phone:80lvh">
+      <pt-row stack-below="phone" min-height="0px @phone:80lvh">
         <pt-layer overlap col-start="0 @phone:5" col-end="9 @phone:9">
           <pt-anim parallax="1.08 @phone:1.2"><img class="fill" src="img/cattext.webp" width="1898" height="2101" alt="" /></pt-anim>
         </pt-layer>
@@ -149,7 +149,7 @@
           <pt-anim class="gloomtext pt-anim--filter-hold pt-anim--opacity-hold pt-anim--enter-exit"><p>The damp sticks to your skin, goes in and out of your lungs with every breath.</p></pt-anim>
         </pt-layer>
 
-        <pt-row stack-below="700px" min-height="0px @phone:80lvh" style="margin-top: min(50lvh, 25lvh + 20vw)">
+        <pt-row stack-below="phone" min-height="0px @phone:80lvh" style="margin-top: min(50lvh, 25lvh + 20vw)">
           <pt-layer col-start="1" col-end="6" align-x=".5" min-height="50lvh @phone:0px">
             <pt-anim class="gloomtext pt-anim--filter-hold pt-anim--opacity-hold pt-anim--enter-exit"><p>Elija's family of craftspeople built his late grandparent's house sometime in the 70's, and due to an ongoing dispute between its inheritors it is now held in a purgatory of complex legal escrow.</p></pt-anim>
           </pt-layer>
@@ -195,7 +195,7 @@
         <img class="bg" style="height: 100lvh; max-width: 100%" src="img/livingroom.jpg" width="1920" height="1446" alt="The living room, full of stuff" />
       </pt-layer>
 
-      <pt-row stack-below="700px" min-height="0px @phone:80lvh">
+      <pt-row stack-below="phone" min-height="0px @phone:80lvh">
         <pt-layer col-start="4 @phone:1" col-end="13 @phone:6">
           <pt-anim parallax="1.1 @phone:1.25"><img class="fill" src="img/drugs.jpg" width="1920" height="1454" alt="A shelf of supplements" /></pt-anim>
         </pt-layer>
@@ -217,7 +217,7 @@
         </pt-layer>
       </pt-frame>
 
-      <pt-row stack-below="700px" min-height="30lvh">
+      <pt-row stack-below="phone" min-height="30lvh">
         <pt-layer col-start="0 @phone:1" col-end="350:9 phone:6 @phone:4">
           <pt-anim parallax="1.08 @phone:1.2"><img class="fill" src="img/wasp.jpg" width="1325" height="1920" alt="A wasp nest" /></pt-anim>
         </pt-layer>
@@ -235,7 +235,7 @@
       </pt-layer>
 
       <!-- on phones the tweets and the beard stack under the text instead of behind it -->
-      <pt-frame triggered stack-below="700px">
+      <pt-frame triggered stack-below="phone">
         <pt-layer pinned fade-duration="1s" col-start="0 @phone:3">
           <pt-anim y-to="-10lvh"><img class="bg" style="height: 110lvh; image-rendering: pixelated; object-position: 65% 50%" src="img/henson.jpg" width="1920" height="1882" alt="A Henson safety razor" /></pt-anim>
         </pt-layer>
@@ -244,10 +244,10 @@
         </pt-layer>
 
         <pt-layer overlap col-start="0 @phone:1" col-end="11 @phone:6" align-y="0" blend="difference">
-          <pt-anim timeline="--pt-frame" parallax="1.04 @phone:1.1"><img class="fill" src="img/twitter.png" width="1184" height="670" alt="The tweets" /></pt-anim>
+          <pt-anim timeline="--pt-scene" parallax="1.04 @phone:1.1"><img class="fill" src="img/twitter.png" width="1184" height="670" alt="The tweets" /></pt-anim>
         </pt-layer>
         <pt-layer overlap col-start="4 @phone:0" col-end="13 @phone:6">
-          <pt-anim timeline="--pt-frame" parallax="1.16 @phone:1.4"><img class="fill" src="img/beard.jpg" width="1920" height="1920" alt="A half-shaved beard" /></pt-anim>
+          <pt-anim timeline="--pt-scene" parallax="1.16 @phone:1.4"><img class="fill" src="img/beard.jpg" width="1920" height="1920" alt="A half-shaved beard" /></pt-anim>
         </pt-layer>
         <!-- on phones the listing sits at the top and the review at the bottom, off its title and price -->
         <pt-frame min-height="80lvh @phone:80lvh">
@@ -270,7 +270,7 @@
         <pt-anim class="gloomtext pt-anim--filter-hold pt-anim--opacity-hold pt-anim--enter-exit" style="width: auto"><p>Such is life in limbo.</p></pt-anim>
       </pt-layer>
       <pt-layer overlap align-x="1" align-y="1">
-        <pt-anim timeline="--pt-frame" parallax="1.2 @phone:1.5"><p class="endtext">END</p></pt-anim>
+        <pt-anim timeline="--pt-scene" parallax="1.2 @phone:1.5"><p class="endtext">END</p></pt-anim>
       </pt-layer>
     </pt-frame>
 

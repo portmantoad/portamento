@@ -116,10 +116,12 @@ html {
       }
     </style>
 
-    <div
-      class="pt-anim"
-      style="position: relative; width: calc(100vw + 6lvh); height: 85lvh; overflow: hidden; /*            --pt-y-to: -15lvh; */
-            --pt-transform-range: contain 0% cover 50%; --pt-x-to: -6lvh; --pt-keyframes: ease-out factory__cowboy both; --pt-keyframes-range: contain 0% cover 50%; --pt-timeline: --pt-frame"
+    <pt-anim
+      timeline="--pt-scene"
+      range="contain 0% cover 50%"
+      x-to="-6lvh"
+      keyframes="ease-out factory__cowboy both"
+      style="position: relative; width: calc(100vw + 6lvh); height: 85lvh; overflow: hidden"
     >
       <img
         src="img/factory/cowboy.jpg"
@@ -133,7 +135,7 @@ html {
                 transform:translateY(-50%);
             "
       />
-    </div>
+    </pt-anim>
   </pt-layer>
 
   <pt-layer pinned col-start="3 @mobile:5" col-end="10 @mobile:8" range="contain 0% cover 50%" y-to="-75lvh" skew-to="45deg" filter-to="brightness(0) sepia(5) saturate(5)" style="mix-blend-mode: plus-lighter">
@@ -238,7 +240,7 @@ html {
 </pt-frame>
 
 <pt-frame triggered>
-  <pt-layer pinned col-end="9" class="pt-fade" style="--pt-fade-duration: 2s; mix-blend-mode: screen">
+  <pt-layer pinned col-end="9" fade fade-duration="2s" blend="screen">
     <img
       src="img/factory/spin.webp"
       style="width:100vw; height: 100lvh; object-fit:cover;"

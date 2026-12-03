@@ -29,7 +29,7 @@
 
     <main>
 <pt-frame triggered>
-  <pt-layer pinned class="pt-fade" style="--pt-fade-duration: 1s">
+  <pt-layer pinned fade fade-duration="1s">
     <img
       src="img/dog-bed/morning.webp"
       style="
@@ -75,7 +75,7 @@
   </pt-frame>
 
   <pt-frame>
-    <pt-layer overlap align-x="1" parallax="1.25" class="pt-fade" style="margin-top: -50lvh">
+    <pt-layer overlap align-x="1" parallax="1.25" fade style="margin-top: -50lvh">
       <img
         src="img/dog-bed/collage-4.webp"
         style="
@@ -160,7 +160,7 @@
   </pt-layer>
 </pt-frame>
 <pt-frame triggered>
-  <pt-layer pinned y-to="-10lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-to="brightness(.3) contrast(1.5)" filter-range="entry-crossing" class="pt-fade" style="--pt-fade-duration: 1s; mix-blend-mode: screen">
+  <pt-layer pinned fade fade-duration="1s" blend="screen" y-to="-10lvh" range="entry-crossing" ease="ease-out" filter-to="brightness(.3) contrast(1.5)">
     <img
       src="img/dog-bed/plane.jpg"
       style="
@@ -175,7 +175,7 @@
   </pt-layer>
 
   <pt-frame triggered enter-at="0dvh" exit-at="0dvh">
-    <pt-layer pinned y-from="20lvh" transform-range="entry-crossing" transform-ease="ease-out" filter-from="brightness(0) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-to="brightness(0.4) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-range="entry-crossing" style="mix-blend-mode: plus-lighter">
+    <pt-layer pinned blend="plus-lighter" y-from="20lvh" range="entry-crossing" ease="ease-out" filter-from="brightness(0) sepia(1) hue-rotate(-55deg) saturate(3.5)" filter-to="brightness(0.4) sepia(1) hue-rotate(-55deg) saturate(3.5)">
       <img
         src="img/dog-bed/hand.jpg"
         style="
