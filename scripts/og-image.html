@@ -1,0 +1,150 @@
+<!doctype html>
+<!--
+  The 1200x630 social share card (img/og-image.jpg), built from the hero's own
+  assets so it matches the page. With the dev server running (npm run demo):
+
+    node scripts/og-image.mjs
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>portamento og image</title>
+    <link rel="stylesheet" href="../dist/portamento.css" />
+    <link rel="stylesheet" href="../src/typography.css" />
+    <link rel="stylesheet" href="../src/paper.css" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Vollkorn:wght@400;600&display=block"
+    />
+    <script defer src="../dist/portamento.js"></script>
+    <script defer src="../dist/text.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        font-family: "Vollkorn", Georgia, serif;
+      }
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      .card__bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 62%;
+      }
+
+      /* The ransom-note title, as in the hero: paper cutouts behind, and the
+         letters multiplied over them so their white paper drops out */
+      .title {
+        position: absolute;
+        left: 60px;
+        right: 60px;
+        top: 70px;
+        aspect-ratio: 1600 / 411;
+      }
+      .title__row {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: stretch;
+      }
+      .title__row--letters {
+        mix-blend-mode: multiply;
+        filter: saturate(2);
+      }
+      .title__row--cutouts {
+        opacity: 0.92;
+      }
+      .title__row > * {
+        flex: 0 0 var(--lw);
+        height: 100%;
+      }
+      .title pt-filmstrip {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .title__scribble {
+        position: absolute;
+        left: 2%;
+        top: 7%;
+        width: 100%;
+      }
+
+      .tagline {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        bottom: 92px;
+        text-align: center;
+      }
+      .tagline pt-text {
+        display: inline-block;
+        color: #fff;
+        font-size: 44px;
+        line-height: 64px;
+        text-wrap: balance;
+      }
+      .url {
+        position: absolute;
+        right: 28px;
+        bottom: 22px;
+        font: 20px/1 "Special Elite", "Courier New", monospace;
+        background: #111110;
+        color: #f4f1ea;
+        padding: 8px 14px 6px;
+        transform: rotate(-1.2deg);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img class="card__bg" src="../img/hero/highway.webp" alt="" />
+
+      <div class="title" aria-label="Portamento">
+        <div class="title__row title__row--cutouts">
+          <div class="pt-paper-cream" style="--lw: 15.56%; clip-path: polygon(3% 8%, 94% 5%, 97% 86%, 6% 89%)"></div>
+          <div class="pt-paper-kraft" style="--lw: 9.06%; clip-path: polygon(3% 19%, 96% 19%, 96% 73%, 3% 74%)"></div>
+          <div class="pt-paper-newsprint" style="--lw: 10.19%; clip-path: polygon(6% 14%, 94% 13%, 96% 79%, 6% 79%)"></div>
+          <div class="pt-paper-washi" style="--lw: 7.94%; background-color: #dce8d8; background-blend-mode: multiply; clip-path: polygon(5% 17%, 94% 17%, 96% 79%, 7% 80%)"></div>
+          <div class="pt-paper-cream" style="--lw: 8.44%; background-color: #e6c6b2; background-blend-mode: multiply; clip-path: polygon(19% 21%, 96% 32%, 89% 73%, 4% 66%)"></div>
+          <div class="pt-paper-watercolor" style="--lw: 14.94%; clip-path: polygon(3% 17%, 96% 16%, 98% 76%, 5% 78%)"></div>
+          <div class="pt-paper-kraft" style="--lw: 6.69%; clip-path: polygon(5% 27%, 95% 27%, 97% 68%, 5% 67%)"></div>
+          <div class="pt-paper-newsprint" style="--lw: 10.19%; background-color: #cadbe2; background-blend-mode: multiply; clip-path: polygon(7% 24%, 95% 17%, 90% 79%, 3% 71%)"></div>
+          <div class="pt-paper-washi" style="--lw: 6.25%; background-color: #f0d4da; background-blend-mode: multiply; clip-path: polygon(6% 16%, 95% 17%, 92% 79%, 3% 78%)"></div>
+          <div class="pt-paper-recycled" style="--lw: 10.75%; clip-path: polygon(7% 20%, 95% 22%, 93% 80%, 5% 80%)"></div>
+        </div>
+        <div class="title__row title__row--letters">
+          <div style="--lw: 15.56%; rotate: -1deg"><pt-filmstrip src="../img/hero/letter-0-p.webp" frames="9"></pt-filmstrip></div>
+          <div style="--lw: 9.06%; rotate: 1.5deg"><pt-filmstrip src="../img/hero/letter-1-o1.webp" frames="9"></pt-filmstrip></div>
+          <div style="--lw: 10.19%; rotate: -0.8deg"><pt-filmstrip src="../img/hero/letter-2-r.webp" frames="9"></pt-filmstrip></div>
+          <div style="--lw: 7.94%; rotate: 1deg"><pt-filmstrip src="../img/hero/letter-3-t1.webp" frames="9"></pt-filmstrip></div>
+          <div style="--lw: 8.44%; rotate: -1.6deg"><pt-filmstrip src="../img/hero/letter-4-a.webp" frames="9"></pt-filmstrip></div>
+          <div style="--lw: 14.94%; rotate: 0.8deg"><pt-filmstrip src="../img/hero/letter-5-m.webp" frames="9"></pt-filmstrip></div>
+          <div style="--lw: 6.69%; rotate: -1deg"><pt-filmstrip src="../img/hero/letter-6-e.webp" frames="9"></pt-filmstrip></div>
+          <div style="--lw: 10.19%; rotate: 1.6deg"><pt-filmstrip src="../img/hero/letter-7-n.webp" frames="9"></pt-filmstrip></div>
+          <div style="--lw: 6.25%; rotate: -0.6deg"><pt-filmstrip src="../img/hero/letter-8-t2.webp" frames="9"></pt-filmstrip></div>
+          <div style="--lw: 10.75%; rotate: 1.2deg"><pt-filmstrip src="../img/hero/letter-9-o2.webp" frames="9"></pt-filmstrip></div>
+        </div>
+        <img class="title__scribble" src="../img/hero/scribble.webp" alt="" />
+      </div>
+
+      <div class="tagline">
+        <pt-text strokes="pen" color="#b83a16" reveal="none">
+          a css-first animation + layout library for web narratives
+        </pt-text>
+      </div>
+
+      <div class="url">portamento.drewschorno.com</div>
+    </div>
+  </body>
+</html>
