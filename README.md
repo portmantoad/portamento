@@ -35,7 +35,7 @@ Portamento is built around **4 core layout & motion primitives** and **3 optiona
 | --- | --- | --- | --- | --- |
 | **Frame** | `<pt-frame>` | `<Frame>` | `.pt-frame` | Section / collage container owning `--pt-frame`. Add `scene` or `triggered` for `--pt-scene` and in-view fades; add `clip` to clip `pinned` backdrops to its bounds. |
 | **Layer** | `<pt-layer>` | `<Layer>` | `.pt-layer` | Places content on the 12-column grid (`cols`) and 2D coordinate space (`align-x`, `align-y`). Supports `overlap`, `pinned`, `stretch`, `hang`, `snap`, and any animation prop directly. |
-| **Row** | `<pt-row>` | `<Row>` | `.pt-row` | Places children side by side on the 12-column grid, stacking cleanly below `stack-below` (default `900px`). Add `wrap` for multi-row grids. |
+| **Row** | `<pt-row>` | `<Row>` | `.pt-row` | Places children side by side on the 12-column grid, stacking cleanly below `stack-below` (default `900px`). Add `wrap` for multi-row grids, or nest `<pt-row cols="1..6">` inside `<pt-row>` to share column tracks via CSS `subgrid`. |
 | **Anim** | `<pt-anim>` | `<Anim>` | `.pt-anim` | Scroll-driven transform, scale-x/y, filter, opacity, parallax, drift, or custom `@keyframes` wrapper. |
 
 | Optional tactile | HTML | React / Svelte | What it does |

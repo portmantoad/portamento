@@ -216,6 +216,9 @@ Places direct child `<pt-layer>` elements on the 14-track grid — locked to a s
 | React / Svelte Prop | HTML Attribute | CSS Variable / Class | Type | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `wrap` | `wrap` | `.pt-row--wrap` | `boolean` | `false` | Lets children flow onto multiple rows (`grid-row: auto`) spaced by `rowGap` |
+| `cols` *(Fluid)* | `cols` | `--pt-col-start` / `--pt-col-end` | `Responsive<string>` | — | Column span when nested inside another `<pt-row>` as a CSS `subgrid` (e.g. `"1..6"`) |
+| `colStart` *(Fluid)* | `col-start` | `--pt-col-start` | `Responsive<Column>` | `0` | Starting column line when nested inside another `<pt-row>` |
+| `colEnd` *(Fluid)* | `col-end` | `--pt-col-end` | `Responsive<Column>` | `13` | Ending column line when nested inside another `<pt-row>` |
 | `stackBelow` | `stack-below` | `--pt-stack-below` | `Breakpoint` | `900px` | Width at/below which children stack vertically (`"phone"`, `"720px"`, `720`, etc.) |
 | `rowGap` *(Fluid)* | `row-gap` | `--pt-row-gap` | `Responsive<string>` | `2rem` | Vertical gap between children when stacked (or between rows with `wrap`) |
 | `fullWidthBelow` | `full-width-below` | `--pt-full-width-below` | `Breakpoint` | — | Width at/below which child layers span `0..13`. Inherits |
@@ -236,6 +239,19 @@ Places direct child `<pt-layer>` elements on the 14-track grid — locked to a s
   <pt-layer cols="1..4">Card 1</pt-layer>
   <pt-layer cols="5..8">Card 2</pt-layer>
   <pt-layer cols="9..12">Card 3</pt-layer>
+</pt-row>
+
+<!-- Nested subgrid: children still use real page column numbers (1..6, 7..12)
+     and each nested row stacks as a cohesive group on mobile -->
+<pt-row stack-below="phone" row-gap="2.5rem">
+  <pt-row cols="1..6" wrap stack-below="phone" row-gap="2rem">
+    <pt-layer cols="1..5">Staggered left</pt-layer>
+    <pt-layer cols="2..6">Staggered right</pt-layer>
+  </pt-row>
+  <pt-row cols="7..12" wrap stack-below="phone" row-gap="2rem">
+    <pt-layer cols="7..12">Right column card 1</pt-layer>
+    <pt-layer cols="7..12">Right column card 2</pt-layer>
+  </pt-row>
 </pt-row>
 ```
 

@@ -55,7 +55,7 @@ README: https://portamento.drewschorno.com/README.md
   - Channels: `x-*`, `y-*`, `scale-*`, `scale-x-*`, `scale-y-*`, `rotate-*`, `skew-*`, `opacity-*`, `filter-*`, `clip-*` with `-from`, `-hold`, `-to` stops.
   - Shortcuts: `parallax="1.15"` (moves faster than scroll; `<1` slower), `drift="1.1"` (symmetrical drift on pinned layers).
   - Timing: `range="entry 0% exit 100%"` (or `cover`, `contain`, `entry`, `exit`, `entry-crossing`, `exit-crossing`), `ease="ease-out"`.
-- `<pt-row>` — Side-by-side columns (`stack-below="phone"`, `wrap`, `row-gap`).
+- `<pt-row>` — Side-by-side columns (`stack-below="phone"`, `wrap`, `row-gap`). Nest `<pt-row cols="1..6" wrap>` inside `<pt-row>` to share the parent's column tracks via CSS `subgrid` — children keep using real page column numbers (`cols="2..6"`, `cols="7..12"`) and each nested row stacks as a cohesive group on mobile.
 
 ### Optional Extras
 - `<pt-filmstrip src="..." frames="8" fps="10" fit="cover">` — Sprite-sheet animation. Add `scrub` to play frames with scroll (`columns="4"` for grids), `shuffle` for non-repeating flicker, `jitter` for subtle hand-drawn shake.
