@@ -27,6 +27,9 @@
       .over {
         z-index: 0;
       }
+      pt-layer.pic[pinned] {
+        height: 105lvh;
+      }
       .pic .pt-layer__inner,
       .over .pt-layer__inner,
       .fill {
@@ -52,7 +55,7 @@
         left: 50%;
         top: 50%;
         translate: -50% -50%;
-        width: max(100vw, 100vh * 1.5);
+        width: max(100vw, 105lvh * 1.5);
         aspect-ratio: 1200 / 800;
       }
       .wok img {
@@ -141,8 +144,8 @@
     <main class="book">
       <!-- Chapter 1: Glitch sky + silhouette & sidewalk overlays (pages 1–2) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
-          <pt-filmstrip class="fill" src="img/glitch_strip.jpg" frames="8" fps="10" fit="cover" shuffle></pt-filmstrip>
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+          <pt-filmstrip class="fill" src="img/glitch_strip.jpg" frames="8" fps="10" fit="cover"></pt-filmstrip>
         </pt-layer>
 
         <pt-frame triggered data-page="1">
@@ -164,32 +167,32 @@
 
       <!-- Chapter 2: Window (page 3) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <pt-filmstrip class="fill" src="img/window-strip.jpg" frames="5" fps="10" fit="cover"></pt-filmstrip>
         </pt-layer>
         <pt-layer class="words" data-page="3" align-x="0.75" align-y="0.8" min-height="100lvh">
-          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"><span>Your shoulder blade is a projection</span>
+          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"><span>Your shoulder blade is a projection</span>
       <span>that conforms to the socket of my eye.</span></pt-text>
         </pt-layer>
       </pt-frame>
 
       <!-- Chapter 3: Carwash (page 4) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <div class="fill" style="background-image: url(img/carwash.jpg)"></div>
         </pt-layer>
         <pt-layer class="words" data-page="4" align-x="0.35" align-y="0.6" min-height="100lvh">
-          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"><span>I want to touch it,</span></pt-text>
+          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"><span>I want to touch it,</span></pt-text>
         </pt-layer>
       </pt-frame>
 
       <!-- Chapter 4: Gate (page 5) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <div class="fill" style="background-image: url(img/gate.jpg)"></div>
         </pt-layer>
         <pt-layer class="words" data-page="5" align-x="0.45" align-y="0.8" min-height="100lvh">
-          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"> <span>to read the soft curls of your back hair </span>
+          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"> <span>to read the soft curls of your back hair </span>
 <span>with my fingers cupped like ears.</span>
      <span>To find the never-uttered password</span>
     <span>which opens the cave of your self.</span></pt-text>
@@ -198,14 +201,14 @@
 
       <!-- Chapter 5: Wok (page 6) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <div class="wok">
             <img src="img/wok-base.jpg" alt="" />
             <pt-filmstrip class="wok__strip" src="img/wok-strip.jpg" frames="4" fps="6"></pt-filmstrip>
           </div>
         </pt-layer>
         <pt-layer class="words" data-page="6" align-x="0.85" align-y="0.75" min-height="100lvh">
-          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"><span>But you do not resonate</span>
+          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"><span>But you do not resonate</span>
 <span>to such strumming</span>
 
             <span>and the damp air</span>
@@ -215,7 +218,7 @@
 
       <!-- Chapter 6: Blurry portrait + slow texture overlay (page 7) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <div class="fill" style="background-image: url(img/meredith_blurry.jpg)"></div>
         </pt-layer>
         <pt-frame triggered data-page="7">
@@ -223,7 +226,7 @@
             <div class="fill" style="background-image: url(img/texture-optim.png)"></div>
           </pt-layer>
           <pt-layer class="words" align-x="0.65" align-y="0.65" min-height="100lvh">
-            <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"><span>How do I say what I can’t say?</span>
+            <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"><span>How do I say what I can’t say?</span>
                  <span>I am leaving you—</span></pt-text>
           </pt-layer>
         </pt-frame>
@@ -231,22 +234,22 @@
 
       <!-- Chapter 7: Park bench (page 8) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <div class="fill" style="background-image: url(img/halal.jpg)"></div>
         </pt-layer>
         <pt-layer class="words" data-page="8" align-x="0.8" align-y="0.5" min-height="100lvh">
-          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"><span>This park bench bites my thighs</span>
+          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"><span>This park bench bites my thighs</span>
         <span>like a church pew, I am leaving you—</span></pt-text>
         </pt-layer>
       </pt-frame>
 
       <!-- Chapter 8: Streetlights (page 9) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <div class="fill" style="background-image: url(img/street.jpg)"></div>
         </pt-layer>
         <pt-layer class="words" data-page="9" align-x="0.8" align-y="0.6" min-height="100lvh">
-          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0">       <span>the street lights tremble like spiderwebs </span>
+          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0">       <span>the street lights tremble like spiderwebs </span>
 <span>in a storm. I am leaving you— The earth</span>
     <span>has opened its chest and I am falling</span>
 <span>toward the glow of its heart.</span>
@@ -257,12 +260,12 @@
 
       <!-- Chapter 9: Hurricane sequence — snowfall base + 3 triggered overlays (pages 10–13) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <pt-filmstrip class="fill" src="img/snowfall-strip.jpg" frames="5" fps="10" fit="cover"></pt-filmstrip>
         </pt-layer>
 
         <pt-layer class="words" data-page="10" align-x="0.2" align-y="0.2" min-height="100lvh">
-          <pt-text class="stanza stanza--light" strokes="watercolor" color="#fff" reveal="wipe" leading="0"><span>When you remember the hurricane</span>
+          <pt-text class="stanza stanza--light" strokes="watercolor" color="#fff" reveal="fade" leading="0"><span>When you remember the hurricane</span>
   <span>in which we first said I love you,</span>
 
              <span>do you think of the storm itself—</span></pt-text>
@@ -273,7 +276,7 @@
             <div class="fill" style="background-image: url(img/meredith_gate.png); background-position: 80% 0%"></div>
           </pt-layer>
           <pt-layer class="words" align-x="0.25" align-y="0.2" min-height="100lvh">
-            <pt-text class="stanza stanza--light" strokes="watercolor" color="#fff" reveal="wipe" leading="0">        <span>the wind and the chittering </span>
+            <pt-text class="stanza stanza--light" strokes="watercolor" color="#fff" reveal="fade" leading="0">        <span>the wind and the chittering </span>
                <span>window panes; the lightning,</span></pt-text>
           </pt-layer>
         </pt-frame>
@@ -283,7 +286,7 @@
             <div class="fill" style="background-image: url(img/meredith_gate-water.jpg); background-position: 80% 0%"></div>
           </pt-layer>
           <pt-layer class="words" align-x="0.3" align-y="0.2" min-height="100lvh">
-            <pt-text class="stanza stanza--light" strokes="watercolor" color="#fff" reveal="wipe" leading="0"><span>flashbulb blue, which lit</span>
+            <pt-text class="stanza stanza--light" strokes="watercolor" color="#fff" reveal="fade" leading="0"><span>flashbulb blue, which lit</span>
 <span>our naked bodies</span>
 <span>in a single</span>
         <span>brilliant</span>
@@ -296,29 +299,29 @@
             <div class="fill" style="background-image: url(img/auto-color.jpg)"></div>
           </pt-layer>
           <pt-layer class="words" align-x="0.5" align-y="0.5" min-height="100lvh">
-            <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"><span>Or do you think of the morning after:</span></pt-text>
+            <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"><span>Or do you think of the morning after:</span></pt-text>
           </pt-layer>
         </pt-frame>
       </pt-frame>
 
       <!-- Chapter 10: Train (page 14) -->
       <pt-frame triggered fade-duration="1s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="-10lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <pt-filmstrip class="fill" src="img/train-strip.jpg" frames="7" fps="10" fit="cover"></pt-filmstrip>
         </pt-layer>
         <pt-layer class="words" data-page="14" align-x="0.3" align-y="0.8" min-height="100lvh">
-          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"><span>wet gurgling from the busted skylight</span>
+          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"><span>wet gurgling from the busted skylight</span>
       <span>and cold beans for breakfast.</span></pt-text>
         </pt-layer>
       </pt-frame>
 
       <!-- Chapter 11: Colored buildings — glides in, dissolves out (page 15) -->
       <pt-frame triggered fade-duration="1.8s">
-        <pt-layer pinned class="pic" y-from="10lvh" y-hold="0lvh" y-to="0lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
+        <pt-layer pinned class="pic" y-to="-5lvh" enter-range="entry 40% entry 100%" exit-range="exit 0% exit 60%" ease="ease-out">
           <div class="fill" style="background-image: url(img/colorbuildings.jpg)"></div>
         </pt-layer>
         <pt-layer class="words" data-page="15" align-x="0.5" align-y="0.36" min-height="100lvh">
-          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"><span>Windows, shy as us,</span>
+          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"><span>Windows, shy as us,</span>
       <span>facing the cloudy dawn</span></pt-text>
         </pt-layer>
       </pt-frame>
@@ -330,7 +333,7 @@
         </pt-layer>
 
         <pt-layer class="words" data-page="16" align-x="0.5" align-y="0.5" min-height="100lvh">
-          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="wipe" leading="0"><span>in cloaks of maple leaves, red and gold.</span></pt-text>
+          <pt-text class="stanza" strokes="watercolor" color="rgb(8, 0, 57)" reveal="fade" leading="0"><span>in cloaks of maple leaves, red and gold.</span></pt-text>
         </pt-layer>
 
         <pt-frame triggered data-page="17">

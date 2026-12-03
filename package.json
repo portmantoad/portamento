@@ -5,6 +5,13 @@
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": "Andrew Schorno",
   "type": "module",
+  "files": [
+    "src",
+    "dist",
+    "README.md",
+    "REFERENCE.md",
+    "LICENSE"
+  ],
   "style": "./src/index.css",
   "exports": {
     ".": "./src/index.css",
