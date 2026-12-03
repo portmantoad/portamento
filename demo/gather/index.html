@@ -39,9 +39,89 @@
         text-align: center; font-family: var(--font-wide); font-size: min(5rem, 10vw); line-height: 1.2;
         width: 12em; max-width: 100vw; letter-spacing: -0.1em; font-weight: bold; font-style: oblique;
       }
-      /* the size the embedded form took */
-      .signup { min-height: 50lvh; margin-top: 3rem; background: var(--color-blue); color: #fff; text-align: center; }
-      .signup .form { height: 600px; margin-top: 2rem; padding-top: 4rem; }
+      .signup { min-height: 50lvh; margin-top: 3rem; background: var(--color-blue); color: #fff; text-align: center; padding: 4.5rem 1.25rem 5.5rem; }
+      .signup__card {
+        width: min(30rem, 100%);
+        margin: 0 auto;
+        text-align: left;
+      }
+      .signup__heading {
+        text-align: center;
+        font-size: clamp(2rem, 5vw, 2.75rem);
+        font-weight: 300;
+        line-height: 1.15;
+        margin: 0 0 0.75rem;
+      }
+      .signup__sub {
+        text-align: center;
+        font-weight: 200;
+        opacity: 0.92;
+        margin: 0 0 2rem;
+      }
+      .signup__form {
+        display: grid;
+        gap: 0.9rem;
+        background: #fff;
+        color: #1a2426;
+        padding: 1.75rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 18px 40px rgb(0 48 52 / 0.18);
+      }
+      .signup__field { display: grid; gap: 0.35rem; }
+      .signup__field label { font-size: 0.85rem; font-weight: 500; letter-spacing: 0.02em; color: #365054; }
+      .signup__field input {
+        width: 100%;
+        font: inherit;
+        font-size: 1rem;
+        padding: 0.7rem 0.85rem;
+        border: 1.5px solid var(--color-lightblue);
+        border-radius: 0.45rem;
+        background: #fbfdfd;
+        color: #1a2426;
+        outline: none;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+      .signup__field input:focus {
+        border-color: var(--color-blue);
+        box-shadow: 0 0 0 3px rgb(0 168 176 / 0.18);
+      }
+      .signup__btn {
+        margin-top: 0.35rem;
+        font: inherit;
+        font-weight: 600;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+        padding: 0.85rem 1.25rem;
+        border: 0;
+        border-radius: 0.45rem;
+        background: var(--color-red);
+        color: #fff;
+        cursor: pointer;
+        transition: transform 120ms ease, filter 120ms ease;
+      }
+      .signup__btn:hover { filter: brightness(1.05); }
+      .signup__btn:active { transform: translateY(1px); }
+      .signup__done {
+        display: none;
+        text-align: center;
+        background: #fff;
+        color: #1a2426;
+        padding: 2.25rem 1.75rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 18px 40px rgb(0 48 52 / 0.18);
+      }
+      .signup__done.is-visible { display: block; }
+      .signup__done .script { font-size: 2.4rem; color: var(--color-blue); display: block; margin-bottom: 0.4rem; }
+      .signup__reset {
+        margin-top: 0.75rem;
+        background: none;
+        border: 0;
+        font: inherit;
+        font-size: 0.85rem;
+        color: var(--color-blue);
+        text-decoration: underline;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -185,12 +265,32 @@
         </pt-frame>
       </pt-frame>
 
-      <!-- the live site embedded a sign-up form here -->
       <pt-frame style="z-index: 2">
         <pt-layer class="signup">
-          <div class="form">
-            <p class="xl" style="margin: 0">Sign up for a dinner</p>
-            <p style="opacity: 0.8; margin: 0.5rem 0 0">(the original embedded its sign-up form here)</p>
+          <div class="signup__card">
+            <h2 class="signup__heading">Sign up for a <span class="script" style="font-size: 1.35em">dinner</span></h2>
+            <p class="signup__sub">Drop your email and we’ll send an invite when the next table opens.</p>
+            <form class="signup__form" id="gather-signup">
+              <div class="signup__field">
+                <label for="gather-name">First name</label>
+                <input id="gather-name" name="name" type="text" placeholder="Alex" autocomplete="given-name" required />
+              </div>
+              <div class="signup__field">
+                <label for="gather-email">Email</label>
+                <input id="gather-email" name="email" type="email" placeholder="alex@example.com" autocomplete="email" required />
+              </div>
+              <div class="signup__field">
+                <label for="gather-city">City</label>
+                <input id="gather-city" name="city" type="text" placeholder="San Francisco, Brooklyn, Seattle…" autocomplete="address-level2" />
+              </div>
+              <button class="signup__btn" type="submit">Save me a seat</button>
+            </form>
+            <div class="signup__done" id="gather-done" aria-live="polite">
+              <span class="script">See you at dinner!</span>
+              <p style="margin: 0 0 0.5rem">You’re on the list, <strong id="gather-who"></strong>. We’ll reach out when the next table fills up.</p>
+              <p style="margin: 0; font-size: 0.82rem; opacity: 0.65">(Demo form — nothing was actually sent.)</p>
+              <button class="signup__reset" type="button" id="gather-reset">Sign up another email</button>
+            </div>
           </div>
         </pt-layer>
       </pt-frame>
@@ -200,6 +300,22 @@
     <script>
       portamento.initFallback();
       portamento.keepPlaceOnResize();
+
+      const form = document.getElementById("gather-signup");
+      const done = document.getElementById("gather-done");
+      const who = document.getElementById("gather-who");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        who.textContent = form.name.value.trim() || "friend";
+        form.hidden = true;
+        done.classList.add("is-visible");
+      });
+      document.getElementById("gather-reset").addEventListener("click", () => {
+        form.reset();
+        form.hidden = false;
+        done.classList.remove("is-visible");
+        form.name.focus();
+      });
     </script>
   </body>
 </html>
