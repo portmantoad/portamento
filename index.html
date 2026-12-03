@@ -886,6 +886,9 @@
       <style>
         #strokes {
           background: url("./img/bloom-bg.webp") center / cover no-repeat;
+          --pt-body-width: min(68rem, calc(100vw - clamp(2.5rem, 8vw, 6rem)));
+          --pt-col-gap: clamp(1.25rem, 2.5vw, 2rem);
+          padding-block: clamp(5.5rem, 10lvh, 8.5rem);
         }
         #strokes .lede {
           display: inline-block;
@@ -903,43 +906,72 @@
         #strokes .shout {
           text-shadow: 0.04em 0.04em 0 var(--paper), -0.02em -0.02em 0 var(--paper);
         }
+        #strokes .stroke-stack {
+          width: 100%;
+          display: grid;
+          gap: 2.25rem;
+        }
+        #strokes .stroke-stack > .kicker {
+          justify-self: start;
+        }
+        #strokes .stroke-stack > pt-anim {
+          margin-left: var(--shift, 0);
+        }
+        @media (max-width: 720px) {
+          #strokes .stroke-stack > pt-anim {
+            margin-left: 0;
+          }
+        }
       </style>
       <pt-surface class="tape-seam" kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true"></pt-surface>
 
       <pt-row stack-below="phone" row-gap="2.5rem">
         <pt-layer cols="1..6" align-x="0" align-y="0">
-          <p class="kicker" style="margin-bottom: 1rem">&lt;pt-text strokes&gt; — hand-drawn line strokes &amp; ink</p>
-          <pt-text style="margin-bottom:1.5rem" size="lg" strokes="marker" stagger="1.5">
-            each wrapped line given<br />
-            a hand-drawn marker stroke<br />
-            that doesn't repeat
-          </pt-text>
+          <div class="stroke-stack">
+            <p class="kicker" style="margin: 0">&lt;pt-text strokes&gt; — hand-drawn line strokes &amp; ink</p>
 
-          <pt-text style="margin-bottom:1.5rem" size="lg" strokes="pen" color="#ded36a" stagger="1.2">
-            dry pen strokes in yellow<br />
-            drawn as nine-slices so the<br />
-            brushy tips never stretch
-          </pt-text>
+            <pt-anim parallax="1.03" style="--shift: 0%">
+              <pt-text size="lg" strokes="marker" stagger="1.5">
+                each wrapped line given<br />
+                a hand-drawn marker stroke<br />
+                that doesn't repeat
+              </pt-text>
+            </pt-anim>
 
-          <pt-text size="lg" strokes="watercolor" color="#000" stagger="1.2" style="color:#fff; margin-bottom:1.5rem" reveal="fade">
-            watercolor strokes too,<br />
-            fading on<br />
-            for a softer look
-          </pt-text>
+            <pt-anim parallax="1.07" style="--shift: 18%">
+              <pt-text size="lg" strokes="pen" color="#ded36a" stagger="1.2">
+                dry pen strokes in yellow<br />
+                drawn as nine-slices so the<br />
+                brushy tips never stretch
+              </pt-text>
+            </pt-anim>
 
-          <pt-text style="margin-bottom:1.5rem" size="lg" strokes="tape" ink>
-            masking tape per line<br />
-            with a "printed" text effect
-          </pt-text>
+            <pt-anim parallax="1.04" style="--shift: 5%">
+              <pt-text size="lg" strokes="watercolor" color="#000" stagger="1.2" style="color:#fff" reveal="fade">
+                watercolor strokes too,<br />
+                fading on<br />
+                for a softer look
+              </pt-text>
+            </pt-anim>
 
-          <pt-text style="margin-bottom:1.5rem;" size="lg" strokes="paper:kraft" stagger="1.2">
-            paper strips<br />
-            in any shade
-          </pt-text>
+            <pt-anim parallax="1.08" style="--shift: 22%">
+              <pt-text size="lg" strokes="tape" ink>
+                masking tape per line<br />
+                with a "printed" text effect
+              </pt-text>
+            </pt-anim>
+
+            <pt-anim parallax="1.05" style="--shift: 10%">
+              <pt-text size="lg" strokes="paper:kraft" stagger="1.2">
+                paper strips<br />
+                in any shade
+              </pt-text>
+            </pt-anim>
+          </div>
         </pt-layer>
 
         <pt-layer cols="7..12" align-y="0">
-          <div style="width: 100%; display: grid; gap: 2rem">
+          <div style="width: 100%; display: grid; gap: 2.5rem">
             <p class="kicker" style="margin: 0; justify-self: start">&lt;pt-surface&gt; — torn paper &amp; tape boxes</p>
             <pt-anim parallax="1.05" style="rotate: -1.1deg">
               <pt-surface class="surface-card" kind="paper:cream" pad="lg" reveal="wipe">

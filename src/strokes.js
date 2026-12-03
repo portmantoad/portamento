@@ -274,11 +274,21 @@ export function strokeText(
       const band = asBox ? [-1, element.clientHeight + 1] : state.get(line).band;
       Object.assign(copy.parentNode.style, { top: `${band[0] - y}px`, height: `${band[1] - band[0]}px` });
       const cs = getComputedStyle(element);
+      const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      const borderX = parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+      const cssW = parseFloat(cs.width);
+      const contentW = Number.isFinite(cssW)
+        ? (cs.boxSizing === "border-box" ? cssW - borderX - padX : cssW)
+        : element.clientWidth - padX;
+      // Shrink-wrapped elements (e.g. grid justify-items: start) can differ by
+      // ~1px between intrinsic max-content sizing and explicit constrained width;
+      // give left/start-aligned copies 2px of slack so they never wrap an extra line.
+      const slack = cs.textAlign === "center" || cs.textAlign === "right" || cs.textAlign === "end" ? 0.5 : 2;
       Object.assign(copy.style, {
         filter: ink ? ink() : "",
         left: `${parseFloat(cs.paddingLeft) - (x - state.get(line).indent)}px`,
         top: `${parseFloat(cs.paddingTop) - band[0]}px`,
-        width: `${element.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)}px`,
+        width: `${Math.ceil(contentW) + slack}px`,
       });
     }
   };
