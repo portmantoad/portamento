@@ -127,7 +127,9 @@ export async function imageStrokes(images, { cap = 0.12 } = {}) {
 
 const STYLE = `
 :where(.pt-stroked) { position: relative; isolation: isolate; }
-.pt-stroke-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* a container, so each line's copy of the text can be exactly as wide as the
+   element (100cqw is its padding box, unrounded) and wrap exactly as it does */
+.pt-stroke-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; container-type: inline-size; }
 .pt-stroke {
   position: absolute; box-sizing: border-box;
   border: 0 solid transparent; border-image-repeat: stretch;
@@ -275,20 +277,14 @@ export function strokeText(
       Object.assign(copy.parentNode.style, { top: `${band[0] - y}px`, height: `${band[1] - band[0]}px` });
       const cs = getComputedStyle(element);
       const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      const borderX = parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
-      const cssW = parseFloat(cs.width);
-      const contentW = Number.isFinite(cssW)
-        ? (cs.boxSizing === "border-box" ? cssW - borderX - padX : cssW)
-        : element.clientWidth - padX;
-      // Shrink-wrapped elements (e.g. grid justify-items: start) can differ by
-      // ~1px between intrinsic max-content sizing and explicit constrained width;
-      // give left/start-aligned copies 2px of slack so they never wrap an extra line.
-      const slack = cs.textAlign === "center" || cs.textAlign === "right" || cs.textAlign === "end" ? 0.5 : 2;
       Object.assign(copy.style, {
         filter: ink ? ink() : "",
         left: `${parseFloat(cs.paddingLeft) - (x - state.get(line).indent)}px`,
         top: `${parseFloat(cs.paddingTop) - band[0]}px`,
-        width: `${Math.ceil(contentW) + slack}px`,
+        // the element's own content width, to the subpixel (the layer is a
+        // container the size of its padding box): any wider or narrower and
+        // a word near a line's end wraps differently and is cut off
+        width: `calc(100cqw - ${padX}px)`,
       });
     }
   };

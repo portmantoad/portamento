@@ -25,13 +25,19 @@ function checkReports() {
   };
 }
 
-// The demos load dist/portamento.js (so they also open from disk); rebuild it
-// whenever a file it bundles changes.
+// The demos load the script-tag bundles from dist/ (so they also open from
+// disk); rebuild them whenever a file they bundle changes.
+const BUNDLES = {
+  "vite.standalone.config.js": "dist/portamento.js",
+  "vite.text.config.js": "dist/text.js",
+  "vite.markers.config.js": "dist/markers.js",
+};
+
 function standaloneBuild() {
   let queue = Promise.resolve();
   const rebuild = () =>
     (queue = queue.then(() =>
-      build({ configFile: "vite.standalone.config.js", logLevel: "warn" }),
+      Promise.all(Object.keys(BUNDLES).map((configFile) => build({ configFile, logLevel: "warn" }))),
     ));
   return {
     name: "pt-standalone",
@@ -42,8 +48,10 @@ function standaloneBuild() {
         if (!/[\\/]src[\\/][^\\/]+\.js$/.test(file)) return;
         await rebuild();
         // the dev server caches its transform of the old file, and doesn't watch dist/
-        for (const mod of server.moduleGraph.getModulesByFile(resolve("dist/portamento.js")) ?? []) {
-          server.moduleGraph.invalidateModule(mod);
+        for (const bundle of Object.values(BUNDLES)) {
+          for (const mod of server.moduleGraph.getModulesByFile(resolve(bundle)) ?? []) {
+            server.moduleGraph.invalidateModule(mod);
+          }
         }
         server.ws.send({ type: "full-reload" });
       });

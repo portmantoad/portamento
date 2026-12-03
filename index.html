@@ -20,7 +20,7 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://portamento.drewschorno.com/" />
-    <meta property="og:title" content="portamento — declarative scrollytelling" />
+    <meta property="og:title" content="portamento" />
     <meta
       property="og:description"
       content="a css-first animation + layout library for web narratives"
@@ -29,7 +29,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="portamento — declarative scrollytelling" />
+    <meta name="twitter:title" content="portamento" />
     <meta
       name="twitter:description"
       content="a css-first animation + layout library for web narratives"
@@ -64,7 +64,9 @@
         --mono: "Space Mono", ui-monospace, Menlo, monospace;
         --type: "Special Elite", "Courier New", monospace;
         --hand: "Caveat", cursive;
-        --pt-body-width: min(68rem, 100vw);
+        /* Body caps at 68rem; below that it keeps a fluid page margin so strokes
+           and torn edges never touch the screen edge on phones and tablets */
+        --pt-body-width: min(68rem, calc(100vw - clamp(2.5rem, 8vw, 6rem)));
         --pt-col-gap: min(1.25rem, 3vw);
       }
 
@@ -453,28 +455,28 @@
       </style>
       <pt-surface class="tape-seam" kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true"></pt-surface>
       <pt-frame id="swarm-bg" aria-hidden="true" style="position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: 0">
-        <pt-layer overlap cols="6..10" align-y="0.78" blend="normal"><pt-anim parallax="0.96" ease="linear" x-from="9vw" x-to="9vw" scale-from="1.11" scale-to="1.28" rotate-from="21deg" rotate-to="370deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-00.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="9..12" align-y="0.41" blend="normal"><pt-anim parallax="0.91" ease="ease-out" x-from="-7vw" x-to="-9vw" scale-from="0.84" scale-to="1.21" rotate-from="-11deg" rotate-to="-8deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-01.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="6..10" align-y="0.41" blend="darken"><pt-anim parallax="1.09" ease="ease-in-out" x-from="6vw" x-to="0vw" scale-from="1.08" scale-to="1.07" rotate-from="1deg" rotate-to="363deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-02.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="10..right" align-y="0.06" blend="color-burn"><pt-anim parallax="1.05" ease="ease-out" x-from="5vw" x-to="12vw" scale-from="0.96" scale-to="1.09" rotate-from="9deg" rotate-to="9deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-03.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="1..3" align-y="0.44" blend="exclusion"><pt-anim parallax="0.98" ease="ease-out" x-from="-3vw" x-to="9vw" scale-from="1.19" scale-to="0.99" rotate-from="21deg" rotate-to="21deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-04.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="2..5" align-y="0.48" blend="darken"><pt-anim parallax="0.98" ease="ease-in-out" x-from="11vw" x-to="8vw" scale-from="0.92" scale-to="0.88" rotate-from="14deg" rotate-to="10deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-05.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="left..3" align-y="0.72" blend="darken"><pt-anim parallax="0.96" ease="ease-out" x-from="-2vw" x-to="3vw" scale-from="1.07" scale-to="1.12" rotate-from="-5deg" rotate-to="-5deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-06.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="10..12" align-y="0.62" blend="soft-light"><pt-anim parallax="0.93" ease="linear" x-from="2vw" x-to="-11vw" scale-from="0.82" scale-to="1.29" rotate-from="-20deg" rotate-to="-26deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-07.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="1..3" align-y="0.85" blend="exclusion"><pt-anim parallax="0.88" ease="ease-in-out" x-from="-11vw" x-to="9vw" scale-from="1.00" scale-to="1.27" rotate-from="5deg" rotate-to="5deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-08.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="6..8" align-y="0.90" blend="overlay"><pt-anim parallax="1.20" ease="linear" x-from="10vw" x-to="-3vw" scale-from="1.05" scale-to="1.10" rotate-from="-1deg" rotate-to="-1deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-09.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="9..11" align-y="0.19" blend="screen"><pt-anim parallax="1.24" ease="ease-out" x-from="6vw" x-to="0vw" scale-from="1.13" scale-to="1.09" rotate-from="-1deg" rotate-to="29deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-10.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="7..11" align-y="0.29" blend="color-burn"><pt-anim parallax="1.25" ease="linear" x-from="-10vw" x-to="-5vw" scale-from="1.00" scale-to="1.11" rotate-from="-6deg" rotate-to="21deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-11.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="left..3" align-y="0.59" blend="soft-light"><pt-anim parallax="0.91" ease="ease-in-out" x-from="7vw" x-to="-1vw" scale-from="1.20" scale-to="1.14" rotate-from="-8deg" rotate-to="11deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-12.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="2..6" align-y="0.03" blend="exclusion"><pt-anim parallax="1.10" ease="ease-out" x-from="-4vw" x-to="11vw" scale-from="0.89" scale-to="1.19" rotate-from="7deg" rotate-to="7deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-13.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="7..11" align-y="0.56" blend="difference"><pt-anim parallax="1.03" ease="ease-in-out" x-from="5vw" x-to="-10vw" scale-from="0.92" scale-to="0.96" rotate-from="6deg" rotate-to="9deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-14.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="left..4" align-y="0.17" blend="overlay"><pt-anim parallax="1.33" ease="ease-in-out" x-from="-9vw" x-to="-4vw" scale-from="0.83" scale-to="1.27" rotate-from="-19deg" rotate-to="9deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-15.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="10..right" align-y="0.46" blend="color-burn"><pt-anim parallax="1.27" ease="ease-out" x-from="4vw" x-to="3vw" scale-from="1.06" scale-to="1.28" rotate-from="8deg" rotate-to="11deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-16.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="7..10" align-y="0.17" blend="exclusion"><pt-anim parallax="0.88" ease="linear" x-from="1vw" x-to="11vw" scale-from="1.13" scale-to="1.07" rotate-from="18deg" rotate-to="43deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-17.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="5..8" align-y="0.76" blend="luminosity"><pt-anim parallax="1.17" ease="ease-in-out" x-from="11vw" x-to="10vw" scale-from="0.96" scale-to="1.17" rotate-from="-3deg" rotate-to="3deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-18.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="3..5" align-y="0.77" blend="overlay"><pt-anim parallax="0.89" ease="ease-out" x-from="-4vw" x-to="-1vw" scale-from="0.85" scale-to="1.02" rotate-from="-12deg" rotate-to="-12deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-19.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="9..12" align-y="0.04" blend="hard-light"><pt-anim parallax="1.24" ease="ease-out" x-from="10vw" x-to="-9vw" scale-from="1.02" scale-to="0.99" rotate-from="19deg" rotate-to="-411deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-20.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
-        <pt-layer overlap cols="left..2" align-y="0.44" blend="multiply"><pt-anim parallax="1.28" ease="linear" x-from="12vw" x-to="-2vw" scale-from="1.17" scale-to="0.96" rotate-from="9deg" rotate-to="2deg"><img loading=\"lazy\" decoding=\"async\" src="./img/scraps/scrap-21.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="6..10" align-y="0.78" blend="normal"><pt-anim parallax="0.96" ease="linear" x-from="9vw" x-to="9vw" scale-from="1.11" scale-to="1.28" rotate-from="21deg" rotate-to="370deg"><img src="./img/scraps/scrap-00.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="9..12" align-y="0.41" blend="normal"><pt-anim parallax="0.91" ease="ease-out" x-from="-7vw" x-to="-9vw" scale-from="0.84" scale-to="1.21" rotate-from="-11deg" rotate-to="-8deg"><img src="./img/scraps/scrap-01.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="6..10" align-y="0.41" blend="darken"><pt-anim parallax="1.09" ease="ease-in-out" x-from="6vw" x-to="0vw" scale-from="1.08" scale-to="1.07" rotate-from="1deg" rotate-to="363deg"><img src="./img/scraps/scrap-02.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="10..right" align-y="0.06" blend="color-burn"><pt-anim parallax="1.05" ease="ease-out" x-from="5vw" x-to="12vw" scale-from="0.96" scale-to="1.09" rotate-from="9deg" rotate-to="9deg"><img src="./img/scraps/scrap-03.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="1..3" align-y="0.44" blend="exclusion"><pt-anim parallax="0.98" ease="ease-out" x-from="-3vw" x-to="9vw" scale-from="1.19" scale-to="0.99" rotate-from="21deg" rotate-to="21deg"><img src="./img/scraps/scrap-04.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="2..5" align-y="0.48" blend="darken"><pt-anim parallax="0.98" ease="ease-in-out" x-from="11vw" x-to="8vw" scale-from="0.92" scale-to="0.88" rotate-from="14deg" rotate-to="10deg"><img src="./img/scraps/scrap-05.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="left..3" align-y="0.72" blend="darken"><pt-anim parallax="0.96" ease="ease-out" x-from="-2vw" x-to="3vw" scale-from="1.07" scale-to="1.12" rotate-from="-5deg" rotate-to="-5deg"><img src="./img/scraps/scrap-06.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="10..12" align-y="0.62" blend="soft-light"><pt-anim parallax="0.93" ease="linear" x-from="2vw" x-to="-11vw" scale-from="0.82" scale-to="1.29" rotate-from="-20deg" rotate-to="-26deg"><img src="./img/scraps/scrap-07.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="1..3" align-y="0.85" blend="exclusion"><pt-anim parallax="0.88" ease="ease-in-out" x-from="-11vw" x-to="9vw" scale-from="1.00" scale-to="1.27" rotate-from="5deg" rotate-to="5deg"><img src="./img/scraps/scrap-08.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="6..8" align-y="0.90" blend="overlay"><pt-anim parallax="1.20" ease="linear" x-from="10vw" x-to="-3vw" scale-from="1.05" scale-to="1.10" rotate-from="-1deg" rotate-to="-1deg"><img src="./img/scraps/scrap-09.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="9..11" align-y="0.19" blend="screen"><pt-anim parallax="1.24" ease="ease-out" x-from="6vw" x-to="0vw" scale-from="1.13" scale-to="1.09" rotate-from="-1deg" rotate-to="29deg"><img src="./img/scraps/scrap-10.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="7..11" align-y="0.29" blend="color-burn"><pt-anim parallax="1.25" ease="linear" x-from="-10vw" x-to="-5vw" scale-from="1.00" scale-to="1.11" rotate-from="-6deg" rotate-to="21deg"><img src="./img/scraps/scrap-11.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="left..3" align-y="0.59" blend="soft-light"><pt-anim parallax="0.91" ease="ease-in-out" x-from="7vw" x-to="-1vw" scale-from="1.20" scale-to="1.14" rotate-from="-8deg" rotate-to="11deg"><img src="./img/scraps/scrap-12.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="2..6" align-y="0.03" blend="exclusion"><pt-anim parallax="1.10" ease="ease-out" x-from="-4vw" x-to="11vw" scale-from="0.89" scale-to="1.19" rotate-from="7deg" rotate-to="7deg"><img src="./img/scraps/scrap-13.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="7..11" align-y="0.56" blend="difference"><pt-anim parallax="1.03" ease="ease-in-out" x-from="5vw" x-to="-10vw" scale-from="0.92" scale-to="0.96" rotate-from="6deg" rotate-to="9deg"><img src="./img/scraps/scrap-14.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="left..4" align-y="0.17" blend="overlay"><pt-anim parallax="1.33" ease="ease-in-out" x-from="-9vw" x-to="-4vw" scale-from="0.83" scale-to="1.27" rotate-from="-19deg" rotate-to="9deg"><img src="./img/scraps/scrap-15.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="10..right" align-y="0.46" blend="color-burn"><pt-anim parallax="1.27" ease="ease-out" x-from="4vw" x-to="3vw" scale-from="1.06" scale-to="1.28" rotate-from="8deg" rotate-to="11deg"><img src="./img/scraps/scrap-16.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="7..10" align-y="0.17" blend="exclusion"><pt-anim parallax="0.88" ease="linear" x-from="1vw" x-to="11vw" scale-from="1.13" scale-to="1.07" rotate-from="18deg" rotate-to="43deg"><img src="./img/scraps/scrap-17.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="5..8" align-y="0.76" blend="luminosity"><pt-anim parallax="1.17" ease="ease-in-out" x-from="11vw" x-to="10vw" scale-from="0.96" scale-to="1.17" rotate-from="-3deg" rotate-to="3deg"><img src="./img/scraps/scrap-18.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="3..5" align-y="0.77" blend="overlay"><pt-anim parallax="0.89" ease="ease-out" x-from="-4vw" x-to="-1vw" scale-from="0.85" scale-to="1.02" rotate-from="-12deg" rotate-to="-12deg"><img src="./img/scraps/scrap-19.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="9..12" align-y="0.04" blend="hard-light"><pt-anim parallax="1.24" ease="ease-out" x-from="10vw" x-to="-9vw" scale-from="1.02" scale-to="0.99" rotate-from="19deg" rotate-to="-411deg"><img src="./img/scraps/scrap-20.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
+        <pt-layer overlap cols="left..2" align-y="0.44" blend="multiply"><pt-anim parallax="1.28" ease="linear" x-from="12vw" x-to="-2vw" scale-from="1.17" scale-to="0.96" rotate-from="9deg" rotate-to="2deg"><img src="./img/scraps/scrap-21.webp?v=4" alt="" loading="lazy" decoding="async" /></pt-anim></pt-layer>
       </pt-frame>
       <pt-frame style="margin-bottom: 2.25rem">
         <pt-layer id="mushy-shadow" overlap cols="body lg:1..8" align-x="0" aria-hidden="true" style="mix-blend-mode: screen; filter: invert(1) sepia(1) saturate(5.5) hue-rotate(-26deg) brightness(0.76); translate: 5px 5px; opacity: 0.95; pointer-events: none"></pt-layer>
@@ -718,11 +720,6 @@
           color: var(--accent);
           font-weight: 500;
         }
-        .grid-diagram__viewport.is-no-gutter .grid-diagram__cell--gutter {
-          opacity: 0;
-          padding: 0;
-          border-width: 0;
-        }
         .grid-diagram__spans {
           row-gap: 6px;
           margin-top: 0.55rem;
@@ -877,7 +874,7 @@
 
           <p class="grid-diagram__hint">
             <span class="grid-diagram__hint-drag">← drag either side handle to test desktop, laptop &amp; phone layouts →</span>
-            <span>gutters collapse at <code>1088px</code> · <code>@phone</code> steps at <code>720px</code></span>
+            <span>body caps at <code>68rem</code>, gutters shrink to a page margin below it · <code>@phone</code> steps at <code>720px</code></span>
           </p>
         </div>
       </pt-layer>
@@ -896,7 +893,6 @@
       <style>
         #strokes {
           background: url("./img/bloom-bg.webp") center / cover no-repeat;
-          --pt-body-width: min(68rem, calc(100vw - clamp(2.5rem, 8vw, 6rem)));
           --pt-col-gap: clamp(1.25rem, 2.5vw, 2rem);
           padding-block: clamp(5.5rem, 10lvh, 8.5rem);
         }
@@ -1119,8 +1115,10 @@
         </p>
       </pt-layer>
 
+      <!-- Responsive cols opt each card out of the stack's full-width default:
+           below phone the gallery becomes a lead card plus a 2-up grid -->
       <pt-row wrap stack-below="phone" row-gap="2rem">
-        <pt-layer cols="1..4" rotate="-0.9deg" parallax="1.01">
+        <pt-layer cols="1..12 @phone:1..4" rotate="-0.9deg" parallax="1.01">
           <a class="demo-card" href="./demo/rooster-king/index.html">
             <img class="demo-card__img" loading="lazy" decoding="async" src="./demo/homepage/img/roosterking.webp" alt="Rooster King" />
             <div class="demo-card__body">
@@ -1129,7 +1127,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="5..8" rotate="0.7deg" parallax="0.98">
+        <pt-layer cols="1..6 @phone:5..8" rotate="0.7deg" parallax="0.98">
           <a class="demo-card" href="./demo/wallcloud/index.html">
             <img class="demo-card__img" loading="lazy" decoding="async" src="./img/demos/wallcloud.webp" alt="Wall Cloud" />
             <div class="demo-card__body">
@@ -1138,7 +1136,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="9..12" rotate="0.8deg" parallax="1.02">
+        <pt-layer cols="7..12 @phone:9..12" rotate="0.8deg" parallax="1.02">
           <a class="demo-card" href="./demo/gauntlet/index.html">
             <img class="demo-card__img" loading="lazy" decoding="async" src="./img/demos/gauntlet.webp" alt="Throwing Down the Gauntlet" />
             <div class="demo-card__body">
@@ -1147,7 +1145,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="1..3" rotate="-0.6deg" parallax="0.97">
+        <pt-layer cols="1..6 @phone:1..3" rotate="-0.6deg" parallax="0.97">
           <a class="demo-card" href="./demo/homepage/index.html">
             <img class="demo-card__img" loading="lazy" decoding="async" src="./img/demos/homepage.webp" alt="Personal Homepage" />
             <div class="demo-card__body">
@@ -1156,7 +1154,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="4..6" rotate="-0.7deg" parallax="1.02">
+        <pt-layer cols="7..12 @phone:4..6" rotate="-0.7deg" parallax="1.02">
           <a class="demo-card" href="./demo/gather/index.html">
             <img class="demo-card__img" loading="lazy" decoding="async" src="./img/demos/gather.webp" alt="Gather" />
             <div class="demo-card__body">
@@ -1165,7 +1163,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="7..9" rotate="-0.8deg" parallax="0.99">
+        <pt-layer cols="1..6 @phone:7..9" rotate="-0.8deg" parallax="0.99">
           <a class="demo-card" href="./demo/bowman/index.html">
             <img class="demo-card__img" loading="lazy" decoding="async" src="./img/demos/bowman.webp" alt="Bowman" />
             <div class="demo-card__body">
@@ -1174,7 +1172,7 @@
           </a>
         </pt-layer>
 
-        <pt-layer cols="10..12" rotate="0.6deg" parallax="1.05">
+        <pt-layer cols="7..12 @phone:10..12" rotate="0.6deg" parallax="1.05">
           <a class="demo-card" href="./demo/lcc/index.html">
             <img class="demo-card__img" loading="lazy" decoding="async" src="./img/demos/lcc.webp" alt="LCC" />
             <div class="demo-card__body">
@@ -1207,7 +1205,7 @@
       </style>
       <pt-layer pinned style="z-index: 0">
         <pt-anim timeline="--pt-frame" range="cover" y-from="6lvh" y-to="-6lvh">
-          <img loading=\"lazy\" decoding=\"async\" src="./img/about-film.webp" alt="" style="width: 100vw; height: 112lvh; object-fit: cover; display: block" />
+          <img loading="lazy" decoding="async" src="./img/about-film.webp" alt="" style="width: 100vw; height: 112lvh; object-fit: cover; display: block" />
         </pt-anim>
       </pt-layer>
       <pt-row stack-below="phone" row-gap="2.5rem" style="position: relative; z-index: 1">
@@ -1261,7 +1259,7 @@
                 </li>
                 <li>
                   <a href="https://arcove.substack.com/p/generative-adversarial-relationships">Generative Adversarial Relationships</a>
-                  — <span class="sub">creative systems &amp; AI</span>
+                  — <span class="sub">creative partnerships</span>
                 </li>
               </ul>
             </pt-surface>
@@ -1351,14 +1349,10 @@
           vp.style.setProperty("--sim-pct", `${((simW / MAX_W) * 100).toFixed(2)}%`);
           slider.value = String(simW);
 
-          if (simW > BODY_MAX) {
-            const gutterFr = ((simW - BODY_MAX) / 2) / (BODY_MAX / 12);
-            vp.style.setProperty("--g-gutter", `${gutterFr.toFixed(3)}fr`);
-            vp.classList.remove("is-no-gutter");
-          } else {
-            vp.style.setProperty("--g-gutter", "0px");
-            vp.classList.add("is-no-gutter");
-          }
+          // Mirrors :root --pt-body-width: min(68rem, 100vw - clamp(2.5rem, 8vw, 6rem))
+          const body = Math.min(BODY_MAX, simW - Math.min(96, Math.max(40, 0.08 * simW)));
+          const gutterFr = ((simW - body) / 2) / (body / 12);
+          vp.style.setProperty("--g-gutter", `${gutterFr.toFixed(3)}fr`);
 
           const isPhone = simW <= PHONE_BP;
           const label =
