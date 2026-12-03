@@ -282,7 +282,6 @@
         .hero__cutout {
           width: 100%;
           height: 100%;
-          background: #faf8f2;
         }
         .hero__note p {
           margin: 0 0 0.75rem;
@@ -299,18 +298,18 @@
 
         <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips -->
         <pt-frame min-height="50lvh">
-        <pt-layer overlap cols="body" align-y=".75" aria-hidden="true" timeline="--pt-scene" range="exit-crossing 0% exit-crossing 15%" opacity-to="0" filter-to="blur(20px)" style="opacity: 0.85; pointer-events: none">
+        <pt-layer overlap cols="body" align-y=".75" aria-hidden="true" timeline="--pt-scene" range="exit-crossing 0% exit-crossing 15%" opacity-to="0" filter-to="blur(20px)" style="opacity: 0.92; pointer-events: none">
           <div style="width: 100%; aspect-ratio: 1600 / 411; display: flex; align-items: stretch">
-            <div class="hero__letter hero__cutout" style="--lw: 15.56%; clip-path: polygon(3% 8%, 94% 5%, 97% 86%, 6% 89%)"></div>
-            <div class="hero__letter hero__cutout" style="--lw: 9.06%; clip-path: polygon(3% 19%, 96% 19%, 96% 73%, 3% 74%)"></div>
-            <div class="hero__letter hero__cutout" style="--lw: 10.19%; clip-path: polygon(6% 14%, 94% 13%, 96% 79%, 6% 79%)"></div>
-            <div class="hero__letter hero__cutout" style="--lw: 7.94%; clip-path: polygon(5% 17%, 94% 17%, 96% 79%, 7% 80%)"></div>
-            <div class="hero__letter hero__cutout" style="--lw: 8.44%; clip-path: polygon(19% 21%, 96% 32%, 89% 73%, 4% 66%)"></div>
-            <div class="hero__letter hero__cutout" style="--lw: 14.94%; clip-path: polygon(3% 17%, 96% 16%, 98% 76%, 5% 78%)"></div>
-            <div class="hero__letter hero__cutout" style="--lw: 6.69%; clip-path: polygon(5% 27%, 95% 27%, 97% 68%, 5% 67%)"></div>
-            <div class="hero__letter hero__cutout" style="--lw: 10.19%; clip-path: polygon(7% 24%, 95% 17%, 90% 79%, 3% 71%)"></div>
-            <div class="hero__letter hero__cutout" style="--lw: 6.25%; background: #f5e2e6; clip-path: polygon(6% 16%, 95% 17%, 92% 79%, 3% 78%)"></div>
-            <div class="hero__letter hero__cutout" style="--lw: 10.75%; clip-path: polygon(7% 20%, 95% 22%, 93% 80%, 5% 80%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-cream" style="--lw: 15.56%; clip-path: polygon(3% 8%, 94% 5%, 97% 86%, 6% 89%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-kraft" style="--lw: 9.06%; clip-path: polygon(3% 19%, 96% 19%, 96% 73%, 3% 74%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-newsprint" style="--lw: 10.19%; clip-path: polygon(6% 14%, 94% 13%, 96% 79%, 6% 79%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-washi" style="--lw: 7.94%; background-color: #dce8d8; background-blend-mode: multiply; clip-path: polygon(5% 17%, 94% 17%, 96% 79%, 7% 80%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-cream" style="--lw: 8.44%; background-color: #e6c6b2; background-blend-mode: multiply; clip-path: polygon(19% 21%, 96% 32%, 89% 73%, 4% 66%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-watercolor" style="--lw: 14.94%; clip-path: polygon(3% 17%, 96% 16%, 98% 76%, 5% 78%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-kraft" style="--lw: 6.69%; clip-path: polygon(5% 27%, 95% 27%, 97% 68%, 5% 67%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-newsprint" style="--lw: 10.19%; background-color: #cadbe2; background-blend-mode: multiply; clip-path: polygon(7% 24%, 95% 17%, 90% 79%, 3% 71%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-washi" style="--lw: 6.25%; background-color: #f0d4da; background-blend-mode: multiply; clip-path: polygon(6% 16%, 95% 17%, 92% 79%, 3% 78%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-recycled" style="--lw: 10.75%; clip-path: polygon(7% 20%, 95% 22%, 93% 80%, 5% 80%)"></div>
           </div>
         </pt-layer>
         <pt-layer overlap cols="body" align-y=".75">
@@ -795,7 +794,7 @@
 
       <pt-row stack-below="phone" row-gap="2rem">
         <pt-layer cols="1..4">
-          <pt-text size="base" strokes="watercolor" style="color:#fff">set the <code>align-x</code> and <code>align-y</code> to position a layer in a defined area, similar to how background positions are set in CSS.</pt-text>
+          <pt-text size="base" strokes="watercolor" style="color:#fff">set the <code>align-x</code> and <code>align-y</code> props to position a layer in a defined area, similar to how background positions are set in CSS.</pt-text>
         </pt-layer>
 
         <pt-layer cols="5..12" align-y="0.5">
