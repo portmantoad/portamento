@@ -64,9 +64,9 @@
         --mono: "Space Mono", ui-monospace, Menlo, monospace;
         --type: "Special Elite", "Courier New", monospace;
         --hand: "Caveat", cursive;
-        /* Body caps at 68rem; below that it keeps a fluid page margin so strokes
-           and torn edges never touch the screen edge on phones and tablets */
-        --pt-body-width: min(68rem, calc(100vw - clamp(2.5rem, 8vw, 6rem)));
+        /* Body caps at 68rem; below that it keeps a 5% page margin each side,
+           so strokes and torn edges never touch the screen edge on phones */
+        --pt-body-width: min(68rem, 90vw);
         --pt-col-gap: min(1.25rem, 3vw);
       }
 
@@ -664,7 +664,8 @@
           margin: 0 auto;
           background: var(--paper);
           border: 2px solid var(--ink);
-          padding: 0.55rem 0.35rem 0.65rem;
+          /* no side padding: tracks 0 and 13 run to the screen edges, as gutters do */
+          padding: 0.55rem 0 0.65rem;
           box-shadow: 0 6px 18px rgb(17 17 16 / 0.1);
         }
         .grid-diagram__handle {
@@ -874,7 +875,7 @@
 
           <p class="grid-diagram__hint">
             <span class="grid-diagram__hint-drag">← drag either side handle to test desktop, laptop &amp; phone layouts →</span>
-            <span>body caps at <code>68rem</code>, gutters shrink to a page margin below it · <code>@phone</code> steps at <code>720px</code></span>
+            <span>body caps at <code>68rem</code>, gutters shrink to a 5% page margin below it · <code>@phone</code> steps at <code>720px</code></span>
           </p>
         </div>
       </pt-layer>
@@ -1349,8 +1350,8 @@
           vp.style.setProperty("--sim-pct", `${((simW / MAX_W) * 100).toFixed(2)}%`);
           slider.value = String(simW);
 
-          // Mirrors :root --pt-body-width: min(68rem, 100vw - clamp(2.5rem, 8vw, 6rem))
-          const body = Math.min(BODY_MAX, simW - Math.min(96, Math.max(40, 0.08 * simW)));
+          // Mirrors :root --pt-body-width: min(68rem, 90vw)
+          const body = Math.min(BODY_MAX, 0.9 * simW);
           const gutterFr = ((simW - body) / 2) / (body / 12);
           vp.style.setProperty("--g-gutter", `${gutterFr.toFixed(3)}fr`);
 
