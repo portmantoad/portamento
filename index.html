@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script>document.documentElement.classList.add("is-loading");</script>
     <link rel="preload" as="image" href="./img/hero/highway.webp" fetchpriority="high" />
+    <link rel="preload" as="fetch" href="./packs/pen/pack.json" crossorigin />
+    <link rel="preload" as="fetch" href="./packs/paper/papers.json" crossorigin />
+    <link rel="preload" as="image" href="./packs/pen/strokes@2x.webp" />
     <title>portamento — declarative scrollytelling by Drew Schorno</title>
     <meta
       name="description"
@@ -32,7 +35,7 @@
       content="CSS-only scroll-driven animation, 12-column fluid layout, brush strokes, and tactile paper/tape surfaces. Built by Drew Schorno."
     />
     <meta name="twitter:image" content="https://portamento.drewschorno.com/img/og-image.jpg" />
-    <link rel="stylesheet" href="./src/index.css" />
+    <link rel="stylesheet" href="./dist/portamento.css" />
     <link rel="stylesheet" href="./src/typography.css" />
     <link rel="stylesheet" href="./src/paper.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,8 +44,8 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Vollkorn:ital,wght@0,400;0,600;1,400&display=swap"
     />
-    <script type="module" src="./src/elements.js"></script>
-    <script type="module" src="./src/text.js"></script>
+    <script defer src="./dist/portamento.js"></script>
+    <script defer src="./dist/text.js"></script>
     <style>
       :root {
         --ink: #111110;
@@ -1274,9 +1277,8 @@
     </footer>
 
     <script type="module">
-      import { initFallback } from "./src/fallback.js";
-      import { keepPlaceOnResize } from "./src/anchor.js";
-      import { inkFilter } from "./src/ink.js";
+      const { initFallback, keepPlaceOnResize } = window.portamento;
+      const { inkFilter } = window.portamentoText;
 
       initFallback();
       keepPlaceOnResize();
@@ -1396,15 +1398,28 @@
         render(1440);
       }
 
-      // Page fade-in once the hero image and fonts are ready (capped at 500ms)
+      // Page fade-in once the hero image, fonts, and hero stroke pack are ready (capped at 900ms)
       {
         const heroImg = document.querySelector('img[src="./img/hero/highway.webp"]');
+        const heroStroke = document.querySelector('pt-text[strokes="pen"]');
+        const strokeReady = !heroStroke || heroStroke.querySelector(".pt-stroke")
+          ? Promise.resolve()
+          : new Promise((resolve) => {
+              const mo = new MutationObserver(() => {
+                if (heroStroke.querySelector(".pt-stroke")) {
+                  mo.disconnect();
+                  resolve();
+                }
+              });
+              mo.observe(heroStroke, { childList: true, subtree: true });
+            });
         const ready = [
           heroImg?.decode ? heroImg.decode().catch(() => {}) : Promise.resolve(),
           document.fonts?.ready ?? Promise.resolve(),
+          strokeReady,
         ];
         const reveal = () => requestAnimationFrame(() => document.documentElement.classList.remove("is-loading"));
-        Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 500))]).then(reveal);
+        Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 900))]).then(reveal);
       }
     </script>
   </body>

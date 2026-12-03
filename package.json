@@ -9,6 +9,7 @@
   "files": [
     "src",
     "dist",
+    "packs",
     "README.md",
     "REFERENCE.md",
     "llms.txt",
