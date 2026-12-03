@@ -224,6 +224,22 @@ pt-row {
     grid-column: round(var(--_pt-cs) + 1) / round(var(--_pt-ce) + 2);
   }
 }
+/* Nested row shares parent column tracks via subgrid so children use real page
+   column numbers (e.g. cols="2..6" inside cols="1..6") and stack as a group. */
+:is(.pt-row, pt-row) > :is(.pt-row, pt-row) {
+  grid-template-columns: subgrid;
+  --_pt-sub-cs: var(--_pt-cs);
+  align-content: start;
+  overflow-x: visible;
+}
+:is(.pt-row, pt-row) > :is(.pt-row, pt-row) > * {
+  grid-column: calc(var(--_pt-cs) - var(--_pt-sub-cs, 0) + 1) / calc(var(--_pt-ce) - var(--_pt-sub-cs, 0) + 2);
+}
+@supports (width: round(1px, 1px)) {
+  :is(.pt-row, pt-row) > :is(.pt-row, pt-row) > * {
+    grid-column: round(var(--_pt-cs) - var(--_pt-sub-cs, 0) + 1) / round(var(--_pt-ce) - var(--_pt-sub-cs, 0) + 2);
+  }
+}
 /* a grid item needs none of a layer's column margins */
 :where(.pt-row, pt-row) > :is(.pt-layer, pt-layer):not(:where(.pt-layer--pinned, [pinned])) {
   margin: 0;

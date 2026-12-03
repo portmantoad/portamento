@@ -18,7 +18,7 @@ export const FRAME_KEYS = [
 ];
 
 export const ROW_KEYS = [
-  "rowGap", "stackBelow", "fullWidthBelow",
+  "cols", "colStart", "colEnd", "rowGap", "stackBelow", "fullWidthBelow",
   ...STYLE_KEYS,
 ];
 

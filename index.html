@@ -906,108 +906,93 @@
         #strokes .shout {
           text-shadow: 0.04em 0.04em 0 var(--paper), -0.02em -0.02em 0 var(--paper);
         }
-        #strokes .stroke-stack {
-          width: 100%;
-          display: grid;
-          gap: 2.25rem;
-        }
-        #strokes .stroke-stack > .kicker {
-          justify-self: start;
-        }
-        #strokes .stroke-stack > pt-anim {
-          margin-left: var(--shift, 0);
-        }
-        @media (max-width: 720px) {
-          #strokes .stroke-stack > pt-anim {
-            margin-left: 0;
-          }
-        }
       </style>
       <pt-surface class="tape-seam" kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true"></pt-surface>
 
       <pt-row stack-below="phone" row-gap="2.5rem">
-        <pt-layer cols="1..6" align-x="0" align-y="0">
-          <div class="stroke-stack">
+        <pt-row cols="1..6" wrap stack-below="phone" row-gap="2.25rem">
+          <pt-layer cols="1..6" align-x="0">
             <p class="kicker" style="margin: 0">&lt;pt-text strokes&gt; — hand-drawn line strokes &amp; ink</p>
+          </pt-layer>
 
-            <pt-anim parallax="1.03" style="--shift: 0%">
-              <pt-text size="lg" strokes="marker" stagger="1.5">
-                each wrapped line given<br />
-                a hand-drawn marker stroke<br />
-                that doesn't repeat
-              </pt-text>
-            </pt-anim>
+          <pt-layer cols="1..5" parallax="1.03">
+            <pt-text size="lg" strokes="marker" stagger="1.5">
+              each wrapped line given<br />
+              a hand-drawn marker stroke<br />
+              that doesn't repeat
+            </pt-text>
+          </pt-layer>
 
-            <pt-anim parallax="1.07" style="--shift: 18%">
-              <pt-text size="lg" strokes="pen" color="#ded36a" stagger="1.2">
-                dry pen strokes in yellow<br />
-                drawn as nine-slices so the<br />
-                brushy tips never stretch
-              </pt-text>
-            </pt-anim>
+          <pt-layer cols="2..6" parallax="1.07">
+            <pt-text size="lg" strokes="pen" color="#ded36a" stagger="1.2">
+              dry pen strokes in yellow<br />
+              drawn as nine-slices so the<br />
+              brushy tips never stretch
+            </pt-text>
+          </pt-layer>
 
-            <pt-anim parallax="1.04" style="--shift: 5%">
-              <pt-text size="lg" strokes="watercolor" color="#000" stagger="1.2" style="color:#fff" reveal="fade">
-                watercolor strokes too,<br />
-                fading on<br />
-                for a softer look
-              </pt-text>
-            </pt-anim>
+          <pt-layer cols="1..5" parallax="1.04">
+            <pt-text size="lg" strokes="watercolor" color="#000" stagger="1.2" style="color:#fff" reveal="fade">
+              watercolor strokes too,<br />
+              fading on<br />
+              for a softer look
+            </pt-text>
+          </pt-layer>
 
-            <pt-anim parallax="1.08" style="--shift: 22%">
-              <pt-text size="lg" strokes="tape" ink>
-                masking tape per line<br />
-                with a "printed" text effect
-              </pt-text>
-            </pt-anim>
+          <pt-layer cols="2..6" parallax="1.08">
+            <pt-text size="lg" strokes="tape" ink>
+              masking tape per line<br />
+              with a "printed" text effect
+            </pt-text>
+          </pt-layer>
 
-            <pt-anim parallax="1.05" style="--shift: 10%">
-              <pt-text size="lg" strokes="paper:kraft" stagger="1.2">
-                paper strips<br />
-                in any shade
-              </pt-text>
-            </pt-anim>
-          </div>
-        </pt-layer>
+          <pt-layer cols="2..5" parallax="1.05">
+            <pt-text size="lg" strokes="paper:kraft" stagger="1.2">
+              paper strips<br />
+              in any shade
+            </pt-text>
+          </pt-layer>
+        </pt-row>
 
-        <pt-layer cols="7..12" align-y="0">
-          <div style="width: 100%; display: grid; gap: 2.5rem">
-            <p class="kicker" style="margin: 0; justify-self: start">&lt;pt-surface&gt; — torn paper &amp; tape boxes</p>
-            <pt-anim parallax="1.05" style="rotate: -1.1deg">
-              <pt-surface class="surface-card" kind="paper:cream" pad="lg" reveal="wipe">
-                <h3>Torn paper surface</h3>
-                <p>
-                  <code>&lt;pt-surface kind="paper:cream"&gt;</code> paints a paper 
-                  sheet with a fibrous torn core and crops it dynamically across
-                  four corners as the window resizes — zero stretching.
-                </p>
-              </pt-surface>
-            </pt-anim>
+        <pt-row cols="7..12" wrap stack-below="phone" row-gap="2.5rem">
+          <pt-layer cols="7..12" align-x="0">
+            <p class="kicker" style="margin: 0">&lt;pt-surface&gt; — torn paper &amp; tape boxes</p>
+          </pt-layer>
 
-            <pt-anim parallax="1.08" style="rotate: 0.9deg">
-              <pt-surface class="surface-card" kind="paper:washi" edge="cut" pad="lg" reveal="fade">
-                <h3>Scissor-cut washi</h3>
-                <p>
-                  <code>edge="cut"</code> trims straight snips slightly off-square; eight
-                  paper stocks (<code>white</code>, <code>cream</code>, <code>newsprint</code>,
-                  <code>kraft</code>, <code>washi</code>, <code>watercolor</code>,
-                  <code>recycled</code>, <code>black</code>) work both as surfaces and
-                  plain CSS backgrounds.
-                </p>
-              </pt-surface>
-            </pt-anim>
+          <pt-layer cols="7..12" parallax="1.05" rotate="-1.1deg">
+            <pt-surface class="surface-card" kind="paper:cream" pad="lg" reveal="wipe">
+              <h3>Torn paper surface</h3>
+              <p>
+                <code>&lt;pt-surface kind="paper:cream"&gt;</code> paints a paper 
+                sheet with a fibrous torn core and crops it dynamically across
+                four corners as the window resizes — zero stretching.
+              </p>
+            </pt-surface>
+          </pt-layer>
 
-            <pt-anim parallax="1.04" style="rotate: -0.7deg">
-              <pt-surface class="surface-card" kind="tape" pad="lg" reveal="fade">
-                <h3>Layered masking tape</h3>
-                <p>
-                  <code>&lt;pt-surface kind="tape"&gt;</code> lays overlapping translucent
-                  crepe strips with torn serrated ends.
-                </p>
-              </pt-surface>
-            </pt-anim>
-          </div>
-        </pt-layer>
+          <pt-layer cols="7..12" parallax="1.08" rotate="0.9deg">
+            <pt-surface class="surface-card" kind="paper:washi" edge="cut" pad="lg" reveal="fade">
+              <h3>Scissor-cut washi</h3>
+              <p>
+                <code>edge="cut"</code> trims straight snips slightly off-square; eight
+                paper stocks (<code>white</code>, <code>cream</code>, <code>newsprint</code>,
+                <code>kraft</code>, <code>washi</code>, <code>watercolor</code>,
+                <code>recycled</code>, <code>black</code>) work both as surfaces and
+                plain CSS backgrounds.
+              </p>
+            </pt-surface>
+          </pt-layer>
+
+          <pt-layer cols="7..12" parallax="1.04" rotate="-0.7deg">
+            <pt-surface class="surface-card" kind="tape" pad="lg" reveal="fade">
+              <h3>Layered masking tape</h3>
+              <p>
+                <code>&lt;pt-surface kind="tape"&gt;</code> lays overlapping translucent
+                crepe strips with torn serrated ends.
+              </p>
+            </pt-surface>
+          </pt-layer>
+        </pt-row>
       </pt-row>
       <pt-surface class="tape-seam tape-seam--bottom" kind="tape" pad="none" reveal="none" seed="7" aria-hidden="true"></pt-surface>
     </pt-frame>

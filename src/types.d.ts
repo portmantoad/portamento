@@ -87,6 +87,12 @@ export interface FrameOptions extends StyleShortcuts {
 }
 
 export interface RowOptions extends StyleShortcuts {
+  /** Shorthand for `colStart` + `colEnd` when nested inside another `<pt-row>` as a subgrid (e.g. `"1..6"`). */
+  cols?: Responsive<string>;
+  /** Starting column line (0..13) when nested inside another `<pt-row>` as a subgrid. */
+  colStart?: Responsive<Column>;
+  /** Ending column line (0..13) when nested inside another `<pt-row>` as a subgrid. */
+  colEnd?: Responsive<Column>;
   /** At or below this viewport width, layers inside span full bleed (0..13) unless their columns have fluid stops. Inherits. */
   fullWidthBelow?: Breakpoint;
   /** At or below this viewport width children stack. Default `900px`. Accepts CSS length, px number, or named width. */
