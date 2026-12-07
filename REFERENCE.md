@@ -385,7 +385,7 @@ Tactile block surface behind an entire passage or card — torn or scissor-cut p
 
 | Function | Entry Point | Signature | Description |
 | --- | --- | --- | --- |
-| `initFallback` | `portamento/fallback` | `(opts?: { root?, rootMargin? }) => () => void` | Polyfills scroll timelines, style queries, and `tan()`/`atan2()` on older browsers; returns cleanup fn |
+| `initFallback` | `portamento/fallback` | `(opts?: { root?, rootMargin? }) => () => void` | Polyfills scroll timelines, style queries, and `tan()`/`atan2()` on older browsers, and re-attaches animations to named view timelines Safari drops while loading; returns cleanup fn |
 | `keepPlaceOnResize` | `portamento/anchor` | `(opts?: { root? }) => () => void` | Keeps the element in the middle of the screen anchored when viewport width changes; returns cleanup fn |
 | `showMarkers` | `portamento/markers` | `(opts?: { root? }) => () => void` | Draws live trigger lines, fade bands, and `--pt-in-view` badges on fading/triggered frames (`<html data-pt-markers>` or `?pt-markers`); returns cleanup fn |
 | `defineWidths` | `portamento/elements`, `/react`, `/svelte` | `(widths: Record<string, number>) => void` | Registers named viewport widths usable in fluid stops, `stackBelow`, and `fullWidthBelow` |
