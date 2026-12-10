@@ -17,8 +17,51 @@ export function initFallback({ root = document, rootMargin } = {}) {
       : ".pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]";
     cleanups.push(inViewFallback(root, selector, rootMargin));
   }
+  if (hasTimelines) cleanups.push(rebindTimelines(root));
 
   return () => cleanups.forEach((stop) => stop());
+}
+
+// Safari 26–27 sometimes loses a named view timeline (e.g. --pt-scene) while
+// the page loads: the animations that ask for it get a null timeline and an
+// auto (zero) duration, so they sit at their end state and the scene loads
+// looking fully scrolled through. Restarting the animations doesn't help (they
+// miss the name again); declaring the name afresh on the frame that owns it
+// does, and they pick the timeline back up.
+function rebindTimelines(root) {
+  const check = () => {
+    const anims = root === document ? document.getAnimations() : root.getAnimations?.({ subtree: true }) ?? [];
+    const owners = new Set();
+    const seen = new Set();
+    for (const anim of anims) {
+      const target = anim.effect?.target;
+      if (anim.timeline !== null || !anim.animationName || !target) continue;
+      if (!getComputedStyle(target).animationTimeline?.includes("--")) continue;
+      for (let el = target; el && !seen.has(el); el = el.parentElement) {
+        seen.add(el);
+        const name = getComputedStyle(el).viewTimelineName;
+        if (name && name !== "none") owners.add(el);
+      }
+    }
+    if (!owners.size) return;
+    const saved = [...owners].map((el) => [el, el.style.getPropertyValue("view-timeline-name"), el.style.getPropertyPriority("view-timeline-name")]);
+    for (const [el] of saved) el.style.setProperty("view-timeline-name", "none", "important");
+    for (const [el] of saved) getComputedStyle(el).viewTimelineName;
+    for (const [el, value, priority] of saved) {
+      if (value) el.style.setProperty("view-timeline-name", value, priority);
+      else el.style.removeProperty("view-timeline-name");
+    }
+    for (const [el] of saved) getComputedStyle(el).viewTimelineName;
+  };
+  check();
+  const frame = requestAnimationFrame(check); // before the first paint
+  addEventListener("load", check);
+  addEventListener("pageshow", check);
+  return () => {
+    cancelAnimationFrame(frame);
+    removeEventListener("load", check);
+    removeEventListener("pageshow", check);
+  };
 }
 
 function inViewFallback(root, selector, rootMargin) {
