@@ -270,11 +270,20 @@
     <!-- ================================================================ HERO -->
     <pt-frame scene id="top" clip min-height="130lvh">
       <style>
+        .hero__word {
+          width: 100%;
+          aspect-ratio: 1600 / 411;
+          display: flex;
+          align-items: stretch;
+        }
         .hero__letter {
           flex: 0 0 var(--lw);
           height: 100%;
           contain: layout paint;
           will-change: transform;
+        }
+        h1.hero__word .hero__letter {
+          mix-blend-mode: multiply;
         }
         .hero__letter pt-filmstrip {
           width: 100%;
@@ -298,9 +307,43 @@
           z-index: 2;
         }
         @media (max-width: 720px) {
+          .hero__word {
+            width: min(100%, 44lvh);
+            margin-inline: auto;
+            aspect-ratio: 880 / 740;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-content: center;
+          }
+          .hero__letter {
+            flex: 0 0 calc(var(--lw) * 1.82);
+            height: 55%;
+          }
+          .hero__letter:nth-child(6) {
+            margin-left: 10%;
+          }
+          .hero__letter:nth-child(n + 6) {
+            margin-top: -10%;
+          }
+          .hero__scribble-desktop {
+            display: none;
+          }
+          .hero__scribble-mobile {
+            display: block;
+            width: calc(min(100%, 44lvh) * 1.58);
+            max-width: none;
+            position: relative;
+            left: 50%;
+            translate: -50% 0;
+          }
           .hero__intro {
-            padding-top: 26lvh;
+            padding-top: 44lvh;
             padding-bottom: 3.5rem;
+          }
+        }
+        @media (min-width: 721px) {
+          .hero__scribble-mobile {
+            display: none;
           }
         }
       </style>
@@ -311,22 +354,22 @@
         </pt-layer>
 
         <!-- 2. Ten individually animated & parallaxed ransom-note letter filmstrips (pinned so motion is 100% compositor-driven with zero scroll jitter) -->
-        <pt-layer pinned height="24lvh @phone:50lvh" cols="body" align-y=".75" aria-hidden="true" timeline="--pt-scene" range="exit-crossing 0% exit-crossing 15%" y-to="-15lvh" opacity-to="0" filter-to="blur(20px)" style="z-index: 1; opacity: 0.92; pointer-events: none">
-          <div style="width: 100%; aspect-ratio: 1600 / 411; display: flex; align-items: stretch">
-            <div class="hero__letter hero__cutout pt-paper-cream" style="--lw: 15.56%; clip-path: polygon(3% 8%, 94% 5%, 97% 86%, 6% 89%)"></div>
+        <pt-layer pinned height="44lvh @phone:50lvh" cols="body" align-y=".6 @phone:.75" aria-hidden="true" timeline="--pt-scene" range="exit-crossing 0% exit-crossing 15%" y-to="-15lvh" opacity-to="0" filter-to="blur(20px)" style="z-index: 1; opacity: 0.92; pointer-events: none">
+          <div class="hero__word">
+            <div class="hero__letter hero__cutout pt-paper-cream" style="--lw: 15.56%; clip-path: polygon(3% 8%, 94% 5%, 97% 81%, 6% 84%)"></div>
             <div class="hero__letter hero__cutout pt-paper-kraft" style="--lw: 9.06%; clip-path: polygon(3% 19%, 96% 19%, 96% 73%, 3% 74%)"></div>
             <div class="hero__letter hero__cutout pt-paper-newsprint" style="--lw: 10.19%; clip-path: polygon(6% 14%, 94% 13%, 96% 79%, 6% 79%)"></div>
             <div class="hero__letter hero__cutout pt-paper-washi" style="--lw: 7.94%; background-color: #dce8d8; background-blend-mode: multiply; clip-path: polygon(5% 17%, 94% 17%, 96% 79%, 7% 80%)"></div>
             <div class="hero__letter hero__cutout pt-paper-cream" style="--lw: 8.44%; background-color: #e6c6b2; background-blend-mode: multiply; clip-path: polygon(19% 21%, 96% 32%, 89% 73%, 4% 66%)"></div>
             <div class="hero__letter hero__cutout pt-paper-watercolor" style="--lw: 14.94%; clip-path: polygon(3% 17%, 96% 16%, 98% 76%, 5% 78%)"></div>
-            <div class="hero__letter hero__cutout pt-paper-kraft" style="--lw: 6.69%; clip-path: polygon(5% 27%, 95% 27%, 97% 68%, 5% 67%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-washi" style="--lw: 6.69%; background-color: #f0d4da; background-blend-mode: multiply; clip-path: polygon(5% 27%, 95% 27%, 97% 68%, 5% 67%)"></div>
             <div class="hero__letter hero__cutout pt-paper-newsprint" style="--lw: 10.19%; background-color: #cadbe2; background-blend-mode: multiply; clip-path: polygon(7% 24%, 95% 17%, 90% 79%, 3% 71%)"></div>
-            <div class="hero__letter hero__cutout pt-paper-washi" style="--lw: 6.25%; background-color: #f0d4da; background-blend-mode: multiply; clip-path: polygon(6% 16%, 95% 17%, 92% 79%, 3% 78%)"></div>
+            <div class="hero__letter hero__cutout pt-paper-kraft" style="--lw: 6.25%; clip-path: polygon(6% 16%, 95% 17%, 92% 79%, 3% 78%)"></div>
             <div class="hero__letter hero__cutout pt-paper-recycled" style="--lw: 10.75%; clip-path: polygon(7% 20%, 95% 22%, 93% 80%, 5% 80%)"></div>
           </div>
         </pt-layer>
-        <pt-layer pinned blend="multiply" height="24lvh @phone:50lvh" cols="body" align-y=".75" style="z-index: 1; opacity: 1">
-          <h1 aria-label="Portamento" style="width: 100%; aspect-ratio: 1600 / 411; display: flex; align-items: stretch; margin: 0; filter: saturate(2)">
+        <pt-layer pinned blend="multiply" height="44lvh @phone:50lvh" cols="body" align-y=".6 @phone:.75" style="z-index: 1; opacity: 1">
+          <h1 class="hero__word" aria-label="Portamento" style="margin: 0; filter: saturate(2)">
             <pt-anim class="hero__letter" style="--lw: 15.56%" timeline="--pt-scene" range="exit-crossing" y-to="-88lvh" rotate-to="-3.5deg">
               <pt-filmstrip src="./img/hero/letter-0-p.webp" frames="9" fps="6" shuffle="1"></pt-filmstrip>
             </pt-anim>
@@ -361,9 +404,10 @@
         </pt-layer>
 
         <!-- 3. Hand-scribbled PORTAMENTO outline + underline -->
-        <pt-layer pinned height="24lvh @phone:50lvh" cols="body" translate-x="2%" translate-y="7%" align-y=".75" style="z-index: 1; opacity: 1">
+        <pt-layer class="hero__scribble" pinned height="44lvh @phone:50lvh" cols="body" translate-x="0% @phone:2%" translate-y="5% @phone:7%" align-y=".6 @phone:.75" style="z-index: 1; opacity: 1">
           <pt-anim timeline="--pt-scene" range="exit-crossing" y-to="-50lvh" x-to="-1.2vw">
-            <img src="./img/hero/scribble.webp" width="1808" height="527" alt="" />
+            <img class="hero__scribble-desktop" src="./img/hero/scribble.webp" width="1808" height="527" alt="" />
+            <img class="hero__scribble-mobile" src="./img/hero/scribble-mobile.webp" width="893" height="480" alt="" />
           </pt-anim>
         </pt-layer>
 
