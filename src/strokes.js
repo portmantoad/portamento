@@ -127,15 +127,19 @@ export async function imageStrokes(images, { cap = 0.12 } = {}) {
 
 const STYLE = `
 :where(.pt-stroked) { position: relative; isolation: isolate; }
-/* a container, so each line's copy of the text can be exactly as wide as the
-   element (100cqw is its padding box, unrounded) and wrap exactly as it does */
+/* a container, so each line's copy of the text is as wide as the element
+   (100cqw is its padding box) and aligns as it does */
 .pt-stroke-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; container-type: inline-size; }
 .pt-stroke {
   position: absolute; box-sizing: border-box;
   border: 0 solid transparent; border-image-repeat: stretch;
 }
 .pt-stroke-text { position: absolute; left: 0; right: 0; overflow: clip; }
-.pt-stroke-copy { position: absolute; margin: 0; padding: 0; -webkit-text-fill-color: currentcolor; }
+/* the copy breaks only where the element's text broke (breakCopy puts a
+   <br> there), never by itself: re-wrapped, a hair wider or narrower than the
+   element, a word near a line's end could move and be cut off */
+.pt-stroke-copy { position: absolute; margin: 0; padding: 0; -webkit-text-fill-color: currentcolor; white-space: nowrap; }
+@supports (text-wrap-mode: nowrap) { .pt-stroke-copy { white-space: revert; text-wrap-mode: nowrap; } }
 /* both ends given: clip-path can't blend into none, it would flip halfway */
 /* the element's own text hidden while each line shows a copy of it, cut to
    the line: to uncover it with the ink, or to indent it (stagger) */
@@ -281,26 +285,41 @@ export function strokeText(
         filter: ink ? ink() : "",
         left: `${parseFloat(cs.paddingLeft) - (x - state.get(line).indent)}px`,
         top: `${parseFloat(cs.paddingTop) - band[0]}px`,
-        // the element's own content width, to the subpixel (the layer is a
-        // container the size of its padding box): any wider or narrower and
-        // a word near a line's end wraps differently and is cut off
+        // the element's own content width (the layer is a container the size
+        // of its padding box), so centred or right-aligned lines sit where
+        // the element's do; the copy doesn't wrap, so a hair off is harmless
         width: `calc(100cqw - ${padX}px)`,
       });
     }
   };
 
-  // the text, copied into a line and cut to it
+  // a window in a line for its copy of the text (filled by fillCopy)
   const copyText = () => {
     const wrap = document.createElement("span");
     wrap.className = "pt-stroke-text";
     const copy = document.createElement("div");
     copy.className = "pt-stroke-copy";
-    for (const node of element.childNodes) {
-      if (node !== layer && !node.classList?.contains("pt-stroke-probe")) copy.append(node.cloneNode(true));
-    }
-    copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
     wrap.append(copy);
     return wrap;
+  };
+
+  // the text, copied afresh, broken into lines exactly where the element's
+  // own text is (breaks: from textBreaks, measured with the lines); `last`
+  // says whether this copy shows the element's last line, which justified
+  // text leaves ragged
+  const fillCopy = (line, breaks, last) => {
+    const copy = line.querySelector(".pt-stroke-copy");
+    if (!copy) return;
+    const nodes = [];
+    for (const node of element.childNodes) {
+      if (node !== layer && !node.classList?.contains("pt-stroke-probe")) nodes.push(node.cloneNode(true));
+    }
+    copy.replaceChildren(...nodes);
+    copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+    breakCopy(copy, breaks);
+    // a line ended by a <br> isn't justified, as the element's own lines are
+    const cs = getComputedStyle(element);
+    copy.style.textAlignLast = cs.textAlign === "justify" && !last ? "justify" : "";
   };
 
   // a box is painted only once it comes within a screen of view: boxes are
@@ -348,6 +367,7 @@ export function strokeText(
       });
     }
     surface.resize(element.clientWidth, element.clientHeight, unit);
+    if (clipping) fillCopy(layer.firstChild, textBreaks(element, layer), true);
     place(layer.firstChild);
   };
 
@@ -386,12 +406,14 @@ export function strokeText(
       const band = [middle - lineHeight / 2, middle + lineHeight / 2];
       return { row, band, x: x0, y: top, w: x1 - x0, h: bottom - top };
     });
+    // where the text breaks onto its next line, for the copies to break there too
+    const breaks = clipping ? textBreaks(element, layer) : [];
     // a box maker without mount paints one to fit (between repaints the last one stretches)
     if (asBox && strokes.fit) {
       const [t] = targets;
       const s = t.w > 0 && t.h > 0 ? strokes.fit(t.w, t.h, lineHeight, variant) : null;
       chosen = [];
-      await layOut(current, targets, s ? [s] : []);
+      await layOut(current, targets, s ? [s] : [], breaks);
       return;
     }
     const next = [];
@@ -403,11 +425,11 @@ export function strokeText(
       const kept = chosen[i];
       next.push(kept && !recent.includes(kept) && miss(kept, t) < Math.log(1.25) ? kept : choose(strokes, t, recent));
     });
-    await layOut(current, targets, next);
+    await layOut(current, targets, next, breaks);
   };
 
   // the strokes, once painted, on their lines (or box)
-  const layOut = async (current, targets, next) => {
+  const layOut = async (current, targets, next, breaks) => {
     const cs = getComputedStyle(element);
     const em = parseFloat(cs.fontSize);
     const contentRight = element.clientWidth - parseFloat(cs.paddingRight);
@@ -461,6 +483,7 @@ export function strokeText(
         const text = line.querySelector(".pt-stroke-text");
         if (text && running) text.style.animationName = reveal === "fade" ? "pt-stroke-show" : "pt-stroke-wipe";
       } else Object.assign(before, { box, range, indent, band: t.band });
+      if (clipping) fillCopy(line, breaks, i === targets.length - 1);
       // a box in percentages of the element, so it stretches with it at
       // once (and is painted again to fit when the resize settles)
       const [W0, H0] = [element.clientWidth || 1, element.clientHeight || 1];
@@ -606,6 +629,101 @@ function lines(element, layer) {
   const x = (v) => (v - base.left) / scale - element.clientLeft;
   const y = (v) => (v - base.top) / scale - element.clientTop;
   return rows.map((r) => ({ left: x(r.left), right: x(r.right), top: y(r.top), bottom: y(r.bottom) }));
+}
+
+// Where the element's text wraps onto its next line by itself (not at a <br>
+// or a block's edge, which a copy breaks at anyway): [the text node's place
+// among its text nodes, the offset in it, a hyphen to show there or ""], in
+// the order breakCopy meets them in a copy (the stroke layer and probes left
+// out). A text node all on one line is measured once; one that wraps, by the
+// character.
+function textBreaks(element, layer) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) =>
+      n === layer || n.classList?.contains("pt-stroke-probe") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  const isBlock = new Map();
+  const blockOf = (node) => {
+    for (let el = node.parentElement; el && el !== element; el = el.parentElement) {
+      if (!isBlock.has(el)) {
+        const display = getComputedStyle(el).display;
+        isBlock.set(el, !display.startsWith("inline") && display !== "contents");
+      }
+      if (isBlock.get(el)) return el;
+    }
+    return element;
+  };
+  const range = document.createRange();
+  const rects = (node, from, to) => {
+    range.setStart(node, from);
+    range.setEnd(node, to);
+    return [...range.getClientRects()].filter((r) => r.width > 0 || r.height > 0);
+  };
+  const sameRow = (a, b) =>
+    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5 * Math.min(a.bottom - a.top, b.bottom - b.top);
+  const breaks = [];
+  let index = -1;
+  let prev = null;
+  let prevBlock = null;
+  let hard = true; // the next line starts at a <br> or a block (or the start)
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      if (node.localName === "br") hard = true;
+      continue;
+    }
+    index++;
+    const text = node.data;
+    if (!/\S/.test(text)) continue;
+    const block = blockOf(node);
+    if (block !== prevBlock) hard = true;
+    prevBlock = block;
+    const at = (i, r) => {
+      if (prev && !hard && !sameRow(prev, r)) {
+        // broken inside a word: hyphenated (shown in the copy too), or not
+        const before = text[i - 1];
+        const style = getComputedStyle(node.parentElement);
+        const hyphenated = before === "­" || (style.hyphens === "auto" && /\p{L}/u.test(before ?? ""));
+        const mark = style.hyphenateCharacter?.replace(/^["']|["']$/g, "");
+        breaks.push([index, i, hyphenated ? (mark && mark !== "auto" ? mark : "‐") : ""]);
+      }
+      hard = false;
+      prev = r;
+    };
+    const all = rects(node, 0, text.length);
+    if (!all.length) continue;
+    if (all.every((r) => sameRow(r, all[0]))) {
+      const first = text.search(/\S/);
+      const [r] = rects(node, first, first + 1);
+      if (r) at(first, r);
+      prev = all[all.length - 1];
+      continue;
+    }
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      if (/\s/.test(text[i]) || text[i] === "­" || (code >= 0xdc00 && code <= 0xdfff)) continue;
+      const [r] = rects(node, i, i + (code >= 0xd800 && code <= 0xdbff ? 2 : 1));
+      if (r) at(i, r);
+    }
+  }
+  return breaks;
+}
+
+// Puts a <br> (after a hyphen, if the text was hyphenated there) at each of
+// textBreaks' breaks in a copy of the element's text.
+function breakCopy(copy, breaks) {
+  if (!breaks.length) return;
+  const nodes = [];
+  const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  // from the last, so splitting a node leaves the offsets before it as they were
+  for (let k = breaks.length - 1; k >= 0; k--) {
+    const [index, offset, hyphen] = breaks[k];
+    const node = nodes[index];
+    if (!node || offset > node.length) continue;
+    const rest = node.splitText(offset);
+    rest.before(...(hyphen ? [hyphen] : []), document.createElement("br"));
+  }
 }
 // ---------------------------------------------------------------- helpers --
 
