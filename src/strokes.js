@@ -132,9 +132,12 @@ const STYLE = `
 .pt-stroke-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; container-type: inline-size; }
 .pt-stroke {
   position: absolute; box-sizing: border-box;
+}
+.pt-stroke-bg {
+  position: absolute; inset: 0; box-sizing: border-box;
   border: 1px solid transparent; border-image-repeat: stretch;
 }
-.pt-stroke-text { position: absolute; left: -1px; right: -1px; margin-top: -1px; overflow: clip; }
+.pt-stroke-text { position: absolute; left: 0; right: 0; overflow: clip; }
 /* the copy breaks only where the element's text broke (breakCopy puts a
    <br> there), never by itself: re-wrapped, a hair wider or narrower than the
    element, a word near a line's end could move and be cut off */
@@ -156,7 +159,7 @@ const STYLE = `
    own corner, cross-fading into each other across the middle; added, their
    weights come to exactly 1 (plus-lighter), so the seam can't show as a
    lighter or darker band */
-.pt-surface { position: absolute; inset: -1px; isolation: isolate; }
+.pt-surface { position: absolute; inset: 0; isolation: isolate; }
 .pt-surface-row { position: absolute; left: 0; right: 0; isolation: isolate; }
 .pt-surface-row--off { display: none; }
 .pt-crop {
@@ -175,8 +178,8 @@ const STYLE = `
 .pt-crop--l { background-position: left top; -webkit-mask-image: var(--_l); mask-image: var(--_l); }
 .pt-crop--r { background-position: right top; -webkit-mask-image: var(--_r); mask-image: var(--_r); }
 @keyframes pt-stroke-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes pt-stroke-fade { from { opacity: 0; translate: -0.6em 0; } }
-@keyframes pt-stroke-show { from { opacity: 0; } }
+@keyframes pt-stroke-fade { from { opacity: 0; translate: -0.6em 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes pt-stroke-show { from { opacity: 0; } to { opacity: 1; } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :where([data-pt-stroke-reveal]) > .pt-stroke-layer > .pt-stroke {
@@ -359,7 +362,7 @@ export function strokeText(
       line.dataset.stroke = surface.id ?? "live";
       state.set(line, { stroke: null, box: { x: -M, y: -M }, range: [2, 22], indent: 0, band: [0, 0] });
       const text = line.querySelector(".pt-stroke-text");
-      if (text && running) text.style.animationName = reveal === "fade" ? "pt-stroke-show" : "pt-stroke-wipe";
+      if (text && running && reveal !== "fade") text.style.animationName = "pt-stroke-wipe";
       surface.ready.then(() => {
         if (!layer.isConnected) return;
         chosen = [];
@@ -449,6 +452,9 @@ export function strokeText(
     while (layer.children.length < targets.length) {
       const line = document.createElement("span");
       line.className = "pt-stroke";
+      const bg = document.createElement("span");
+      bg.className = "pt-stroke-bg";
+      line.append(bg);
       if (clipping) line.append(copyText());
       layer.append(line);
     }
@@ -482,7 +488,7 @@ export function strokeText(
       if (!before || before.stroke !== s) {
         state.set(line, { stroke: s, box, range, indent, band: t.band });
         const text = line.querySelector(".pt-stroke-text");
-        if (text && running) text.style.animationName = reveal === "fade" ? "pt-stroke-show" : "pt-stroke-wipe";
+        if (text && running && reveal !== "fade") text.style.animationName = "pt-stroke-wipe";
       } else Object.assign(before, { box, range, indent, band: t.band });
       if (clipping) fillCopy(line, breaks, i === targets.length - 1);
       // a box in percentages of the element, so it stretches with it at
@@ -494,11 +500,16 @@ export function strokeText(
         top: at(box.y, H0),
         width: at(box.w, W0),
         height: at(box.h, H0),
-        borderImageSource: `url("${images[i].url}")`,
-        // (in the image's own px: a sharper copy's are bigger)
-        borderImageSlice: [s.top ?? 0, s.right, s.bottom ?? 0, s.left].map((v) => v * images[i].scale).join(" ") + " fill",
-        borderImageWidth: `${(s.top ?? 0) * k}px ${s.right * k}px ${(s.bottom ?? 0) * k}px ${s.left * k}px`,
       });
+      const bg = line.querySelector(".pt-stroke-bg");
+      if (bg) {
+        Object.assign(bg.style, {
+          borderImageSource: `url("${images[i].url}")`,
+          // (in the image's own px: a sharper copy's are bigger)
+          borderImageSlice: [s.top ?? 0, s.right, s.bottom ?? 0, s.left].map((v) => v * images[i].scale).join(" ") + " fill",
+          borderImageWidth: `${(s.top ?? 0) * k}px ${s.right * k}px ${(s.bottom ?? 0) * k}px ${s.left * k}px`,
+        });
+      }
       place(line);
     });
     // the copies are in place: now the element's own text can step aside
