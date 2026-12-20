@@ -22,11 +22,12 @@ export function initFallback({ root = document, rootMargin } = {}) {
   return () => cleanups.forEach((stop) => stop());
 }
 
-// Safari 26–27 sometimes drops a named view timeline (e.g. --pt-scene) while
-// the page loads, leaving scenes stuck at their end state. Re-declaring
-// view-timeline-name across two separate animation frames (without calling
-// document.getAnimations() or forcing synchronous reflows, which can crash
-// WebKit's WebContent process) re-attaches every descendant animation cleanly.
+// Safari 26–27 sometimes drops a named view timeline (--pt-scene) while
+// custom elements upgrade on load, leaving scenes stuck at their end state.
+// Re-declaring view-timeline-name on non-triggered scene frames across two
+// animation frames at init (never touching triggered frames, which use
+// @container style queries and crash WebKit if re-declared, and never calling
+// document.getAnimations()) re-attaches descendant animations cleanly.
 function rebindTimelines(root) {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   if (!/AppleWebKit/.test(ua) || /Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/.test(ua)) {
@@ -37,7 +38,11 @@ function rebindTimelines(root) {
   const rebind = () => {
     cancelAnimationFrame(raf1);
     cancelAnimationFrame(raf2);
-    const owners = [...root.querySelectorAll(".pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]")];
+    const owners = [
+      ...root.querySelectorAll(
+        ":is(.pt-frame--scene, pt-frame[scene]):not(.pt-frame--triggered, [triggered])",
+      ),
+    ];
     if (!owners.length) return;
     const saved = owners.map((el) => [
       el,
@@ -54,8 +59,7 @@ function rebindTimelines(root) {
       });
     });
   };
-  if (document.readyState === "complete") rebind();
-  else addEventListener("load", rebind, { once: true });
+  rebind();
   const onPageShow = (e) => {
     if (e.persisted) rebind();
   };
@@ -63,7 +67,6 @@ function rebindTimelines(root) {
   return () => {
     cancelAnimationFrame(raf1);
     cancelAnimationFrame(raf2);
-    removeEventListener("load", rebind);
     removeEventListener("pageshow", onPageShow);
   };
 }
