@@ -111,61 +111,97 @@ function shuffled(frames, seed, cols, rows) {
   return sequences.get(key);
 }
 
-function frameTranslate(f, cols, rows) {
-  const x = cols > 1 ? (-(f % cols) / cols) * 100 : 0;
-  const y = rows > 1 ? (-Math.floor(f / cols) / rows) * 100 : 0;
-  return [x, y];
-}
+const isSafari =
+  typeof navigator !== "undefined" &&
+  /AppleWebKit/.test(navigator.userAgent) &&
+  !/Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/.test(navigator.userAgent);
 
-function translateCss(f, cols, rows) {
-  const [x, y] = frameTranslate(f, cols, rows);
-  return `transform: translate3d(${+x.toFixed(4)}%, ${+y.toFixed(4)}%, 0)`;
-}
-
-function reelRule(name, order, cols, rows) {
-  if (!sequences.has(name)) {
-    const pct = (i) => ((i / order.length) * 100).toFixed(4);
-    const steps =
-      order.map((f, i) => `${pct(i)}% { ${translateCss(f, cols, rows)}; }`).join(" ") +
-      ` 100% { ${translateCss(order.at(-1), cols, rows)}; }`;
-    const s = ensureSheet();
-    s.insertRule(`@keyframes ${name} { ${steps} }`, s.cssRules.length);
-    sequences.set(name, { name, length: order.length });
-  }
-  return sequences.get(name);
-}
-
-// Sequential transform keyframe rule for scroll-scrubbed <img> reels (loops baked in).
-function scrubbedReel(frames, cols, rows, loops, shuffleSeed) {
-  const count = Math.max(1, Math.round(frames * loops));
-  const key = `pt-filmstrip-scrub-${frames}-${cols}-${count}-${shuffleSeed ?? 0}`;
-  if (!sequences.has(key)) {
-    let base;
-    if (shuffleSeed != null) {
-      const rand = random(shuffleSeed * 7919 + frames);
-      const out = [...Array(frames).keys()].map((a) => {
-        const to = [...Array(frames).keys()].filter((b) => b !== a);
-        for (let i = to.length - 1; i > 0; i--) {
-          const j = Math.floor(rand() * (i + 1));
-          [to[i], to[j]] = [to[j], to[i]];
-        }
-        return to;
-      });
-      const stack = [Math.floor(rand() * frames)];
-      const circuit = [];
-      while (stack.length) {
-        const at = stack.at(-1);
-        if (out[at].length) stack.push(out[at].pop());
-        else circuit.push(stack.pop());
+function buildOrder(frames, loops, shuffleSeed) {
+  let base;
+  if (shuffleSeed != null) {
+    const rand = random(shuffleSeed * 7919 + frames);
+    const out = [...Array(frames).keys()].map((a) => {
+      const to = [...Array(frames).keys()].filter((b) => b !== a);
+      for (let i = to.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [to[i], to[j]] = [to[j], to[i]];
       }
-      base = circuit.reverse().slice(0, -1);
-    } else {
-      base = [...Array(frames).keys()];
+      return to;
+    });
+    const stack = [Math.floor(rand() * frames)];
+    const circuit = [];
+    while (stack.length) {
+      const at = stack.at(-1);
+      if (out[at].length) stack.push(out[at].pop());
+      else circuit.push(stack.pop());
     }
-    const order = Array.from({ length: shuffleSeed != null ? Math.max(1, Math.round(base.length * loops)) : count }, (_, i) => base[i % base.length]);
-    return reelRule(key, order, cols, rows);
+    base = circuit.reverse().slice(0, -1);
+  } else {
+    base = [...Array(frames).keys()];
   }
-  return sequences.get(key);
+  const count = Math.max(1, Math.round(base.length * loops));
+  return Array.from({ length: count }, (_, i) => base[i % base.length]);
+}
+
+// Safari-only passive scroll driver for 1x background-position scrub (gated by
+// IntersectionObserver so it does zero work while the scene is off-screen).
+function driveScrub(node, order, cols, rows) {
+  if (typeof window === "undefined" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return () => {};
+  }
+  const pinned = !!node.closest(".pt-layer--pinned, pt-layer[pinned]");
+  const owner = pinned
+    ? (node.closest(".pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]") ??
+       node.closest(".pt-frame, pt-frame") ??
+       node)
+    : node;
+  let last = -1;
+  let raf = 0;
+  let active = false;
+  const update = () => {
+    raf = 0;
+    const r = owner.getBoundingClientRect();
+    const vh = innerHeight || 1;
+    const span = vh + r.height;
+    const p = span > 0 ? Math.min(1, Math.max(0, (vh - r.top) / span)) : 0;
+    const idx = Math.min(order.length - 1, Math.floor(p * order.length));
+    if (idx === last) return;
+    last = idx;
+    const [x, y] = framePos(order[idx], cols, rows);
+    node.style.setProperty("--_pt-scrub-x", `${x}%`);
+    node.style.setProperty("--_pt-scrub-y", `${y}%`);
+  };
+  const onScroll = () => {
+    if (!raf) raf = requestAnimationFrame(update);
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      const on = entries.some((e) => e.isIntersecting);
+      if (on === active) return;
+      active = on;
+      if (on) {
+        update();
+        addEventListener("scroll", onScroll, { passive: true });
+        addEventListener("resize", onScroll, { passive: true });
+      } else {
+        removeEventListener("scroll", onScroll);
+        removeEventListener("resize", onScroll);
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    },
+    { rootMargin: "20% 0px" },
+  );
+  io.observe(owner);
+  update();
+  return () => {
+    io.disconnect();
+    removeEventListener("scroll", onScroll);
+    removeEventListener("resize", onScroll);
+    cancelAnimationFrame(raf);
+    node.style.removeProperty("--_pt-scrub-x");
+    node.style.removeProperty("--_pt-scrub-y");
+  };
 }
 
 // Sequential keyframe rule for a 2D grid with a partially filled last row.
@@ -212,9 +248,11 @@ function jitterRule(strength, seed, cover) {
 export function filmstrip(node, options = {}) {
   let set = [];
   let asked = 0;
-  let reel = null;
+  let stopScrub = null;
   const apply = (o = {}) => {
     const mine = ++asked;
+    stopScrub?.();
+    stopScrub = null;
     for (const name of set) node.style.removeProperty(name);
     set = [];
     const put = (name, value) => {
@@ -229,52 +267,35 @@ export function filmstrip(node, options = {}) {
     const partial = isGrid && frames !== cols * rows;
     const isScrub = isOn(o.scrub);
     const isShuffle = isOn(o.shuffle) && frames > 1;
-    const useReel = isScrub && frames > 1;
+    const useJsScrub = isSafari && isScrub && frames > 1;
     const useSeq = isShuffle || partial;
 
     if (isGrid) put("--_pt-rows", String(rows));
     node.classList.add("pt-filmstrip");
     node.classList.toggle("pt-filmstrip--cover", o.fit === "cover");
     node.classList.toggle("pt-filmstrip--scrub", isScrub);
+    node.classList.toggle("pt-filmstrip--scrub-js", useJsScrub);
     node.classList.toggle("pt-filmstrip--grid", isGrid);
     node.classList.toggle("pt-filmstrip--seq", useSeq);
-    node.classList.toggle("pt-filmstrip--reel", useReel);
-
-    if (useReel && !reel) {
-      reel = document.createElement("img");
-      reel.className = "pt-filmstrip__reel";
-      reel.alt = "";
-      reel.draggable = false;
-      reel.decoding = "async";
-      reel.setAttribute("aria-hidden", "true");
-      node.prepend(reel);
-    } else if (!useReel && reel) {
-      reel.remove();
-      reel = null;
-    }
 
     const stillFrame = Math.max(0, Math.min(frames - 1, Math.round(parseFloat(o.still) || 0)));
-    if (useReel) {
-      const [tx, ty] = frameTranslate(stillFrame, cols, rows);
-      put("--_pt-still-tx", `${+tx.toFixed(4)}%`);
-      put("--_pt-still-ty", `${+ty.toFixed(4)}%`);
-      const loops = Math.max(0.01, parseFloat(o.loops) || 1);
-      const seed = isShuffle ? (Number.isFinite(parseFloat(o.shuffle)) ? parseFloat(o.shuffle) : 1) : null;
-      const run = scrubbedReel(frames, cols, rows, loops, seed);
-      put("--_pt-film-keyframes", run.name);
-    } else if (isGrid) {
+    if (isGrid) {
       const [sx, sy] = framePos(stillFrame, cols, rows);
       put("--_pt-still-x", `${sx}%`);
       put("--_pt-still-y", `${sy}%`);
     }
 
-    if (!useReel && isShuffle) {
+    if (useJsScrub) {
+      const loops = Math.max(0.01, parseFloat(o.loops) || 1);
+      const seed = isShuffle ? (Number.isFinite(parseFloat(o.shuffle)) ? parseFloat(o.shuffle) : 1) : null;
+      stopScrub = driveScrub(node, buildOrder(frames, loops, seed), cols, rows);
+    } else if (isShuffle) {
       const seed = Number.isFinite(parseFloat(o.shuffle)) ? parseFloat(o.shuffle) : 1;
       const run = shuffled(frames, seed, cols, rows);
       put("--_pt-film-keyframes", run.name);
       put("--_pt-film-length", String(run.length));
       put("--_pt-film-ease", "step-end");
-    } else if (!useReel && partial) {
+    } else if (partial) {
       const run = partialGrid(frames, cols, rows);
       put("--_pt-film-keyframes", run.name);
       put("--_pt-film-length", String(run.length));
@@ -293,7 +314,6 @@ export function filmstrip(node, options = {}) {
     if (!o.src) return;
     const url = new URL(o.src, document.baseURI).href;
     put("--pt-src", `url("${url.replace(/"/g, '\\"')}")`);
-    if (reel && reel.src !== url) reel.src = url;
     if (o.ratio == null || o.ratio === "") {
       sizeOf(url).then((size) => {
         if (!size || mine !== asked) return;
@@ -307,11 +327,11 @@ export function filmstrip(node, options = {}) {
     update: apply,
     destroy() {
       asked++;
+      stopScrub?.();
+      stopScrub = null;
       seen?.unobserve(node);
-      reel?.remove();
-      reel = null;
       for (const name of set) node.style.removeProperty(name);
-      node.classList.remove("pt-filmstrip", "pt-filmstrip--cover", "pt-filmstrip--scrub", "pt-filmstrip--grid", "pt-filmstrip--seq", "pt-filmstrip--reel");
+      node.classList.remove("pt-filmstrip", "pt-filmstrip--cover", "pt-filmstrip--scrub", "pt-filmstrip--scrub-js", "pt-filmstrip--grid", "pt-filmstrip--seq");
       node.removeAttribute("data-pt-paused");
     },
   };

@@ -84,32 +84,6 @@
   translate: calc(var(--pt-focus-x, 0.5) * -100%) calc(var(--pt-focus-y, 0.5) * -100%);
 }
 
-/* native <img> reel for scroll-scrubbed strips: WebKit backs <img> directly
-   with its decoded CGImage texture (no tiled CSS layer flashes) and composites
-   transform steps smoothly on the scroll timeline */
-.pt-filmstrip--reel::before {
-  display: none;
-}
-.pt-filmstrip__reel {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: calc(var(--_pt-cols) * 100%);
-  height: calc(var(--_pt-rows) * 100%);
-  max-width: none;
-  max-height: none;
-  pointer-events: none;
-  transform: translate3d(var(--_pt-still-tx, 0%), var(--_pt-still-ty, 0%), 0);
-}
-:is(.pt-filmstrip--cover, pt-filmstrip[fit="cover"]) > .pt-filmstrip__reel {
-  left: calc(var(--pt-focus-x, 0.5) * 100%);
-  top: calc(var(--pt-focus-y, 0.5) * 100%);
-  width: calc(max(100cqw, 100cqh * var(--pt-ratio, 1)) * var(--_pt-cols));
-  height: calc(max(100cqh, 100cqw / var(--pt-ratio, 1)) * var(--_pt-rows));
-  translate: calc(var(--pt-focus-x, 0.5) * -100% / var(--_pt-cols)) calc(var(--pt-focus-y, 0.5) * -100% / var(--_pt-rows));
-}
-
 /* scrub: the scroll plays it — auto-inherits --pt-scene inside a pinned layer,
    or uses its own pass through the screen otherwise */
 @supports (animation-timeline: view()) {
@@ -118,15 +92,6 @@
   }
   :is(.pt-layer--pinned, pt-layer[pinned]) :is(.pt-filmstrip--scrub, pt-filmstrip[scrub]:not([scrub="false"])) {
     view-timeline: none;
-  }
-  :is(.pt-filmstrip--scrub, pt-filmstrip[scrub]:not([scrub="false"])) > .pt-filmstrip__reel {
-    animation-name: var(--_pt-film-keyframes, none);
-    animation-duration: auto;
-    animation-timing-function: step-end;
-    animation-iteration-count: 1;
-    animation-fill-mode: both;
-    animation-timeline: var(--pt-scrub-timeline, var(--_pt-ctx-timeline, --pt-filmstrip));
-    animation-range: var(--pt-scrub-range, cover);
   }
   :is(.pt-filmstrip--scrub, pt-filmstrip[scrub]:not([scrub="false"]))::before {
     animation-duration: auto, auto;
@@ -149,14 +114,18 @@
   }
 }
 
+/* Safari/WebKit doesn't animate background-position on scroll timelines (and a
+   full-grid transform layer exceeds WebKit's GPU tile budget), so Safari drives
+   1x background-position frames cleanly from JS while the scene is in view. */
+.pt-filmstrip--scrub-js::before {
+  animation: none !important;
+  background-position: var(--_pt-scrub-x, 0%) var(--_pt-scrub-y, 0%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :is(.pt-filmstrip, pt-filmstrip)::before {
     animation: none;
     background-position-x: var(--_pt-still-x, 0%);
     background-position-y: var(--_pt-still-y, calc(var(--pt-still, 0) / max(1, var(--pt-frames, 1) - 1) * 100%));
-  }
-  .pt-filmstrip__reel {
-    animation: none;
-    transform: translate3d(var(--_pt-still-tx, 0%), var(--_pt-still-ty, 0%), 0);
   }
 }
