@@ -22,52 +22,45 @@ export function initFallback({ root = document, rootMargin } = {}) {
   return () => cleanups.forEach((stop) => stop());
 }
 
-// Safari 26–27 sometimes drops a named view timeline (--pt-scene) while
-// custom elements upgrade on load, leaving scenes stuck at their end state.
-// Re-declaring view-timeline-name on non-triggered scene frames across two
-// animation frames at init (never touching triggered frames, which use
-// @container style queries and crash WebKit if re-declared, and never calling
-// document.getAnimations()) re-attaches descendant animations cleanly.
+// Safari 26–27 sometimes loses a named view timeline (e.g. --pt-scene) while
+// the page loads: the animations that ask for it get a null timeline and an
+// auto (zero) duration, so they sit at their end state and the scene loads
+// looking fully scrolled through. Restarting the animations doesn't help (they
+// miss the name again); declaring the name afresh on the frame that owns it
+// does, and they pick the timeline back up.
 function rebindTimelines(root) {
-  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-  if (!/AppleWebKit/.test(ua) || /Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/.test(ua)) {
-    return () => {};
-  }
-  let raf1 = 0;
-  let raf2 = 0;
-  const rebind = () => {
-    cancelAnimationFrame(raf1);
-    cancelAnimationFrame(raf2);
-    const owners = [
-      ...root.querySelectorAll(
-        ":is(.pt-frame--scene, pt-frame[scene]):not(.pt-frame--triggered, [triggered])",
-      ),
-    ];
-    if (!owners.length) return;
-    const saved = owners.map((el) => [
-      el,
-      el.style.getPropertyValue("view-timeline-name"),
-      el.style.getPropertyPriority("view-timeline-name"),
-    ]);
-    raf1 = requestAnimationFrame(() => {
-      for (const [el] of saved) el.style.setProperty("view-timeline-name", "none", "important");
-      raf2 = requestAnimationFrame(() => {
-        for (const [el, value, priority] of saved) {
-          if (value) el.style.setProperty("view-timeline-name", value, priority);
-          else el.style.removeProperty("view-timeline-name");
-        }
-      });
-    });
+  const check = () => {
+    const anims = root === document ? document.getAnimations() : root.getAnimations?.({ subtree: true }) ?? [];
+    const owners = new Set();
+    const seen = new Set();
+    for (const anim of anims) {
+      const target = anim.effect?.target;
+      if (anim.timeline !== null || !anim.animationName || !target) continue;
+      if (!getComputedStyle(target, anim.effect.pseudoElement || null).animationTimeline?.includes("--")) continue;
+      for (let el = target; el && !seen.has(el); el = el.parentElement) {
+        seen.add(el);
+        const name = getComputedStyle(el).viewTimelineName;
+        if (name && name !== "none") owners.add(el);
+      }
+    }
+    if (!owners.size) return;
+    const saved = [...owners].map((el) => [el, el.style.getPropertyValue("view-timeline-name"), el.style.getPropertyPriority("view-timeline-name")]);
+    for (const [el] of saved) el.style.setProperty("view-timeline-name", "none", "important");
+    for (const [el] of saved) getComputedStyle(el).viewTimelineName;
+    for (const [el, value, priority] of saved) {
+      if (value) el.style.setProperty("view-timeline-name", value, priority);
+      else el.style.removeProperty("view-timeline-name");
+    }
+    for (const [el] of saved) getComputedStyle(el).viewTimelineName;
   };
-  rebind();
-  const onPageShow = (e) => {
-    if (e.persisted) rebind();
-  };
-  addEventListener("pageshow", onPageShow);
+  check();
+  const frame = requestAnimationFrame(check); // before the first paint
+  addEventListener("load", check);
+  addEventListener("pageshow", check);
   return () => {
-    cancelAnimationFrame(raf1);
-    cancelAnimationFrame(raf2);
-    removeEventListener("pageshow", onPageShow);
+    cancelAnimationFrame(frame);
+    removeEventListener("load", check);
+    removeEventListener("pageshow", check);
   };
 }
 
