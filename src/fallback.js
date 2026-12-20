@@ -36,7 +36,7 @@ function rebindTimelines(root) {
     for (const anim of anims) {
       const target = anim.effect?.target;
       if (anim.timeline !== null || !anim.animationName || !target) continue;
-      if (!getComputedStyle(target).animationTimeline?.includes("--")) continue;
+      if (!getComputedStyle(target, anim.effect.pseudoElement || null).animationTimeline?.includes("--")) continue;
       for (let el = target; el && !seen.has(el); el = el.parentElement) {
         seen.add(el);
         const name = getComputedStyle(el).viewTimelineName;
