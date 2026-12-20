@@ -1093,25 +1093,30 @@ pt-frame[clip] {
   translate: calc(var(--pt-focus-x, 0.5) * -100%) calc(var(--pt-focus-y, 0.5) * -100%);
 }
 
-/* real-element reel for scroll-scrubbed strips: 1x frame size (never 400%x600%
-   GPU textures) with a single step-end @keyframes sequence and iteration-count 1 */
+/* native <img> reel for scroll-scrubbed strips: WebKit backs <img> directly
+   with its decoded CGImage texture (no tiled CSS layer flashes) and composites
+   transform steps smoothly on the scroll timeline */
 .pt-filmstrip--reel::before {
   display: none;
 }
 .pt-filmstrip__reel {
   position: absolute;
-  inset: 0;
-  background: var(--pt-src, none) 0 0 / calc(var(--_pt-cols) * 100%) calc(var(--_pt-rows) * 100%) no-repeat;
-  background-position: var(--_pt-still-x, 0%) var(--_pt-still-y, 0%);
+  top: 0;
+  left: 0;
+  display: block;
+  width: calc(var(--_pt-cols) * 100%);
+  height: calc(var(--_pt-rows) * 100%);
+  max-width: none;
+  max-height: none;
   pointer-events: none;
+  transform: translate3d(var(--_pt-still-tx, 0%), var(--_pt-still-ty, 0%), 0);
 }
 :is(.pt-filmstrip--cover, pt-filmstrip[fit="cover"]) > .pt-filmstrip__reel {
-  inset: auto;
   left: calc(var(--pt-focus-x, 0.5) * 100%);
   top: calc(var(--pt-focus-y, 0.5) * 100%);
-  width: max(100cqw, 100cqh * var(--pt-ratio, 1));
-  aspect-ratio: var(--pt-ratio, 1);
-  translate: calc(var(--pt-focus-x, 0.5) * -100%) calc(var(--pt-focus-y, 0.5) * -100%);
+  width: calc(max(100cqw, 100cqh * var(--pt-ratio, 1)) * var(--_pt-cols));
+  height: calc(max(100cqh, 100cqw / var(--pt-ratio, 1)) * var(--_pt-rows));
+  translate: calc(var(--pt-focus-x, 0.5) * -100% / var(--_pt-cols)) calc(var(--pt-focus-y, 0.5) * -100% / var(--_pt-rows));
 }
 
 /* scrub: the scroll plays it — auto-inherits --pt-scene inside a pinned layer,
@@ -1161,6 +1166,6 @@ pt-frame[clip] {
   }
   .pt-filmstrip__reel {
     animation: none;
-    background-position: var(--_pt-still-x, 0%) var(--_pt-still-y, 0%);
+    transform: translate3d(var(--_pt-still-tx, 0%), var(--_pt-still-ty, 0%), 0);
   }
 }

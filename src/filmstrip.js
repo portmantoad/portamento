@@ -111,7 +111,31 @@ function shuffled(frames, seed, cols, rows) {
   return sequences.get(key);
 }
 
-// Sequential background-position keyframe rule for scroll-scrubbed strips (loops baked in).
+function frameTranslate(f, cols, rows) {
+  const x = cols > 1 ? (-(f % cols) / cols) * 100 : 0;
+  const y = rows > 1 ? (-Math.floor(f / cols) / rows) * 100 : 0;
+  return [x, y];
+}
+
+function translateCss(f, cols, rows) {
+  const [x, y] = frameTranslate(f, cols, rows);
+  return `transform: translate3d(${+x.toFixed(4)}%, ${+y.toFixed(4)}%, 0)`;
+}
+
+function reelRule(name, order, cols, rows) {
+  if (!sequences.has(name)) {
+    const pct = (i) => ((i / order.length) * 100).toFixed(4);
+    const steps =
+      order.map((f, i) => `${pct(i)}% { ${translateCss(f, cols, rows)}; }`).join(" ") +
+      ` 100% { ${translateCss(order.at(-1), cols, rows)}; }`;
+    const s = ensureSheet();
+    s.insertRule(`@keyframes ${name} { ${steps} }`, s.cssRules.length);
+    sequences.set(name, { name, length: order.length });
+  }
+  return sequences.get(name);
+}
+
+// Sequential transform keyframe rule for scroll-scrubbed <img> reels (loops baked in).
 function scrubbedReel(frames, cols, rows, loops, shuffleSeed) {
   const count = Math.max(1, Math.round(frames * loops));
   const key = `pt-filmstrip-scrub-${frames}-${cols}-${count}-${shuffleSeed ?? 0}`;
@@ -139,7 +163,7 @@ function scrubbedReel(frames, cols, rows, loops, shuffleSeed) {
       base = [...Array(frames).keys()];
     }
     const order = Array.from({ length: shuffleSeed != null ? Math.max(1, Math.round(base.length * loops)) : count }, (_, i) => base[i % base.length]);
-    return sequenceRule(key, order, cols, rows);
+    return reelRule(key, order, cols, rows);
   }
   return sequences.get(key);
 }
@@ -217,8 +241,11 @@ export function filmstrip(node, options = {}) {
     node.classList.toggle("pt-filmstrip--reel", useReel);
 
     if (useReel && !reel) {
-      reel = document.createElement("span");
+      reel = document.createElement("img");
       reel.className = "pt-filmstrip__reel";
+      reel.alt = "";
+      reel.draggable = false;
+      reel.decoding = "async";
       reel.setAttribute("aria-hidden", "true");
       node.prepend(reel);
     } else if (!useReel && reel) {
@@ -227,16 +254,18 @@ export function filmstrip(node, options = {}) {
     }
 
     const stillFrame = Math.max(0, Math.min(frames - 1, Math.round(parseFloat(o.still) || 0)));
-    if (useReel || isGrid) {
-      const [sx, sy] = framePos(stillFrame, cols, rows);
-      put("--_pt-still-x", `${sx}%`);
-      put("--_pt-still-y", `${sy}%`);
-    }
     if (useReel) {
+      const [tx, ty] = frameTranslate(stillFrame, cols, rows);
+      put("--_pt-still-tx", `${+tx.toFixed(4)}%`);
+      put("--_pt-still-ty", `${+ty.toFixed(4)}%`);
       const loops = Math.max(0.01, parseFloat(o.loops) || 1);
       const seed = isShuffle ? (Number.isFinite(parseFloat(o.shuffle)) ? parseFloat(o.shuffle) : 1) : null;
       const run = scrubbedReel(frames, cols, rows, loops, seed);
       put("--_pt-film-keyframes", run.name);
+    } else if (isGrid) {
+      const [sx, sy] = framePos(stillFrame, cols, rows);
+      put("--_pt-still-x", `${sx}%`);
+      put("--_pt-still-y", `${sy}%`);
     }
 
     if (!useReel && isShuffle) {
@@ -264,6 +293,7 @@ export function filmstrip(node, options = {}) {
     if (!o.src) return;
     const url = new URL(o.src, document.baseURI).href;
     put("--pt-src", `url("${url.replace(/"/g, '\\"')}")`);
+    if (reel && reel.src !== url) reel.src = url;
     if (o.ratio == null || o.ratio === "") {
       sizeOf(url).then((size) => {
         if (!size || mine !== asked) return;

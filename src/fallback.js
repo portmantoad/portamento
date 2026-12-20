@@ -17,8 +17,55 @@ export function initFallback({ root = document, rootMargin } = {}) {
       : ".pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]";
     cleanups.push(inViewFallback(root, selector, rootMargin));
   }
+  if (hasTimelines) cleanups.push(rebindTimelines(root));
 
   return () => cleanups.forEach((stop) => stop());
+}
+
+// Safari 26–27 sometimes drops a named view timeline (e.g. --pt-scene) while
+// the page loads, leaving scenes stuck at their end state. Re-declaring
+// view-timeline-name across two separate animation frames (without calling
+// document.getAnimations() or forcing synchronous reflows, which can crash
+// WebKit's WebContent process) re-attaches every descendant animation cleanly.
+function rebindTimelines(root) {
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  if (!/AppleWebKit/.test(ua) || /Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/.test(ua)) {
+    return () => {};
+  }
+  let raf1 = 0;
+  let raf2 = 0;
+  const rebind = () => {
+    cancelAnimationFrame(raf1);
+    cancelAnimationFrame(raf2);
+    const owners = [...root.querySelectorAll(".pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]")];
+    if (!owners.length) return;
+    const saved = owners.map((el) => [
+      el,
+      el.style.getPropertyValue("view-timeline-name"),
+      el.style.getPropertyPriority("view-timeline-name"),
+    ]);
+    raf1 = requestAnimationFrame(() => {
+      for (const [el] of saved) el.style.setProperty("view-timeline-name", "none", "important");
+      raf2 = requestAnimationFrame(() => {
+        for (const [el, value, priority] of saved) {
+          if (value) el.style.setProperty("view-timeline-name", value, priority);
+          else el.style.removeProperty("view-timeline-name");
+        }
+      });
+    });
+  };
+  if (document.readyState === "complete") rebind();
+  else addEventListener("load", rebind, { once: true });
+  const onPageShow = (e) => {
+    if (e.persisted) rebind();
+  };
+  addEventListener("pageshow", onPageShow);
+  return () => {
+    cancelAnimationFrame(raf1);
+    cancelAnimationFrame(raf2);
+    removeEventListener("load", rebind);
+    removeEventListener("pageshow", onPageShow);
+  };
 }
 
 function inViewFallback(root, selector, rootMargin) {
