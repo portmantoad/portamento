@@ -132,9 +132,9 @@ const STYLE = `
 .pt-stroke-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; container-type: inline-size; }
 .pt-stroke {
   position: absolute; box-sizing: border-box;
-  border: 0 solid transparent; border-image-repeat: stretch;
+  border: 1px solid transparent; border-image-repeat: stretch;
 }
-.pt-stroke-text { position: absolute; left: 0; right: 0; overflow: clip; }
+.pt-stroke-text { position: absolute; left: -1px; right: -1px; margin-top: -1px; overflow: clip; }
 /* the copy breaks only where the element's text broke (breakCopy puts a
    <br> there), never by itself: re-wrapped, a hair wider or narrower than the
    element, a word near a line's end could move and be cut off */
@@ -149,13 +149,14 @@ const STYLE = `
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
+  text-shadow: none !important;
 }
 /* a live box (a box maker's mount): painted bigger than it's shown and cropped
    to its element, in quarters (a strip of tape: halves), each pinned to its
    own corner, cross-fading into each other across the middle; added, their
    weights come to exactly 1 (plus-lighter), so the seam can't show as a
    lighter or darker band */
-.pt-surface { position: absolute; inset: 0; isolation: isolate; }
+.pt-surface { position: absolute; inset: -1px; isolation: isolate; }
 .pt-surface-row { position: absolute; left: 0; right: 0; isolation: isolate; }
 .pt-surface-row--off { display: none; }
 .pt-crop {
@@ -661,11 +662,20 @@ function textBreaks(element, layer) {
   };
   const sameRow = (a, b) =>
     Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5 * Math.min(a.bottom - a.top, b.bottom - b.top);
+  const isPreBreak = new Map();
+  const preservesBreak = (el) => {
+    if (!el) return false;
+    if (!isPreBreak.has(el)) {
+      const ws = getComputedStyle(el).whiteSpace;
+      isPreBreak.set(el, ws === "pre" || ws === "pre-wrap" || ws === "pre-line" || ws === "break-spaces");
+    }
+    return isPreBreak.get(el);
+  };
   const breaks = [];
   let index = -1;
   let prev = null;
   let prevBlock = null;
-  let hard = true; // the next line starts at a <br> or a block (or the start)
+  let hard = true; // the next line starts at a <br>, preserved newline, or block (or the start)
   while (walker.nextNode()) {
     const node = walker.currentNode;
     if (node.nodeType === Node.ELEMENT_NODE) {
@@ -674,7 +684,11 @@ function textBreaks(element, layer) {
     }
     index++;
     const text = node.data;
-    if (!/\S/.test(text)) continue;
+    const preBreak = preservesBreak(node.parentElement);
+    if (!/\S/.test(text)) {
+      if (preBreak && /[\r\n]/.test(text)) hard = true;
+      continue;
+    }
     const block = blockOf(node);
     if (block !== prevBlock) hard = true;
     prevBlock = block;
@@ -694,13 +708,19 @@ function textBreaks(element, layer) {
     if (!all.length) continue;
     if (all.every((r) => sameRow(r, all[0]))) {
       const first = text.search(/\S/);
+      if (preBreak && first > 0 && /[\r\n]/.test(text.slice(0, first))) hard = true;
       const [r] = rects(node, first, first + 1);
       if (r) at(first, r);
       prev = all[all.length - 1];
+      if (preBreak && /[\r\n]/.test(text.slice(text.search(/\S\s*$/) + 1))) hard = true;
       continue;
     }
     for (let i = 0; i < text.length; i++) {
       const code = text.charCodeAt(i);
+      if (preBreak && (text[i] === "\n" || text[i] === "\r")) {
+        hard = true;
+        continue;
+      }
       if (/\s/.test(text[i]) || text[i] === "­" || (code >= 0xdc00 && code <= 0xdfff)) continue;
       const [r] = rects(node, i, i + (code >= 0xd800 && code <= 0xdbff ? 2 : 1));
       if (r) at(i, r);
