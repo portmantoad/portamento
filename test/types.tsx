@@ -10,9 +10,18 @@ import { showMarkers } from "portamento/markers";
 import { imageStrokes, packStrokes, strokeText, type Stroke } from "portamento/strokes";
 import { inkFilter, text, surface, TEXT_KEYS, SURFACE_KEYS } from "portamento/text";
 import { defineWidths as defineElementWidths, filmstrip } from "portamento/elements";
+import {
+  defineWidths as defineStandaloneWidths,
+  initFallback as initStandaloneFallback,
+  keepPlaceOnResize as keepStandalonePlace,
+} from "portamento/standalone";
 
 defineWidths({ phone: 700 });
 defineElementWidths({ tablet: 1000 });
+defineStandaloneWidths({ phone: 720 });
+const stopStandalone: () => void = initStandaloneFallback();
+const stopStandaloneAnchor: () => void = keepStandalonePlace();
+export { stopStandalone, stopStandaloneAnchor };
 
 export const ok = (
   <Frame triggered progress clip fadeDuration="1.5s" enterAt="25dvh" exitAt="25dvh" minHeight={{ xs: 400, xl: "120lvh" }} blend="multiply">

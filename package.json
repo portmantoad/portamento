@@ -49,7 +49,11 @@
       "types": "./src/elements.d.ts",
       "default": "./src/elements.js"
     },
-    "./standalone": "./dist/portamento.js",
+    "./standalone": {
+      "types": "./src/standalone.d.ts",
+      "import": "./dist/portamento.esm.js",
+      "default": "./dist/portamento.js"
+    },
     "./bundle.css": "./dist/portamento.css",
     "./svelte": {
       "types": "./src/svelte/index.d.ts",

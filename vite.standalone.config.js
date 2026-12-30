@@ -1,7 +1,8 @@
 import { defineConfig } from "vite";
 
-// dist/portamento.js: the script-tag build (src/standalone.js as an IIFE),
-// minified, with a source map for debugging.
+// dist/portamento.js (classic script-tag IIFE) and dist/portamento.esm.js
+// (ES module bundle for vendored / bundler setups), both built from
+// src/standalone.js, minified with source maps.
 export default defineConfig({
   publicDir: false,
   build: {
@@ -12,8 +13,8 @@ export default defineConfig({
     lib: {
       entry: "src/standalone.js",
       name: "portamento",
-      formats: ["iife"],
-      fileName: () => "portamento.js",
+      formats: ["iife", "es"],
+      fileName: (format) => (format === "es" ? "portamento.esm.js" : "portamento.js"),
     },
   },
 });
