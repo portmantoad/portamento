@@ -76,12 +76,16 @@ SvelteText.text(node, { size: "lg", strokes: "pen" });
 SvelteText.surface(node, { kind: "paper:kraft", pad: "lg" });
 
 const stop: () => void = initFallback({ rootMargin: "-25% 0px" });
+const stopScrollRoot: () => void = initFallback({ root: document.body, scrollRoot: document.body });
+const stopViewportRoot: () => void = initFallback({ root: document.body, scrollRoot: null });
+// @ts-expect-error scrollRoot is an Element, Document, or null — not a selector
+initFallback({ scrollRoot: ".pane" });
 const stopKeeping: () => void = keepPlaceOnResize();
 const el: HTMLElement = document.createElement("pt-layer");
 const row: HTMLElement = document.createElement("pt-row");
 const frame: HTMLElement = document.createElement("pt-frame");
 const ptAnim: HTMLElement = document.createElement("pt-anim");
-export { rowProps, layerProps, badSvelte, stop, stopKeeping, el, row, frame, ptAnim };
+export { rowProps, layerProps, badSvelte, stop, stopScrollRoot, stopViewportRoot, stopKeeping, el, row, frame, ptAnim };
 
 const stopMarkers: () => void = showMarkers({ root: document });
 stopMarkers();

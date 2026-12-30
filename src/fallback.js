@@ -1,5 +1,5 @@
 // Fallbacks for browsers without scroll timelines, style queries, or tan(). Docs: README.md.
-export function initFallback({ root = document, rootMargin } = {}) {
+export function initFallback({ root = document, scrollRoot, rootMargin } = {}) {
   if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
     return () => {};
   }
@@ -15,7 +15,8 @@ export function initFallback({ root = document, rootMargin } = {}) {
     const selector = hasTimelines
       ? ".pt-frame--triggered, pt-frame[triggered]"
       : ".pt-frame--scene, pt-frame[scene], .pt-frame--triggered, pt-frame[triggered]";
-    cleanups.push(inViewFallback(root, selector, rootMargin));
+    const observerRoot = resolveObserverRoot(root, scrollRoot);
+    cleanups.push(inViewFallback(root, selector, rootMargin, observerRoot));
   }
   if (hasTimelines) cleanups.push(rebindTimelines(root));
 
@@ -64,7 +65,20 @@ function rebindTimelines(root) {
   };
 }
 
-function inViewFallback(root, selector, rootMargin) {
+function resolveObserverRoot(root, scrollRoot) {
+  if (scrollRoot !== undefined) return scrollRoot;
+  if (typeof Element !== "undefined" && root instanceof Element && isScrollContainer(root)) {
+    return root;
+  }
+  return null;
+}
+
+function isScrollContainer(el) {
+  const { overflowX, overflowY } = getComputedStyle(el);
+  return /(auto|scroll|overlay)/.test(overflowX) || /(auto|scroll|overlay)/.test(overflowY);
+}
+
+function inViewFallback(root, selector, rootMargin, observerRoot) {
   const observers = new Map();
   const observerFor = (margin) => {
     if (!observers.has(margin)) {
@@ -76,7 +90,7 @@ function inViewFallback(root, selector, rootMargin) {
               entry.target.dataset.ptInView = String(entry.isIntersecting);
             }
           },
-          { rootMargin: margin },
+          { root: observerRoot, rootMargin: margin },
         ),
       );
     }
